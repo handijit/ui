@@ -175,6 +175,10 @@ RatingLabels
 SHEET_MEDIA_QUERY
 ScaledInput
 ScrollArea
+SearchField
+SearchFieldGroup
+SearchFieldItem
+SearchFieldLabels
 SectionHeader
 SegmentOption
 SegmentedControl

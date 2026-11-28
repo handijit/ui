@@ -295,6 +295,16 @@ export type UiLabels = Partial<{
     number: string;
   }>;
 
+  /** `SearchField` (3.9). */
+  searchField: Partial<{
+    /** The clear button ("Aramayı temizle"). */
+    clear: string;
+    /** Read and shown while suggestions load ("Aranıyor…"). */
+    loading: string;
+    /** Read when suggestions arrive, e.g. `count => count + ' öneri'`. */
+    results: Formatter<[count: number]>;
+  }>;
+
   /** `BulkPasteInput` (3.1). */
   bulkPaste: Partial<{
     /** Parsed rows, e.g. `count => count + ' satır okundu'`. */

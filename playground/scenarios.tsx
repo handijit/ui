@@ -131,6 +131,7 @@ import {
   Heading,
   StatCard,
   AddToCart,
+  SearchField,
   PartNumberList,
   ProductCard,
   ProductRow,
@@ -922,6 +923,35 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
 
   // --- Yüzey ve geri bildirim ---
+  SearchField: {
+    suggestions: (
+      <SearchField
+        label="Parça ara"
+        action="#arama"
+        placeholder="Parça no, ürün, araç tipi"
+        defaultQuery="far"
+        hasShortcut
+        size="lg"
+        emptyMessage="Sonuç yok"
+        footer={<TextLink href="#arama">Tüm sonuçları gör</TextLink>}
+        groups={[
+          {
+            id: 'numbers',
+            label: 'Parça numaraları',
+            items: [{ id: 'n1', label: '428959612', description: 'Ön far (sol)', href: '#n1' }],
+          },
+          {
+            id: 'products',
+            label: 'Ürünler',
+            items: [
+              { id: 'p1', label: 'Ön far (sol) – Stralis', description: 'IVECO', href: '#p1' },
+              { id: 'p2', label: 'Far ampulü H7', description: 'Hella', href: '#p2' },
+            ],
+          },
+        ]}
+      />
+    ),
+  },
   ProductCard: {
     grid: (
       <div

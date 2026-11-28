@@ -246,3 +246,33 @@ describe('B2B product parts (3.8)', () => {
     expect(rule(spec, '.spec__label')).toMatch(/width: 40%/);
   });
 });
+
+describe('SearchField (3.9)', () => {
+  const search = rulesOf('src/components/SearchField/index.module.scss');
+
+  it('is a search field, not a select: no caret, the browser cross hidden for our clear button', () => {
+    expect([...search.keys()].some(key => /caret|chevron|arrow/i.test(key))).toBe(false);
+    expect(
+      rule(
+        search,
+        '.search__input::-webkit-search-cancel-button, .search__input::-webkit-search-decoration',
+      ),
+    ).toMatch(/appearance: none/);
+  });
+
+  it('raises the panel as a menu, as wide as the field and never too narrow on a phone', () => {
+    const panel = rule(search, '.panel');
+
+    expect(panel).toMatch(/box-shadow: var\(--hd-shadow-2\)/);
+    expect(panel).toMatch(/background-color: var\(--hd-bg-overlay\)/);
+    expect(panel).toMatch(/width: 100%/);
+    expect(panel).toMatch(/min-width: min\(20rem/);
+  });
+
+  it('labels groups in the label style and marks the match by weight', () => {
+    expect(rule(search, '.group__label')).toMatch(
+      /text-transform: var\(--ui-overline-transform, none\)/,
+    );
+    expect(rule(search, '.option__mark')).toMatch(/font-weight: var\(--hd-font-weight-semibold\)/);
+  });
+});

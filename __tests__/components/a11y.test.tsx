@@ -12,6 +12,7 @@ const {
   Text,
   StatCard,
   AddToCart,
+  SearchField,
   PartNumberList,
   ProductCard,
   ProductRow,
@@ -552,6 +553,9 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   SectionHeader: { default: <SectionHeader title="Öne çıkanlar" /> },
   Skeleton: { default: <Skeleton />, text: <Skeleton variant="text" lines={3} /> },
   Spinner: { default: <Spinner /> },
+  SearchField: {
+    default: <SearchField label="Parça ara" action="/arama" hasShortcut defaultQuery="far" />,
+  },
   ProductCard: {
     dealer: (
       <ProductCard

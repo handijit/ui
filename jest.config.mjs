@@ -104,6 +104,8 @@ export default {
     './src/components/StatusCell/': FULL,
     './src/components/StockStatus/': FULL,
     './src/components/VehicleTypeList/': FULL,
+    /* 3.9: the storefront search. */
+    './src/components/SearchField/': FULL,
     './src/helpers/facet.helper.ts': FULL,
     './src/helpers/carousel.helper.ts': FULL,
     './src/helpers/sticky-bar.helper.ts': FULL,

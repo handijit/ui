@@ -133,6 +133,11 @@ export const LABELS: ui.UiLabels = {
     numberType: 'Tür',
     number: 'Numara',
   },
+  searchField: {
+    clear: 'Aramayı temizle',
+    loading: 'Aranıyor…',
+    results: count => `${count} öneri`,
+  },
   bulkPaste: {
     summary: count => `${count} satır okundu`,
     invalidSummary: count => `${count} satır okunamadı`,

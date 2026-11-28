@@ -420,6 +420,7 @@ either. Labels are given **once**, on the provider:
       numberType: 'Tür',
       number: 'Numara',
     },
+    searchField: { clear: 'Aramayı temizle', loading: 'Aranıyor…', results: count => `${count} öneri` },
     rating: {
       srLabel: (value, count) => `5 üzerinden ${value}${count ? `, ${count} değerlendirme` : ''}`,
       starCount: star => `${star} yıldız`,
@@ -1055,6 +1056,43 @@ with one flat hover; counts and the selection count are plain secondary figures.
 
 **Summaries.** `TotalsList` for money totals; `DescriptionList` (`/chat`) takes
 `valueAlign="end"` to set values against the end edge in tabular figures.
+
+### Storefront search (3.9)
+
+`SearchField` is a header's search: a search field (icon, clear button, never a caret) in a GET
+`<form role="search">` that works without JavaScript — Enter loads `action?name=query` — with
+grouped suggestions in a raised panel (`shadow-2`) as wide as the field. It is a combobox: ↑/↓ move
+through every group (`aria-activedescendant`), Enter opens the active suggestion or submits the
+query, Escape closes the panel and then clears the field, a press outside or leaving it closes.
+Group labels use the label text style; the matched part of each label is set in semibold
+(`highlight`, the typed query by default; Turkish case rules). The component does not fetch: the
+app answers `onQueryChange` (debounced by `debounceMs`) with `groups` and `isLoading`.
+
+```tsx
+<SearchField
+  label="Parça ara"
+  action="/arama"
+  placeholder="Parça no, ürün, kategori, araç tipi"
+  defaultQuery={q}
+  onQueryChange={setQuery}
+  debounceMs={200}
+  groups={[
+    {
+      id: 'numbers',
+      label: 'Parça numaraları',
+      items: [
+        { id: '1', label: '428959612', description: 'Ön far (sol)', href: '/parca/on-far-sol' },
+      ],
+    },
+    { id: 'products', label: 'Ürünler', items: products.map(toItem) },
+  ]}
+  isLoading={isLoading}
+  emptyMessage="Sonuç yok"
+  footer={<TextLink href={`/arama?q=${encodeURIComponent(query)}`}>Tüm sonuçları gör</TextLink>}
+  hasShortcut
+  size="lg"
+/>
+```
 
 ### B2B product parts (3.8)
 

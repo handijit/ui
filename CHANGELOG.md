@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-11-29
+
+**`SearchField`, the storefront search.** Additive; nothing to change for a 3.8.0 caller. A minor
+release: a new component and the `labels.searchField` texts.
+
+### Added
+
+- **`SearchField`** — a search field (icon, clear button, no caret: the portal's header search
+  looked like a select) inside a GET form that works without JavaScript (`name`, default `q`;
+  `action`; Enter submits the typed query, `onSubmit` may route it). Grouped suggestions
+  (`groups: { id, label, items: { id, label, description?, href, icon?, image?, linkProps? }[] }[]`)
+  in a raised panel as wide as the field (at least 20rem, within a phone's width), the match marked
+  (`highlight`, the query by default). `onQueryChange` with `debounceMs`, `isLoading`,
+  `emptyMessage`, `footer`, `onSelect`. Combobox / listbox ARIA: ↑/↓ across groups with
+  `aria-activedescendant`, Enter opens the active suggestion or submits, Escape closes then
+  clears; a press outside and leaving close it; results and loading are announced. `hasShortcut`:
+  "/" and Ctrl/⌘ K focus the field, with a `Kbd` hint. `size` `md` · `lg`. No motion under reduced
+  motion; forced colours mark the active suggestion with the system highlight.
+- **`labels.searchField`** — `clear`, `loading`, `results`.
+
 ## [3.8.0] - 2026-11-29
 
 **The B2B product parts.** Additive; nothing to change for a 3.7.0 caller. A minor release: new

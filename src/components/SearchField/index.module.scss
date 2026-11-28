@@ -1,0 +1,189 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// A storefront search (3.9): a search field — icon, clear button, never a caret — and the panel of
+// suggestions under it, as wide as the field (never narrower than a phone's comfortable width).
+.search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+
+  &__field {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  &__icon {
+    position: absolute;
+    inset-inline-start: $space-3;
+    font-size: $icon-md;
+    color: $text-2;
+    pointer-events: none;
+  }
+
+  &__input {
+    @include input-base;
+
+    padding-inline: calc(#{$space-3} + #{$icon-md} + #{$space-2}) calc(#{$space-2} + 32px);
+    appearance: none;
+
+    // The browser's own clear cross and decorations: ours is the clear button.
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+      appearance: none;
+    }
+  }
+
+  &__clear,
+  &__hint {
+    position: absolute;
+    inset-inline-end: $space-2;
+  }
+
+  // The "/" hint gives way to the caret once the field has the focus.
+  &__field:focus-within &__hint {
+    display: none;
+  }
+
+  &--lg &__input {
+    min-height: 48px;
+    font-size: $font-size-control;
+  }
+}
+
+.panel {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + #{$space-1});
+  z-index: $z-dropdown;
+  width: 100%;
+  min-width: min(20rem, calc(100vw - #{2 * $mobile-padding}));
+  max-height: min(70vh, 30rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background-color: $bg-overlay;
+  box-shadow: $shadow-2;
+  animation: $anim-fade-in-down $duration-fast $ease-enter;
+
+  @include custom-scrollbar;
+
+  @include reduced-motion {
+    animation: none;
+  }
+
+  &__list {
+    @include stack($space-2);
+
+    padding: $space-2;
+  }
+
+  &__state {
+    @include row($space-2);
+
+    margin: 0;
+    padding: $space-3 $space-4;
+    font-size: $font-size-small;
+    color: $text-2;
+  }
+
+  &__footer {
+    padding: $space-3 $space-4;
+    border-block-start: 1px solid $border;
+    font-size: $font-size-small;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  // The label text style (`overline`): written as given, 13px semibold, secondary.
+  &__label {
+    @include overline;
+
+    padding: $space-1 $space-2;
+    font-size: $font-size-caption;
+  }
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 40px;
+  padding: $space-2;
+  border-radius: $radius-sm;
+  color: $text;
+  font-size: $font-size-small;
+  text-decoration: none;
+  cursor: pointer;
+
+  &--active {
+    background-color: $state-hover;
+  }
+
+  &__media {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    color: $text-2;
+    font-size: $icon-sm;
+
+    &--image {
+      width: 32px;
+      height: 32px;
+      overflow: hidden;
+      border-radius: $radius-xs;
+      background-color: $bg-raised;
+
+      > img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label,
+  &__description {
+    @include text-truncate;
+  }
+
+  &__description {
+    font-size: $font-size-caption;
+    color: $text-2;
+  }
+
+  // The matched part: weight, not a fill — a yellow marker is not in the palette.
+  &__mark {
+    background: none;
+    color: inherit;
+    font-weight: $weight-semibold;
+  }
+
+  @media (forced-colors: active) {
+    &--active {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}
+
+.srOnly {
+  @include visually-hidden;
+}

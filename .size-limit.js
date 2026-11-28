@@ -57,8 +57,10 @@ export default [
      * `ProductCard`, a product table 2.27 kB for `productColumns` (measured below).
      * ⚠ 72.5 → 73 kB (2026-11-29, 3.8.0): CI measured 72.57 kB (72.39 locally), the same CI/local
      * gap as 3.3.0.
+     * ⚠ 73 → 74.8 kB (2026-11-29, 3.9.0). Measured 74.28 kB locally (+1.3): `SearchField`, the
+     * storefront search (3.26 kB alone, measured below); room for the usual ~0.2 kB CI gap.
      */
-    limit: '73 kB',
+    limit: '74.8 kB',
     gzip: true,
   },
   {
@@ -74,7 +76,8 @@ export default [
     /* ⚠ 33 → 33.5 kB (2026-11-28, 3.5.0). Measured 33.26 kB: the `TreeSelect` dropdown trigger and clear button (the rules of the `Combobox` trigger) and the 3.4.1 picker widths. */
     /* ⚠ 33.5 → 35 kB (2026-11-29, 3.7.0). Measured 34.88 kB: the `Heading`, `Text` and `StatCard` sheets, the `Tabs` card look and line, the mega menu's columns and feature block, the one active-navigation mark on three navigations. */
     /* ⚠ 35 → 37 kB (2026-11-29, 3.8.0). Measured 36.68 kB: the eight sheets of the B2B product parts (card, row and table columns, stock, types, add to cart, spec and part-number tables, status cell). */
-    limit: '37 kB',
+    /* ⚠ 37 → 37.5 kB (2026-11-29, 3.9.0). Measured 37.33 kB: the `SearchField` sheet (field, panel, groups, options). */
+    limit: '37.5 kB',
     gzip: true,
   },
   {
@@ -257,6 +260,14 @@ export default [
     import: '{ productColumns }',
     /* First measurement: 2.27 kB, the cells' parts without `DataTable` itself. */
     limit: '2.5 kB',
+    gzip: true,
+  },
+  {
+    name: 'only SearchField (3.9.0)',
+    path: 'build/index.js',
+    import: '{ SearchField }',
+    /* First measurement: 3.26 kB, with `IconButton`, `Kbd`, `Spinner` and the link. */
+    limit: '3.5 kB',
     gzip: true,
   },
   {

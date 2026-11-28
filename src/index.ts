@@ -204,6 +204,12 @@ export {
   type ProductField,
   type ProductRowData,
 } from './components/ProductRow';
+export {
+  default as SearchField,
+  type SearchFieldGroup,
+  type SearchFieldItem,
+  type SearchFieldLabels,
+} from './components/SearchField';
 export { default as SpecTable, type SpecItem } from './components/SpecTable';
 export {
   default as StatusCell,

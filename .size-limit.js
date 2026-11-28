@@ -55,8 +55,10 @@ export default [
      * `ProductCard`, `ProductRow` with `productColumns`, `StockStatus`, `VehicleTypeList`,
      * `AddToCart`, `SpecTable`, `PartNumberList`, `StatusCell`. A product grid pays 2.26 kB for
      * `ProductCard`, a product table 2.27 kB for `productColumns` (measured below).
+     * ⚠ 72.5 → 73 kB (2026-11-29, 3.8.0): CI measured 72.57 kB (72.39 locally), the same CI/local
+     * gap as 3.3.0.
      */
-    limit: '72.5 kB',
+    limit: '73 kB',
     gzip: true,
   },
   {

@@ -8,6 +8,20 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-11-28
+
+**`QuantityStepper` takes the digits its `max` allows.** A fix (PD-18); nothing to change for a
+3.5.0 caller.
+
+### Fixed
+
+- **`QuantityStepper` cut every typed number to two digits.** Typing was limited by a fixed
+  `slice(0, 2)` and the box had fixed widths (34 / 40 / 46px), so with `max={100000}` a typed
+  100000 became 10. The box now takes as many digits as `max` has (two for the default 99, up to 15
+  for an unbounded `max`) and grows with them in `ch` (never narrower than each size's two-digit
+  box). A value out of range is clamped to `min` / `max` when it is committed (Enter or leaving the
+  box), as before, instead of being cut while typing.
+
 ## [3.5.0] - 2026-11-28
 
 **`TreeSelect` as a form field.** Additive; nothing to change for a 3.4.1 caller. A minor release:

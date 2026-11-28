@@ -1,6 +1,6 @@
 'use client';
 
-import { type FC, memo, useState } from 'react';
+import { type CSSProperties, type FC, memo, useState } from 'react';
 
 import { DashLg, PlusLg } from 'react-bootstrap-icons';
 
@@ -68,6 +68,13 @@ const QuantityStepper: FC<Props> = ({
 
   const clamp = (next: number) => Math.min(Math.max(next, min), max);
 
+  /*
+   * How many digits the box takes: those of `max` (3.5.1, PD-18). It was a fixed `slice(0, 2)` with
+   * fixed widths, so `max={100000}` turned a typed 100000 into 10. An unbounded `max` takes up to 15
+   * digits (a safe integer). A typed value out of range is clamped on commit, not cut while typing.
+   */
+  const digitCount = Number.isFinite(max) ? String(Math.floor(Math.abs(max))).length : 15;
+
   const commit = (raw: string) => {
     setDraft(null);
     if (isReadOnly) return;
@@ -108,7 +115,9 @@ const QuantityStepper: FC<Props> = ({
         id={id}
         className={styles.stepper__input}
         value={draft ?? String(value)}
-        onChange={event => setDraft(event.target.value.replace(/\D/g, '').slice(0, 2))}
+        onChange={event => setDraft(event.target.value.replace(/\D/g, '').slice(0, digitCount))}
+        /* The box grows with the digits `max` allows (`.stepper__input`). */
+        style={{ '--ui-stepper-digits': digitCount } as CSSProperties}
         onBlur={event => commit(event.target.value)}
         /* ⚠ `spinbutton` ROLU BIR SOZ VERIR: */
         onKeyDown={event => {

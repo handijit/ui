@@ -44,7 +44,9 @@
   &__input {
     @include technical-text($font-size-small);
 
-    width: 40px;
+    // As wide as the digits `max` allows (3.5.1, `--ui-stepper-digits`), never narrower than the
+    // two-digit box of each size: `max={100000}` used to cut the number to two digits.
+    width: max(40px, calc(var(--ui-stepper-digits, 2) * 1ch + 24px));
     border: none;
     border-inline: 1px solid $border;
     background: none;
@@ -73,7 +75,7 @@
     }
 
     .stepper__input {
-      width: 34px;
+      width: max(34px, calc(var(--ui-stepper-digits, 2) * 1ch + 16px));
       font-size: $font-size-caption;
 
       @include for-touch {
@@ -89,7 +91,7 @@
     }
 
     .stepper__input {
-      width: 46px;
+      width: max(46px, calc(var(--ui-stepper-digits, 2) * 1ch + 28px));
     }
   }
 }

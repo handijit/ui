@@ -125,3 +125,32 @@ describe('FilterToolbar', () => {
     expect(screen.getByTestId('bar')).toHaveClass('toolbar--sticky');
   });
 });
+
+describe('FilterToolbar pickers (3.4.1)', () => {
+  it('draws its selects without a class of its own and keeps the app selects in the same row', () => {
+    render(
+      <UiProvider labels={LABELS}>
+        <FilterToolbar
+          sortOptions={SORT}
+          sortValue="relevance"
+          onSortChange={() => {}}
+          pageSizeOptions={[24, 48]}
+          pageSize={24}
+          onPageSizeChange={() => {}}
+        >
+          <span data-testid="own">own</span>
+        </FilterToolbar>
+      </UiProvider>,
+    );
+
+    const controls = screen.getByTestId('own').parentElement as HTMLElement;
+    const pickers = screen.getAllByRole('combobox');
+
+    expect(pickers).toHaveLength(2);
+    for (const picker of pickers) {
+      const root = picker.parentElement as HTMLElement;
+      expect(root.parentElement).toBe(controls);
+      expect(root.className).toBe('select');
+    }
+  });
+});

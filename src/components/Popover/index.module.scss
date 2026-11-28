@@ -17,6 +17,12 @@
   line-height: $leading-normal;
   text-align: start;
 
+  // The content stays inside the surface (3.4.1, STF-17): a child with a width of its own (a
+  // 360px panel in this 360px surface with its padding) stuck out past the edge.
+  > * {
+    max-width: 100%;
+  }
+
   &--top {
     animation: $anim-fade-in-up $duration-fast $ease-standard;
   }

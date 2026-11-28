@@ -191,11 +191,6 @@ const ComboboxBase = <T extends string>(
     return () => document.removeEventListener('mousedown', handlePointerDown);
   }, [openMode, close]);
 
-  /* Odak arama kutusuna YALNIZCA masaustu panelinde verilir. */
-  useEffect(() => {
-    if (openMode === 'popover') inputRef.current?.focus({ preventScroll: true });
-  }, [openMode]);
-
   const selectOption = (option: ComboboxOption<T>) => {
     if (option.isDisabled) return;
     setCachedLabel(option.label);
@@ -223,6 +218,20 @@ const ComboboxBase = <T extends string>(
    * `hooks/usePortalSurface.ts`.
    */
   const portal = usePortalSurface(openMode === 'popover', triggerRef, panelRef);
+
+  /*
+   * The search box takes the focus ONLY in the desktop panel — and only once the panel is SHOWN.
+   * ⚠ STF-24 (3.4.1): the focus used to be given as soon as `openMode` changed. At that moment the
+   * panel is `visibility: hidden` (not measured yet) and, inside a `<dialog>`, its top layer
+   * (`popover="manual"`) is not open yet, i.e. `display: none`; a browser does not focus a hidden
+   * box. The focus stayed on the trigger, typing was ignored and Enter took the first option. Like
+   * `Popover` and `Menu`, this waits for `isPositioned`, and it is declared AFTER the effect of
+   * `usePortalSurface` that opens the top layer.
+   */
+  const isPanelShown = openMode === 'popover' && positioning.isPositioned;
+  useEffect(() => {
+    if (isPanelShown) inputRef.current?.focus({ preventScroll: true });
+  }, [isPanelShown]);
 
   const { activeIndex, setActiveIndex, listRef, handleKeyDown } =
     useListboxNavigation<HTMLUListElement>({
@@ -272,9 +281,6 @@ const ComboboxBase = <T extends string>(
    * ⚠ ARAMA KUTUSU GIZLIYKEN KLAVYE SOZLESMESI TETIKLEYICIYE GECER.
    */
   const handleTriggerKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    /* Arama kutusu VARSA sozlesme oradadir; tetikleyici yalnizca acar. */
-    if (!isSearchHidden) return;
-
     if (!isOpen) {
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
@@ -283,6 +289,12 @@ const ComboboxBase = <T extends string>(
       return;
     }
 
+    /*
+     * With a search box the contract lives there: if the focus is on the trigger while the panel is
+     * open, the key is sent on to the box — a typed letter lands in it, arrows and Enter work on the
+     * filtered list (3.4.1). The sheet never moves the focus by itself.
+     */
+    if (!isSearchHidden && openMode === 'popover') inputRef.current?.focus({ preventScroll: true });
     handleKeyDown(event);
   };
 

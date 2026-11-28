@@ -192,7 +192,6 @@ const FilterToolbar = <TSort extends string = string>({
             size="sm"
             align="end"
             label={label('pageSize')}
-            className={styles.toolbar__select}
             value={String(pageSize)}
             onChange={value => onPageSizeChange(Number(value))}
             options={pageSizeOptions.map(size => ({
@@ -212,7 +211,6 @@ const FilterToolbar = <TSort extends string = string>({
             align="end"
             label={label('sort')}
             icon={<SortDown aria-hidden />}
-            className={styles.toolbar__select}
             options={sortOptions}
             value={sortValue}
             onChange={onSortChange}

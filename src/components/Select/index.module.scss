@@ -4,7 +4,11 @@
 .select {
   position: relative;
   display: block;
-  width: 100%;
+  // The width a row of controls gives it (3.4.1): a form fills its column; `FilterToolbar` sets
+  // `--ui-picker-width: auto` and bounds, so the picker sizes to its value instead of the row.
+  width: var(--ui-picker-width, 100%);
+  min-width: var(--ui-picker-min-width, auto);
+  max-width: var(--ui-picker-max-width, none);
 }
 
 .trigger {

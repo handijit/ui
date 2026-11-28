@@ -8,6 +8,33 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-11-28
+
+**Pickers in a toolbar, a searchable combobox's focus and a popover's content.** Fixes found by the
+parts portal's staff QA (STF-17, STF-24); nothing to change for a 3.4.0 caller. An application that
+wrapped the selects in its `FilterToolbar` slot to give them a width can drop those wrappers.
+
+### Fixed
+
+- **A select in `FilterToolbar` spread over the whole row.** The toolbar's `width: auto` lost to the
+  select's own `width: 100%`, which came later in the stylesheet, and the row did not wrap. `Select`
+  and `Combobox` now read their width from `--ui-picker-width` (default `100%`, so a form column is
+  unchanged) with `--ui-picker-min-width` / `--ui-picker-max-width`; the toolbar's control group
+  sets `auto`, 140px and 240px, which reaches the app's own pickers in `children` as well, wrapped
+  or not. The toolbar and its control group wrap: on a narrow screen the controls move under the
+  count, aligned to the end, instead of pushing past the screen edge.
+- **`Combobox` did not focus its search box when it opened (STF-24).** The focus was given while the
+  panel was still hidden — `visibility: hidden` before it is measured, and inside a `Modal` its top
+  layer not yet shown — and a browser does not focus a hidden box: the focus stayed on the trigger,
+  typing was ignored and Enter took the first option. The search box is now focused once the panel
+  is shown (as `Popover` and `Menu` already did), so typing filters and ↑ ↓ Enter work on the
+  filtered list; closing returns the focus to the trigger. A key pressed on the trigger while the
+  panel is open goes on to the search box, and ↓ / ↑ on the closed trigger open it. The bottom
+  sheet still leaves the focus alone.
+- **Content wider than a `Popover` stuck out past its edge (STF-17).** A child with a width of its
+  own (a 360px panel in the 360px surface with its padding) overflowed, its search field ~5px past
+  the border. Every direct child of the surface is now capped at its width.
+
 ## [3.4.0] - 2026-11-28
 
 **Commerce building blocks for a storefront's catalogue, product page and header.** Additive;

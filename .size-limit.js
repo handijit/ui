@@ -44,8 +44,11 @@ export default [
      * `CodeText`, `BrandLockup`, `StickyActionBar`, `CompareTray`, `ProductCarousel`, `MegaMenu`)
      * and the options of five others. Each on its own subpath, measured one by one below; no page
      * downloads this figure.
+     * ⚠ 67 → 68 kB (2026-11-28, 3.5.0). Measured 67.14 kB (+1.13): `TreeSelect`'s dropdown mode
+     * (a field trigger over a `Popover`, asked for by the parts portal, STF-17) and the 3.4.1
+     * `Combobox` focus fix. No page downloads this figure; `TreeSelect` alone is measured below.
      */
-    limit: '67 kB',
+    limit: '68 kB',
     gzip: true,
   },
   {
@@ -58,7 +61,8 @@ export default [
     /* ⚠ 27.5 → 28 kB (2026-11-28, 3.2.1). Measured 27.86 kB: Tabs' fade and scroll buttons, the folding Breadcrumb, Gallery's hover arrows. */
     /* ⚠ 28 → 28.5 kB (2026-11-28, 3.3.0). Measured 28.22 kB: the `@media print` rules (shell, overlays, toasts, tables) and the TotalsList sheet. */
     /* ⚠ 28.5 → 33 kB (2026-11-28, 3.4.0). Measured 32.61 kB: the eleven commerce sheets (MegaMenu 1.55, CompareTray 1.07, FacetSection 1.01 kB gzipped alone) and the table, gallery, steps and carousel options. An app that imports per-component CSS pays only its own. */
-    limit: '33 kB',
+    /* ⚠ 33 → 33.5 kB (2026-11-28, 3.5.0). Measured 33.26 kB: the `TreeSelect` dropdown trigger and clear button (the rules of the `Combobox` trigger) and the 3.4.1 picker widths. */
+    limit: '33.5 kB',
     gzip: true,
   },
   {
@@ -240,7 +244,13 @@ export default [
     path: 'build/index.js',
     import: '{ TreeSelect }',
     /* First measurement: 2.61 kB. */
-    limit: '3.2 kB',
+    /*
+     * ⚠ 3.2 → 6.8 kB (2026-11-28, 3.5.0). Measured 6.24 kB: the dropdown mode (`isDropdown`) draws
+     * the tree in a `Popover` — positioning, the portal and a dialog's top layer, the focus helpers
+     * and Escape — the code a caller composing `Popover` + `TreeSelect` already paid (the parts
+     * portal's category picker did). One module per component: the inline tree pays it too.
+     */
+    limit: '6.8 kB',
     gzip: true,
   },
   {

@@ -113,3 +113,141 @@
 
   @include muted;
 }
+
+// Dropdown (3.5): the trigger of `Select` / `Combobox` — the same mixins, sizes and states — with
+// the tree in a `Popover` under it.
+$clear-size: 24px;
+
+.dropdown {
+  position: relative;
+  display: block;
+  // The width a row of controls gives it (`FilterToolbar`), as `Select` and `Combobox`.
+  width: var(--ui-picker-width, 100%);
+  min-width: var(--ui-picker-min-width, auto);
+  max-width: var(--ui-picker-max-width, none);
+
+  // Beats the surface's own padding and 360px cap (one class): the panel follows the trigger.
+  &__panel[role='dialog'] {
+    max-width: calc(100vw - #{$space-6});
+    padding: $space-2;
+  }
+
+  // As wide as the trigger (`--ui-tree-anchor`, measured on open), never narrower than 240px nor
+  // wider than the screen; less the panel's padding and border.
+  &__body {
+    width: calc(
+      clamp(240px, var(--ui-tree-anchor, 240px), 100vw - #{$space-6}) - 2 * #{$space-2} - 2px
+    );
+  }
+
+  // The tree scrolls under the search field, which stays in view.
+  &__body .tree {
+    position: relative;
+    max-height: min(320px, 50vh);
+    overflow-y: auto;
+
+    @include custom-scrollbar;
+  }
+}
+
+.trigger {
+  @include input-base;
+
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  text-align: start;
+  cursor: pointer;
+
+  &--empty {
+    color: $text-3;
+  }
+
+  &--open {
+    border-color: $focus;
+    box-shadow: $focus-halo;
+  }
+
+  &--invalid {
+    border-color: $danger-solid;
+  }
+
+  &--sm {
+    @include input-sm;
+    @include tap-target;
+
+    font-weight: $weight-medium;
+  }
+
+  &--clearable .trigger__chevron {
+    margin-inline-start: calc(#{$clear-size} + #{$space-2});
+  }
+
+  &__icon {
+    display: inline-flex;
+    color: $text-2;
+    flex-shrink: 0;
+    font-size: $icon-md;
+  }
+
+  &__name {
+    @include visually-hidden;
+  }
+
+  &__value {
+    @include truncate;
+
+    flex: 1;
+  }
+
+  &__chevron {
+    color: $text-2;
+    font-size: $icon-sm;
+    flex-shrink: 0;
+    pointer-events: none;
+    transition: transform $duration-fast $ease-standard;
+
+    &--open {
+      transform: rotate(180deg);
+    }
+
+    @include reduced-motion {
+      transition: none;
+    }
+  }
+}
+
+.clear {
+  @include tap-target;
+
+  position: absolute;
+  inset-inline-end: calc(#{$space-3} + #{$icon-sm} + #{$space-2});
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $clear-size;
+  height: $clear-size;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: $radius-pill;
+  color: $text-2;
+  font-size: $icon-sm;
+  cursor: pointer;
+  transition:
+    background-color $duration-fast $ease-standard,
+    color $duration-fast $ease-standard;
+
+  &:hover {
+    background-color: $state-hover;
+    color: $text;
+  }
+
+  @include focus-ring($focus, 1px);
+
+  @include reduced-motion {
+    transition: none;
+  }
+}

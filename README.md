@@ -312,7 +312,7 @@ either. Labels are given **once**, on the provider:
       zoomIn: 'Yakınlaştır',
       zoomOut: 'Uzaklaştır',
     },
-    treeSelect: { search: 'Kategori ara', empty: 'Eşleşen kategori yok' },
+    treeSelect: { search: 'Kategori ara', empty: 'Eşleşen kategori yok', clear: 'Seçimi temizle' },
     notificationCenter: {
       trigger: unread => (unread ? `Bildirimler, ${unread} okunmamış` : 'Bildirimler'),
       title: 'Bildirimler',
@@ -780,11 +780,37 @@ full-screen view (← → Home End, Escape, swipe, click to zoom).
 />
 ```
 
-**`TreeSelect`** — an inline ARIA tree (put it in a `Popover` or a
-`Drawer` for a dropdown): `isMultiple`, `value` / `onChange`, `expanded` /
-`onExpandedChange` (optional), `hasSearch` (matches stay with their ancestors,
-which open). Each node is selected on its own; what a parent's selection
-means is the caller's.
+**`TreeSelect`** — an inline ARIA tree: `isMultiple`, `value` / `onChange`,
+`expanded` / `onExpandedChange` (optional), `hasSearch` (matches stay with
+their ancestors, which open). Each node is selected on its own; what a
+parent's selection means is the caller's.
+
+`isDropdown` (3.5) makes it a form field: the trigger of `Select` /
+`Combobox` (same sizes and states; the selected node's path, "Fren › Balata",
+or the chosen labels when multiple) opens the tree in a popover whose search
+box takes the focus; ↓ moves into the tree, Enter chooses and closes (single),
+Escape closes, the focus returns to the trigger. Trigger props: `placeholder`,
+`size` (`sm` / `md`), `icon`, `isClearable` (`labels.clear`), `isDisabled`,
+`id`, `required`, `aria-invalid`, `aria-describedby`, `onBlur` — it takes
+`Field`'s props and the `--ui-picker-*` widths of a `FilterToolbar`.
+
+```tsx
+<Field label="Kategori" error={errors.category}>
+  {field => (
+    <TreeSelect
+      {...field}
+      isDropdown
+      hasSearch
+      isClearable
+      label="Kategori"
+      placeholder="Kategori yok"
+      nodes={categoryNodes}
+      value={categoryId}
+      onChange={setCategoryId}
+    />
+  )}
+</Field>
+```
 
 **`NotificationCenter`** — bell with an unread badge and a panel grouped by
 day (today, yesterday, then the date in `labels.locale`). Presentational:

@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   memo,
   type ReactNode,
@@ -11,7 +13,7 @@ import {
   useState,
 } from 'react';
 
-import { CaretRightFill, CheckLg, Search } from 'react-bootstrap-icons';
+import { CaretDownFill, CaretRightFill, CheckLg, Search, XLg } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
@@ -19,6 +21,7 @@ import { resolveLabel } from '../../helpers/label.helper';
 import { matchesSearch } from '../../helpers/text.helper';
 import { useUi } from '../../theme/context';
 import Input from '../Input';
+import Popover from '../Popover';
 
 import styles from './index.module.scss';
 
@@ -33,6 +36,8 @@ export type TreeSelectNode = {
 export type TreeSelectLabels = {
   search: string;
   empty: string;
+  /** The clear button of the dropdown trigger (3.5, `isClearable`). */
+  clear: string;
 };
 
 type BaseProps = {
@@ -47,6 +52,28 @@ type BaseProps = {
   labels?: Partial<TreeSelectLabels>;
   className?: string;
   testId?: string;
+  /**
+   * Dropdown (3.5): a field trigger drawn as `Select` / `Combobox` (the selected node's path, or
+   * its labels when multiple) opens the tree in a popover; `label` names the trigger and the tree.
+   * The props below apply to the trigger only.
+   */
+  isDropdown?: boolean;
+  /** The trigger's text while nothing is selected (default `labels.selectPlaceholder`). */
+  placeholder?: string;
+  /** `sm` for dense rows (toolbars); the form size is `md`. */
+  size?: 'sm' | 'md';
+  /** An icon at the start of the trigger. */
+  icon?: ReactNode;
+  /** A clear button on the trigger while something is selected (`labels.clear`). */
+  isClearable?: boolean;
+  isDisabled?: boolean;
+  /** The trigger's id (`Field`'s `FieldChildProps`). */
+  id?: string;
+  required?: boolean;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
+  /** Focus left the trigger and its popover (they count as one control). */
+  onBlur?: (event: FocusEvent<HTMLElement>) => void;
 };
 
 type SingleProps = BaseProps & {
@@ -103,6 +130,21 @@ const flatten = (
   return out;
 };
 
+/** Each node's labels from the root down: what the dropdown trigger shows for a selection. */
+const pathsOf = (
+  nodes: TreeSelectNode[],
+  parent: string[] = [],
+  out = new Map<string, string[]>(),
+): Map<string, string[]> => {
+  for (const node of nodes) {
+    const path = [...parent, node.label];
+    out.set(node.value, path);
+    pathsOf(node.children ?? [], path, out);
+  }
+
+  return out;
+};
+
 /** Category tree: expand and collapse, single or multiple choice, search (ARIA tree, 3.1). */
 const TreeSelect = (props: TreeSelectProps) => {
   const {
@@ -114,9 +156,26 @@ const TreeSelect = (props: TreeSelectProps) => {
     labels: labelProps,
     className,
     testId,
+    isDropdown,
+    placeholder,
+    size = 'md',
+    icon,
+    isClearable,
+    isDisabled,
+    id,
+    required,
+    'aria-invalid': isInvalid,
+    'aria-describedby': describedBy,
+    onBlur,
   } = props;
   const { labels: config } = useUi();
   const treeId = useId();
+  const generatedId = useId();
+  const baseId = id ?? generatedId;
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [anchorWidth, setAnchorWidth] = useState(0);
   const [innerExpanded, setInnerExpanded] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState<string | null>(null);
@@ -163,6 +222,10 @@ const TreeSelect = (props: TreeSelectProps) => {
           ? props.value.filter(item => item !== node.value)
           : [...props.value, node.value],
       );
+    } else if (isDropdown) {
+      /* The dropdown clears with its clear button; choosing the selected node again keeps it. */
+      if (!selected.has(node.value)) props.onChange(node.value);
+      setIsOpen(false);
     } else {
       props.onChange(selected.has(node.value) ? null : node.value);
     }
@@ -287,14 +350,30 @@ const TreeSelect = (props: TreeSelectProps) => {
     ? resolveLabel('TreeSelect.labels.search', labelProps?.search, config?.treeSelect?.search)
     : '';
 
-  return (
-    <div className={cx(styles.treeSelect, className)} data-testid={testId}>
+  const body = (
+    <div
+      className={cx(styles.treeSelect, isDropdown ? styles.dropdown__body : className)}
+      data-testid={isDropdown ? undefined : testId}
+      /* The trigger's width: the panel is as wide (`.dropdown__body`), as in `Combobox`. */
+      style={
+        isDropdown && anchorWidth > 0
+          ? ({ '--ui-tree-anchor': `${anchorWidth}px` } as CSSProperties)
+          : undefined
+      }
+    >
       {hasSearch && (
         <Input
+          ref={searchRef}
           type="search"
           size="sm"
           value={query}
           onChange={event => setQuery(event.target.value)}
+          /* ↓ moves from the search into the tree (3.5), onto its Tab stop. */
+          onKeyDown={event => {
+            if (event.key !== 'ArrowDown' || tabStop === undefined) return;
+            event.preventDefault();
+            focusValue(tabStop);
+          }}
           aria-label={searchLabel}
           placeholder={searchLabel}
           aria-controls={visible.length > 0 ? treeId : undefined}
@@ -319,6 +398,137 @@ const TreeSelect = (props: TreeSelectProps) => {
         </ul>
       )}
     </div>
+  );
+
+  /*
+   * Closing returns the focus to the trigger (as `Select` and `Combobox` do) unless it already went
+   * somewhere: Tab out of the popover moves it to the next stop on purpose.
+   */
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (wasOpenRef.current && !isOpen) {
+      const active = document.activeElement;
+      if (!active || active === document.body || rootRef.current?.contains(active)) {
+        (rootRef.current?.firstElementChild as HTMLElement | null)?.focus();
+      }
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  if (!isDropdown) return body;
+
+  const paths = pathsOf(nodes);
+  const shown = [...selected].filter(value => paths.has(value));
+  const valueText =
+    shown.length === 0
+      ? null
+      : props.isMultiple
+        ? shown.map(value => paths.get(value)?.at(-1)).join(', ')
+        : (paths.get(shown[0]) as string[]).join(' › ');
+  const canClear = Boolean(isClearable && valueText && !isDisabled);
+
+  const open = (next: boolean) => {
+    if (next) setAnchorWidth((rootRef.current as HTMLSpanElement).offsetWidth);
+    else setQuery('');
+    setIsOpen(next);
+  };
+
+  /*
+   * `onBlur` as in `Select`: the trigger, the clear button and the portalled popover are one
+   * control. React's focus events bubble through the portal, so the root hears all of them.
+   */
+  const handleBlur = (event: FocusEvent<HTMLElement>) => {
+    if (!onBlur) return;
+    const next = event.relatedTarget;
+    const controls = rootRef.current?.firstElementChild?.getAttribute('aria-controls');
+    const surface = controls ? document.getElementById(controls) : null;
+    if (next instanceof Node && (rootRef.current?.contains(next) || surface?.contains(next)))
+      return;
+    onBlur(event);
+  };
+
+  return (
+    <span
+      ref={rootRef}
+      className={cx(styles.dropdown, className)}
+      data-testid={testId}
+      onBlur={handleBlur}
+    >
+      <Popover
+        label={label}
+        isOpen={isOpen}
+        onOpenChange={open}
+        /* The search box takes the focus once the popover is shown (Popover waits for it). */
+        initialFocus={hasSearch ? searchRef : undefined}
+        className={styles.dropdown__panel}
+        trigger={
+          <button
+            id={baseId}
+            type="button"
+            /* `combobox` whose popup is a dialog (ARIA 1.2), as the trigger of `Select`. */
+            role="combobox"
+            className={cx(
+              styles.trigger,
+              size === 'sm' && styles['trigger--sm'],
+              !valueText && styles['trigger--empty'],
+              isOpen && styles['trigger--open'],
+              isInvalid && styles['trigger--invalid'],
+              canClear && styles['trigger--clearable'],
+            )}
+            disabled={isDisabled}
+            aria-labelledby={valueText ? `${baseId}-name ${baseId}-value` : `${baseId}-name`}
+            aria-describedby={describedBy}
+            aria-invalid={isInvalid || undefined}
+            aria-required={required || undefined}
+            onKeyDown={event => {
+              if (isOpen || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+              event.preventDefault();
+              open(true);
+            }}
+          >
+            {icon && (
+              <span className={styles.trigger__icon} aria-hidden>
+                {icon}
+              </span>
+            )}
+            <span id={`${baseId}-name`} className={styles.trigger__name}>
+              {label}
+            </span>
+            <span id={`${baseId}-value`} className={styles.trigger__value}>
+              {valueText ??
+                resolveLabel('TreeSelect.placeholder', placeholder, config?.selectPlaceholder)}
+            </span>
+            <CaretDownFill
+              aria-hidden
+              className={cx(styles.trigger__chevron, isOpen && styles['trigger__chevron--open'])}
+            />
+          </button>
+        }
+      >
+        {body}
+      </Popover>
+
+      {/* A sibling of the trigger, not inside it (nested interactive), as in `Combobox`. */}
+      {canClear && (
+        <button
+          type="button"
+          className={styles.clear}
+          aria-label={resolveLabel(
+            'TreeSelect.labels.clear',
+            labelProps?.clear,
+            config?.treeSelect?.clear,
+          )}
+          onClick={() => {
+            if (props.isMultiple) props.onChange([]);
+            else props.onChange(null);
+            /* The button goes with the selection: the focus stays on the control. */
+            (rootRef.current?.firstElementChild as HTMLElement | null)?.focus();
+          }}
+        >
+          <XLg aria-hidden />
+        </button>
+      )}
+    </span>
   );
 };
 

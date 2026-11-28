@@ -2682,6 +2682,18 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         hasSearch
       />
     ),
+    dropdown: (
+      <TreeSelect
+        isDropdown
+        hasSearch
+        isClearable
+        label="Kategori"
+        placeholder="Kategori yok"
+        nodes={CATEGORIES}
+        value="balata"
+        onChange={noop}
+      />
+    ),
   },
   NotificationCenter: {
     default: (

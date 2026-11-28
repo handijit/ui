@@ -40,7 +40,7 @@ export const LABELS: ui.UiLabels = {
     zoomIn: 'Yakınlaştır',
     zoomOut: 'Uzaklaştır',
   },
-  treeSelect: { search: 'Kategori ara', empty: 'Eşleşen kategori yok' },
+  treeSelect: { search: 'Kategori ara', empty: 'Eşleşen kategori yok', clear: 'Seçimi temizle' },
   notificationCenter: {
     trigger: unread => (unread ? `Bildirimler, ${unread} okunmamış` : 'Bildirimler'),
     title: 'Bildirimler',

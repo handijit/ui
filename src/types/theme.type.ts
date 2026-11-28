@@ -128,6 +128,8 @@ export type UiLabels = Partial<{
     search: string;
     /** No node matches the search ("Eşleşen kategori yok"). */
     empty: string;
+    /** The clear button of the dropdown trigger (3.5, "Seçimi temizle"). */
+    clear: string;
   }>;
 
   /** `NotificationCenter` (3.1). */

@@ -8,6 +8,28 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-11-28
+
+**`TreeSelect` as a form field.** Additive; nothing to change for a 3.4.1 caller. A minor release:
+`TreeSelect` gains props and `labels.treeSelect.clear` is a new label (no new export name).
+
+### Added
+
+- **`TreeSelect` `isDropdown`**: the trigger of `Select` / `Combobox` — `input-base`, `sm` / `md`,
+  empty, open, invalid and disabled states, an optional leading `icon` and `isClearable` clear
+  button (`labels.clear`, also `labels.treeSelect.clear` in `UiProvider`) — showing the selected
+  node's path ("Fren sistemi › Balata"), or the chosen labels when `isMultiple`, else `placeholder`
+  (default `labels.selectPlaceholder`). It opens the tree in a `Popover` as wide as the trigger
+  (at least 240px), in a top layer inside a `Modal`; the search box takes the focus once the
+  popover is shown, ↓ moves from it into the tree, the tree's keys stay as they were (↑ ↓ ← → Home
+  End Enter Space), ↓ / ↑ on the trigger open it, Escape closes it and the focus returns to the
+  trigger. A single choice closes it (choosing the selected node again keeps it: the clear button
+  clears); a multiple choice stays open. It takes `Field`'s props (`id`, `required`,
+  `aria-invalid`, `aria-describedby`) and `onBlur` (the trigger and the popover are one control),
+  and reads the `--ui-picker-*` widths a `FilterToolbar` sets. The parts portal drew its own
+  trigger, a secondary `Button` over a `Popover`, which looked like no other field (STF-17).
+- **`TreeSelect` search**: ↓ in the search box moves the focus to the tree, inline too.
+
 ## [3.4.1] - 2026-11-28
 
 **Pickers in a toolbar, a searchable combobox's focus and a popover's content.** Fixes found by the

@@ -8,6 +8,21 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.6.1] - 2026-11-28
+
+**Chip labels keep the marks of Turkish letters.** A fix (X-03); nothing to change for a 3.6.0
+caller.
+
+### Fixed
+
+- **`Chip` (and so `ChipGroup`) cut the dots above Turkish capitals.** The label clips for its
+  ellipsis and the chip's line box is 1em, so the marks above Ö Ü İ Ğ and below Ş Ç fell outside
+  it: "Ödeme bekleniyor" read "Odeme", "İptal edildi" read "Iptal", in `sm` and `md`. The label
+  now has 0.25em of block padding, offset by a negative margin: the marks are inside its clip, the
+  chip's height and the ellipsis are unchanged. `Badge`, `Button`, `Avatar` and `Price` set the
+  same 1em line but do not clip their text; a style test now holds every ellipsis box in a
+  stylesheet with `line-height: 1` to its own line height or that padding.
+
 ## [3.6.0] - 2026-11-28
 
 **`NotificationCenter` shows the true unread count.** Additive; nothing to change for a 3.5.1

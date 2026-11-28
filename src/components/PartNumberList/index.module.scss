@@ -1,0 +1,52 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// Part numbers (3.8): three aligned columns, a labelled head, hairlines, no frame of its own.
+.list {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-small;
+
+  th,
+  td {
+    padding: $space-2 $space-3;
+    border-block-end: 1px solid $border;
+    text-align: start;
+    vertical-align: middle;
+
+    &:first-child {
+      padding-inline-start: 0;
+    }
+  }
+
+  th {
+    @include overline;
+
+    font-size: $font-size-caption;
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-block-end: none;
+  }
+
+  &__type {
+    width: 1%;
+    white-space: nowrap;
+    color: $text-2;
+  }
+
+  &__brand {
+    width: 30%;
+    color: $text;
+    overflow-wrap: anywhere;
+  }
+
+  &__number {
+    min-width: 0;
+  }
+}
+
+.srOnly {
+  @include visually-hidden;
+}

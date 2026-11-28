@@ -51,8 +51,12 @@ export default [
      * the parts portal's review — `Heading`, `Text`, `StatCard` (with the shared `StatDelta`),
      * `Tabs`' card look, every-panel rendering and hash sync, `MegaMenu`'s content-width panel
      * and counts, `Alert`'s inline look. Each new component is measured alone below.
+     * ⚠ 69.5 → 72.5 kB (2026-11-29, 3.8.0). Measured 72.39 kB (+3.1): the B2B product parts —
+     * `ProductCard`, `ProductRow` with `productColumns`, `StockStatus`, `VehicleTypeList`,
+     * `AddToCart`, `SpecTable`, `PartNumberList`, `StatusCell`. A product grid pays 2.26 kB for
+     * `ProductCard`, a product table 2.27 kB for `productColumns` (measured below).
      */
-    limit: '69.5 kB',
+    limit: '72.5 kB',
     gzip: true,
   },
   {
@@ -67,7 +71,8 @@ export default [
     /* ⚠ 28.5 → 33 kB (2026-11-28, 3.4.0). Measured 32.61 kB: the eleven commerce sheets (MegaMenu 1.55, CompareTray 1.07, FacetSection 1.01 kB gzipped alone) and the table, gallery, steps and carousel options. An app that imports per-component CSS pays only its own. */
     /* ⚠ 33 → 33.5 kB (2026-11-28, 3.5.0). Measured 33.26 kB: the `TreeSelect` dropdown trigger and clear button (the rules of the `Combobox` trigger) and the 3.4.1 picker widths. */
     /* ⚠ 33.5 → 35 kB (2026-11-29, 3.7.0). Measured 34.88 kB: the `Heading`, `Text` and `StatCard` sheets, the `Tabs` card look and line, the mega menu's columns and feature block, the one active-navigation mark on three navigations. */
-    limit: '35 kB',
+    /* ⚠ 35 → 37 kB (2026-11-29, 3.8.0). Measured 36.68 kB: the eight sheets of the B2B product parts (card, row and table columns, stock, types, add to cart, spec and part-number tables, status cell). */
+    limit: '37 kB',
     gzip: true,
   },
   {
@@ -234,6 +239,22 @@ export default [
     import: '{ StatCard }',
     /* First measurement: 973 B, with `StatDelta` and the provider's labels. */
     limit: '1.2 kB',
+    gzip: true,
+  },
+  {
+    name: 'only ProductCard (3.8.0)',
+    path: 'build/index.js',
+    import: '{ ProductCard }',
+    /* First measurement: 2.26 kB, with `CodeText`'s copy button, `Heading`, `VehicleTypeList`. */
+    limit: '2.5 kB',
+    gzip: true,
+  },
+  {
+    name: 'only productColumns (3.8.0)',
+    path: 'build/index.js',
+    import: '{ productColumns }',
+    /* First measurement: 2.27 kB, the cells' parts without `DataTable` itself. */
+    limit: '2.5 kB',
     gzip: true,
   },
   {

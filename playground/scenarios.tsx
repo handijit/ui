@@ -130,6 +130,14 @@ import {
   Text,
   Heading,
   StatCard,
+  AddToCart,
+  PartNumberList,
+  ProductCard,
+  ProductRow,
+  SpecTable,
+  StatusCell,
+  StockStatus,
+  VehicleTypeList,
   Textarea,
   TextLink,
   Tile,
@@ -914,6 +922,123 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
 
   // --- Yüzey ve geri bildirim ---
+  ProductCard: {
+    grid: (
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+          gap: 16,
+        }}
+      >
+        <ProductCard
+          name="Ön far (sol) – Stralis / S-Way / Trakker"
+          href="#on-far"
+          partNumber="428959612"
+          brand="IVECO"
+          badges={
+            <Badge tone="info" variant="soft">
+              Orijinal
+            </Badge>
+          }
+          vehicleTypes={['Stralis', 'S-Way', 'Trakker', 'Eurocargo']}
+          stock={
+            <StockStatus
+              tone="available"
+              label="Stokta (24)"
+              breakdown={[
+                { label: 'İstanbul', value: 20 },
+                { label: 'Ankara', value: 4 },
+              ]}
+            />
+          }
+          price={<Price value="1.229,00" listValue="1.450,00" discountPercent={15} />}
+          action={<AddToCart productName="Ön far (sol)" onAdd={() => {}} />}
+        />
+        <ProductCard
+          name="Fren balatası"
+          href="#balata"
+          partNumber="2995815"
+          brand="Bosch"
+          vehicleTypes={['Daily Şasi']}
+          stock={<StockStatus tone="unavailable" label="Stokta yok" />}
+          signIn={<TextLink href="#giris">Fiyat için giriş yapın</TextLink>}
+          action={<AddToCart productName="Fren balatası" onAdd={() => {}} />}
+        />
+      </div>
+    ),
+  },
+  ProductRow: {
+    list: (
+      <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+        <ProductRow
+          as="li"
+          name="Fren balatası ön takım"
+          href="#balata"
+          partNumber="2995815"
+          brand="IVECO"
+          vehicleTypes={['Daily Şasi', 'Daily Panelvan', 'Eurocargo']}
+          stock={<StockStatus tone="limited" label="Son 3 adet" />}
+          price={<Price value="845,00" size="sm" />}
+          action={<AddToCart size="sm" productName="Fren balatası" onAdd={() => {}} />}
+        />
+        <ProductRow
+          as="li"
+          name="Hava kurutucu kartuş"
+          href="#kartus"
+          partNumber="5801443590"
+          brand="Wabco"
+          signIn={<TextLink href="#giris">Fiyat ve stok için giriş yapın</TextLink>}
+        />
+      </ul>
+    ),
+  },
+  SpecTable: {
+    default: (
+      <SpecTable
+        caption="Teknik özellikler"
+        items={[
+          { label: 'Gerilim', value: '24 V' },
+          { label: 'Ampul tipi', value: 'H7', isTechnical: true },
+          { label: 'Montaj yeri', value: 'Ön, sol' },
+        ]}
+      />
+    ),
+  },
+  PartNumberList: {
+    default: (
+      <PartNumberList
+        caption="Parça numaraları"
+        items={[
+          { id: '1', type: 'OEM', brand: 'IVECO', number: '428959612' },
+          { id: '2', type: 'Muadil', brand: 'Hella', number: '1EJ 360 620-36' },
+        ]}
+      />
+    ),
+  },
+  StatusCell: {
+    default: (
+      <StatusCell
+        status={<Badge tone="info">Onay bekliyor</Badge>}
+        flags={[{ id: 'limit', icon: <ZoomIn />, label: 'Limit aşımı', tone: 'danger' }]}
+      />
+    ),
+  },
+  StockStatus: {
+    tones: (
+      <div style={{ display: 'grid', gap: 8 }}>
+        <StockStatus tone="available" label="Stokta (24)" />
+        <StockStatus tone="limited" label="2 günde tedarik" />
+        <StockStatus tone="unavailable" label="Stokta yok" />
+      </div>
+    ),
+  },
+  VehicleTypeList: {
+    default: <VehicleTypeList types={['Daily Şasi', 'Daily Panelvan', 'Eurocargo', 'Stralis']} />,
+  },
+  AddToCart: {
+    default: <AddToCart productName="Ön far (sol)" onAdd={() => {}} />,
+  },
   Heading: {
     scale: (
       <div style={{ display: 'grid', gap: 12 }}>

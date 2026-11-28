@@ -1,0 +1,39 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// Vehicle types on ONE line (3.8): quiet chips that never wrap; the last one gives way first.
+.types {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+
+  &__item,
+  &__more {
+    flex-shrink: 1;
+    min-width: 0;
+    padding: 2px $space-2;
+    border-radius: $radius-xs;
+    background-color: $bg-raised;
+    color: $text-2;
+    font-size: $font-size-caption;
+    font-weight: $weight-medium;
+    line-height: $leading-snug;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__more {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__srOnly {
+    @include visually-hidden;
+  }
+}

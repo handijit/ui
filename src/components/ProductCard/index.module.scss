@@ -1,0 +1,118 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// A B2B product card (3.8). A column that fills its grid cell: the body grows, the foot sits at the
+// bottom, so prices and buttons of a row line up whatever the name's length. The name keeps two
+// lines of room, the meta and the types one, so the part numbers line up too.
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background-color: $bg-surface;
+  transition: border-color $duration-fast $ease-standard;
+
+  &:hover {
+    border-color: $border-strong;
+  }
+
+  @include reduced-motion {
+    transition: none;
+  }
+
+  // A fixed ratio: no layout shift while the image loads; the photo is drawn whole on a sunken
+  // ground, never cropped.
+  &__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    padding: $space-3;
+    background-color: $bg-raised;
+
+    > img,
+    > picture,
+    > svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: $space-2;
+    min-width: 0;
+    padding: $space-4;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+    min-height: 1lh;
+    font-size: $font-size-caption;
+    line-height: $leading-snug;
+  }
+
+  &__brand {
+    @include text-truncate;
+
+    font-weight: $weight-semibold;
+    color: $text-2;
+  }
+
+  &__badges {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: $space-1;
+    margin-inline-start: auto;
+  }
+
+  &__name {
+    min-height: calc(2 * 1lh);
+  }
+
+  &__link {
+    color: $text;
+    text-decoration: none;
+    border-radius: $radius-xs;
+
+    &:hover {
+      color: $primary-text;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @include focus-ring;
+  }
+
+  &__code {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+
+  // The foot: stock, price and action, pushed to the bottom of every card.
+  &__foot {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-top: auto;
+    padding-top: $space-2;
+  }
+
+  &__price {
+    min-height: 1.75rem;
+    min-width: 0;
+  }
+
+  &__action {
+    padding-top: $space-1;
+  }
+}

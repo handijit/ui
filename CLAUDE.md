@@ -438,6 +438,26 @@ rounded corners); `start` on a side-navigation item (`AppShell`, with its soft f
 the row's end, no pill); a tab's count is the one chip, on the label's scale.
 Guard: `__tests__/styles/discipline.test.ts` (compiled rules).
 
+### B2B product parts (3.8)
+
+One product, three layouts, the same parts: `ProductCard` (grid), `ProductRow` (a line outside a
+table), `productColumns` (`DataTable`), built from `StockStatus`, `VehicleTypeList`, `CodeText` and
+`AddToCart`. Measured decisions:
+
+- **Equal heights, aligned feet.** The card fills its grid cell (`height: 100%`), its body grows and
+  the foot (`margin-top: auto`) holds stock, price and action; the name keeps two lines of room
+  (`min-height: 2lh`) and the meta line one, so part numbers, prices and buttons line up.
+- **A visitor sees the same layout.** Only the price (and in a table, stock + price merged into one
+  `access` column) becomes the sign-in prompt: no separate visitor component.
+- **The card is not one link.** It holds a copy button and the add-to-cart row; the name is the
+  link, the image repeats it for the pointer only (`tabIndex={-1}`, `aria-hidden`).
+- **Stock is colour, shape and words:** a filled cobalt dot, an ink ring, a filled red dot — the
+  palette has no green or amber (3.0). The warehouse breakdown is a tooltip, never a second line.
+- **Add to cart is `PRIMARY`**, not coral: a grid shows it on every card, and coral stays the one
+  conversion button of a page (checkout).
+- **Status rule:** one primary state per table cell; a second one is an icon with a tooltip
+  (`StatusCell`) — two stacked badges doubled the row's height.
+
 ## Erişilebilirlik
 
 ### Kontrast eşikleri
@@ -1655,7 +1675,7 @@ aktarım kümesi taşımadan önce ve sonra **birebir aynı**.
 
 Ölçüm artık elle değil: `scripts/check-api.mjs` `build/index.d.ts`ten dışa
 aktarım adlarını çıkarır ve `scripts/api-baseline.txt` ile karşılaştırır
-(3.7.0: **262 names** — `Heading`, `Text`, `StatCard` and their types (`HeadingLevel`, `HeadingSize`, `TextVariant`, `TextWeight`, `TextTone`, `StatCardTone`), `AlertVariant`, `TabsVariant`, `TabsSize`; SCSS 221 — `text-truncate`, `line-clamp`, `nav-indicator`, `nav-indicator-active`, `count-text`, `$heading-roles`. 3.4.0: **250 names** — the commerce building blocks: `FacetSidebar`, `FacetSection`, `AppliedFilters`, `FilterToolbar`, `SortableList`, `CodeText`, `BrandLockup`, `StickyActionBar`, `CompareTray`, `ProductCarousel`, `MegaMenu`, their types and labels, `DataTableColumnAlign`, `CarouselItemsPerView`. 3.3.0: **217 names** — `TotalsList`, `TotalsListItem`: the portal's cart and order totals (amounts at the end in tabular figures, a grand-total row). 3.2.1: **215 names** — `PriceCurrencyPosition`, the type of `Price.currencyPosition`; SCSS 215 — `overline-as-written`, the case opt-out of `overline`. 3.2: **214 names** — `AppShell`, `AppShellNav`, `AppShellNavItem`, `AppShellNavGroup`, `UserMenu` and their types. 3.1: **203 names** — `Gallery`, `TreeSelect`, `NotificationCenter`, `BulkPasteInput`, `parseBulkPaste`, `DataTableColumnMenu` and the `DataTable` data-mode types, with their types and labels. 3.0: **179 names** (`Band*` renamed `BrandSurface` / `BrandBlueprint*`); SCSS 214. 2.0.0 of
+(3.8.0: **280 names** — `ProductCard`, `ProductRow`, `productColumns`, `StockStatus`, `VehicleTypeList`, `AddToCart`, `SpecTable`, `PartNumberList`, `StatusCell` and their types. 3.7.0: **262 names** — `Heading`, `Text`, `StatCard` and their types (`HeadingLevel`, `HeadingSize`, `TextVariant`, `TextWeight`, `TextTone`, `StatCardTone`), `AlertVariant`, `TabsVariant`, `TabsSize`; SCSS 221 — `text-truncate`, `line-clamp`, `nav-indicator`, `nav-indicator-active`, `count-text`, `$heading-roles`. 3.4.0: **250 names** — the commerce building blocks: `FacetSidebar`, `FacetSection`, `AppliedFilters`, `FilterToolbar`, `SortableList`, `CodeText`, `BrandLockup`, `StickyActionBar`, `CompareTray`, `ProductCarousel`, `MegaMenu`, their types and labels, `DataTableColumnAlign`, `CarouselItemsPerView`. 3.3.0: **217 names** — `TotalsList`, `TotalsListItem`: the portal's cart and order totals (amounts at the end in tabular figures, a grand-total row). 3.2.1: **215 names** — `PriceCurrencyPosition`, the type of `Price.currencyPosition`; SCSS 215 — `overline-as-written`, the case opt-out of `overline`. 3.2: **214 names** — `AppShell`, `AppShellNav`, `AppShellNavItem`, `AppShellNavGroup`, `UserMenu` and their types. 3.1: **203 names** — `Gallery`, `TreeSelect`, `NotificationCenter`, `BulkPasteInput`, `parseBulkPaste`, `DataTableColumnMenu` and the `DataTable` data-mode types, with their types and labels. 3.0: **179 names** (`Band*` renamed `BrandSurface` / `BrandBlueprint*`); SCSS 214. 2.0.0 of
 `@handijitcom/ui`: 179 names, the band's nine; SCSS 235, −4 turquoise +12 band.
 2.0'da **163 ad**; 5.6'da 177'ydi — tema nesneleri, `initUi` ve token tipleri kalktı, design'ın
 tema sabitleri eklendi; 2.4'te 170. Alt girişler ayrı taban çizgilerinde: sohbet 30, grafikler 22,

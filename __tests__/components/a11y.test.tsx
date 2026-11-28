@@ -11,6 +11,14 @@ const {
   Heading,
   Text,
   StatCard,
+  AddToCart,
+  PartNumberList,
+  ProductCard,
+  ProductRow,
+  SpecTable,
+  StatusCell,
+  StockStatus,
+  VehicleTypeList,
   Accordion,
   Alert,
   Avatar,
@@ -544,6 +552,92 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   SectionHeader: { default: <SectionHeader title="Öne çıkanlar" /> },
   Skeleton: { default: <Skeleton />, text: <Skeleton variant="text" lines={3} /> },
   Spinner: { default: <Spinner /> },
+  ProductCard: {
+    dealer: (
+      <ProductCard
+        name="Ön far (sol)"
+        href="/on-far"
+        partNumber="428959612"
+        image={<img src="a.png" alt="" />}
+        brand="IVECO"
+        badges={<Badge tone="info">Orijinal</Badge>}
+        vehicleTypes={['Stralis', 'S-Way', 'Trakker']}
+        stock={<StockStatus tone="available" label="Stokta (24)" />}
+        price={<Price value="1.229,00" />}
+        action={<AddToCart productName="Ön far (sol)" onAdd={() => {}} />}
+      />
+    ),
+    visitor: (
+      <ProductCard
+        name="Fren balatası"
+        href="/balata"
+        partNumber="2995815"
+        signIn={<a href="/giris">Fiyat için giriş yapın</a>}
+      />
+    ),
+  },
+  ProductRow: {
+    default: (
+      <ul>
+        <ProductRow
+          as="li"
+          name="Fren balatası"
+          href="/balata"
+          partNumber="2995815"
+          brand="IVECO"
+          vehicleTypes={['Daily']}
+          stock={
+            <StockStatus
+              tone="limited"
+              label="Son 3 adet"
+              breakdown={[{ label: 'İstanbul', value: 3 }]}
+            />
+          }
+          price={<Price value="845,00" size="sm" />}
+          action={<AddToCart size="sm" productName="Fren balatası" onAdd={() => {}} />}
+        />
+        <ProductRow
+          as="li"
+          name="Kartuş"
+          href="/kartus"
+          partNumber="58"
+          signIn={<a href="/giris">Giriş</a>}
+        />
+      </ul>
+    ),
+  },
+  SpecTable: {
+    default: (
+      <SpecTable
+        caption="Teknik özellikler"
+        items={[
+          { label: 'Gerilim', value: '24 V' },
+          { label: 'Ampul', value: 'H7', isTechnical: true },
+        ]}
+      />
+    ),
+  },
+  PartNumberList: {
+    default: (
+      <PartNumberList
+        caption="Parça numaraları"
+        items={[{ id: '1', type: 'OEM', brand: 'IVECO', number: '428959612' }]}
+      />
+    ),
+  },
+  StatusCell: {
+    default: (
+      <StatusCell
+        status={<Badge tone="info">Onay bekliyor</Badge>}
+        flags={[
+          { id: 'limit', icon: <HeartFill aria-hidden />, label: 'Limit aşımı', tone: 'danger' },
+        ]}
+      />
+    ),
+  },
+  StockStatus: { default: <StockStatus tone="unavailable" label="Stokta yok" /> },
+  VehicleTypeList: { default: <VehicleTypeList types={['Daily', 'Eurocargo', 'Stralis']} /> },
+  AddToCart: { default: <AddToCart productName="Ön far" onAdd={() => {}} isDisabled /> },
   Heading: {
     levels: (
       <>

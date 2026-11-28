@@ -1,0 +1,60 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// A stock state on one line (3.8): a dot whose SHAPE differs (filled, ring), and the words.
+.stock {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  max-width: 100%;
+  min-width: 0;
+  font-size: $font-size-small;
+  font-weight: $weight-medium;
+  line-height: $leading-snug;
+
+  &__dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border: 2px solid currentcolor;
+    border-radius: $radius-pill;
+    background-color: currentcolor;
+  }
+
+  &__label {
+    @include text-truncate;
+  }
+
+  // 3.0: a good state is cobalt; the words say which.
+  &--available {
+    color: $info-fg;
+  }
+
+  &--limited {
+    color: $text;
+
+    .stock__dot {
+      background-color: transparent;
+    }
+  }
+
+  &--unavailable {
+    color: $danger-fg;
+  }
+}
+
+.breakdown {
+  display: grid;
+  gap: $space-1;
+  min-width: 10rem;
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-4;
+  }
+
+  &__value {
+    font-variant-numeric: tabular-nums;
+  }
+}

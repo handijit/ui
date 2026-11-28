@@ -404,6 +404,22 @@ either. Labels are given **once**, on the provider:
       seeAll: 'Tümünü gör',
     },
     megaMenu: { navigation: 'Kategoriler', menu: 'Menü', seeAll: label => `Tüm ${label}` },
+    product: {
+      addToCart: 'Sepete ekle',
+      quantity: 'Adet',
+      vehicleTypes: 'Uyumlu araç tipleri',
+      moreVehicleTypes: count => `${count} araç tipi daha`,
+      image: 'Görsel',
+      partNumber: 'Parça no',
+      name: 'Ürün',
+      brand: 'Marka',
+      stock: 'Stok',
+      price: 'Fiyat',
+      access: 'Fiyat ve stok',
+      action: 'Sepete ekle',
+      numberType: 'Tür',
+      number: 'Numara',
+    },
     rating: {
       srLabel: (value, count) => `5 üzerinden ${value}${count ? `, ${count} değerlendirme` : ''}`,
       starCount: star => `${star} yıldız`,
@@ -1015,8 +1031,17 @@ search engines and in-page find; `isHashSynced` keeps the selected tab in `#<id>
   isEveryPanelRendered
   isHashSynced
   items={[
-    { id: 'ozellikler', label: 'Teknik özellikler', content: specs },
-    { id: 'numaralar', label: 'Parça numaraları', count: 4, content: numbers },
+    {
+      id: 'ozellikler',
+      label: 'Teknik özellikler',
+      content: <SpecTable caption="Teknik özellikler" items={specs} />,
+    },
+    {
+      id: 'numaralar',
+      label: 'Parça numaraları',
+      count: 4,
+      content: <PartNumberList caption="Parça numaraları" items={numbers} />,
+    },
   ]}
 />
 ```
@@ -1030,6 +1055,62 @@ with one flat hover; counts and the selection count are plain secondary figures.
 
 **Summaries.** `TotalsList` for money totals; `DescriptionList` (`/chat`) takes
 `valueAlign="end"` to set values against the end edge in tabular figures.
+
+### B2B product parts (3.8)
+
+A parts catalogue's product in a grid, a list and a table, from the same parts — so a stock state, a
+price and the add-to-cart row look the same everywhere. Texts come from `labels.product`.
+
+| Part              | What it is                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| `ProductCard`     | a grid card: 4:3 image (`contain`), brand + badges, name (2 lines), copyable part number, types, foot     |
+| `ProductRow`      | the same product on one line outside a table (equivalents, a phone cart): 40px image … add to cart        |
+| `productColumns`  | the same columns for `DataTable`; with `signIn` stock and price merge into one visitor column             |
+| `StockStatus`     | `available` (cobalt, filled dot) · `limited` (ink, ring) · `unavailable` (red) + words; warehouse tooltip |
+| `VehicleTypeList` | compatible types on one line: the first `max` (2), then "+N", the whole list in the tooltip               |
+| `AddToCart`       | the quantity box and the button on one row; `onAdd(quantity)`; `size="sm"` in a row                       |
+| `SpecTable`       | key → value specifications in two aligned columns, hairlines, no zebra                                    |
+| `PartNumberList`  | kind · brand · number (mono, copy button) in a table                                                      |
+| `StatusCell`      | the status rule: one primary badge per cell, any second state an icon with its words in a tooltip         |
+
+Every card of a grid row is as tall as the row and its foot (stock, price, add to cart) sits at the
+bottom; the name keeps two lines of room, so part numbers, prices and buttons line up across the row.
+
+```tsx
+<ProductCard
+  name="Ön far (sol) – Stralis / S-Way / Trakker"
+  href="/parca/on-far-sol"
+  partNumber="428959612"
+  image={<Image src={src} alt="" fill />}
+  brand="IVECO"
+  badges={<Badge tone="info" variant="soft">Orijinal</Badge>}
+  vehicleTypes={['Stralis', 'S-Way', 'Trakker']}
+  stock={<StockStatus tone="available" label="Stokta (24)" breakdown={warehouses} />}
+  price={<Price value="1.229,00" listValue="1.450,00" discountPercent={15} />}
+  // a visitor: no `price`, the prompt instead
+  signIn={<TextLink href="/giris?sonra=/parca/on-far-sol">Fiyat için giriş yapın</TextLink>}
+  action={<AddToCart productName="Ön far (sol)" onAdd={quantity => add(id, quantity)} />}
+/>
+
+<DataTable
+  label="Ürünler"
+  rows={items}
+  getRowKey={item => item.id}
+  columns={productColumns({
+    product: item => ({ name: item.name, href: item.href, partNumber: item.code, image: item.thumb,
+      brand: item.brand, vehicleTypes: item.types, stock: <StockStatus … />, price: <Price … /> }),
+    signIn: isVisitor ? item => <TextLink href={signInHref(item)}>Giriş yapın</TextLink> : undefined,
+    action: item => <AddToCart size="sm" productName={item.name} onAdd={q => add(item.id, q)} />,
+  })}
+/>
+
+<SpecTable caption="Teknik özellikler" items={[{ label: 'Gerilim', value: '24 V' }]} />
+<PartNumberList caption="Parça numaraları" items={[{ id: '1', type: 'OEM', brand: 'IVECO', number: '428959612' }]} />
+<StatusCell
+  status={<Badge tone="info">Onay bekliyor</Badge>}
+  flags={[{ id: 'limit', icon: <ExclamationTriangle />, label: 'Limit aşımı', tone: 'danger' }]}
+/>
+```
 
 ### Commerce building blocks (3.4)
 

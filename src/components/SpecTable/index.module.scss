@@ -1,0 +1,64 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// Specifications (3.8): two aligned columns, a hairline between rows, no zebra and no frame — it
+// sits inside a card or a tab panel, whose surface is the frame.
+.spec {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-small;
+  line-height: $leading-normal;
+
+  &__caption {
+    @include block-title;
+
+    padding-block-end: $space-3;
+    text-align: start;
+  }
+
+  &__row {
+    border-block-end: 1px solid $border;
+
+    &:last-child {
+      border-block-end: none;
+    }
+  }
+
+  &__label,
+  &__value {
+    padding: $space-2 0;
+    vertical-align: top;
+    text-align: start;
+  }
+
+  &__label {
+    width: 40%;
+    min-width: 9rem;
+    padding-inline-end: $space-4;
+    font-weight: $weight-regular;
+    color: $text-2;
+  }
+
+  &__value {
+    min-width: 0;
+    font-weight: $weight-medium;
+    color: $text;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+
+    &--technical {
+      @include technical-text;
+    }
+  }
+
+  @include for-mobile {
+    &__label {
+      width: 45%;
+      min-width: 0;
+    }
+  }
+}
+
+.srOnly {
+  @include visually-hidden;
+}

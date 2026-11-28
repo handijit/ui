@@ -187,6 +187,36 @@ export {
   type TimelineStatus,
 } from './components/Timeline';
 
+// --- B2B product parts (3.8) -------------------------------------------
+/*
+ * A parts catalogue's product in a grid (`ProductCard`), in a list (`ProductRow`) and in a table
+ * (`productColumns` for `DataTable`), from the same parts: `StockStatus`, `VehicleTypeList`,
+ * `AddToCart`. A product page's details: `SpecTable`, `PartNumberList`. A table's status rule:
+ * `StatusCell`.
+ */
+export { default as AddToCart } from './components/AddToCart';
+export { default as PartNumberList, type PartNumberItem } from './components/PartNumberList';
+export { default as ProductCard } from './components/ProductCard';
+export {
+  default as ProductRow,
+  productColumns,
+  type ProductColumnsOptions,
+  type ProductField,
+  type ProductRowData,
+} from './components/ProductRow';
+export { default as SpecTable, type SpecItem } from './components/SpecTable';
+export {
+  default as StatusCell,
+  type StatusFlag,
+  type StatusFlagTone,
+} from './components/StatusCell';
+export {
+  default as StockStatus,
+  type StockBreakdownItem,
+  type StockTone,
+} from './components/StockStatus';
+export { default as VehicleTypeList } from './components/VehicleTypeList';
+
 // --- Brand surface (3.0) -----------------------------------------------
 /*
  * The brand's cobalt surface and what sits on it: the surface with its SVG imagery, the eyebrow

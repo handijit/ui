@@ -8,6 +8,36 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-11-29
+
+**The B2B product parts.** Additive; nothing to change for a 3.7.0 caller. A minor release: new
+components, one helper and the `labels.product` texts.
+
+### Added
+
+- **`ProductCard`** — a product in a grid: a 4:3 image drawn `contain` on a sunken ground, brand and
+  badges on one line, the name in two lines (its room kept, the full name in the tooltip), the
+  copyable part number, the vehicle types (two + "+N"), and at the foot the stock, the price block
+  (`price`: a `Price` with list and discount) or the visitor's `signIn` prompt, and the `action`
+  row. Every card of a row is as tall as the row and its foot sits at the bottom.
+- **`ProductRow`** — the same product on one line outside a table (`as="li"` in a list), stacking
+  under its image on a phone; `signIn` replaces stock and price for a visitor.
+- **`productColumns(options)`** — the product table's columns for `DataTable` (image 40px · part
+  number, never hidden · name and types · brand · stock · price, end-aligned tabular · action);
+  `signIn` merges stock and price into one visitor column; `labels`, `omit`.
+- **`StockStatus`** — `available` · `limited` · `unavailable` in colour, dot shape and words, the
+  warehouse `breakdown` in a tooltip.
+- **`VehicleTypeList`** — types on one line, the first `max` then "+N" read as words.
+- **`AddToCart`** — the quantity box and the add-to-cart button; `onAdd(quantity)`, controlled or
+  not, `isDisabled`, `isLoading`, `size`.
+- **`SpecTable`** — specifications in two aligned columns, no zebra; `isTechnical` values in mono.
+- **`PartNumberList`** — kind · brand · copyable number in a table.
+- **`StatusCell`** — one primary state per cell; secondary states as icons with a tooltip and their
+  words for a screen reader.
+- **`labels.product`** — `addToCart`, `quantity`, `vehicleTypes`, `moreVehicleTypes`, the table
+  headings (`image`, `partNumber`, `name`, `brand`, `stock`, `price`, `access`, `action`) and
+  `numberType`, `number`.
+
 ## [3.7.0] - 2026-11-29
 
 **The design-system round of the parts portal's review.** The owner found the interface

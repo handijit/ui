@@ -14,8 +14,9 @@ const rulesOf = (path: string): Map<string, string> => {
     .css.replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/@(?:media|supports)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
   const rules = new Map<string, string>();
-  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    rules.set(selectors.trim(), `${rules.get(selectors.trim()) ?? ''}${body}`);
+  for (const [, raw, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selectors = raw.trim().replace(/\s+/g, ' ');
+    rules.set(selectors, `${rules.get(selectors) ?? ''}${body}`);
   }
   return rules;
 };
@@ -201,5 +202,47 @@ describe('a note inside a card (3.7)', () => {
 
     expect(inline).toMatch(/border-color: transparent/);
     expect(inline).toMatch(/padding: var\(--hd-space-3\)/);
+  });
+});
+
+describe('B2B product parts (3.8)', () => {
+  const card = rulesOf('src/components/ProductCard/index.module.scss');
+  const row = rulesOf('src/components/ProductRow/index.module.scss');
+
+  it('makes every card of a grid row as tall as the row, its foot at the bottom', () => {
+    expect(rule(card, '.card')).toMatch(/height: 100%/);
+    expect(rule(card, '.card__body')).toMatch(/flex: 1/);
+    expect(rule(card, '.card__foot')).toMatch(/margin-top: auto/);
+  });
+
+  it('keeps the image ratio fixed and the photo whole', () => {
+    expect(rule(card, '.card__media')).toMatch(/aspect-ratio: 4 ?\/ ?3/);
+    expect(rule(card, '.card__media > img, .card__media > picture, .card__media > svg')).toMatch(
+      /object-fit: contain/,
+    );
+  });
+
+  it('keeps two lines of room for the name, so part numbers line up', () => {
+    expect(rule(card, '.card__name')).toMatch(/min-height: (calc\(2 \* 1lh\)|2lh)/);
+  });
+
+  it('writes a row name on one line with an ellipsis and a 40px image', () => {
+    expect(rule(row, '.identity__name')).toMatch(/text-overflow: ellipsis/);
+    expect(rule(row, '.thumb')).toMatch(/width: 40px/);
+    expect(rule(row, '.thumb')).toMatch(/height: 40px/);
+  });
+
+  it('keeps vehicle types on one line', () => {
+    const types = rulesOf('src/components/VehicleTypeList/index.module.scss');
+
+    expect(rule(types, '.types')).toMatch(/overflow: hidden/);
+    expect(rule(types, '.types__item, .types__more')).toMatch(/white-space: nowrap/);
+  });
+
+  it('writes a spec table without zebra rows', () => {
+    const spec = rulesOf('src/components/SpecTable/index.module.scss');
+
+    expect([...spec.keys()].some(key => key.includes('nth-child'))).toBe(false);
+    expect(rule(spec, '.spec__label')).toMatch(/width: 40%/);
   });
 });

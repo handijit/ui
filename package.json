@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/ui",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "description": "Accessible React component library on SCSS Modules, themed by its own design tokens (@handijitcom/ui/design): light and dark from one set of --hd-* tokens, a CSP-ready theme boot script, and Bootstrap Icons for iconography.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -34,6 +34,16 @@
       "require": {
         "types": "./build/components/Accordion/index.d.cts",
         "default": "./build/components/Accordion/index.cjs"
+      }
+    },
+    "./add-to-cart": {
+      "import": {
+        "types": "./build/components/AddToCart/index.d.ts",
+        "default": "./build/components/AddToCart/index.js"
+      },
+      "require": {
+        "types": "./build/components/AddToCart/index.d.cts",
+        "default": "./build/components/AddToCart/index.cjs"
       }
     },
     "./alert": {
@@ -546,6 +556,16 @@
         "default": "./build/components/Panel/index.cjs"
       }
     },
+    "./part-number-list": {
+      "import": {
+        "types": "./build/components/PartNumberList/index.d.ts",
+        "default": "./build/components/PartNumberList/index.js"
+      },
+      "require": {
+        "types": "./build/components/PartNumberList/index.d.cts",
+        "default": "./build/components/PartNumberList/index.cjs"
+      }
+    },
     "./password-input": {
       "import": {
         "types": "./build/components/PasswordInput/index.d.ts",
@@ -586,6 +606,16 @@
         "default": "./build/components/Price/index.cjs"
       }
     },
+    "./product-card": {
+      "import": {
+        "types": "./build/components/ProductCard/index.d.ts",
+        "default": "./build/components/ProductCard/index.js"
+      },
+      "require": {
+        "types": "./build/components/ProductCard/index.d.cts",
+        "default": "./build/components/ProductCard/index.cjs"
+      }
+    },
     "./product-carousel": {
       "import": {
         "types": "./build/components/ProductCarousel/index.d.ts",
@@ -594,6 +624,16 @@
       "require": {
         "types": "./build/components/ProductCarousel/index.d.cts",
         "default": "./build/components/ProductCarousel/index.cjs"
+      }
+    },
+    "./product-row": {
+      "import": {
+        "types": "./build/components/ProductRow/index.d.ts",
+        "default": "./build/components/ProductRow/index.js"
+      },
+      "require": {
+        "types": "./build/components/ProductRow/index.d.cts",
+        "default": "./build/components/ProductRow/index.cjs"
       }
     },
     "./progress": {
@@ -766,6 +806,16 @@
         "default": "./build/components/SortableList/index.cjs"
       }
     },
+    "./spec-table": {
+      "import": {
+        "types": "./build/components/SpecTable/index.d.ts",
+        "default": "./build/components/SpecTable/index.js"
+      },
+      "require": {
+        "types": "./build/components/SpecTable/index.d.cts",
+        "default": "./build/components/SpecTable/index.cjs"
+      }
+    },
     "./spinner": {
       "import": {
         "types": "./build/components/Spinner/index.d.ts",
@@ -806,6 +856,16 @@
         "default": "./build/components/StatStrip/index.cjs"
       }
     },
+    "./status-cell": {
+      "import": {
+        "types": "./build/components/StatusCell/index.d.ts",
+        "default": "./build/components/StatusCell/index.js"
+      },
+      "require": {
+        "types": "./build/components/StatusCell/index.d.cts",
+        "default": "./build/components/StatusCell/index.cjs"
+      }
+    },
     "./status-dot": {
       "import": {
         "types": "./build/components/StatusDot/index.d.ts",
@@ -834,6 +894,16 @@
       "require": {
         "types": "./build/components/StickyActionBar/index.d.cts",
         "default": "./build/components/StickyActionBar/index.cjs"
+      }
+    },
+    "./stock-status": {
+      "import": {
+        "types": "./build/components/StockStatus/index.d.ts",
+        "default": "./build/components/StockStatus/index.js"
+      },
+      "require": {
+        "types": "./build/components/StockStatus/index.d.cts",
+        "default": "./build/components/StockStatus/index.cjs"
       }
     },
     "./summary-card": {
@@ -1004,6 +1074,16 @@
       "require": {
         "types": "./build/components/UserMenu/index.d.cts",
         "default": "./build/components/UserMenu/index.cjs"
+      }
+    },
+    "./vehicle-type-list": {
+      "import": {
+        "types": "./build/components/VehicleTypeList/index.d.ts",
+        "default": "./build/components/VehicleTypeList/index.js"
+      },
+      "require": {
+        "types": "./build/components/VehicleTypeList/index.d.cts",
+        "default": "./build/components/VehicleTypeList/index.cjs"
       }
     },
     "./chat": {

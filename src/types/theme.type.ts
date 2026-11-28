@@ -269,6 +269,32 @@ export type UiLabels = Partial<{
     seeAll: Formatter<[label: string]>;
   }>;
 
+  /** The B2B product parts (3.8): `ProductCard`, `ProductRow`, `productColumns`, `AddToCart`, `PartNumberList`. */
+  product: Partial<{
+    /** The add-to-cart button ("Sepete ekle"). */
+    addToCart: string;
+    /** The quantity box of an add-to-cart row ("Adet"). */
+    quantity: string;
+    /** The list of compatible vehicle types ("Uyumlu araç tipleri"). */
+    vehicleTypes: string;
+    /** Read after the "+N" of the types not shown, e.g. `count => count + ' araç tipi daha'`. */
+    moreVehicleTypes: Formatter<[count: number]>;
+    /** Column headings of a product table and a part-number list. */
+    image: string;
+    partNumber: string;
+    name: string;
+    brand: string;
+    stock: string;
+    price: string;
+    /** The heading of the visitor's merged stock-and-price column ("Fiyat ve stok"). */
+    access: string;
+    /** The action column's name ("Sepete ekle"); it has no visible heading. */
+    action: string;
+    /** `PartNumberList`: the kind of a number ("Tür": OEM, Muadil) and the number ("Numara"). */
+    numberType: string;
+    number: string;
+  }>;
+
   /** `BulkPasteInput` (3.1). */
   bulkPaste: Partial<{
     /** Parsed rows, e.g. `count => count + ' satır okundu'`. */

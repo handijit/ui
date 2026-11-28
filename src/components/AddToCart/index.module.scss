@@ -1,0 +1,19 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The box keeps its width, the button takes the rest of the row (3.8).
+.add {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  min-width: 0;
+
+  &__button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &--sm &__button {
+    flex: 0 0 auto;
+  }
+}

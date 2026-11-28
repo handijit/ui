@@ -41,6 +41,11 @@ export type NotificationCenterLabels = {
 
 type Props = {
   items: NotificationItem[];
+  /**
+   * The true unread count (3.6), for a list that holds only the latest page: it drives the badge,
+   * the bell's label and "mark all read". Counted from `items` when omitted.
+   */
+  unreadCount?: number;
   /** A notification was opened. Without it the rows are plain text. */
   onItemSelect?: (item: NotificationItem) => void;
   /** Shows a "mark read" button on each unread notification. */
@@ -86,6 +91,7 @@ const groupByDay = (items: NotificationItem[]): DayGroup[] => {
 /** Bell with an unread badge and a panel of notifications grouped by day (3.1). Presentational. */
 const NotificationCenter = ({
   items,
+  unreadCount,
   onItemSelect,
   onMarkRead,
   onMarkAllRead,
@@ -99,7 +105,10 @@ const NotificationCenter = ({
 }: Props) => {
   const { labels: config } = useUi();
   const baseId = useId();
-  const unread = items.filter(item => !item.isRead).length;
+  const unread =
+    unreadCount === undefined
+      ? items.filter(item => !item.isRead).length
+      : Math.max(0, Math.floor(unreadCount));
   const text = { ...config?.notificationCenter, ...labelProps };
 
   const title = resolveLabel('NotificationCenter.labels.title', text.title);

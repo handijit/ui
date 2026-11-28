@@ -815,7 +815,9 @@ Escape closes, the focus returns to the trigger. Trigger props: `placeholder`,
 **`NotificationCenter`** — bell with an unread badge and a panel grouped by
 day (today, yesterday, then the date in `labels.locale`). Presentational:
 `items`, `onItemSelect`, `onMarkRead`, `onMarkAllRead`, optional `isOpen` /
-`onOpenChange`, `formatDay` / `formatTime`.
+`onOpenChange`, `formatDay` / `formatTime`, and `unreadCount` (3.6) when
+`items` holds only the latest page: the true count drives the badge, the
+bell's label and "mark all read".
 
 **`BulkPasteInput`** and **`parseBulkPaste(text, { defaultQuantity, isMergingDuplicates })`**
 — rows `{ code, quantity, line }` and invalid lines `{ line, text, reason }`

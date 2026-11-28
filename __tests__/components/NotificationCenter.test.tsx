@@ -146,4 +146,35 @@ describe('NotificationCenter', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Zil 2' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it('takes the true unread count from unreadCount over the listed items (3.6)', async () => {
+    const onMarkAllRead = jest.fn();
+    const { rerender } = renderCenter({ unreadCount: 145, onMarkAllRead });
+
+    expect(bell()).toHaveAccessibleName('Bildirimler, 145 okunmamış');
+    expect(bell()).toHaveTextContent('99+');
+
+    const allRead = ITEMS.map(item => ({ ...item, isRead: true }));
+    rerender(
+      <UiProvider labels={LABELS}>
+        <NotificationCenter items={allRead} unreadCount={3} onMarkAllRead={onMarkAllRead} />
+      </UiProvider>,
+    );
+    expect(bell()).toHaveAccessibleName('Bildirimler, 3 okunmamış');
+    expect(bell()).toHaveTextContent('3');
+
+    await userEvent.click(bell());
+    await userEvent.click(
+      screen.getByRole('button', { name: LABELS.notificationCenter?.markAllRead }),
+    );
+    expect(onMarkAllRead).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <UiProvider labels={LABELS}>
+        <NotificationCenter items={ITEMS} unreadCount={0} />
+      </UiProvider>,
+    );
+    expect(bell()).toHaveAccessibleName('Bildirimler');
+    expect(bell()).toHaveTextContent('');
+  });
 });

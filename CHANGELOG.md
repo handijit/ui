@@ -8,6 +8,18 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-11-28
+
+**`NotificationCenter` shows the true unread count.** Additive; nothing to change for a 3.5.1
+caller. A minor release: a new prop.
+
+### Added
+
+- **`NotificationCenter` `unreadCount`**: the badge, `labels.trigger(unread)` and "mark all read"
+  were counted from `items` alone, so a caller that loads only the latest 30 notifications could not
+  show how many are unread (PD-10). When given, `unreadCount` is the count (negative or fractional
+  values are floored at 0); without it the count is taken from `items` as before.
+
 ## [3.5.1] - 2026-11-28
 
 **`QuantityStepper` takes the digits its `max` allows.** A fix (PD-18); nothing to change for a

@@ -8,6 +8,40 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.9.1] - 2026-11-29
+
+**Components back on the type scale.** Fixes from the parts portal's storefront audit; nothing to
+change for a 3.9.0 caller. The scale is 12 · 13 · 15 · 18 · 22 · 28 · 32px at 400 · 500 · 600, and a
+style test now holds every compiled stylesheet to it.
+
+### Fixed
+
+- **`Button` `md` label 14px → 15px** (`body`); it was derived between `small` and `body`, off the
+  scale. Heights unchanged (sm 13px · md 15px · lg 15px).
+- **`Price`** amounts are semibold (600, was 700); sizes `sm` 15 · `md` 18 · `lg` 22 · `xl` 28 (`lg`
+  and `xl` were both 30px); the currency symbol sits one scale step below its amount (13 · 15 · 18 ·
+  22, was 0.75em) and takes the slot's size with `size="inherit"`; the discount badge is semibold.
+- **`Table`** heading cells are semibold like `DataTable`'s (the browser drew them 700).
+- **Truncated text carries its full text in `title`:** `Breadcrumb` crumbs (links too — "Ana sa…"
+  at 390px), `ProductCard` brand, `ProductRow` / `productColumns` brand, `StatCard` context,
+  `Chip`, `Select` / `Combobox` / `TreeSelect` values and options, `SegmentedControl`, `Steps`,
+  `SummaryCard` description, `AppShell` title and navigation labels, `BrandLockup`, `UserMenu`,
+  `CommandPalette`, `CompareTray`, `CopyField`, `CodeBadge`, `Directory`, `FileUpload`,
+  `BulkPasteInput`, `SearchField` suggestions.
+- **`Carousel` / `ProductCarousel`** draw no arrows while every item fits (two disabled arrows
+  beside one card read as broken); they come back when the rail overflows (resize, more items).
+- Off-scale values elsewhere: `SectionHeader` `lg` 30 → 28px and `sm` on `title-4`; `Stat` plain
+  value 30px bold → 28px semibold (`--ui-stat-value-weight` restores 700); `CodeBadge` `lg` 30 →
+  28px and its code medium (IBM Plex Mono ships no 700); `FilterToolbar` count and `Calendar` today
+  semibold; the collapsed `AppShell` badge 10 → 12px; `EmptyState` icon on the icon scale (24px).
+
+### Added
+
+- **`__tests__/styles/type-scale.test.ts`** — every `font-size` / `font-weight` of every compiled
+  stylesheet must be a scale role, `inherit` / `1em`, the 16px text-entry floor or an icon glyph
+  size; the documented exceptions (mono optical step of inline code, chat reading size, icon glyphs
+  scaled to a label, a logo monogram, SVG chart ticks) are listed with their reasons.
+
 ## [3.9.0] - 2026-11-29
 
 **`SearchField`, the storefront search.** Additive; nothing to change for a 3.8.0 caller. A minor

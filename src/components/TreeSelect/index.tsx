@@ -335,7 +335,9 @@ const TreeSelect = (props: TreeSelectProps) => {
                 {isSelected && <CheckLg />}
               </span>
             )}
-            <span className={styles.label}>{node.label}</span>
+            <span className={styles.label} title={node.label}>
+              {node.label}
+            </span>
           </div>
           {isExpanded && (
             <ul role="group" className={styles.group}>
@@ -494,7 +496,11 @@ const TreeSelect = (props: TreeSelectProps) => {
             <span id={`${baseId}-name`} className={styles.trigger__name}>
               {label}
             </span>
-            <span id={`${baseId}-value`} className={styles.trigger__value}>
+            <span
+              id={`${baseId}-value`}
+              className={styles.trigger__value}
+              title={valueText ?? undefined}
+            >
               {valueText ??
                 resolveLabel('TreeSelect.placeholder', placeholder, config?.selectPlaceholder)}
             </span>

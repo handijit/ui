@@ -3,6 +3,7 @@ import { type ButtonHTMLAttributes, forwardRef, memo, type ReactNode } from 'rea
 import { isDefined } from '@handijitcom/utils';
 
 import { cx } from '../../helpers/class-name.helper';
+import { clampTitle } from '../../helpers/text.helper';
 import { named } from '../../helpers/component.helper';
 import type { UiLinkExtraProps } from '../../types/link.type';
 import UiLink from '../Link';
@@ -69,7 +70,11 @@ const Chip = /*#__PURE__*/ forwardRef<HTMLButtonElement, Props>(
             {icon}
           </span>
         )}
-        {children && <span className={styles.chip__label}>{children}</span>}
+        {children && (
+          <span className={styles.chip__label} title={clampTitle(children)}>
+            {children}
+          </span>
+        )}
         {isDefined(count) && <span className={styles.chip__count}>{count}</span>}
         {endIcon && (
           <span className={styles.chip__icon} aria-hidden>

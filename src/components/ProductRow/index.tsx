@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
+import { clampTitle } from '../../helpers/text.helper';
 import { named } from '../../helpers/component.helper';
 import CodeText from '../CodeText';
 
@@ -51,7 +52,9 @@ const ProductRow = ({
       <CodeText code={partNumber} isCopyable size="sm" isMuted />
       <ProductIdentity name={name} href={href} linkProps={linkProps} vehicleTypes={vehicleTypes} />
     </span>
-    <span className={cx(styles.row__brand, styles.truncate)}>{brand}</span>
+    <span className={cx(styles.row__brand, styles.truncate)} title={clampTitle(brand)}>
+      {brand}
+    </span>
     {signIn === undefined ? (
       <>
         <span className={styles.row__stock}>{stock}</span>

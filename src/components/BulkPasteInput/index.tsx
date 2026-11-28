@@ -152,7 +152,9 @@ const BulkPasteInput = /*#__PURE__*/ forwardRef<HTMLTextAreaElement, Props>(
                 <span className={styles.invalid__number}>
                   {resolveFormatter('BulkPasteInput.labels.line', texts.line, line.line)}
                 </span>
-                <code className={styles.invalid__text}>{line.text}</code>
+                <code className={styles.invalid__text} title={line.text}>
+                  {line.text}
+                </code>
                 <span className={styles.invalid__reason}>
                   {resolveLabel(`BulkPasteInput.labels.${line.reason}`, texts[line.reason])}
                 </span>

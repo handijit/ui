@@ -408,7 +408,9 @@ const ComboboxBase = <T extends string>(
               onClick={() => selectOption(option)}
             >
               <span className={styles.combobox__optionText}>
-                <span className={styles.combobox__optionLabel}>{option.label}</span>
+                <span className={styles.combobox__optionLabel} title={option.label}>
+                  {option.label}
+                </span>
                 {option.description && (
                   <span className={styles.combobox__optionDescription}>{option.description}</span>
                 )}
@@ -491,7 +493,11 @@ const ComboboxBase = <T extends string>(
           {labels.placeholder}
         </span>
 
-        <span id={`${baseId}-value`} className={styles.combobox__value}>
+        <span
+          id={`${baseId}-value`}
+          className={styles.combobox__value}
+          title={displayLabel ?? labels.placeholder}
+        >
           {displayLabel ?? labels.placeholder}
         </span>
 

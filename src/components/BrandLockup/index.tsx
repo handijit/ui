@@ -50,8 +50,14 @@ const BrandLockup = ({
         {logo ?? (initial ?? Array.from(name.trim())[0] ?? '').toLocaleUpperCase()}
       </span>
       <span className={styles.lockup__text}>
-        <span className={styles.lockup__name}>{name}</span>
-        {tagline && <span className={styles.lockup__tagline}>{tagline}</span>}
+        <span className={styles.lockup__name} title={name}>
+          {name}
+        </span>
+        {tagline && (
+          <span className={styles.lockup__tagline} title={tagline}>
+            {tagline}
+          </span>
+        )}
       </span>
     </>
   );

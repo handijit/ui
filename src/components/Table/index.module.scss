@@ -28,6 +28,11 @@
     border-bottom: 1px solid $border;
   }
 
+  // 3.9.1: a heading cell is semibold, as `DataTable`'s; without it the browser drew it 700.
+  th {
+    font-weight: $weight-semibold;
+  }
+
   tbody tr:last-child > * {
     border-bottom: none;
   }

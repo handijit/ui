@@ -281,7 +281,9 @@ const SelectBase = <T extends string>(
             onMouseEnter={() => setActiveIndex(index)}
             onClick={() => selectOption(option)}
           >
-            <span className={styles.option__label}>{option.label}</span>
+            <span className={styles.option__label} title={option.label}>
+              {option.label}
+            </span>
             {isChosen && <CheckLg aria-hidden className={styles.option__check} />}
           </li>
         );
@@ -337,7 +339,11 @@ const SelectBase = <T extends string>(
           {label}
         </span>
 
-        <span id={`${baseId}-value`} className={styles.trigger__value}>
+        <span
+          id={`${baseId}-value`}
+          className={styles.trigger__value}
+          title={selectedOption?.label ?? emptyText}
+        >
           {selectedOption?.label ?? emptyText}
         </span>
 

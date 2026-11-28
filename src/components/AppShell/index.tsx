@@ -16,6 +16,7 @@ import { ChevronDoubleLeft, List } from 'react-bootstrap-icons';
 
 import { ABOVE_TABLET_MEDIA_QUERY } from '../../constants/breakpoint.constants';
 import { cx } from '../../helpers/class-name.helper';
+import { clampTitle } from '../../helpers/text.helper';
 import { named } from '../../helpers/component.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
@@ -204,7 +205,11 @@ const AppShell = ({
             aria-expanded={isDrawerOpen}
             onClick={() => setIsDrawerOpen(true)}
           />
-          {title && <div className={styles.shell__title}>{title}</div>}
+          {title && (
+            <div className={styles.shell__title} title={clampTitle(title)}>
+              {title}
+            </div>
+          )}
           {search && <div className={styles.shell__search}>{search}</div>}
           {actions && <div className={styles.shell__actions}>{actions}</div>}
         </header>

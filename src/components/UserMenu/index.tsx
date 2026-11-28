@@ -47,8 +47,14 @@ const UserMenu = ({ name, meta, imageUrl, items, label, className, testId }: Pro
             <Avatar name={name} imageUrl={imageUrl} locale={labels?.locale} size="sm" />
           </span>
           <span className={styles.trigger__text}>
-            <span className={styles.trigger__name}>{name}</span>
-            {meta && <span className={styles.trigger__meta}>{meta}</span>}
+            <span className={styles.trigger__name} title={name}>
+              {name}
+            </span>
+            {meta && (
+              <span className={styles.trigger__meta} title={meta}>
+                {meta}
+              </span>
+            )}
           </span>
           <ChevronDown aria-hidden className={styles.trigger__chevron} />
         </button>

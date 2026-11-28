@@ -210,7 +210,9 @@ const FileUpload = ({
               className={cx(styles.upload__file, file.error && styles['upload__file--error'])}
             >
               <span className={styles.upload__fileText}>
-                <span className={styles.upload__fileName}>{file.name}</span>
+                <span className={styles.upload__fileName} title={file.name}>
+                  {file.name}
+                </span>
                 <span className={styles.upload__fileMeta}>
                   {file.error ?? formatSize(file.size)}
                 </span>

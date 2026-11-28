@@ -381,11 +381,13 @@ const SearchField = ({
                             </span>
                           )}
                           <span className={styles.option__text}>
-                            <span className={styles.option__label}>
+                            <span className={styles.option__label} title={item.label}>
                               {highlighted(item.label, term)}
                             </span>
                             {item.description && (
-                              <span className={styles.option__description}>{item.description}</span>
+                              <span className={styles.option__description} title={item.description}>
+                                {item.description}
+                              </span>
                             )}
                           </span>
                         </UiLink>

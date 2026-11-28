@@ -424,6 +424,10 @@ label and figure (`body`, `small`, `caption`, `label`, `numeric`, `code`).
   marketing section (the Han Dijit site), not a data label — a portal labels with `Text variant="label"`.
 - **Mono is for codes:** part numbers, stock codes, order numbers (`Text variant="code"`, `CodeText`).
 - **Figures are tabular** wherever they are compared; `Price` writes the true minus (U+2212).
+- **The scale is closed (3.9.1):** 12 · 13 · 15 · 18 · 22 · 28 · 32px at 400 · 500 · 600. A component
+  never derives a size between two roles (the 14px `Button` label) and never writes 700. Guard:
+  `__tests__/styles/type-scale.test.ts` reads every compiled `font-size` / `font-weight`; an
+  intentional exception is an entry of its `ALLOWED` list with the reason, and a stale entry fails.
 - **Overflow:** titles clamp at two lines, cells / chips / labels at one, always with an ellipsis and
   the full text in `title` (`maxLines`; `line-clamp`, `text-truncate`). A flex item that lays out
   text has `min-width: 0`.

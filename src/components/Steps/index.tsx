@@ -93,7 +93,9 @@ const Steps: FC<Props> = ({
             </span>
 
             <span className={styles.steps__text}>
-              <span className={styles.steps__label}>{step.label}</span>
+              <span className={styles.steps__label} title={step.label}>
+                {step.label}
+              </span>
               {step.description && (
                 <span className={styles.steps__description}>{step.description}</span>
               )}

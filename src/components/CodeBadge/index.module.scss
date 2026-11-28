@@ -47,7 +47,7 @@
     padding: $space-2 $space-4;
 
     .badge__code {
-      @include technical-text($font-size-h2);
+      @include technical-text(var(--hd-type-title-2-size));
     }
   }
 
@@ -89,7 +89,8 @@
 
     user-select: all;
     color: inherit;
-    font-weight: $weight-bold;
+    // 3.9.1: medium — IBM Plex Mono ships 400 and 500; 700 was synthesised and off the scale.
+    font-weight: $weight-medium;
     letter-spacing: 0.04em;
   }
 

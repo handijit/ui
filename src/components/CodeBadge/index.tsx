@@ -67,7 +67,7 @@ const CodeBadge: FC<Props> = ({
 
   /* `user-select: all` (CSS): tek tiklama kodun TAMAMINI secer — yalnizca etkilesimsiz kipte. */
   const codeNode = (
-    <span className={styles.badge__code} ref={nodeRef}>
+    <span className={styles.badge__code} ref={nodeRef} title={code}>
       {code}
     </span>
   );

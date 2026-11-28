@@ -134,7 +134,11 @@ const SegmentedControl = <T extends string>({
                 {option.icon}
               </span>
             )}
-            {!isIconOnly && <span className={styles.segmented__label}>{option.label}</span>}
+            {!isIconOnly && (
+              <span className={styles.segmented__label} title={option.label}>
+                {option.label}
+              </span>
+            )}
           </button>
         );
       })}

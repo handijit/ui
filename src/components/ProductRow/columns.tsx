@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 
+import { clampTitle } from '../../helpers/text.helper';
 import CodeText from '../CodeText';
 import type { DataTableColumn } from '../DataTable';
 
@@ -74,7 +75,11 @@ const productColumns = <T,>({
       key: 'brand',
       label: heading('brand'),
       className: styles.column__brand,
-      render: row => <span className={styles.truncate}>{product(row).brand}</span>,
+      render: row => (
+        <span className={styles.truncate} title={clampTitle(product(row).brand)}>
+          {product(row).brand}
+        </span>
+      ),
     },
     ...(signIn
       ? [

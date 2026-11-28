@@ -1,6 +1,7 @@
 import { type FC, memo, type ReactNode } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
+import { clampTitle } from '../../helpers/text.helper';
 import { named } from '../../helpers/component.helper';
 import type { StatTrend } from '../../types/stat.type';
 
@@ -92,7 +93,11 @@ const StatCard: FC<Props> = ({
             srOnlyClassName={styles.statCard__srOnly}
           />
         )}
-        {description && <span className={styles.statCard__description}>{description}</span>}
+        {description && (
+          <span className={styles.statCard__description} title={clampTitle(description)}>
+            {description}
+          </span>
+        )}
       </span>
     )}
   </div>

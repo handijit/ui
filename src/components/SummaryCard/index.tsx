@@ -56,7 +56,11 @@ const SummaryCard: FC<Props> = ({
           </UiLink>
         </Heading>
 
-        {description && <p className={styles.card__description}>{description}</p>}
+        {description && (
+          <p className={styles.card__description} title={description}>
+            {description}
+          </p>
+        )}
 
         {meta && <div className={styles.card__meta}>{meta}</div>}
       </div>

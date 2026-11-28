@@ -105,8 +105,9 @@
 
   &--medium {
     padding: $space-2 $space-4;
-    // Between the `small` and `body` roles (14px with the default scale), derived from both.
-    font-size: calc((#{$font-size-small} + #{$font-size-body}) / 2);
+    // 3.9.1: the `body` role (15px). Until 3.9.0 it was 14px, between `small` and `body` — off the
+    // type scale (12 · 13 · 15 · 18 · 22 · 28 · 32). The 40px height is unchanged.
+    font-size: $font-size-body;
     min-height: 40px;
   }
 

@@ -79,7 +79,9 @@ export const DirectoryRow: FC<DirectoryRowProps> = /*#__PURE__*/ named(
     <li>
       <UiLink href={href} className={cx(styles.row, className)} {...linkProps}>
         {media && <span className={styles.row__media}>{media}</span>}
-        <span className={styles.row__name}>{name}</span>
+        <span className={styles.row__name} title={name}>
+          {name}
+        </span>
         {marker && <span className={styles.row__marker}>{marker}</span>}
       </UiLink>
     </li>

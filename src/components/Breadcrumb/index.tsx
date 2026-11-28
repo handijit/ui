@@ -92,14 +92,19 @@ const Breadcrumb: FC<Props> = ({ items, label, expandLabel, linkProps, className
                 )}
               >
                 {item.href && !isLast ? (
-                  <UiLink href={item.href} className={styles.breadcrumb__link} {...linkProps}>
+                  <UiLink
+                    href={item.href}
+                    className={styles.breadcrumb__link}
+                    title={item.label}
+                    {...linkProps}
+                  >
                     {item.label}
                   </UiLink>
                 ) : (
                   <span
                     className={styles.breadcrumb__current}
                     aria-current="page"
-                    title={isLast ? item.label : undefined}
+                    title={item.label}
                   >
                     {item.label}
                   </span>

@@ -111,7 +111,9 @@ const CompareTray = ({
                     {item.image}
                   </span>
                 )}
-                <span className={styles.tray__label}>{item.label}</span>
+                <span className={styles.tray__label} title={item.label}>
+                  {item.label}
+                </span>
                 <IconButton
                   icon={<XLg aria-hidden />}
                   label={resolveFormatter(

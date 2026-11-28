@@ -120,26 +120,37 @@ const Carousel: FC<Props> = ({
       behavior: scrollBehavior(),
     });
 
+  const isOverflowing = canScrollBack || canScrollForward;
+
   return (
     <section className={cx(styles.carousel, className)} aria-label={label} data-testid={testId}>
       <div className={styles.carousel__controls}>
         {header && <div className={styles.carousel__header}>{header}</div>}
-        <IconButton
-          icon={<CaretLeftFill aria-hidden className={styles.carousel__arrowIcon} />}
-          label={previousLabel}
-          variant="secondary"
-          size="sm"
-          disabled={!canScrollBack}
-          onClick={() => scrollByPage(-1)}
-        />
-        <IconButton
-          icon={<CaretRightFill aria-hidden className={styles.carousel__arrowIcon} />}
-          label={nextLabel}
-          variant="secondary"
-          size="sm"
-          disabled={!canScrollForward}
-          onClick={() => scrollByPage(1)}
-        />
+        {/*
+          3.9.1: when every item fits there is nothing to page — no arrows at all (two disabled
+          arrows beside a single card read as broken). They come back as soon as the rail
+          overflows (a resize, more items): the track is measured on scroll, resize and change.
+        */}
+        {isOverflowing && (
+          <>
+            <IconButton
+              icon={<CaretLeftFill aria-hidden className={styles.carousel__arrowIcon} />}
+              label={previousLabel}
+              variant="secondary"
+              size="sm"
+              disabled={!canScrollBack}
+              onClick={() => scrollByPage(-1)}
+            />
+            <IconButton
+              icon={<CaretRightFill aria-hidden className={styles.carousel__arrowIcon} />}
+              label={nextLabel}
+              variant="secondary"
+              size="sm"
+              disabled={!canScrollForward}
+              onClick={() => scrollByPage(1)}
+            />
+          </>
+        )}
       </div>
 
       <div

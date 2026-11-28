@@ -11,8 +11,9 @@
     @include money($font-size-h4);
   }
 
+  // 3.9.1: the symbol one step down the type scale from its amount (13 beside 15, 15 beside 18,
+  // 18 beside 22, 22 beside 28), set per size below; 0.75em gave 13.5 / 22.5px, off the scale.
   &__currency {
-    font-size: 0.75em;
     font-weight: $weight-semibold;
     margin-inline-start: 2px;
 
@@ -31,7 +32,7 @@
 
   &__discount {
     font-size: $font-size-caption;
-    font-weight: $weight-bold;
+    font-weight: $weight-semibold;
     color: $danger-on-solid;
     background-color: $danger-solid;
     border-radius: $radius-xs;
@@ -39,27 +40,59 @@
     line-height: $leading-none;
   }
 
-  &--sm .price__current {
-    font-size: $font-size-body;
+  // 3.9.1: every size on the type scale — 15 · 18 · 22 · 28 (lg and xl were both 30px).
+  &--sm {
+    .price__current {
+      font-size: $font-size-body;
+    }
+
+    .price__currency {
+      font-size: $font-size-small;
+    }
   }
 
-  &--md .price__current {
-    font-size: $font-size-h4;
+  &--md {
+    .price__current {
+      font-size: $font-size-h4;
+    }
+
+    .price__currency {
+      font-size: $font-size-body;
+    }
   }
 
-  &--lg .price__current {
-    font-size: $font-size-h2;
+  &--lg {
+    .price__current {
+      font-size: var(--hd-type-title-3-size);
+    }
+
+    .price__currency {
+      font-size: var(--hd-type-title-4-size);
+    }
   }
 
-  &--xl .price__current {
-    font-size: $font-size-h2;
+  &--xl {
+    .price__current {
+      font-size: var(--hd-type-title-2-size);
+    }
+
+    .price__currency {
+      font-size: var(--hd-type-title-3-size);
+    }
   }
 
-  // The slot's size, family and weight (3.7): the price is figures in the slot's voice.
-  &--inherit .price__current {
-    font-family: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    letter-spacing: inherit;
+  // The slot's size, family and weight (3.7): the price is figures in the slot's voice, the symbol
+  // at the same size.
+  &--inherit {
+    .price__current {
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
+    }
+
+    .price__currency {
+      font-size: inherit;
+    }
   }
 }

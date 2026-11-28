@@ -22,7 +22,23 @@ const renderRail = (props: Partial<React.ComponentProps<typeof ProductCarousel>>
     </UiProvider>,
   );
 
+/** A rail three times as wide as its window: the arrows are drawn. */
+const overflow = (scrollWidth: number, clientWidth = 300) => {
+  Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
+    configurable: true,
+    get: () => scrollWidth,
+  });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get: () => clientWidth,
+  });
+};
+
+afterEach(() => overflow(0, 0));
+
 describe('ProductCarousel', () => {
+  beforeEach(() => overflow(900));
+
   it('draws nothing without cards', () => {
     const { container } = render(<ProductCarousel title="Boş">{[]}</ProductCarousel>);
 
@@ -122,6 +138,24 @@ describe('ProductCarousel', () => {
     expect(screen.getByRole('link', { name: 'Hepsi' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Geri' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'İleri' })).toBeInTheDocument();
+  });
+});
+
+describe('Carousel arrows (3.9.1)', () => {
+  it('draws no arrows while every item fits and draws them once the rail overflows', () => {
+    overflow(300);
+    const { container } = render(
+      <Carousel label="Şerit" previousLabel="Önceki" nextLabel="Sonraki">
+        <div>Kart</div>
+      </Carousel>,
+    );
+    expect(screen.queryByRole('button', { name: 'Önceki' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sonraki' })).not.toBeInTheDocument();
+
+    overflow(900);
+    fireEvent.scroll(container.querySelector('.carousel__track') as HTMLElement);
+    expect(screen.getByRole('button', { name: 'Önceki' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Sonraki' })).toBeEnabled();
   });
 });
 

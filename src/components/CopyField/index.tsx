@@ -47,7 +47,7 @@ const CopyField: FC<Props> = ({
         `user-select: all` (CSS): tek tiklama degerin TAMAMINI secer.
         Kullanicilar fareyle surukleyip yarim deger kopyaliyordu.
       */}
-      <span className={styles.copy__code} ref={nodeRef}>
+      <span className={styles.copy__code} ref={nodeRef} title={value}>
         {value}
       </span>
 

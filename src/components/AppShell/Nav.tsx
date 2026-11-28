@@ -102,7 +102,9 @@ const AppShellNavItemBase = ({
           {icon}
         </span>
       )}
-      <span className={styles.nav__label}>{label}</span>
+      <span className={styles.nav__label} title={label}>
+        {label}
+      </span>
       {badge !== undefined && badge > 0 && <CountBadge count={badge} />}
     </>
   );
@@ -230,7 +232,9 @@ const AppShellNavGroupBase = ({
             {icon}
           </span>
         )}
-        <span className={styles.nav__label}>{label}</span>
+        <span className={styles.nav__label} title={label}>
+          {label}
+        </span>
         {badge !== undefined && badge > 0 && <CountBadge count={badge} />}
         <ChevronDown
           aria-hidden

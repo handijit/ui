@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
+import { clampTitle } from '../../helpers/text.helper';
 import { named } from '../../helpers/component.helper';
 import type { UiLinkExtraProps } from '../../types/link.type';
 import CodeText from '../CodeText';
@@ -87,7 +88,11 @@ const ProductCard = ({
     <div className={styles.card__body}>
       {(brand || badges) && (
         <div className={styles.card__meta}>
-          {brand && <span className={styles.card__brand}>{brand}</span>}
+          {brand && (
+            <span className={styles.card__brand} title={clampTitle(brand)}>
+              {brand}
+            </span>
+          )}
           {badges && <span className={styles.card__badges}>{badges}</span>}
         </div>
       )}

@@ -305,9 +305,13 @@ const CommandPalette = ({
                 )}
 
                 <span className={styles.palette__text}>
-                  <span className={styles.palette__label}>{item.label}</span>
+                  <span className={styles.palette__label} title={item.label}>
+                    {item.label}
+                  </span>
                   {item.description && (
-                    <span className={styles.palette__description}>{item.description}</span>
+                    <span className={styles.palette__description} title={item.description}>
+                      {item.description}
+                    </span>
                   )}
                 </span>
 

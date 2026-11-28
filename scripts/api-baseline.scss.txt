@@ -75,6 +75,7 @@ $font-size-h4
 $font-size-lead
 $font-size-small
 $header-offset
+$heading-roles
 $icon-lg
 $icon-md
 $icon-sm
@@ -167,6 +168,7 @@ $z-tooltip
 @mixin card
 @mixin choice-control
 @mixin container
+@mixin count-text
 @mixin custom-scrollbar
 @mixin data-table
 @mixin field-error
@@ -185,9 +187,12 @@ $z-tooltip
 @mixin input-sm
 @mixin interactive-surface
 @mixin label
+@mixin line-clamp
 @mixin mirror-in-rtl
 @mixin money
 @mixin muted
+@mixin nav-indicator
+@mixin nav-indicator-active
 @mixin overline
 @mixin overline-as-written
 @mixin page
@@ -208,6 +213,7 @@ $z-tooltip
 @mixin surface-transition
 @mixin tap-target
 @mixin technical-text
+@mixin text-truncate
 @mixin tint
 @mixin truncate
 @mixin type

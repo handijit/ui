@@ -186,15 +186,20 @@ const FacetSection = ({
         </li>
       );
 
+    /*
+     * 3.7: a radio row is the checkbox row — the same label-and-count line, the same flat hover.
+     * `Radio`'s own `count` (12px, `text-3`, offset) and its own hover fill (inset 8px inside the
+     * option's) drew a second band above and below the hovered row.
+     */
     if (mode === 'radio')
       return (
         <div key={option.value} className={styles.option}>
           <Radio
             name={name}
-            label={option.label}
-            count={option.count}
+            label={row}
             checked={isSelected}
             disabled={isDisabled}
+            className={styles.option__control}
             onChange={() => onChange?.([option.value])}
           />
         </div>
@@ -203,6 +208,7 @@ const FacetSection = ({
     return (
       <div key={option.value} className={styles.option}>
         <Checkbox
+          className={styles.option__control}
           label={row}
           checked={isSelected}
           disabled={isDisabled}
@@ -264,93 +270,103 @@ const FacetSection = ({
       ? resolveFormatter('FacetSection.labels.search', labelProps?.search ?? facets?.search, title)
       : null;
 
+  const canClear = Boolean(onClear) && count > 0;
+
+  /*
+   * 3.7: "Temizle" sits in the header row, at its end (until 3.6 it took a line of its own under
+   * the header). It is a sibling of the disclosure, not inside its `<summary>`: a button inside the
+   * toggle would be a control inside a control.
+   */
   return (
-    <Disclosure
-      variant="plain"
-      className={cx(styles.facet, className)}
-      isDefaultOpen={isDefaultOpen || count > 0}
-      testId={testId}
-      summary={title}
-      meta={
-        count > 0 ? (
-          <>
-            <span aria-hidden className={styles.facet__badge}>
-              {count}
-            </span>
-            <span className={styles.srOnly}>
-              {resolveFormatter(
-                'FacetSection.labels.selected',
-                labelProps?.selected ?? facets?.selected,
-                count,
-              )}
-            </span>
-          </>
-        ) : undefined
-      }
+    <div
+      className={cx(styles.facet, canClear && styles['facet--clearable'], className)}
+      data-testid={testId}
     >
-      <div className={styles.facet__body}>
-        {onClear && count > 0 && (
-          <Button
-            variant={UIVariant.GHOST}
-            size={UISize.XSMALL}
-            className={styles.facet__clear}
-            onClick={onClear}
-          >
-            {resolveLabel('FacetSection.labels.clear', labelProps?.clear, facets?.clear)}
-          </Button>
-        )}
-
-        {children ?? (
-          <>
-            {searchLabel !== null && (
-              <Input
-                type="search"
-                size="sm"
-                value={term}
-                placeholder={searchLabel}
-                aria-label={searchLabel}
-                prefix={<Search aria-hidden />}
-                onChange={event => setTerm(event.target.value)}
-              />
-            )}
-
-            {mode === 'range' ? rangeForm : list}
-
-            {query && matched.length === 0 && (
-              <p role="status" className={styles.facet__empty}>
+      <Disclosure
+        variant="plain"
+        className={styles.facet__disclosure}
+        isDefaultOpen={isDefaultOpen || count > 0}
+        summary={title}
+        meta={
+          count > 0 ? (
+            <>
+              <span aria-hidden className={styles.facet__badge}>
+                {count}
+              </span>
+              <span className={styles.srOnly}>
                 {resolveFormatter(
-                  'FacetSection.labels.noMatch',
-                  labelProps?.noMatch ?? facets?.noMatch,
-                  query,
+                  'FacetSection.labels.selected',
+                  labelProps?.selected ?? facets?.selected,
+                  count,
                 )}
-              </p>
-            )}
+              </span>
+            </>
+          ) : undefined
+        }
+      >
+        <div className={styles.facet__body}>
+          {children ?? (
+            <>
+              {searchLabel !== null && (
+                <Input
+                  type="search"
+                  size="sm"
+                  value={term}
+                  placeholder={searchLabel}
+                  aria-label={searchLabel}
+                  prefix={<Search aria-hidden />}
+                  onChange={event => setTerm(event.target.value)}
+                />
+              )}
 
-            {canFold && mode !== 'range' && (
-              <Button
-                variant={UIVariant.GHOST}
-                size={UISize.XSMALL}
-                className={styles.facet__more}
-                aria-expanded={isExpanded}
-                onClick={() => setIsExpanded(expanded => !expanded)}
-              >
-                {isExpanded
-                  ? resolveLabel(
-                      'FacetSection.labels.showLess',
-                      labelProps?.showLess,
-                      facets?.showLess,
-                    )
-                  : resolveFormatter(
-                      'FacetSection.labels.showMore',
-                      labelProps?.showMore ?? facets?.showMore,
-                      hiddenCount,
-                    )}
-              </Button>
-            )}
-          </>
-        )}
-      </div>
-    </Disclosure>
+              {mode === 'range' ? rangeForm : list}
+
+              {query && matched.length === 0 && (
+                <p role="status" className={styles.facet__empty}>
+                  {resolveFormatter(
+                    'FacetSection.labels.noMatch',
+                    labelProps?.noMatch ?? facets?.noMatch,
+                    query,
+                  )}
+                </p>
+              )}
+
+              {canFold && mode !== 'range' && (
+                <Button
+                  variant={UIVariant.GHOST}
+                  size={UISize.XSMALL}
+                  className={styles.facet__more}
+                  aria-expanded={isExpanded}
+                  onClick={() => setIsExpanded(expanded => !expanded)}
+                >
+                  {isExpanded
+                    ? resolveLabel(
+                        'FacetSection.labels.showLess',
+                        labelProps?.showLess,
+                        facets?.showLess,
+                      )
+                    : resolveFormatter(
+                        'FacetSection.labels.showMore',
+                        labelProps?.showMore ?? facets?.showMore,
+                        hiddenCount,
+                      )}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
+      </Disclosure>
+      {canClear && (
+        <Button
+          variant={UIVariant.GHOST}
+          size={UISize.XSMALL}
+          className={styles.facet__clear}
+          onClick={onClear}
+        >
+          {resolveLabel('FacetSection.labels.clear', labelProps?.clear, facets?.clear)}
+        </Button>
+      )}
+    </div>
   );
 };
 

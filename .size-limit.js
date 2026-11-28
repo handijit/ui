@@ -47,8 +47,12 @@ export default [
      * ⚠ 67 → 68 kB (2026-11-28, 3.5.0). Measured 67.14 kB (+1.13): `TreeSelect`'s dropdown mode
      * (a field trigger over a `Popover`, asked for by the parts portal, STF-17) and the 3.4.1
      * `Combobox` focus fix. No page downloads this figure; `TreeSelect` alone is measured below.
+     * ⚠ 68 → 69.5 kB (2026-11-29, 3.7.0). Measured 69.27 kB (+1.2): the design-system round of
+     * the parts portal's review — `Heading`, `Text`, `StatCard` (with the shared `StatDelta`),
+     * `Tabs`' card look, every-panel rendering and hash sync, `MegaMenu`'s content-width panel
+     * and counts, `Alert`'s inline look. Each new component is measured alone below.
      */
-    limit: '68 kB',
+    limit: '69.5 kB',
     gzip: true,
   },
   {
@@ -62,7 +66,8 @@ export default [
     /* ⚠ 28 → 28.5 kB (2026-11-28, 3.3.0). Measured 28.22 kB: the `@media print` rules (shell, overlays, toasts, tables) and the TotalsList sheet. */
     /* ⚠ 28.5 → 33 kB (2026-11-28, 3.4.0). Measured 32.61 kB: the eleven commerce sheets (MegaMenu 1.55, CompareTray 1.07, FacetSection 1.01 kB gzipped alone) and the table, gallery, steps and carousel options. An app that imports per-component CSS pays only its own. */
     /* ⚠ 33 → 33.5 kB (2026-11-28, 3.5.0). Measured 33.26 kB: the `TreeSelect` dropdown trigger and clear button (the rules of the `Combobox` trigger) and the 3.4.1 picker widths. */
-    limit: '33.5 kB',
+    /* ⚠ 33.5 → 35 kB (2026-11-29, 3.7.0). Measured 34.88 kB: the `Heading`, `Text` and `StatCard` sheets, the `Tabs` card look and line, the mega menu's columns and feature block, the one active-navigation mark on three navigations. */
+    limit: '35 kB',
     gzip: true,
   },
   {
@@ -213,6 +218,22 @@ export default [
      * table renders every row while printing) and the table's `@media print` rules in its sheet.
      */
     limit: '3.3 kB',
+    gzip: true,
+  },
+  {
+    name: 'only Heading and Text (3.7.0)',
+    path: 'build/index.js',
+    import: '{ Heading, Text }',
+    /* First measurement: 1.02 kB, with the class-name and clamp helpers. */
+    limit: '1.2 kB',
+    gzip: true,
+  },
+  {
+    name: 'only StatCard (3.7.0)',
+    path: 'build/index.js',
+    import: '{ StatCard }',
+    /* First measurement: 973 B, with `StatDelta` and the provider's labels. */
+    limit: '1.2 kB',
     gzip: true,
   },
   {

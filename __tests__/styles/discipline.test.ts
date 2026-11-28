@@ -1,0 +1,205 @@
+/**
+ * @jest-environment node
+ */
+/* dart2js Sass fails under jsdom; compiling needs no DOM. */
+import { join } from 'node:path';
+
+import { compile } from 'sass';
+
+const ROOT = join(__dirname, '..', '..');
+
+/** The declarations of every top-level rule of a compiled stylesheet, by selector. */
+const rulesOf = (path: string): Map<string, string> => {
+  const css = compile(join(ROOT, path), { loadPaths: [join(ROOT, 'src/styles')] })
+    .css.replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/@(?:media|supports)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+  const rules = new Map<string, string>();
+  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    rules.set(selectors.trim(), `${rules.get(selectors.trim()) ?? ''}${body}`);
+  }
+  return rules;
+};
+
+const rule = (rules: Map<string, string>, selector: string): string => {
+  const body = rules.get(selector);
+  if (body === undefined) throw new Error(`${selector} not compiled`);
+  return body;
+};
+
+/*
+ * 3.7 — the design-system discipline the parts portal's review asked for: one active-navigation
+ * mark, labels as written, text that never overflows, a mega menu as wide as its content and a
+ * facet row with one hover. These are the compiled rules, so a refactor cannot quietly undo them.
+ */
+describe('one active-navigation mark (3.7)', () => {
+  const tabs = rulesOf('src/components/Tabs/index.module.scss');
+  const menu = rulesOf('src/components/MegaMenu/index.module.scss');
+  const shell = rulesOf('src/components/AppShell/index.module.scss');
+
+  it('draws the tab line straight, 2px, on the rule under the strip', () => {
+    const line = rule(tabs, '.tabs__tab::after');
+
+    expect(line).toMatch(/height: 2px/);
+    expect(line).toMatch(/border-radius: 0/);
+    expect(line).toMatch(/inset-block-end: 0/);
+    expect(rule(tabs, '.tabs__tab--active::after')).toMatch(
+      /background-color: var\(--hd-primary\)/,
+    );
+    // The scroll row's 12px bottom padding put the line 12px above the rule (the portal's screenshot).
+    expect(rule(tabs, '.tabs__list')).toMatch(/padding-block: 0/);
+    expect(rule(tabs, '.tabs__list')).toMatch(/margin-block-end: -1px/);
+  });
+
+  it('gives a category the same line, not an inset shadow that follows the rounded corners', () => {
+    expect(rule(menu, '.top')).not.toMatch(/box-shadow/);
+    expect(rule(menu, '.top--active')).not.toMatch(/box-shadow/);
+    expect(rule(menu, '.top::after')).toMatch(/height: 2px/);
+    expect(rule(menu, '.top--active::after')).toMatch(/background-color: var\(--hd-primary\)/);
+  });
+
+  it('marks the side navigation with a bar at the start', () => {
+    expect(rule(shell, '.nav__item::after')).toMatch(/width: 2px/);
+    expect(rule(shell, '.nav__item::after')).toMatch(/inset-inline-start: 0/);
+    expect(rule(shell, '.nav__item--active::after')).toMatch(
+      /background-color: var\(--hd-primary\)/,
+    );
+  });
+
+  it('shares one surface between the strip and the panel of a card', () => {
+    expect(rule(tabs, '.tabs--card')).toMatch(/background-color: var\(--hd-bg-surface\)/);
+    expect(rule(tabs, '.tabs--card')).toMatch(/border: 1px solid var\(--hd-border\)/);
+    expect(rule(tabs, '.tabs--card .tabs__panel')).toMatch(/padding: var\(--hd-space-5\)/);
+  });
+});
+
+describe('labels as written (3.7)', () => {
+  it.each([
+    ['Table', 'src/components/Table/index.module.scss', '.table--sticky-head thead th'],
+    ['MegaMenu', 'src/components/MegaMenu/index.module.scss', '.column__title'],
+    ['SectionHeader', 'src/components/SectionHeader/index.module.scss', '.header__overline'],
+  ])('%s writes its lead without forced capitals or wide tracking', (_name, path, selector) => {
+    const rules = rulesOf(path);
+    const body = [...rules.entries()].find(([key]) => key.startsWith(selector))?.[1] ?? '';
+
+    expect(body).toMatch(/text-transform: var\(--ui-overline-transform, none\)/);
+    expect(body).toMatch(/letter-spacing: var\(--ui-overline-tracking, normal\)/);
+    expect(body).toMatch(/font-size: var\(--hd-type-small-size\)/);
+  });
+
+  it('keeps a KPI label on one line with an ellipsis, in the body family by default', () => {
+    const label = rule(rulesOf('src/components/StatCard/index.module.scss'), '.statCard__label');
+
+    expect(label).toMatch(/white-space: nowrap/);
+    expect(label).toMatch(/text-overflow: ellipsis/);
+    expect(label).toMatch(/text-transform: var\(--ui-stat-label-transform, none\)/);
+    expect(label).toMatch(/font-family: var\(--ui-stat-label-font, var\(--hd-font-body\)\)/);
+  });
+});
+
+describe('text never overflows (3.7)', () => {
+  const heading = rulesOf('src/components/Heading/index.module.scss');
+  const text = rulesOf('src/components/Text/index.module.scss');
+
+  it.each([
+    ['Heading', heading, '.heading--clamp-2'],
+    ['Text', text, '.text--clamp-2'],
+  ])('%s clamps to two lines with an ellipsis', (_name, rules, selector) => {
+    const body = rule(rules, selector);
+
+    expect(body).toMatch(/-webkit-line-clamp: 2/);
+    expect(body).toMatch(/overflow: hidden/);
+    expect(body).toMatch(/min-width: 0/);
+  });
+
+  it.each([
+    ['Heading', heading, '.heading--clamp-1'],
+    ['Text', text, '.text--clamp-1'],
+  ])('%s cuts a single line with an ellipsis', (_name, rules, selector) => {
+    const body = rule(rules, selector);
+
+    expect(body).toMatch(/white-space: nowrap/);
+    expect(body).toMatch(/text-overflow: ellipsis/);
+  });
+
+  it('sets interface headings in the 600 title roles, never the wide marketing ones', () => {
+    expect(rule(heading, '.heading--xl')).toMatch(/var\(--hd-type-title-1-size\)/);
+    expect(rule(heading, '.heading--lg')).toMatch(/var\(--hd-type-title-2-size\)/);
+    expect(rule(heading, '.heading--xs')).toMatch(/var\(--hd-type-title-5-weight\)/);
+    expect(rule(rulesOf('src/components/PageHeader/index.module.scss'), '.header__title')).toMatch(
+      /var\(--hd-type-title-1-size\)/,
+    );
+  });
+
+  it('writes figures in tabular digits', () => {
+    expect(rule(text, '.text--numeric')).toMatch(/font-variant-numeric: tabular-nums lining-nums/);
+    expect(rule(text, '.text--numeric')).toMatch(/white-space: nowrap/);
+  });
+});
+
+describe('a mega menu as wide as its content (3.7)', () => {
+  const menu = rulesOf('src/components/MegaMenu/index.module.scss');
+
+  it('sizes the panel to its columns and hangs it under its category', () => {
+    const panel = rule(menu, '.panel');
+
+    expect(panel).toMatch(/width: max-content/);
+    expect(panel).toMatch(/max-width: 100%/);
+    expect(panel).toMatch(/inset-inline-start: var\(--ui-mega-offset, 0\)/);
+    expect(panel).not.toMatch(/inset-inline: 0/);
+    expect(panel).toMatch(/box-shadow: var\(--hd-shadow-2\)/);
+  });
+
+  it('lays out one bounded column per group and never an empty one', () => {
+    const columns = rule(menu, '.panel__columns');
+
+    expect(columns).toMatch(/repeat\(var\(--ui-mega-columns, 1\), minmax\(12rem, 15rem\)\)/);
+    expect(columns).not.toMatch(/auto-fill/);
+    expect(rule(menu, '.column--split .column__list')).toMatch(
+      /column-count: var\(--ui-mega-columns, 1\)/,
+    );
+  });
+
+  it('writes a link count like every other count', () => {
+    const count = rule(menu, '.link__count');
+
+    expect(count).toMatch(/margin-inline-start: auto/);
+    expect(count).toMatch(/color: var\(--hd-text-2\)/);
+    expect(count).toMatch(/font-variant-numeric: tabular-nums/);
+  });
+});
+
+describe('a facet row with one hover (3.7)', () => {
+  const facet = rulesOf('src/components/FacetSection/index.module.scss');
+
+  it('takes the fill, padding and offset off the control inside an option', () => {
+    expect(rule(facet, '.option .option__control')).toMatch(/background: none/);
+    expect(rule(facet, '.option .option__control')).toMatch(/margin: 0/);
+    expect(rule(facet, '.option .option__control:hover')).toMatch(/background: none/);
+  });
+
+  it('writes counts without a pill', () => {
+    for (const selector of ['.option__count', '.facet__badge']) {
+      const body = rule(facet, selector);
+
+      expect(body).not.toMatch(/border-radius/);
+      expect(body).not.toMatch(/background-color/);
+      expect(body).toMatch(/font-variant-numeric: tabular-nums/);
+    }
+  });
+
+  it('keeps room for "clear" at the end of the header row', () => {
+    expect(rule(facet, '.facet--clearable > details > summary')).toMatch(
+      /padding-inline-end: calc\(var\(--hd-space-3\) \+ var\(--ui-facet-clear-width, 5rem\)\)/,
+    );
+    expect(rule(facet, '.facet__clear')).toMatch(/position: absolute/);
+  });
+});
+
+describe('a note inside a card (3.7)', () => {
+  it('drops the frame of an inline alert and keeps its fill', () => {
+    const inline = rule(rulesOf('src/components/Alert/index.module.scss'), '.alert--inline');
+
+    expect(inline).toMatch(/border-color: transparent/);
+    expect(inline).toMatch(/padding: var\(--hd-space-3\)/);
+  });
+});

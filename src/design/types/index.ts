@@ -84,7 +84,21 @@ type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold';
 type FontWeights = Readonly<Record<FontWeightName, number>>;
 
 type TypeRole =
-  'display' | 'h1' | 'h2' | 'h3' | 'h4' | 'lead' | 'body' | 'small' | 'caption' | 'code';
+  | 'display'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'h4'
+  | 'title-1'
+  | 'title-2'
+  | 'title-3'
+  | 'title-4'
+  | 'title-5'
+  | 'lead'
+  | 'body'
+  | 'small'
+  | 'caption'
+  | 'code';
 
 type TypeStyle = {
   /** Which family stack the role is set in. */

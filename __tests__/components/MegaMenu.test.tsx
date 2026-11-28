@@ -286,3 +286,103 @@ describe('MegaMenu', () => {
     jest.useRealTimers();
   });
 });
+
+describe('MegaMenu panel layout (3.7)', () => {
+  const rect = (left: number, width: number) =>
+    ({
+      left,
+      right: left + width,
+      width,
+      top: 0,
+      bottom: 40,
+      height: 40,
+      x: left,
+      y: 0,
+    }) as DOMRect;
+
+  const LONG: MegaMenuItem[] = [
+    {
+      id: 'motor',
+      label: 'Motor',
+      columns: [
+        {
+          id: 'parcalar',
+          links: Array.from({ length: 20 }, (_, index) => ({
+            id: `p${index}`,
+            label: `Parça ${index}`,
+            href: `/motor/${index}`,
+            count: index,
+          })),
+        },
+      ],
+    },
+    {
+      id: 'kabin',
+      label: 'Kabin',
+      columns: ['a', 'b', 'c', 'd'].map(id => ({
+        id,
+        title: id,
+        links: [{ id, label: `Bağlantı ${id}`, href: `/kabin/${id}` }],
+      })),
+    },
+  ];
+
+  it('writes each link count at its end', async () => {
+    render(<MegaMenu items={LONG} label="Kategoriler" labels={{ menu: 'Menü', seeAll: l => l }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Motor' }));
+
+    expect(screen.getByRole('link', { name: 'Parça 7 7' })).toBeInTheDocument();
+  });
+
+  it('splits a lone long group into up to three columns, one column per group otherwise', async () => {
+    render(<MegaMenu items={LONG} label="Kategoriler" labels={{ menu: 'Menü', seeAll: l => l }} />);
+
+    const motor = panelOf('Motor');
+    expect(motor.style.getPropertyValue('--ui-mega-columns')).toBe('3');
+    expect(motor.querySelector('.column')).toHaveClass('column--split');
+
+    const kabin = panelOf('Kabin');
+    expect(kabin.style.getPropertyValue('--ui-mega-columns')).toBe('3');
+    expect(kabin.querySelector('.column--split')).toBeNull();
+  });
+
+  it('counts a short lone group as one column and an empty panel as one', () => {
+    const items: MegaMenuItem[] = [
+      { id: 'a', label: 'A', columns: [{ id: 'x', links: [{ id: 'l', label: 'L', href: '/' }] }] },
+      { id: 'b', label: 'B', columns: [{ id: 'y', links: [] }] },
+    ];
+    render(
+      <MegaMenu items={items} label="Kategoriler" labels={{ menu: 'Menü', seeAll: l => l }} />,
+    );
+
+    expect(panelOf('A').style.getPropertyValue('--ui-mega-columns')).toBe('1');
+    expect(panelOf('B').style.getPropertyValue('--ui-mega-columns')).toBe('1');
+  });
+
+  it.each([
+    ['ltr', 300, 300],
+    ['ltr', 900, 600],
+    ['rtl', 900, 20],
+  ] as const)(
+    'hangs the panel under its category (%s, trigger at %ipx → %ipx)',
+    async (dir, left, offset) => {
+      const navRect = jest
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: HTMLElement) {
+          return this.tagName === 'NAV' ? rect(0, 1000) : rect(left, 80);
+        });
+      const width = jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(400);
+      render(
+        <MegaMenu items={LONG} label="Kategoriler" labels={{ menu: 'Menü', seeAll: l => l }} />,
+      );
+      screen.getByRole('navigation').style.direction = dir;
+      await userEvent.click(screen.getByRole('button', { name: 'Motor' }));
+
+      expect(panelOf('Motor').style.getPropertyValue('--ui-mega-offset')).toBe(`${offset}px`);
+      expect(panelOf('Kabin').style.getPropertyValue('--ui-mega-offset')).toBe('0px');
+
+      navRect.mockRestore();
+      width.mockRestore();
+    },
+  );
+});

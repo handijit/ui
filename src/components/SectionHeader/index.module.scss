@@ -23,7 +23,7 @@
   }
 
   &__title {
-    @include heading(h3);
+    @include heading(title-3);
 
     margin: 0;
   }

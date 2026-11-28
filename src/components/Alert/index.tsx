@@ -13,12 +13,20 @@ import styles from './index.module.scss';
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
 
+/**
+ * `box` (default) a tinted, framed box on the page or in a column. `inline` (3.7) the tint without
+ * its frame and with tighter padding: a note INSIDE a card or a panel, where a framed box drew a
+ * border inside a border.
+ */
+export type AlertVariant = 'box' | 'inline';
+
 type Props = {
   children: ReactNode;
   tone?: AlertTone;
   title?: string;
   /** Sağda gösterilen eylem (bağlantı veya düğme). */
   action?: ReactNode;
+  variant?: AlertVariant;
   className?: string;
   testId?: string;
 };
@@ -32,9 +40,22 @@ const ICONS: Record<AlertTone, ReactNode> = {
 };
 
 /** Bilgi / uyarı kutusu. */
-const Alert: FC<Props> = ({ children, tone = 'info', title, action, className, testId }) => (
+const Alert: FC<Props> = ({
+  children,
+  tone = 'info',
+  title,
+  action,
+  variant = 'box',
+  className,
+  testId,
+}) => (
   <div
-    className={cx(styles.alert, styles[`alert--${tone}`], className)}
+    className={cx(
+      styles.alert,
+      styles[`alert--${tone}`],
+      variant === 'inline' && styles['alert--inline'],
+      className,
+    )}
     role={tone === 'danger' || tone === 'warning' ? 'alert' : undefined}
     data-testid={testId}
   >

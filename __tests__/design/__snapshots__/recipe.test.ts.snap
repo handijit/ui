@@ -59,7 +59,7 @@ exports[`approved recipe should lock the complete colour set, additions included
     "bg-disabled": "#ecf0f6",
     "bg-inset": "#ecf0f6",
     "bg-overlay": "#ffffff",
-    "bg-page": "#fafbfe",
+    "bg-page": "#eef2f9",
     "bg-raised": "#f4f6fb",
     "bg-surface": "#ffffff",
     "border": "#dee3ed",
@@ -95,7 +95,7 @@ exports[`approved recipe should lock the complete colour set, additions included
     "selection-bg": "#cfddf9",
     "text": "#091122",
     "text-2": "#515b6e",
-    "text-3": "#677083",
+    "text-3": "#626c7f",
     "text-disabled": "#a1a9ba",
   },
 }

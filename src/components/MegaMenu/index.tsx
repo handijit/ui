@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   memo,
@@ -8,6 +9,7 @@ import {
   type ReactNode,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -38,6 +40,8 @@ export type MegaMenuLink = {
   image?: ReactNode;
   /** A short line under the label. */
   description?: string;
+  /** Products in the sub-category (3.7): at the link's end in secondary tabular figures. */
+  count?: number;
   linkProps?: UiLinkExtraProps;
 };
 
@@ -93,10 +97,23 @@ const CLOSE_DELAY = 200;
 
 const hasPanel = (item: MegaMenuItem): boolean => (item.columns?.length ?? 0) > 0;
 
+/** A panel never has more than three columns; a lone group splits its links up to that. */
+const MAX_COLUMNS = 3;
+/** Links per column before a lone group continues in the next column. */
+const LINKS_PER_COLUMN = 8;
+
+/** How many columns a panel (at least one group) lays out: one per group, or a lone group split. */
+const columnCountOf = (columns: MegaMenuColumn[]): number =>
+  columns.length > 1
+    ? Math.min(columns.length, MAX_COLUMNS)
+    : Math.min(Math.ceil(columns[0].links.length / LINKS_PER_COLUMN), MAX_COLUMNS) || 1;
+
 /**
  * A storefront header's category navigation (3.4): top-level categories, a panel of sub-category
  * columns (with icons or thumbnails and a feature slot) under each, opened by click, keyboard or a
- * resting pointer; a drawer of sections on a narrow screen. A disclosure navigation, not an ARIA
+ * resting pointer; a drawer of sections on a narrow screen. 3.7: the panel is as wide as its
+ * content (one to three columns, a lone long group split into them, never an empty column), hangs
+ * under its category, and links carry their product `count`. A disclosure navigation, not an ARIA
  * menu: the links are links, Tab moves through them, ←/→ move along the bar, Escape closes.
  */
 const MegaMenu = ({
@@ -144,6 +161,27 @@ const MegaMenu = ({
 
   const triggerOf = (id: string) =>
     navRef.current?.querySelector<HTMLElement>(`[data-ui-mega-top="${id}"]`);
+
+  /*
+   * 3.7: the panel is as wide as its content and hangs under its own category, pushed back in when
+   * it would pass the bar's end. Until 3.6 it spanned the whole bar: three links and 70% empty.
+   */
+  const [offset, setOffset] = useState(0);
+
+  useLayoutEffect(() => {
+    if (openId === null) return;
+
+    /* Only a category with a panel opens; mounted, its trigger is the button before it. */
+    const panel = document.getElementById(`${baseId}-${openId}`) as HTMLElement;
+    const nav = navRef.current as HTMLElement;
+    const trigger = panel.previousElementSibling as HTMLElement;
+
+    const bar = nav.getBoundingClientRect();
+    const start = trigger.getBoundingClientRect();
+    const isRtl = getComputedStyle(nav).direction === 'rtl';
+    const fromStart = isRtl ? bar.right - start.right : start.left - bar.left;
+    setOffset(Math.max(0, Math.min(fromStart, bar.width - panel.offsetWidth)));
+  }, [openId, baseId]);
 
   const close = (id: string) => {
     window.clearTimeout(timerRef.current);
@@ -231,6 +269,7 @@ const MegaMenu = ({
           <span className={styles.link__label}>{link.label}</span>
           {link.description && <span className={styles.link__description}>{link.description}</span>}
         </span>
+        {link.count !== undefined && <span className={styles.link__count}>{link.count}</span>}
       </UiLink>
     </li>
   );
@@ -239,9 +278,11 @@ const MegaMenu = ({
   const renderColumns = (item: MegaMenuItem, scope: 'bar' | 'drawer', onNavigate?: () => void) =>
     item.columns?.map(column => {
       const headingId = `${baseId}-${scope}-${item.id}-${column.id}`;
+      /* A lone long group flows into the panel's columns; several groups take one column each. */
+      const isSplit = scope === 'bar' && item.columns?.length === 1 && columnCountOf([column]) > 1;
 
       return (
-        <div key={column.id} className={styles.column}>
+        <div key={column.id} className={cx(styles.column, isSplit && styles['column--split'])}>
           {column.title && (
             <p id={headingId} className={styles.column__title}>
               {column.href ? (
@@ -336,7 +377,17 @@ const MegaMenu = ({
                   <ChevronDown aria-hidden className={styles.top__chevron} />
                 </button>
 
-                <div id={panelId} className={styles.panel} hidden={!isOpen}>
+                <div
+                  id={panelId}
+                  className={styles.panel}
+                  hidden={!isOpen}
+                  style={
+                    {
+                      '--ui-mega-offset': `${isOpen ? offset : 0}px`,
+                      '--ui-mega-columns': columnCountOf(item.columns as MegaMenuColumn[]),
+                    } as CSSProperties
+                  }
+                >
                   <div className={styles.panel__columns}>{renderColumns(item, 'bar')}</div>
                   {item.feature && <div className={styles.panel__feature}>{item.feature}</div>}
                   {item.href && (

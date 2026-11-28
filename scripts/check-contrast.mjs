@@ -56,7 +56,7 @@ const buildPairs = () => {
     add('text-2', surface);
   }
   /*
-   * `text-3` is 4.35:1 on the light well. Component styles use `text-2` inside `bg-inset`
+   * `text-3` was 4.35:1 on the light well (4.62:1 since 3.7). Component styles use `text-2` inside `bg-inset`
    * (code blocks, segmented tracks, input adornments); the pair is deliberately absent here.
    */
   for (const surface of CAPTION_SURFACES) add('text-3', surface);

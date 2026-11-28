@@ -1,19 +1,14 @@
-'use client';
-
 import { type FC, memo, type ReactNode } from 'react';
-
-import { ArrowDownShort, ArrowUpShort, DashLg } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
-import { resolveLabel } from '../../helpers/label.helper';
-
-import { useUi } from '../../theme/context';
+import type { StatTrend } from '../../types/stat.type';
+import StatCard from '../StatCard';
+import StatDelta from '../StatCard/StatDelta';
 
 import styles from './index.module.scss';
 
-/** Değişimin yönü. `flat` "değişmedi" — yokluk DEĞİL. */
-export type StatTrend = 'up' | 'down' | 'flat';
+export type { StatTrend } from '../../types/stat.type';
 
 type Props = {
   /** Ölçülen şeyin adı ("Bugünkü sipariş"). */
@@ -43,20 +38,11 @@ type Props = {
   testId?: string;
 };
 
-const TREND_ICON: Record<StatTrend, ReactNode> = {
-  up: <ArrowUpShort aria-hidden />,
-  down: <ArrowDownShort aria-hidden />,
-  flat: <DashLg aria-hidden />,
-};
-
-/* ⚠ YON METNI SR-ONLY ve SAGLAYICIDAN gelir. */
-const TREND_KEY: Record<StatTrend, 'increase' | 'decrease' | 'unchanged'> = {
-  up: 'increase',
-  down: 'decrease',
-  flat: 'unchanged',
-};
-
-/** Ölçüm kutusu (KPI). */
+/**
+ * Ölçüm kutusu (KPI). 3.7: the `card` variant IS `StatCard` — one KPI pattern (a one-line label
+ * with its icon, a one-line value in tabular figures, the change); `plain` and `inline` keep
+ * their own layout.
+ */
 const Stat: FC<Props> = ({
   label,
   value,
@@ -71,13 +57,24 @@ const Stat: FC<Props> = ({
   className,
   testId,
 }) => {
-  const { labels } = useUi();
-
-  /* Yonun IYI mi KOTU mu oldugu ayri bir karar: "artis" her zaman iyi degil. */
-  const isPositive = trend === 'flat' ? undefined : (trend === 'up') === isUpPositive;
+  if (variant === 'card')
+    return (
+      <StatCard
+        label={label}
+        value={value}
+        unit={unit}
+        delta={delta}
+        trend={trend}
+        isUpPositive={isUpPositive}
+        description={description}
+        icon={icon}
+        size={size}
+        className={className}
+        testId={testId}
+      />
+    );
 
   return (
-    /* `card` icin ayri bir sinif YOK: taban sinifin kendisi kart. */
     <div
       className={cx(styles.stat, styles[`stat--${size}`], styles[`stat--${variant}`], className)}
       data-testid={testId}
@@ -96,20 +93,15 @@ const Stat: FC<Props> = ({
       </span>
 
       {delta && trend && (
-        <span
-          className={cx(
-            styles.stat__delta,
-            isPositive === true && styles['stat__delta--positive'],
-            isPositive === false && styles['stat__delta--negative'],
-          )}
-        >
-          {TREND_ICON[trend]}
-          {delta}
-          {/* Yon METIN olarak da okunur: ok ve renk ekran okuyucuya gecmiyor. */}
-          <span className={styles.stat__srOnly}>
-            {resolveLabel(`Stat.${TREND_KEY[trend]}`, labels?.stat?.[TREND_KEY[trend]])}
-          </span>
-        </span>
+        <StatDelta
+          delta={delta}
+          trend={trend}
+          isUpPositive={isUpPositive}
+          className={styles.stat__delta}
+          positiveClassName={styles['stat__delta--positive']}
+          negativeClassName={styles['stat__delta--negative']}
+          srOnlyClassName={styles.stat__srOnly}
+        />
       )}
 
       {description && <span className={styles.stat__description}>{description}</span>}

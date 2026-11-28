@@ -25,3 +25,11 @@ export const normalizeSearchTerm = (value: string): string =>
 /** Aranan metin, hedefin içinde geçiyor mu? */
 export const matchesSearch = (haystack: string, needle: string): boolean =>
   normalizeSearchTerm(haystack).includes(normalizeSearchTerm(needle));
+
+/**
+ * The tooltip text of a clamped element (3.7): a string or number child is shown in full in the
+ * element's `title` when its line is cut; rich children give none (the caller passes `title`).
+ */
+export const clampTitle = (children: unknown, title?: string): string | undefined =>
+  title ??
+  (typeof children === 'string' || typeof children === 'number' ? String(children) : undefined);

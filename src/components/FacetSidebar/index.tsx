@@ -108,8 +108,11 @@ const FacetSidebar = ({
               startIcon={<XCircleFill aria-hidden />}
               onClick={onClearAll}
             >
-              {clearAllText}
-              <span className={styles.sidebar__count}> ({activeCount})</span>
+              {/*
+                3.7: one text node. The leading space of a separate `<span>` was trimmed at the
+                start of the button's flex item and the label read "Tümünü temizle(1)".
+              */}
+              <span className={styles.sidebar__count}>{`${clearAllText} (${activeCount})`}</span>
             </Button>
           )}
         </header>

@@ -52,12 +52,9 @@
     top: 0;
     z-index: $z-raised;
     background-color: $bg-raised;
-    font-family: var(--ui-overline-font, #{$font-body});
-    font-size: $font-size-caption;
-    font-weight: $weight-semibold;
-    text-transform: uppercase;
-    letter-spacing: $tracking-wide;
-    color: $text-2;
+    // 3.7: the column lead is a label written as given (`overline`), no longer 12px capitals.
+    @include overline;
+
     white-space: nowrap;
   }
 

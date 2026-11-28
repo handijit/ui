@@ -127,6 +127,9 @@ import {
   TableScroller,
   Tabs,
   TagInput,
+  Text,
+  Heading,
+  StatCard,
   Textarea,
   TextLink,
   Tile,
@@ -911,7 +914,71 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
 
   // --- Yüzey ve geri bildirim ---
+  Heading: {
+    scale: (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Heading level={1}>Siparişler</Heading>
+        <Heading level={1} size="lg" maxLines={2}>
+          Ön far (sol) – Stralis / S-Way / Trakker
+        </Heading>
+        <Heading level={2}>Teknik özellikler</Heading>
+        <Heading level={3}>Uyumlu araçlar</Heading>
+        <Heading level={4}>Teslimat adresi</Heading>
+      </div>
+    ),
+  },
+  Text: {
+    scale: (
+      <div style={{ display: 'grid', gap: 8 }}>
+        <Text>Kesim saatine kadar verilen siparişler aynı gün depodan çıkar.</Text>
+        <Text variant="small" tone="secondary">
+          Bayi fiyatlarını görmek için giriş yapın.
+        </Text>
+        <Text variant="caption" tone="tertiary">
+          Son güncelleme 28 Kasım 2026
+        </Text>
+        <Text variant="label">Satış birimi</Text>
+        <Text variant="numeric" weight="semibold">
+          1.250
+        </Text>
+        <Text variant="code">428959612</Text>
+        <Text variant="small" maxLines={1}>
+          Karadeniz Oto Yedek Parça Sanayi ve Ticaret Limited Şirketi
+        </Text>
+      </div>
+    ),
+  },
+  StatCard: {
+    row: (
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: 16,
+        }}
+      >
+        <StatCard label="Bugünkü sipariş" value="7" icon={<StarFill />} />
+        <StatCard
+          label="Bugünkü sipariş tutarı"
+          value={<Price value="212.058,87" size="inherit" />}
+          delta="%12"
+          trend="up"
+          description="düne göre"
+        />
+        <StatCard label="Vadesi geçen bayi" value="2" tone="danger" />
+        <StatCard
+          label="Kullanılabilir limit ve vadesi geçmiş alacak"
+          value={<Price value="1.043.647,00" size="inherit" />}
+        />
+      </div>
+    ),
+  },
   Alert: {
+    inline: (
+      <Alert variant="inline" title="Fiyat için giriş yapın">
+        Bayi fiyatlarını görmek için giriş yapın ya da bayilik başvurusu yapın.
+      </Alert>
+    ),
     info: <Alert>Siparişiniz hazırlanıyor.</Alert>,
     success: <Alert tone="success">Ödeme alındı.</Alert>,
     warning: <Alert tone="warning">Stok azalıyor.</Alert>,
@@ -1253,6 +1320,19 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
   Spinner: { small: <Spinner size="sm" />, medium: <Spinner />, large: <Spinner size="lg" /> },
   Tabs: {
+    card: (
+      <Tabs
+        variant="card"
+        size="lg"
+        isEveryPanelRendered
+        ariaLabel="Ürün bilgisi"
+        items={[
+          { id: 'specs', label: 'Teknik özellikler', content: 'Özellik tablosu' },
+          { id: 'numbers', label: 'Parça numaraları', count: 2, content: 'Numara listesi' },
+          { id: 'vehicles', label: 'Uyumlu araçlar', count: 7, content: 'Araç tablosu' },
+        ]}
+      />
+    ),
     withPanel: (
       <Tabs
         ariaLabel="Ürün bilgisi"
@@ -2966,7 +3046,13 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
                 id: 'balata',
                 title: 'Balata ve disk',
                 links: [
-                  { id: 'on', label: 'Ön balata', href: '#on-balata', icon: <HeartFill /> },
+                  {
+                    id: 'on',
+                    label: 'Ön balata',
+                    href: '#on-balata',
+                    icon: <HeartFill />,
+                    count: 48,
+                  },
                   { id: 'disk', label: 'Fren diski', href: '#disk', description: 'Havalandırmalı' },
                 ],
               },

@@ -110,8 +110,21 @@ export { default as DateField, DateRange, type DateRangeValue } from './componen
 export { default as Field, type FieldChildProps } from './components/Field';
 export { default as FileUpload, type UploadFile } from './components/FileUpload';
 
+// --- Typography (3.7) ---------------------------------------------------
+/*
+ * Every heading and text of an interface from one scale: a page writes no raw `<h1>`–`<h6>` or
+ * sized `<p>` / `<span>` of its own.
+ */
+export { default as Heading, type HeadingLevel, type HeadingSize } from './components/Heading';
+export {
+  default as Text,
+  type TextTone,
+  type TextVariant,
+  type TextWeight,
+} from './components/Text';
+
 // --- Yüzey ve geri bildirim -------------------------------------------
-export { default as Alert, type AlertTone } from './components/Alert';
+export { default as Alert, type AlertTone, type AlertVariant } from './components/Alert';
 export { default as Avatar } from './components/Avatar';
 export { default as Badge, type BadgeTone, type BadgeVariant } from './components/Badge';
 export { default as Breadcrumb, type Crumb } from './components/Breadcrumb';
@@ -149,6 +162,7 @@ export {
   SkeletonTable,
 } from './components/Skeleton';
 export { default as Stat, type StatTrend } from './components/Stat';
+export { default as StatCard, type StatCardTone } from './components/StatCard';
 export { default as SummaryCard, type SummaryCardHeadingLevel } from './components/SummaryCard';
 export { default as TotalsList, type TotalsListItem } from './components/TotalsList';
 export { default as Progress, ProgressCircle } from './components/Progress';
@@ -165,7 +179,7 @@ export { default as ToastPortal } from './components/ToastPortal';
 export { default as Accordion, type AccordionItem } from './components/Accordion';
 export { default as Disclosure, type DisclosureVariant } from './components/Disclosure';
 export { default as Steps, type StepItem } from './components/Steps';
-export { default as Tabs, type TabItem } from './components/Tabs';
+export { default as Tabs, type TabItem, type TabsSize, type TabsVariant } from './components/Tabs';
 export { default as Tile } from './components/Tile';
 export {
   default as Timeline,

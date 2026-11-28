@@ -1,0 +1,126 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The one KPI card (3.7). Three fixed lines — label, value, foot — so a row of cards lines up on
+// each of them: a label never wraps (it ends in "…" with the full text in `title`) and a value never
+// wraps. The label reads the `--ui-stat-label-*` hooks an application already sets for `Stat`.
+.statCard {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+  padding: $space-4 $space-5;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background-color: $bg-surface;
+
+  &--sm {
+    gap: $space-1;
+    padding: $space-3 $space-4;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+  }
+
+  &__label {
+    @include text-truncate;
+
+    flex: 1;
+    font-family: var(--ui-stat-label-font, #{$font-body});
+    font-size: var(--ui-stat-label-size, #{$font-size-small});
+    font-weight: var(--ui-stat-label-weight, #{$weight-medium});
+    line-height: $leading-snug;
+    letter-spacing: var(--ui-stat-label-tracking, normal);
+    text-transform: var(--ui-stat-label-transform, none);
+    color: $text-2;
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: $icon-lg;
+    color: $text-3;
+  }
+
+  &__value {
+    display: flex;
+    align-items: baseline;
+    gap: $space-1;
+    min-width: 0;
+    color: $text;
+  }
+
+  &__figure {
+    @include type(title-3);
+    @include text-truncate;
+
+    font-family: var(--ui-stat-value-font, #{$font-display});
+    letter-spacing: var(--ui-stat-value-tracking, normal);
+    font-variant-numeric: tabular-nums lining-nums;
+
+    .statCard--sm & {
+      @include type(title-4);
+    }
+  }
+
+  &--danger &__figure {
+    color: $danger-fg;
+  }
+
+  &__unit {
+    flex-shrink: 0;
+    font-family: var(--ui-stat-unit-font, #{$font-body});
+    font-size: var(--ui-stat-unit-size, #{$font-size-small});
+    font-weight: $weight-medium;
+    letter-spacing: var(--ui-stat-unit-tracking, normal);
+    text-transform: var(--ui-stat-unit-transform, none);
+    color: $text-2;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: baseline;
+    gap: $space-2;
+    min-width: 0;
+    font-size: $font-size-caption;
+    line-height: $leading-snug;
+  }
+
+  &__delta {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    font-weight: $weight-semibold;
+    font-variant-numeric: tabular-nums;
+    color: $text-2;
+
+    svg {
+      flex-shrink: 0;
+      font-size: $icon-sm;
+    }
+
+    // 3.0: a good change is cobalt, a bad one red; the arrow and the words say which.
+    &--positive {
+      color: $primary-text;
+    }
+
+    &--negative {
+      color: $danger-fg;
+    }
+  }
+
+  &__description {
+    @include text-truncate;
+
+    color: $text-2;
+  }
+
+  &__srOnly {
+    @include visually-hidden;
+  }
+}

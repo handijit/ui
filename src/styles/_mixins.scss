@@ -360,13 +360,13 @@ $header-offset: var(--ui-header-height, 0px);
 }
 
 // A whole design type role: family, size, line height, weight, letter spacing and stretch.
-// Roles: display, h1, h2, h3, h4, lead, body, small, caption, code.
+// Roles: display, h1, h2, h3, h4, title-1 … title-5 (3.7), lead, body, small, caption, code.
 @mixin type($role: body) {
   @if list.index($type-roles, $role) == null {
     @error 'type(): unknown role `#{$role}`. Valid: #{$type-roles}.';
   }
 
-  @if list.index((display, h1, h2, h3, h4), $role) != null {
+  @if list.index($heading-roles, $role) != null {
     font-family: $font-display;
   } @else if $role == code {
     font-family: $font-mono;
@@ -383,8 +383,8 @@ $header-offset: var(--ui-header-height, 0px);
 
 // A heading in one of the design heading roles, in the text colour.
 @mixin heading($role: h3) {
-  @if list.index((display, h1, h2, h3, h4), $role) == null {
-    @error 'heading(): `#{$role}` is not a heading role. Valid: display, h1, h2, h3, h4.';
+  @if list.index($heading-roles, $role) == null {
+    @error 'heading(): `#{$role}` is not a heading role. Valid: #{$heading-roles}.';
   }
 
   @include type($role);
@@ -403,29 +403,117 @@ $header-offset: var(--ui-header-height, 0px);
   color: $text;
 }
 
+// 3.7: the interface title role (`title-1`, 32px Archivo 600). Until 3.6 it was the wide 30px/700
+// marketing `h2`, the heaviest text on every panel page.
 @mixin page-title {
-  @include heading(h2);
+  @include heading(title-1);
 
   text-wrap: balance;
 }
 
-// `--ui-overline-font` (3.4): an application sets the family of every overline (`Eyebrow`, section
-// overlines, table and filter leads) once, e.g. its display or mono face; the body font otherwise.
+// `--ui-overline-font` (3.4): an application sets the family of every overline (section overlines,
+// group titles, table and filter leads) once, e.g. its display face; the body font otherwise.
+//
+// 3.7: an overline is a LABEL — Inter 13/600 in `text-2`, written as given. Until 3.6 it was 12px
+// capitals with wide tracking: harder to read, wider (labels broke onto two lines and pushed the
+// values beside them out of line) and wrong for Turkish names. Capitals are the application's call
+// (`--ui-overline-transform`, `--ui-overline-tracking`), not the default.
 @mixin overline {
   font-family: var(--ui-overline-font, #{$font-body});
-  font-size: $font-size-caption;
+  font-size: $font-size-small;
   font-weight: $weight-semibold;
-  letter-spacing: $tracking-wide;
-  text-transform: uppercase;
+  line-height: $leading-snug;
+  letter-spacing: var(--ui-overline-tracking, normal);
+  text-transform: var(--ui-overline-transform, none);
   color: $text-2;
 }
 
-// An overline that keeps the given case (3.2.1): a brand or a proper name ("Mann-Filter") must not be
-// capitalised by CSS — under `lang="tr"` the browser writes "MANN-FİLTER". The capitals' wide
-// tracking goes with them.
+// An overline that keeps the given case (3.2.1) even where an application turns capitals on: a brand
+// or a proper name ("Mann-Filter") must not be capitalised by CSS — under `lang="tr"` the browser
+// writes "MANN-FİLTER".
 @mixin overline-as-written {
   letter-spacing: normal;
   text-transform: none;
+}
+
+// A text that never wraps: one line, an ellipsis, and the full text in the element's `title` (3.7).
+// For a cell, a chip, a label beside a value. Flex parents need `min-width: 0` on the item.
+@mixin text-truncate {
+  @include truncate;
+
+  display: block;
+}
+
+// At most `$lines` lines, then an ellipsis (3.7): product names (2), descriptions (3). The element
+// keeps its line height, so a card's rows line up whether the text fills the lines or not when
+// `$reserve` is true.
+@mixin line-clamp($lines: 2, $reserve: false) {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+  line-clamp: $lines;
+  overflow-wrap: anywhere;
+
+  @if $reserve {
+    min-height: calc(#{$lines} * 1lh);
+  }
+}
+
+// The one active-navigation mark (3.7): a 2px straight line in `primary`, never rounded, never a
+// partial border. `bottom` for a horizontal bar (tabs, a category bar), `start` for a side
+// navigation. Draws on `::after`; the element itself sets `position: relative`. `$inset` pulls the line
+// in from the ends of a bottom mark (a tab with padding).
+@mixin nav-indicator($side: bottom, $inset: 0) {
+  @if $side != bottom and $side != start {
+    @error 'nav-indicator(): `#{$side}` is not a side. Valid: bottom, start.';
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    background-color: transparent;
+    border-radius: 0;
+    pointer-events: none;
+    transition: background-color $duration-fast $ease-standard;
+
+    @if $side == bottom {
+      inset-inline: $inset;
+      inset-block-end: 0;
+      height: 2px;
+    } @else {
+      inset-block: $space-1;
+      inset-inline-start: 0;
+      width: 2px;
+    }
+  }
+}
+
+// The current state of a `nav-indicator` element: the line fills `primary`.
+@mixin nav-indicator-active {
+  &::after {
+    background-color: $primary;
+  }
+
+  // Forced colours draw no background: the mark becomes a line in the highlight colour.
+  @media (forced-colors: active) {
+    &::after {
+      background-color: Highlight;
+    }
+  }
+}
+
+// A count beside a label (3.7): tabs, filter options, menu links, facet headers. Secondary text in
+// tabular figures, no pill — the same everywhere, so a count never competes with the label.
+@mixin count-text {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-size: $font-size-caption;
+  font-weight: $weight-medium;
+  line-height: inherit;
+  color: $text-2;
+  font-variant-numeric: tabular-nums;
 }
 
 @mixin label {

@@ -152,8 +152,25 @@ describe('typography', () => {
     expect(ascending([...sizes].reverse())).toBe(true);
   });
 
+  test('should set the interface titles in one weight at the normal width, smallest last', () => {
+    const titles = [
+      typography['title-1'],
+      typography['title-2'],
+      typography['title-3'],
+      typography['title-4'],
+      typography['title-5'],
+    ];
+
+    expect(titles.map(({ size }) => size)).toEqual([32, 28, 22, 18, 15]);
+    for (const title of titles) {
+      expect(title).toMatchObject({ font: 'display', weight: 600, stretch: 100 });
+    }
+  });
+
   test('should set headings wide and only in the family that has a width axis', () => {
-    const styles = Object.values(typography);
+    const styles = Object.entries(typography)
+      .filter(([role]) => !role.startsWith('title-'))
+      .map(([, style]) => style);
     for (const style of styles.filter(item => item.font === 'display')) {
       expect(style.stretch).toBeGreaterThanOrEqual(108);
       expect(style.stretch).toBeLessThanOrEqual(112);

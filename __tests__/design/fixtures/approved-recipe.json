@@ -57,7 +57,7 @@
   },
   "themes": {
     "light": {
-      "bg-page": "#fafbfe",
+      "bg-page": "#eef2f9",
       "bg-surface": "#ffffff",
       "bg-raised": "#f4f6fb",
       "bg-inset": "#ecf0f6",
@@ -66,7 +66,7 @@
       "border-strong": "#cbd1de",
       "text": "#091122",
       "text-2": "#515b6e",
-      "text-3": "#677083",
+      "text-3": "#626c7f",
       "primary": "#2661fa",
       "primary-hover": "#053dea",
       "primary-active": "#0631b2",

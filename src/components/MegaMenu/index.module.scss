@@ -1,9 +1,9 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A storefront's category bar (3.4). The panel hangs from the whole bar, not from its category:
-// it spans the navigation's width (the app places the bar in its header's container), so columns
-// have room and the panel does not jump sideways from one category to the next.
+// A storefront's category bar (3.4). 3.7: the panel is as wide as its content and hangs under its
+// category (`--ui-mega-offset`, measured on open and kept inside the bar). Until 3.6 it spanned the
+// whole bar, so a category with three links opened a panel that was 70% empty.
 .menu {
   position: relative;
 
@@ -28,6 +28,7 @@
 .top {
   @include row($space-2);
 
+  position: relative;
   min-height: 40px;
   padding: $space-2 $space-3;
   border: none;
@@ -43,11 +44,15 @@
 
   @include interactive-surface;
   @include focus-ring($focus, -2px);
+  // 3.7: the one active-navigation mark, a straight 2px line (`nav-indicator`). The inset shadow of
+  // 3.4 followed the rounded corners and drew a curved line with a tail up each side.
+  @include nav-indicator(bottom, $space-2);
 
   &--active {
+    @include nav-indicator-active;
+
     color: $primary-text;
     font-weight: $weight-semibold;
-    box-shadow: inset 0 -2px 0 $primary;
   }
 
   &--open {
@@ -77,17 +82,20 @@
 
 .panel {
   position: absolute;
-  inset-inline: 0;
+  inset-inline-start: var(--ui-mega-offset, 0);
   top: calc(100% + #{$space-1});
   z-index: $z-dropdown;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto;
+  grid-auto-flow: column;
   gap: $space-4 $space-6;
-  padding: $space-5 $space-6;
+  width: max-content;
+  max-width: 100%;
+  padding: $space-5;
   border: 1px solid $border;
   border-radius: $radius-md;
   background-color: $bg-overlay;
-  box-shadow: $shadow-3;
+  box-shadow: $shadow-2;
   animation: $anim-fade-in-down $duration-fast $ease-enter;
 
   @include reduced-motion {
@@ -98,20 +106,29 @@
     display: none;
   }
 
+  // One grid column per group (one to three); a lone long group fills them through `column--split`.
   &__columns {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(var(--ui-mega-columns, 1), minmax(12rem, 15rem));
     gap: $space-5 $space-6;
+    align-content: start;
     min-width: 0;
   }
 
+  // The feature (a campaign, "become a dealer") on a sunken block beside the columns.
   &__feature {
-    width: 280px;
+    @include stack($space-3);
+
+    grid-row: span 2;
+    width: 16rem;
     min-width: 0;
+    padding: $space-4;
+    border-radius: $radius-sm;
+    background-color: $bg-raised;
   }
 
   &__all {
-    grid-column: 1 / -1;
+    grid-column: 1;
     justify-self: start;
     border-radius: $radius-xs;
     color: $primary-text;
@@ -157,6 +174,22 @@
     padding: 0;
     list-style: none;
   }
+
+  // A lone group longer than one column flows through all of the panel's columns.
+  &--split {
+    grid-column: 1 / -1;
+
+    .column__list {
+      display: block;
+      column-count: var(--ui-mega-columns, 1);
+      column-gap: $space-6;
+
+      > li {
+        break-inside: avoid;
+        margin-block-end: 2px;
+      }
+    }
+  }
 }
 
 .link {
@@ -197,12 +230,17 @@
 
   &__text {
     display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
   }
 
   &__label {
     overflow-wrap: anywhere;
+  }
+
+  &__count {
+    @include count-text;
   }
 
   &__description {

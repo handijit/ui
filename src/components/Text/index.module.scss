@@ -1,0 +1,97 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// One text scale for an interface (3.7). The variant sets size and family, the weight and the tone
+// are separate classes, so `label` + `semibold` + `danger` needs no new rule. No margin: spacing is
+// the layout's.
+.text {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+
+  &--body {
+    @include type(body);
+  }
+
+  &--small {
+    @include type(small);
+  }
+
+  &--caption {
+    @include type(caption);
+  }
+
+  // A label is never capitals and never tracked: 13px medium, as written (Turkish İ stays İ).
+  &--label {
+    @include type(small);
+
+    line-height: $leading-snug;
+  }
+
+  &--numeric {
+    @include type(body);
+
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  // Part numbers, stock codes, order numbers: mono, slightly tracked so 0/O and 1/I read apart.
+  &--code {
+    @include technical-text($font-size-code);
+
+    overflow-wrap: anywhere;
+  }
+
+  &--numeric-figures {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  &--regular {
+    font-weight: $weight-regular;
+  }
+
+  &--medium {
+    font-weight: $weight-medium;
+  }
+
+  &--semibold {
+    font-weight: $weight-semibold;
+  }
+
+  &--tone-default {
+    color: $text;
+  }
+
+  &--tone-secondary {
+    color: $text-2;
+  }
+
+  &--tone-tertiary {
+    color: $text-3;
+  }
+
+  // 3.0: a success is cobalt; the words carry the meaning.
+  &--tone-success {
+    color: $info-fg;
+  }
+
+  &--tone-danger {
+    color: $danger-fg;
+  }
+
+  &--tone-inherit {
+    color: inherit;
+  }
+
+  &--clamp-1 {
+    @include text-truncate;
+  }
+
+  &--clamp-2 {
+    @include line-clamp(2);
+  }
+
+  &--clamp-3 {
+    @include line-clamp(3);
+  }
+}

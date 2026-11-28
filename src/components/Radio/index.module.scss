@@ -9,15 +9,9 @@
   padding: $space-2;
   margin-inline: calc(-1 * #{$space-2});
   border-radius: $radius-xs;
-  transition: background-color $duration-fast $ease-standard;
 
-  &:hover {
-    background-color: $bg-raised;
-  }
-
-  @include reduced-motion {
-    transition: none;
-  }
+  // 3.7: the row veil of every other hovered row (`interactive-surface`), not a `bg-raised` step.
+  @include interactive-surface;
 
   &__input {
     @include choice-control(radio);
@@ -50,11 +44,10 @@
     @include field-error;
   }
 
+  // 3.7: the count of every list (`count-text`): secondary tabular figures at the row's end.
   &__count {
-    font-size: $font-size-caption;
-    color: $text-3;
-    font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
+    @include count-text;
+
     margin-top: 3px;
   }
 }

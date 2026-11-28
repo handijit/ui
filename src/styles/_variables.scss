@@ -135,7 +135,11 @@ $font-size-code: var(--hd-type-code-size);
 // iOS Safari zooms the page when a focused field is smaller than 16px; text entry never goes below.
 $font-size-control: #{'max(16px, var(--hd-type-body-size))'};
 
-$type-roles: display, h1, h2, h3, h4, lead, body, small, caption, code;
+$type-roles:
+  display, h1, h2, h3, h4, title-1, title-2, title-3, title-4, title-5, lead, body, small, caption,
+  code;
+// The roles set in the display family: the marketing headings and the interface titles (3.7).
+$heading-roles: display, h1, h2, h3, h4, title-1, title-2, title-3, title-4, title-5;
 
 $leading-none: 1;
 $leading-tight: var(--hd-type-h2-line-height);

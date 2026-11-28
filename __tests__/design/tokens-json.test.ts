@@ -52,7 +52,7 @@ describe('tokens.json', () => {
     const themes = parsed.themes as Record<string, Record<string, string>>;
 
     expect(themes.dark?.['bg-page']).toBe('#080e1b');
-    expect(themes.light?.['bg-page']).toBe('#fafbfe');
+    expect(themes.light?.['bg-page']).toBe('#eef2f9');
   });
 
   test('should give an Electron main process its scrim and shadow colour', () => {

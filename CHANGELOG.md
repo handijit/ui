@@ -8,6 +8,78 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-11-29
+
+**The design-system round of the parts portal's review.** The owner found the interface
+undisciplined: cards the colour of the page, borders inside borders, text sized by hand on every
+screen, labels in mono capitals that broke onto two lines, a tab line floating above its rule, a
+mega menu 70% empty. This release fixes the causes in the system. The API is additive (new
+components, props and tokens, nothing removed or renamed); some defaults change how things look —
+listed under **Changed**, each with what a consumer sees.
+
+### Added
+
+- **`Heading`** — a heading whose look is chosen apart from its level: `level` 1–6 (the element),
+  `size` `xl` 32 · `lg` 28 · `md` 22 · `sm` 18 · `xs` 15 (defaults follow the level), `maxLines`
+  (ellipsis, the string in `title`). Archivo 600 at normal width.
+- **`Text`** — `variant` `body` · `small` · `caption` · `label` (13px medium, `text-2`, never
+  capitals) · `numeric` (tabular, one line) · `code` (mono, for part numbers and codes only);
+  `weight` `regular` · `medium` · `semibold`; `tone` `default` · `secondary` · `tertiary` ·
+  `success` · `danger` · `inherit`; `as`, `isNumeric`, `maxLines`, `title`, `htmlFor`, `dateTime`.
+- **`StatCard`** — the one KPI pattern: a one-line label (ellipsis + tooltip) with its icon at the
+  end, a one-line 22px value in tabular figures (`size="sm"` 18px), the change (`delta`, `trend`,
+  `isUpPositive`) and one line of `description`; `tone="danger"` for an amount that needs action.
+  Reads the `--ui-stat-*` hooks.
+- **Design: `title-1` … `title-5`** type roles (32 / 28 / 22 / 18 / 15px, Archivo 600, normal
+  width) — 25 new `--hd-type-title-*` custom properties.
+- **`Alert` `variant="inline"`** — the tint without its frame and with tighter padding, for a note
+  inside a card or a panel.
+- **`Tabs`** `variant="card"` (strip and panel on one surface), `size="lg"` (15px tabs),
+  `isEveryPanelRendered` (every panel in the HTML, hidden but the selected one; each tab
+  `aria-controls` its own) and `isHashSynced` (the selected tab follows and writes `#<id>`).
+- **`MegaMenu` link `count`** — the products of a sub-category at the link's end.
+- **`Price` `size="inherit"`** — the price takes its slot's size, family and weight.
+- **`DescriptionList` (`/chat`) `valueAlign="end"`** — values against the end edge in tabular
+  figures.
+- **SCSS API:** `text-truncate`, `line-clamp($lines, $reserve)`, `nav-indicator($side, $inset)`,
+  `nav-indicator-active`, `count-text`, `$heading-roles`.
+- **Hooks:** `--ui-overline-transform`, `--ui-overline-tracking`, `--ui-facet-clear-width`.
+
+### Changed
+
+- **Light page `bg-page` `#fafbfe` → `#eef2f9`** (4.1 ΔE under the white surface; it was 1.25).
+  Cards and panels now separate from the page by their fill. A gate test holds page/surface at
+  ≥ 4 ΔE in both themes (dark is unchanged at 4.08). An application that wants the old page writes
+  `--hd-bg-page: #fafbfe` in its own light rule.
+- **Light `text-3` `#677083` → `#626c7f`**, so tertiary text keeps 4.5:1 on the darker page
+  (4.71:1) and now also in a well (4.62:1).
+- **Overlines are labels:** 13px semibold `text-2` as written, no forced capitals or wide tracking
+  (`overline` mixin: section and page overlines, sticky table heads, mega-menu column titles,
+  app-shell group titles, applied-filter and notification leads, command-palette groups).
+- **Interface headings use the `title` roles:** `PageHeader` 32px/600 (was the 30px/700 wide
+  `h2`), `SectionHeader` 22px/600, `Modal`, `EmptyState`, `Directory` titles 18px/600.
+- **One active-navigation mark:** a straight 2px `primary` line. `Tabs`: the line sits on the
+  strip's rule (it floated 12px above it) and spans the tab; tabs are 44px tall with 8/12px padding;
+  the count is a 20px chip, cobalt on the selected tab. `MegaMenu` category: a straight line (the
+  inset shadow curved up the rounded corners). `AppShell` side navigation: a 2px bar at the start of
+  the active item, with its soft fill.
+- **`MegaMenu` panel** is as wide as its content (one to three bounded columns, a lone long group
+  split into them, never an empty column) and hangs under its category, kept inside the bar; it
+  spanned the whole bar. The feature slot sits on a sunken block; elevation `shadow-2` (menus).
+- **`Stat` `variant="card"` is drawn by `StatCard`** (label on one line, 22px value instead of
+  30px bold); `plain` and `inline` are unchanged.
+- **`FacetSection`:** "Temizle" sits in the header row (it took a line under it); radio rows are
+  checkbox rows (one flat hover — the radio's own inset fill drew bands above and below the hovered
+  row); every count, the selection count included, is a plain secondary figure with no pill.
+  `Radio`'s own hover is the row veil and its count the same secondary figure.
+- **`Price`** writes a negative amount with the true minus, "−₺1.229,00" (the hyphen was half a
+  digit wide and sat low).
+
+### Fixed
+
+- **`FacetSidebar`** read "Tümünü temizle(1)": the space before the count was trimmed at the start
+  of a flex item. The label and the count are one text node.
+
 ## [3.6.1] - 2026-11-28
 
 **Chip labels keep the marks of Turkish letters.** A fix (X-03); nothing to change for a 3.6.0

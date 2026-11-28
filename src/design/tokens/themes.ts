@@ -57,8 +57,21 @@ const accent = {
  */
 const lightBorderControl = neutral(0.63, 0.029);
 
+/**
+ * The light page (3.7): a cool grey-blue the white surface stands out of. Until 3.6 the page was
+ * ink 25, 1.25 ΔE from the white card: cards did not separate from the page and borders were
+ * drawn to make up for it, often twice. 4.1 ΔE is the target the layers keep (≥ 4).
+ */
+const lightPage = neutral(0.96, 0.01);
+
+/**
+ * Light tertiary text (3.7): one step darker than ink 500 so it keeps 4.5:1 on the darker page
+ * (4.71:1) and now also in the well (4.62:1); ink 500 would be 4.43:1 on the page.
+ */
+const lightTextThree = neutral(0.53, 0.032);
+
 const light: Theme = {
-  'bg-page': ink[25],
+  'bg-page': lightPage,
   'bg-surface': ink[0],
   'bg-raised': ink[50],
   'bg-inset': ink[100],
@@ -69,7 +82,7 @@ const light: Theme = {
   'border-control': lightBorderControl,
   text: ink[950],
   'text-2': ink[600],
-  'text-3': ink[500],
+  'text-3': lightTextThree,
   'text-disabled': ink[400],
   primary: cobalt[600],
   'primary-hover': cobalt[700],

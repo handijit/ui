@@ -34,7 +34,7 @@ describe('Price — currency placement', () => {
       </>,
     );
 
-    expect(text('ascii')).toBe('-₺0,05');
+    expect(text('ascii')).toBe('−₺0,05');
     expect(text('unicode')).toBe('−₺0,05');
   });
 

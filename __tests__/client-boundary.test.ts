@@ -64,6 +64,8 @@ const SERVER_SAFE = [
   'Divider',
   'EmptyState',
   'Eyebrow',
+  /* 3.7: the typography components carry no state. */
+  'Heading',
   'IconButton',
   'Kbd',
   /* 2.4: the four fixed-scale fields only fix props of `ScaledInput`, the client module. */
@@ -76,9 +78,13 @@ const SERVER_SAFE = [
   'RateInput',
   'SectionHeader',
   'Skeleton',
+  /* 3.7: `Stat` draws its card through `StatCard`; only the change (`StatDelta`) reads labels. */
+  'Stat',
+  'StatCard',
   'StatStrip',
   'StatusDot',
   'SummaryCard',
+  'Text',
   'TextLink',
   'Tile',
   'TotalsList',

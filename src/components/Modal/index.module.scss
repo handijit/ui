@@ -131,7 +131,7 @@
   }
 
   &__title {
-    @include heading(h4);
+    @include heading(title-4);
 
     margin: 0;
     text-wrap: balance;

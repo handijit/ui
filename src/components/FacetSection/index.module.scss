@@ -3,26 +3,28 @@
 
 // One filter group: a plain disclosure row, so a column of groups reads as one list separated by
 // hairlines (3.4). Options are compact rows; counts sit at the end in tabular figures.
+// One filter group: a plain disclosure row, so a column of groups reads as one list separated by
+// hairlines (3.4). Options are compact rows; counts sit at the end in tabular figures.
 .facet {
+  position: relative;
   border-block-end: 1px solid $border;
 
   &:last-child {
     border-block-end: none;
   }
 
+  // The header row keeps room at its end for "Temizle" (3.7), drawn over it as a sibling.
+  &--clearable > details > summary {
+    padding-inline-end: calc(#{$space-3} + var(--ui-facet-clear-width, 5rem));
+  }
+
+  // 3.7: the selected count is a count like every other — secondary figures, cobalt for "applied",
+  // no pill.
   &__badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding-inline: 6px;
-    border-radius: $radius-pill;
-    background-color: $primary-soft;
+    @include count-text;
+
     color: $primary-text;
-    font-size: $font-size-caption;
     font-weight: $weight-semibold;
-    font-variant-numeric: tabular-nums;
   }
 
   &__body {
@@ -31,14 +33,15 @@
     color: $text;
   }
 
-  &__clear,
   &__more {
     align-self: flex-start;
   }
 
+  // Centred on the 52px header row (4px border + 12px padding + 20px line, each side).
   &__clear {
-    align-self: flex-end;
-    margin-block-start: calc(-1 * #{$space-1});
+    position: absolute;
+    inset-block-start: $space-3;
+    inset-inline-end: $space-2;
   }
 
   &__empty {
@@ -57,6 +60,8 @@
   list-style: none;
 }
 
+// 3.7: one flat hover per row — the option's veil, edge to edge of its rounded box. The control
+// inside (checkbox, radio) draws no fill, padding or offset of its own here.
 .option {
   padding: $space-1 $space-2;
   border-radius: $radius-sm;
@@ -64,6 +69,17 @@
   color: $text;
 
   @include interactive-surface;
+
+  // Two classes: `Radio` writes its padding, negative margin and hover fill at one.
+  & &__control {
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  & &__control:hover {
+    background: none;
+  }
 
   &__row {
     display: flex;
@@ -80,11 +96,13 @@
     overflow-wrap: anywhere;
   }
 
+  // The row fills the control's body, so the count reaches the end of the option.
+  &__control {
+    width: 100%;
+  }
+
   &__count {
-    flex-shrink: 0;
-    font-size: $font-size-caption;
-    color: $text-2;
-    font-variant-numeric: tabular-nums;
+    @include count-text;
   }
 
   &--link {

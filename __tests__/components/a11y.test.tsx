@@ -8,6 +8,9 @@ import { axe } from '@tests/support/axe';
 import * as ui from '@/index';
 
 const {
+  Heading,
+  Text,
+  StatCard,
   Accordion,
   Alert,
   Avatar,
@@ -370,6 +373,11 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
 
   Alert: {
     default: <Alert>Bilgi</Alert>,
+    inline: (
+      <Alert variant="inline" tone="warning" title="Fiyat için giriş yapın">
+        Bayi fiyatları
+      </Alert>
+    ),
     danger: (
       <Alert tone="danger" title="Hata">
         İşlem tamamlanamadı
@@ -536,7 +544,60 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   SectionHeader: { default: <SectionHeader title="Öne çıkanlar" /> },
   Skeleton: { default: <Skeleton />, text: <Skeleton variant="text" lines={3} /> },
   Spinner: { default: <Spinner /> },
+  Heading: {
+    levels: (
+      <>
+        <Heading level={1} size="lg" maxLines={2}>
+          Ön far (sol)
+        </Heading>
+        <Heading level={2}>Teknik özellikler</Heading>
+      </>
+    ),
+  },
+  Text: {
+    variants: (
+      <div>
+        <Text>Gövde</Text>
+        <Text variant="label" as="label" htmlFor="qty">
+          Adet
+        </Text>
+        <input id="qty" />
+        <Text variant="numeric">1.250</Text>
+        <Text variant="code" maxLines={1}>
+          428959612
+        </Text>
+        <Text variant="caption" as="time" dateTime="2026-11-28" tone="tertiary">
+          28 Kasım
+        </Text>
+      </div>
+    ),
+  },
+  StatCard: {
+    default: (
+      <StatCard
+        label="Bugünkü sipariş tutarı"
+        value={<Price value="212.058,87" size="inherit" />}
+        delta="%12"
+        trend="up"
+        description="düne göre"
+        icon={<HeartFill />}
+      />
+    ),
+    danger: <StatCard label="Vadesi geçen" value="2" tone="danger" size="sm" />,
+  },
   Tabs: {
+    cardAllPanels: (
+      <Tabs
+        ariaLabel="Ürün bilgisi"
+        variant="card"
+        size="lg"
+        isEveryPanelRendered
+        items={[
+          { id: 'a', label: 'Birinci', count: 2, content: 'A' },
+          { id: 'b', label: 'İkinci', content: 'B' },
+        ]}
+      />
+    ),
     default: (
       <Tabs
         ariaLabel="Görünüm"

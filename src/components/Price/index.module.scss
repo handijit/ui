@@ -54,4 +54,12 @@
   &--xl .price__current {
     font-size: $font-size-h2;
   }
+
+  // The slot's size, family and weight (3.7): the price is figures in the slot's voice.
+  &--inherit .price__current {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+  }
 }

@@ -14,13 +14,22 @@ export type DescriptionItem = {
 
 type Props = {
   items: DescriptionItem[];
+  /**
+   * `end` (3.7) sets the values against the end edge in tabular figures, labels at the start: a
+   * summary of amounts or counts reads down one column of digits. Default `start`, values after
+   * the labels. A list of money totals is a `TotalsList`.
+   */
+  valueAlign?: 'start' | 'end';
   className?: string;
   testId?: string;
 };
 
 /** Terim–değer listesi — yerel `<dl>`; ekran okuyucu terimi değeriyle birlikte okur. */
-const DescriptionList: FC<Props> = ({ items, className, testId }) => (
-  <dl className={cx(styles.list, className)} data-testid={testId}>
+const DescriptionList: FC<Props> = ({ items, valueAlign = 'start', className, testId }) => (
+  <dl
+    className={cx(styles.list, valueAlign === 'end' && styles['list--end'], className)}
+    data-testid={testId}
+  >
     {items.map((item, index) => (
       <div key={index} className={styles.list__row}>
         <dt className={styles.list__term}>{item.term}</dt>

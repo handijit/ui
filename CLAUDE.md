@@ -67,6 +67,17 @@ them is in the migration table of `CHANGELOG.md`. New text is written in English
 difference between the page and the surface, plus the border (`card` / `panel` mixins). When every
 card had a shadow (4.x) the shadow stopped meaning "this sits above the surface".
 
+**Layers are measured (3.7).** page → surface → overlay (menus, popovers, dialogs) → inset / raised
+(wells, table heads, fills inside a surface). The light page is `#eef2f9`, **4.1 ΔE** under the white
+surface; until 3.6 it was ink 25, **1.25 ΔE**, and the parts portal drew borders (often twice) to make
+up for it. `gates.test.ts` holds page/surface ≥ 4 ΔE in both themes (dark 4.08). Light `text-3` moved
+one step darker (`#626c7f`) to keep 4.5:1 on that page (4.71:1, and 4.62:1 in a well).
+
+- **No border inside a border.** A note inside a card is `Alert variant="inline"` (the tint, no
+  frame). A framed box goes on the page or in a column, never in a framed card.
+- **Two elevation levels for layers:** `shadow-2` menus, popovers, the mega menu; `shadow-3`
+  dialogs. `shadow-1` is only the contact of a small floating control (a scroll button).
+
 ⚠ **A floating layer sits on `bg-overlay`, never on `bg-surface`.** In dark a shadow does not read
 on the page; what separates a menu from the card under it is that `bg-overlay` is a step LIGHTER
 than `bg-surface`. In 1.x a dark dropdown had the colour of the card it covered.
@@ -358,7 +369,7 @@ Advisory pairs (measured and printed, never failing) and what they mean:
 | --------------------------------------------------------- | ----------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `text-disabled` on `bg-disabled`                          | 2.06        | 2.28            | The label of a disabled `Button` / `IconButton`. WCAG 1.4.3 exempts disabled controls and the pair is design's. ⚠ This REPLACES the 1.x rule "the disabled label is gated at 4.5:1": with design's tokens the nearest passing label is `text-2` (5.98:1), which no longer looks disabled; `text-3` is 4.35:1                              |
 | `focus` on `bg-inset`                                     | 2.95        | 8.48            | hence `$focus-inset`                                                                                                                                                                                                                                                                                                                      |
-| `text-3` on `bg-inset`                                    | 4.35        | 6.97            | tertiary text is not written in a well; `CodeBlock` comments use `text-2`                                                                                                                                                                                                                                                                 |
+| `text-3` on `bg-inset`                                    | 4.62        | 6.97            | tertiary text is not written in a well (it was 4.35 until 3.7); `CodeBlock` comments use `text-2`                                                                                                                                                                                                                                         |
 | `primary` / `danger-solid` / `info-solid` on `bg-overlay` | 5.03 – 5.31 | **2.70 – 2.85** | Design gates these fills on page, surface and raised only. On a dark menu or dialog a filled control is never the only carrier (its glyph is measured as text on a fill), but a bare status ICON in that colour, e.g. in a dark toast, is under 3:1. Known limit; the fix belongs to design (an overlay-safe fill), not to a local colour |
 | `border` / `border-strong` on surfaces                    | 1.19 – 1.53 | 1.25 – 2.27     | hairlines; a card is separated from the page by the border AND the fill. A form control is NOT drawn with them: its edge is `border-control`, gated at 3:1                                                                                                                                                                                |
 | `accent` on `primary` / `brand-surface-deep`              | 1.64 / 3.28 | 1.64 / 3.28     | coral on the brand surface: the CTA is identified by its label (`on-accent` 6.15:1), never by its fill's edge; the coral full stop and the mark's dot are decoration                                                                                                                                                                      |
@@ -370,10 +381,15 @@ The roles are design's; a component takes a whole role, never a size.
 | Role      | Size | Used for                                        |
 | --------- | ---: | ----------------------------------------------- |
 | `display` | 56px | marketing hero — not used by a component        |
-| `h1`      | 40px |                                                 |
-| `h2`      | 30px | page title (`page-title`, balanced wrapping)    |
-| `h3`      | 22px | section heading (`heading()` default)           |
-| `h4`      | 18px |                                                 |
+| `h1`      | 40px | marketing                                       |
+| `h2`      | 30px | marketing (until 3.6: `page-title`)             |
+| `h3`      | 22px | marketing (`heading()` default)                 |
+| `h4`      | 18px | marketing                                       |
+| `title-1` | 32px | page title (`page-title`, `Heading` `xl`, 3.7)  |
+| `title-2` | 28px | product title (`Heading` `lg`)                  |
+| `title-3` | 22px | section (`SectionHeader`, `Heading` `md`)       |
+| `title-4` | 18px | dialog, empty state, directory (`Heading` `sm`) |
+| `title-5` | 15px | a block inside a surface (`Heading` `xs`)       |
 | `lead`    | 17px | intro paragraph                                 |
 | `body`    | 15px | body, field text on a desktop pointer           |
 | `small`   | 13px | interface text: labels, table, dense controls   |
@@ -391,6 +407,36 @@ The roles are design's; a component takes a whole role, never a size.
   `CHANGELOG.md` maps each one.
 - `$font-size-control` is `max(16px, body)`: the size of a text field on a narrow or touch screen
   (see "Değişmez kurallar").
+
+### Interface typography (3.7)
+
+The wide 650–700 roles (`h1`–`h4`) read as a poster next to 13–15px data; they stay for marketing
+pages. An interface (portal, panel, product page) uses the **title roles** — Archivo 600 at normal
+width: `title-1` 32 (page title, `page-title`), `title-2` 28 (product title), `title-3` 22 (section,
+`SectionHeader`), `title-4` 18 (dialog, empty state, directory), `title-5` 15 (a block in a surface).
+`Heading` draws them with the level and the size chosen apart; `Text` draws every running text,
+label and figure (`body`, `small`, `caption`, `label`, `numeric`, `code`).
+
+- **A label is written as given:** 13px medium/semibold `text-2`. The `overline` mixin lost its
+  capitals and wide tracking (3.7): they made labels wider (a KPI label broke onto two lines and
+  pushed its value down) and harder to read; `--ui-overline-transform` / `-tracking` bring capitals
+  back for a brand that wants them. `Eyebrow` keeps its mono capitals: it is a brand device for a
+  marketing section (the Han Dijit site), not a data label — a portal labels with `Text variant="label"`.
+- **Mono is for codes:** part numbers, stock codes, order numbers (`Text variant="code"`, `CodeText`).
+- **Figures are tabular** wherever they are compared; `Price` writes the true minus (U+2212).
+- **Overflow:** titles clamp at two lines, cells / chips / labels at one, always with an ellipsis and
+  the full text in `title` (`maxLines`; `line-clamp`, `text-truncate`). A flex item that lays out
+  text has `min-width: 0`.
+
+### One active-navigation mark (3.7)
+
+`nav-indicator($side)` + `nav-indicator-active`: a 2px straight `primary` line on `::after`, never
+rounded, never a partial border. `bottom` under a tab (`Tabs`, on the strip's rule — the scroll row's
+12px padding used to float it above) and a category (`MegaMenu`; the 3.4 inset shadow curved up the
+rounded corners); `start` on a side-navigation item (`AppShell`, with its soft fill). The element sets
+`position: relative`. Counts beside a label are `count-text` everywhere (secondary tabular figures at
+the row's end, no pill); a tab's count is the one chip, on the label's scale.
+Guard: `__tests__/styles/discipline.test.ts` (compiled rules).
 
 ## Erişilebilirlik
 
@@ -1609,7 +1655,7 @@ aktarım kümesi taşımadan önce ve sonra **birebir aynı**.
 
 Ölçüm artık elle değil: `scripts/check-api.mjs` `build/index.d.ts`ten dışa
 aktarım adlarını çıkarır ve `scripts/api-baseline.txt` ile karşılaştırır
-(3.4.0: **250 names** — the commerce building blocks: `FacetSidebar`, `FacetSection`, `AppliedFilters`, `FilterToolbar`, `SortableList`, `CodeText`, `BrandLockup`, `StickyActionBar`, `CompareTray`, `ProductCarousel`, `MegaMenu`, their types and labels, `DataTableColumnAlign`, `CarouselItemsPerView`. 3.3.0: **217 names** — `TotalsList`, `TotalsListItem`: the portal's cart and order totals (amounts at the end in tabular figures, a grand-total row). 3.2.1: **215 names** — `PriceCurrencyPosition`, the type of `Price.currencyPosition`; SCSS 215 — `overline-as-written`, the case opt-out of `overline`. 3.2: **214 names** — `AppShell`, `AppShellNav`, `AppShellNavItem`, `AppShellNavGroup`, `UserMenu` and their types. 3.1: **203 names** — `Gallery`, `TreeSelect`, `NotificationCenter`, `BulkPasteInput`, `parseBulkPaste`, `DataTableColumnMenu` and the `DataTable` data-mode types, with their types and labels. 3.0: **179 names** (`Band*` renamed `BrandSurface` / `BrandBlueprint*`); SCSS 214. 2.0.0 of
+(3.7.0: **262 names** — `Heading`, `Text`, `StatCard` and their types (`HeadingLevel`, `HeadingSize`, `TextVariant`, `TextWeight`, `TextTone`, `StatCardTone`), `AlertVariant`, `TabsVariant`, `TabsSize`; SCSS 221 — `text-truncate`, `line-clamp`, `nav-indicator`, `nav-indicator-active`, `count-text`, `$heading-roles`. 3.4.0: **250 names** — the commerce building blocks: `FacetSidebar`, `FacetSection`, `AppliedFilters`, `FilterToolbar`, `SortableList`, `CodeText`, `BrandLockup`, `StickyActionBar`, `CompareTray`, `ProductCarousel`, `MegaMenu`, their types and labels, `DataTableColumnAlign`, `CarouselItemsPerView`. 3.3.0: **217 names** — `TotalsList`, `TotalsListItem`: the portal's cart and order totals (amounts at the end in tabular figures, a grand-total row). 3.2.1: **215 names** — `PriceCurrencyPosition`, the type of `Price.currencyPosition`; SCSS 215 — `overline-as-written`, the case opt-out of `overline`. 3.2: **214 names** — `AppShell`, `AppShellNav`, `AppShellNavItem`, `AppShellNavGroup`, `UserMenu` and their types. 3.1: **203 names** — `Gallery`, `TreeSelect`, `NotificationCenter`, `BulkPasteInput`, `parseBulkPaste`, `DataTableColumnMenu` and the `DataTable` data-mode types, with their types and labels. 3.0: **179 names** (`Band*` renamed `BrandSurface` / `BrandBlueprint*`); SCSS 214. 2.0.0 of
 `@handijitcom/ui`: 179 names, the band's nine; SCSS 235, −4 turquoise +12 band.
 2.0'da **163 ad**; 5.6'da 177'ydi — tema nesneleri, `initUi` ve token tipleri kalktı, design'ın
 tema sabitleri eklendi; 2.4'te 170. Alt girişler ayrı taban çizgilerinde: sohbet 30, grafikler 22,

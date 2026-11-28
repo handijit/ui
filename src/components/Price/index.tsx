@@ -30,15 +30,26 @@ type Props = {
   discountPercent?: number;
   /** İndirim rozetinin metnini üretir ("%20", "-20%"). */
   formatDiscount?: (percent: number) => string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  /**
+   * `inherit` (3.7) takes the size of the surrounding text: a price inside a `StatCard` value, a
+   * `TotalsList` row or a table cell follows that slot instead of bringing its own size.
+   */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'inherit';
   className?: string;
   testId?: string;
 };
 
 /** The lira sign: written before the amount by default (3.2.1). */
 const LIRA_SIGN = '₺';
-/* A leading minus (ASCII or U+2212) stays in front of a prefixed symbol: "-₺0,05". */
+/* A leading minus (ASCII or U+2212) stays in front of a prefixed symbol: "−₺0,05". */
 const SIGN = /^[-\u2212]/;
+/*
+ * 3.7: the minus is drawn as the typographic minus (U+2212), as wide as a digit and level with
+ * the plus — "−₺1.229,00". The hyphen of "-₺1.229,00" was half a digit wide and sat low, so a
+ * negative amount did not line up under a positive one and was easy to miss.
+ */
+const MINUS = '\u2212';
+const withMinus = (text: string): string => (SIGN.test(text) ? `${MINUS}${text.slice(1)}` : text);
 
 /** Tutar gösterimi. */
 const Price: FC<Props> = ({
@@ -80,7 +91,7 @@ const Price: FC<Props> = ({
   };
 
   const amount = (raw: string): ReactNode => {
-    const text = format(raw);
+    const text = withMinus(format(raw));
     if (!isPrefix) {
       return (
         <>
@@ -90,7 +101,7 @@ const Price: FC<Props> = ({
       );
     }
 
-    const sign = SIGN.exec(text)?.[0] ?? '';
+    const sign = SIGN.test(text) ? MINUS : '';
     return (
       <>
         {sign}

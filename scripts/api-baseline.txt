@@ -4,6 +4,7 @@ Accordion
 AccordionItem
 Alert
 AlertTone
+AlertVariant
 AnnouncePoliteness
 AppShell
 AppShellLabels
@@ -111,6 +112,9 @@ GalleryImage
 GalleryImageVariant
 GalleryLabels
 GalleryRenderImageProps
+Heading
+HeadingLevel
+HeadingSize
 IconButton
 IconButtonVariant
 Input
@@ -177,6 +181,8 @@ SortableList
 SortableListLabels
 Spinner
 Stat
+StatCard
+StatCardTone
 StatStrip
 StatStripItem
 StatStripVariant
@@ -200,8 +206,14 @@ Table
 TableCheckbox
 TableScroller
 Tabs
+TabsSize
+TabsVariant
 TagInput
+Text
 TextLink
+TextTone
+TextVariant
+TextWeight
 Textarea
 Tile
 Timeline

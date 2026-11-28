@@ -17,6 +17,8 @@ const BORDER = 1.25;
 const DISABLED = 2;
 // OKLab distance × 100 below which two colours start to be confused in a legend.
 const DISTINCT = 10;
+// OKLab distance × 100 between the page and the surface on it (3.7).
+const LAYER_STEP = 4;
 
 const THEME_NAMES: ThemeName[] = ['light', 'dark'];
 const SURFACES: ColorToken[] = ['bg-page', 'bg-surface', 'bg-raised'];
@@ -169,6 +171,14 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
     expect(contrast(themes[theme]['on-primary'], lit)).toBeGreaterThanOrEqual(TEXT);
   });
 
+  // 3.7: a card has to separate from the page by its fill, not only by a border. Until 3.6 the
+  // light page was 1.25 ΔE from the white surface, and borders were added (often twice) to make up.
+  test('should keep the surface visibly apart from the page', () => {
+    expect(deltaE(themes[theme]['bg-page'], themes[theme]['bg-surface'])).toBeGreaterThanOrEqual(
+      LAYER_STEP,
+    );
+  });
+
   test('should stand the cobalt surface out of the page without an edge', () => {
     expect(contrast(themes[theme].primary, themes[theme]['bg-page'])).toBeGreaterThanOrEqual(
       GRAPHIC,
@@ -197,7 +207,7 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
 describe('gate helpers', () => {
   test('should report a failing pair in words', () => {
     expect(failures('light', [['text-disabled', 'bg-page', TEXT]])).toEqual([
-      'light: text-disabled on bg-page is 2.28:1, needs 4.5:1',
+      'light: text-disabled on bg-page is 2.10:1, needs 4.5:1',
     ]);
   });
 

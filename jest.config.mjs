@@ -89,6 +89,12 @@ export default {
     './src/components/ProductCarousel/': FULL,
     './src/components/MegaMenu/': FULL,
     './src/helpers/sortable.helper.ts': FULL,
+    /* 3.7: the design-system round — typography, the KPI card, the shared change. */
+    './src/components/Heading/': FULL,
+    './src/components/Text/': FULL,
+    './src/components/StatCard/': FULL,
+    './src/components/Stat/': FULL,
+    './src/helpers/text.helper.ts': FULL,
     './src/helpers/facet.helper.ts': FULL,
     './src/helpers/carousel.helper.ts': FULL,
     './src/helpers/sticky-bar.helper.ts': FULL,

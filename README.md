@@ -225,20 +225,21 @@ Besides the design tokens, a few components read custom properties of their own
 (`var(--ui-…, default)`) so an application can restyle one component from
 `:root` without a class selector:
 
-| Component    | Variables                                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| focus ring   | `--ui-ring-width` (2px) · `--ui-ring-offset` (2px; `-2px` pulls it inside)                                                            |
-| inputs       | `--ui-placeholder` (`text-3`)                                                                                                         |
-| modal scrim  | `--ui-scrim-blur`                                                                                                                     |
-| `Button`     | `--ui-button-radius` · `-weight` · `-tracking` · `-wrap` (`nowrap`)                                                                   |
-| `Chip`       | `--ui-chip-bg` · `-line` · `-fg` · `-radius` · `-weight` · `-selected-bg` · `-selected-line` · `-selected-fg` · `-selected-weight`    |
-| `Badge`      | `--ui-badge-font` · `-weight` · `-tracking` · `-transform` · `-radius` · `-bg` · `-line` · `-fg`                                      |
-| `Stat`       | `--ui-stat-label-font/-size/-weight/-tracking/-transform` · `-value-font/-weight/-tracking` · `-unit-font/-size/-tracking/-transform` |
-| `Tabs`       | `--ui-tab-weight`                                                                                                                     |
-| `RadioCard`  | `--ui-radio-card-line` · `-radius`                                                                                                    |
-| sticky parts | `--ui-header-height` (see below)                                                                                                      |
-| overlines    | `--ui-overline-font` (3.4): the family of every overline — `Eyebrow`, section and filter leads, sticky table heads                    |
-| bottom bars  | `--ui-sticky-bar-height` (3.4): written by `StickyActionBar` while shown; `CompareTray` sits above it, a page can pad with it         |
+| Component      | Variables                                                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| focus ring     | `--ui-ring-width` (2px) · `--ui-ring-offset` (2px; `-2px` pulls it inside)                                                                                                                                               |
+| inputs         | `--ui-placeholder` (`text-3`)                                                                                                                                                                                            |
+| modal scrim    | `--ui-scrim-blur`                                                                                                                                                                                                        |
+| `Button`       | `--ui-button-radius` · `-weight` · `-tracking` · `-wrap` (`nowrap`)                                                                                                                                                      |
+| `Chip`         | `--ui-chip-bg` · `-line` · `-fg` · `-radius` · `-weight` · `-selected-bg` · `-selected-line` · `-selected-fg` · `-selected-weight`                                                                                       |
+| `Badge`        | `--ui-badge-font` · `-weight` · `-tracking` · `-transform` · `-radius` · `-bg` · `-line` · `-fg`                                                                                                                         |
+| `Stat`         | `--ui-stat-label-font/-size/-weight/-tracking/-transform` · `-value-font/-weight/-tracking` · `-unit-font/-size/-tracking/-transform` (`StatCard` reads them too, 3.7)                                                   |
+| `Tabs`         | `--ui-tab-weight`                                                                                                                                                                                                        |
+| `RadioCard`    | `--ui-radio-card-line` · `-radius`                                                                                                                                                                                       |
+| sticky parts   | `--ui-header-height` (see below)                                                                                                                                                                                         |
+| overlines      | `--ui-overline-font` (3.4): the family of every overline — `Eyebrow`, section and filter leads, sticky table heads · `--ui-overline-transform` (`none`) · `--ui-overline-tracking` (`normal`) (3.7: capitals are opt-in) |
+| `FacetSection` | `--ui-facet-clear-width` (5rem, 3.7): the room the header row keeps for "Temizle"                                                                                                                                        |
+| bottom bars    | `--ui-sticky-bar-height` (3.4): written by `StickyActionBar` while shown; `CompareTray` sits above it, a page can pad with it                                                                                            |
 
 ```css
 :root {
@@ -937,6 +938,99 @@ and one flag.
   rule. Give its `Price` a larger `size` for more weight; usually one row has it.
 - A row never breaks across two printed pages.
 
+### Interface typography and discipline (3.7)
+
+The parts portal's review found the interface undisciplined: text sized by hand on every screen,
+cards the colour of the page, labels in mono capitals that broke onto two lines, a tab line 12px
+above its rule, a mega menu 70% empty. 3.7 fixes the causes in the system:
+
+- **Layers you can see.** The light page is a cool grey-blue (`#eef2f9`), 4.1 ΔE under the white
+  surface (it was 1.25); dark keeps its 4.1. A card separates by its fill. Inside a card a note is
+  `<Alert variant="inline">` — the tint without its frame, no border inside a border. Shadows are for
+  layers only: `shadow-2` menus and popovers, `shadow-3` dialogs; a card has none at rest.
+- **One type scale.** `Heading` and `Text`; a page writes no raw `<h1>`–`<h6>` or sized `<p>`.
+- **Labels as written.** Overlines, table heads and group titles are 13px semibold in `text-2`,
+  never forced capitals (`--ui-overline-transform` turns capitals back on for a brand that wants
+  them). Mono is for part numbers, stock codes and order numbers only (`<Text variant="code">`).
+- **One active-navigation mark.** A 2px straight `primary` line: under a tab or a category, at the
+  start of a side-navigation item (`nav-indicator` in the SCSS API).
+- **Counts look the same everywhere.** Secondary tabular figures at the end of the row, no pill:
+  facet options, facet headers, mega-menu links (`count-text`). A tab's count is a 20px chip on the
+  label's scale.
+- **Text never overflows.** Titles clamp at two lines, cells and labels at one, with an ellipsis and
+  the full text in `title` (`maxLines` on `Heading` / `Text`; `line-clamp` and `text-truncate` in
+  SCSS).
+- **Figures line up.** Tabular digits on every number; `Price` writes a negative amount with the true
+  minus, "−₺1.229,00"; `size="inherit"` makes a price take its slot's size.
+
+```tsx
+<Heading level={1} size="lg" maxLines={2}>Ön far (sol) – Stralis / S-Way / Trakker</Heading>
+<Heading level={2}>Teknik özellikler</Heading>          {/* 22px */}
+<Heading level={3} size="xs">Teslimat adresi</Heading>  {/* 15px, a block in a card */}
+
+<Text variant="label">Satış birimi</Text>               {/* 13px medium, text-2 */}
+<Text>Adet</Text>                                        {/* 15px body */}
+<Text variant="code">428959612</Text>                   {/* mono: codes only */}
+<Text variant="small" maxLines={1}>Karadeniz Oto Yedek Parça Ltd. Şti.</Text>
+```
+
+| `Heading` `size` |  px | role      | default for                                |
+| ---------------- | --: | --------- | ------------------------------------------ |
+| `xl`             |  32 | `title-1` | `level={1}` — the page title               |
+| `lg`             |  28 | `title-2` | — a product title (`level={1} size="lg"`)  |
+| `md`             |  22 | `title-3` | `level={2}` — a section                    |
+| `sm`             |  18 | `title-4` | `level={3}`                                |
+| `xs`             |  15 | `title-5` | `level={4}`–`6` — a block inside a surface |
+
+`Text` `variant`: `body` 15 · `small` 13 · `caption` 12 · `label` 13 medium `text-2` · `numeric`
+15 tabular, one line · `code` 13 mono. `weight`: `regular` · `medium` · `semibold`. `tone`:
+`default` · `secondary` · `tertiary` · `success` (cobalt) · `danger` · `inherit`. `as` picks the
+element (`p` for `body` / `small`, `span` otherwise; `label` with `htmlFor`, `time` with `dateTime`).
+
+**KPIs: `StatCard`.** The one key-figure pattern: a one-line label with its icon at the end, a
+one-line 22px value in tabular figures (18px `size="sm"`), then the change and one line of context.
+Neighbouring cards line up on every line whatever the label's length. `Stat`'s `card` variant draws
+a `StatCard`; `plain` and `inline` keep their layouts.
+
+```tsx
+<StatCard
+  label="Bugünkü sipariş tutarı"
+  value={<Price value="212.058,87" size="inherit" />}
+  delta="%12"
+  trend="up"
+  description="düne göre"
+  icon={<Cash />}
+/>
+<StatCard label="Vadesi geçen bayi" value="2" tone="danger" />
+```
+
+**Tabs.** `variant="card"` puts the strip and the panel on one surface (a product page's details);
+`size="lg"` is 15px tabs. `isEveryPanelRendered` keeps every panel in the HTML (hidden but one) for
+search engines and in-page find; `isHashSynced` keeps the selected tab in `#<id>`.
+
+```tsx
+<Tabs
+  variant="card"
+  size="lg"
+  isEveryPanelRendered
+  isHashSynced
+  items={[
+    { id: 'ozellikler', label: 'Teknik özellikler', content: specs },
+    { id: 'numaralar', label: 'Parça numaraları', count: 4, content: numbers },
+  ]}
+/>
+```
+
+**Mega menu.** The panel is as wide as its content and hangs under its category: one column per
+group (up to three), a lone long group split into them, never an empty column; a link takes a
+`count`; the `feature` sits on a sunken block beside the columns.
+
+**Facets.** "Temizle" sits in the section's header row; radio and checkbox rows are the same row
+with one flat hover; counts and the selection count are plain secondary figures.
+
+**Summaries.** `TotalsList` for money totals; `DescriptionList` (`/chat`) takes
+`valueAlign="end"` to set values against the end edge in tabular figures.
+
 ### Commerce building blocks (3.4)
 
 A storefront's catalogue, product page and header. Each component has its own
@@ -962,9 +1056,28 @@ opens by itself while it holds a selection.
   applyLabel={`${formatNumber(total)} ürünü göster`}
 >
   <FacetSection title="Kategori" mode="link" options={categories} selected={[category]} />
-  <FacetSection title="Marka" options={brands} selected={brandIds} onChange={setBrands} onClear={clearBrands} />
-  <FacetSection title="Kalite" mode="radio" options={qualities} selected={[quality]} onChange={([q]) => setQuality(q)} />
-  <FacetSection title="Fiyat" mode="range" currency="TL" range={price} onRangeChange={setPrice} onClear={clearPrice} />
+  <FacetSection
+    title="Marka"
+    options={brands}
+    selected={brandIds}
+    onChange={setBrands}
+    onClear={clearBrands}
+  />
+  <FacetSection
+    title="Kalite"
+    mode="radio"
+    options={qualities}
+    selected={[quality]}
+    onChange={([q]) => setQuality(q)}
+  />
+  <FacetSection
+    title="Fiyat"
+    mode="range"
+    currency="TL"
+    range={price}
+    onRangeChange={setPrice}
+    onClear={clearPrice}
+  />
   <FacetSection title="Aracım" selectedCount={vehicle ? 1 : 0}>
     <VehiclePicker />
   </FacetSection>
@@ -989,7 +1102,12 @@ keep removing.
 
 ```tsx
 <AppliedFilters
-  filters={applied.map(filter => ({ key: filter.key, group: filter.group, label: filter.label, onRemove: () => remove(filter.key) }))}
+  filters={applied.map(filter => ({
+    key: filter.key,
+    group: filter.group,
+    label: filter.label,
+    onRemove: () => remove(filter.key),
+  }))}
   onClearAll={clearAll}
 />
 ```
@@ -1004,7 +1122,11 @@ its props are given: the narrow-screen "filter" button with its badge
 
 ```tsx
 <FilterToolbar
-  count={<><strong>{formatNumber(total)}</strong> ürün</>}
+  count={
+    <>
+      <strong>{formatNumber(total)}</strong> ürün
+    </>
+  }
   onFilterClick={openFilters}
   activeFilterCount={active}
   sortOptions={SORT_OPTIONS}
@@ -1038,7 +1160,13 @@ lays tiles in a wrapping grid (`--ui-sortable-tile`, 120px).
       <CardMedia src={image.url} alt={image.alt} />
       <CardFooter>
         {handle}
-        {index === 0 ? <Badge tone="info">Kapak</Badge> : <Button variant={UIVariant.GHOST} size={UISize.SMALL} onClick={() => moveTo(0)}>Kapak yap</Button>}
+        {index === 0 ? (
+          <Badge tone="info">Kapak</Badge>
+        ) : (
+          <Button variant={UIVariant.GHOST} size={UISize.SMALL} onClick={() => moveTo(0)}>
+            Kapak yap
+          </Button>
+        )}
       </CardFooter>
     </Card>
   )}
@@ -1052,7 +1180,9 @@ adds a copy button with `labels.copyField`'s texts. Without `isCopyable` it is
 a server component.
 
 ```tsx
-<p>OEM: <CodeText code="1K0 615 301 AA" isMuted isCopyable /></p>
+<p>
+  OEM: <CodeText code="1K0 615 301 AA" isMuted isCopyable />
+</p>
 ```
 
 **`BrandLockup`.** A client's mark for an app's header or footer: the logo
@@ -1061,7 +1191,12 @@ initial, the name, an optional tagline, `size` `sm` / `md` / `lg`. With `href`
 it is the home link.
 
 ```tsx
-<BrandLockup name="Yıldız Oto" tagline="Yedek parça" href="/" logo={<img src="/logo.svg" alt="" />} />
+<BrandLockup
+  name="Yıldız Oto"
+  tagline="Yedek parça"
+  href="/"
+  logo={<img src="/logo.svg" alt="" />}
+/>
 ```
 
 **`StickyActionBar`.** Keeps the page's main action in reach: an
@@ -1074,8 +1209,19 @@ controls it by hand). While shown it writes its height to
 `--ui-sticky-bar-height`.
 
 ```tsx
-<StickyActionBar label="Sepete ekle" targetRef={buyBoxRef} info={<><strong>{name}</strong><Price value={price} size="sm" /></>}>
-  <Button variant={UIVariant.ACCENT} onClick={addToCart}>Sepete ekle</Button>
+<StickyActionBar
+  label="Sepete ekle"
+  targetRef={buyBoxRef}
+  info={
+    <>
+      <strong>{name}</strong>
+      <Price value={price} size="sm" />
+    </>
+  }
+>
+  <Button variant={UIVariant.ACCENT} onClick={addToCart}>
+    Sepete ekle
+  </Button>
 </StickyActionBar>
 ```
 
@@ -1085,7 +1231,13 @@ and compare as a link (`compareHref`) or an action (`onCompare`). Below
 `minItems` (2) the button is disabled and says why. Draws nothing when empty.
 
 ```tsx
-<CompareTray max={4} items={picked} onRemove={unpick} onClear={clear} compareHref={`/karsilastir?urunler=${ids}`} />
+<CompareTray
+  max={4}
+  items={picked}
+  onRemove={unpick}
+  onClear={clear}
+  compareHref={`/karsilastir?urunler=${ids}`}
+/>
 ```
 
 **`ProductCarousel`.** A showcase rail ("Çok satanlar") on `Carousel`: a
@@ -1096,8 +1248,14 @@ card to card. Draws nothing without cards. `Carousel` itself gained the two
 options it needed: `itemsPerView` and `header`.
 
 ```tsx
-<ProductCarousel title="Çok satanlar" description="Son 30 gün" seeAllHref="/arama?siralama=cok-satan">
-  {products.map(product => <ProductCard key={product.id} product={product} />)}
+<ProductCarousel
+  title="Çok satanlar"
+  description="Son 30 gün"
+  seeAllHref="/arama?siralama=cok-satan"
+>
+  {products.map(product => (
+    <ProductCard key={product.id} product={product} />
+  ))}
 </ProductCarousel>
 ```
 
@@ -1117,15 +1275,15 @@ section that opens in place.
 
 **Smaller additions.**
 
-| Component       | 3.4 option                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `DataTable`     | `DataTableColumn.align` (`start` / `end` / `center`) and `isNumeric` (end-aligned, tabular figures, no wrap); the header's sort button follows the alignment |
-| `Gallery`       | `placeholder` (drawn in the image's place when there is no image; an empty gallery drew nothing) and `hasCounter` ("2 / 5" on the main image)               |
-| `Steps`         | `mobileLayout="row"`: a checkout's steps stay on one line on a phone, only the current label written (the others are still read)                            |
-| `Table`         | `variant="spec"`: technical specifications — `th scope="row"` keys in the secondary colour, values in mono tabular figures                                   |
-| `AppShellNav`   | `onClick` on an item without `href`: an action row ("Çıkış yap") with the link rows' metrics, for an account sidebar                                        |
-| `Carousel`      | `itemsPerView` and `header` (see `ProductCarousel`)                                                                                                          |
-| overlines       | `--ui-overline-font` sets the family of every overline at once                                                                                               |
+| Component     | 3.4 option                                                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DataTable`   | `DataTableColumn.align` (`start` / `end` / `center`) and `isNumeric` (end-aligned, tabular figures, no wrap); the header's sort button follows the alignment |
+| `Gallery`     | `placeholder` (drawn in the image's place when there is no image; an empty gallery drew nothing) and `hasCounter` ("2 / 5" on the main image)                |
+| `Steps`       | `mobileLayout="row"`: a checkout's steps stay on one line on a phone, only the current label written (the others are still read)                             |
+| `Table`       | `variant="spec"`: technical specifications — `th scope="row"` keys in the secondary colour, values in mono tabular figures                                   |
+| `AppShellNav` | `onClick` on an item without `href`: an action row ("Çıkış yap") with the link rows' metrics, for an account sidebar                                         |
+| `Carousel`    | `itemsPerView` and `header` (see `ProductCarousel`)                                                                                                          |
+| overlines     | `--ui-overline-font` sets the family of every overline at once                                                                                               |
 
 ### Printing (3.3.0)
 

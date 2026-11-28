@@ -1,0 +1,48 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The interface titles of the design (3.7): one family, one weight, five sizes. A heading's margin
+// is the layout's (the stack it sits in), never its own.
+.heading {
+  margin: 0;
+  min-width: 0;
+  color: $text;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+
+  &--xl {
+    @include type(title-1);
+
+    text-wrap: balance;
+  }
+
+  &--lg {
+    @include type(title-2);
+
+    text-wrap: balance;
+  }
+
+  &--md {
+    @include type(title-3);
+  }
+
+  &--sm {
+    @include type(title-4);
+  }
+
+  &--xs {
+    @include type(title-5);
+  }
+
+  &--clamp-1 {
+    @include text-truncate;
+  }
+
+  &--clamp-2 {
+    @include line-clamp(2);
+  }
+
+  &--clamp-3 {
+    @include line-clamp(3);
+  }
+}

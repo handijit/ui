@@ -9,7 +9,7 @@ script that works under a strict Content Security Policy.
 - **One source, five outputs.** `tokens.css`, `tokens.scss`, `tokens.json`,
   `fonts.css` and the logo SVGs are generated from the TypeScript tokens at
   build time; the build fails if they disagree with the JavaScript entry.
-- **198 tokens, 0 runtime dependencies.** 136 theme-independent custom
+- **223 tokens, 0 runtime dependencies.** 161 theme-independent custom
   properties and 62 per theme (46 colours, 16 effects), all prefixed `--hd-`.
 - **Cobalt, coral and ink.** The palette is cobalt (the interface and the brand
   surface), coral (the conversion action) and ink with its neutral steps, plus
@@ -191,7 +191,7 @@ is free to drop everything you do not use from the JavaScript entry.
 
 | Rule                                                                      | Declares                                  |
 | ------------------------------------------------------------------------- | ----------------------------------------- |
-| `:root`                                                                   | The 136 theme-independent tokens          |
+| `:root`                                                                   | The 161 theme-independent tokens          |
 | `:root, [data-theme="light"]`                                             | The light theme and `color-scheme: light` |
 | `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` | The dark theme and `color-scheme: dark`   |
 | `:root[data-theme="dark"], [data-theme="dark"]`                           | The dark theme and `color-scheme: dark`   |
@@ -238,7 +238,7 @@ the text colour) and its lightness steps every neutral. There is no other hue
 
 | Custom property           | Light     | Dark      | Use                                                             |
 | ------------------------- | --------- | --------- | --------------------------------------------------------------- |
-| `--hd-bg-page`            | `#fafbfe` | `#080e1b` | Page background                                                 |
+| `--hd-bg-page`            | `#eef2f9` | `#080e1b` | Page background; 4.1 ΔE under the surface in both themes (3.7)  |
 | `--hd-bg-surface`         | `#ffffff` | `#0f1727` | Cards, panels, inputs                                           |
 | `--hd-bg-raised`          | `#f4f6fb` | `#172032` | Hovered rows and fills one step above a surface                 |
 | `--hd-bg-inset`           | `#ecf0f6` | `#040813` | Wells, code blocks, table headers                               |
@@ -249,7 +249,7 @@ the text colour) and its lightness steps every neutral. There is no other hue
 | `--hd-border-control`     | `#80899b` | `#69758d` | Boundary of a form control; 3:1 on every background             |
 | `--hd-text`               | `#091122` | `#f1f3f9` | Primary text: ink                                               |
 | `--hd-text-2`             | `#515b6e` | `#bac1d0` | Secondary text                                                  |
-| `--hd-text-3`             | `#677083` | `#8f99ab` | Tertiary text and placeholders                                  |
+| `--hd-text-3`             | `#626c7f` | `#8f99ab` | Tertiary text and placeholders                                  |
 | `--hd-text-disabled`      | `#a1a9ba` | `#4e586d` | Disabled text; deliberately below 4.5:1                         |
 | `--hd-primary`            | `#2661fa` | `#2661fa` | Primary action fill; the brand surface                          |
 | `--hd-primary-hover`      | `#053dea` | `#2e69fe` | Primary fill, hovered                                           |
@@ -387,7 +387,7 @@ low enough to read as neutral. 3.0 renamed it from `slate`.
 | `--hd-font-weight-semibold` | `600`                                                                                                     |
 | `--hd-font-weight-bold`     | `700`                                                                                                     |
 
-Ten type roles, five custom properties each: `--hd-type-<role>-size`,
+Fifteen type roles, five custom properties each: `--hd-type-<role>-size`,
 `-line-height`, `-weight`, `-letter-spacing` and `-stretch`. Sizes are in `rem`
 at a 16px root, so they follow the reader's font size setting.
 
@@ -398,6 +398,11 @@ at a 16px root, so they follow the reader's font size setting.
 | `h2`      | display | 30px (1.875rem)  | 1.15        | 700    | -0.02em        | 110%    |
 | `h3`      | display | 22px (1.375rem)  | 1.2         | 650    | -0.015em       | 108%    |
 | `h4`      | display | 18px (1.125rem)  | 1.3         | 650    | -0.01em        | 108%    |
+| `title-1` | display | 32px (2rem)      | 1.2         | 600    | -0.015em       | 100%    |
+| `title-2` | display | 28px (1.75rem)   | 1.25        | 600    | -0.012em       | 100%    |
+| `title-3` | display | 22px (1.375rem)  | 1.3         | 600    | -0.008em       | 100%    |
+| `title-4` | display | 18px (1.125rem)  | 1.35        | 600    | -0.004em       | 100%    |
+| `title-5` | display | 15px (0.9375rem) | 1.4         | 600    | 0em            | 100%    |
 | `lead`    | body    | 17px (1.0625rem) | 1.55        | 400    | 0em            | 100%    |
 | `body`    | body    | 15px (0.9375rem) | 1.55        | 400    | 0em            | 100%    |
 | `small`   | body    | 13px (0.8125rem) | 1.5         | 400    | 0em            | 100%    |
@@ -414,6 +419,10 @@ h1 {
   font-stretch: var(--hd-type-h1-stretch);
 }
 ```
+
+`display` and `h1` – `h4` are the wide marketing headings. `title-1` – `title-5` (3.7) are the
+headings of an interface (a portal, a panel, a product page): the display family at its normal
+width and one weight, 600. `Heading` of `@handijitcom/ui` draws them.
 
 In TypeScript, `typography.h1` holds the same values as numbers
 (`{ font: "display", size: 40, lineHeight: 1.1, weight: 700, letterSpacing: -0.025, stretch: 110 }`).
@@ -468,7 +477,7 @@ read `exports` by itself, use the package importer:
 
 | Member                                   | Kind     | What it gives                                                                                  |
 | ---------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
-| `$hd-<token>`                            | variable | `var(--hd-<token>)` for each of the 198 tokens: `$hd-text`, `$hd-cobalt-600`, `$hd-space-4`    |
+| `$hd-<token>`                            | variable | `var(--hd-<token>)` for each of the 223 tokens: `$hd-text`, `$hd-cobalt-600`, `$hd-space-4`    |
 | `$hd-tokens`                             | map      | Token name to `var()` reference                                                                |
 | `$hd-breakpoint-sm`, `-md`, `-lg`, `-xl` | variable | `640px`, `768px`, `1024px`, `1280px`: real lengths, usable in a media query                    |
 | `$hd-breakpoints`                        | map      | Breakpoint name to length                                                                      |

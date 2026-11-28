@@ -88,4 +88,22 @@ $alert-text-min: 16rem;
   &--danger {
     @include tint(danger);
   }
+
+  // 3.7: inside a card the tint keeps its fill and drops its frame — no border inside a border.
+  // The fill (and the icon and title) still carry the tone; the frame was only advisory (≈1.3:1).
+  &--inline {
+    gap: $space-2;
+    padding: $space-3;
+    border-color: transparent;
+
+    .alert__icon {
+      width: 20px;
+      height: 20px;
+      font-size: $icon-sm;
+    }
+
+    .alert__text {
+      padding-top: 0;
+    }
+  }
 }

@@ -182,8 +182,22 @@ describe('overline font hook (3.4)', () => {
     expect(read('components/Eyebrow/index.module.scss')).toContain(
       'font-family: var(--ui-overline-font, #{$font-mono});',
     );
-    expect(read('components/Table/index.module.scss')).toContain(
-      'font-family: var(--ui-overline-font, #{$font-body});',
+    // 3.7: the table's column lead IS an overline (a label written as given), so it reads the hook
+    // through the mixin.
+    expect(read('components/Table/index.module.scss')).toMatch(
+      /&--sticky-head thead th \{[^}]*@include overline;/,
     );
+  });
+
+  it('writes an overline as given, 13px semibold, capitals only through the hooks (3.7)', () => {
+    const source = read('styles/_mixins.scss');
+    const mixin = source.slice(
+      source.indexOf('@mixin overline {'),
+      source.indexOf('@mixin overline-as-written'),
+    );
+
+    expect(mixin).toContain('text-transform: var(--ui-overline-transform, none);');
+    expect(mixin).toContain('letter-spacing: var(--ui-overline-tracking, normal);');
+    expect(mixin).toContain('font-size: $font-size-small;');
   });
 });

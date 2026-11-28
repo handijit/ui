@@ -309,7 +309,13 @@ $row-height: 36px;
       min-height: $tap-target-size;
     }
 
+    // 3.7: the side navigation's active mark is a 2px bar at the start (`nav-indicator`), with the
+    // soft fill — the same mark as the line under a tab, turned on its side.
+    @include nav-indicator(start);
+
     &--active {
+      @include nav-indicator-active;
+
       background-color: $primary-soft;
       color: $primary-text;
       font-weight: $weight-semibold;

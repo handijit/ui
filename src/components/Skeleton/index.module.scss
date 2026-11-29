@@ -68,6 +68,13 @@
   border: 1px solid $border;
   border-radius: $radius-md;
   background-color: $bg-surface;
+
+  // 3.12: the loading table of a flush `Panel` or a `Card` has no frame of its own either.
+  @include inside-flush {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
 }
 
 .table__row {
@@ -117,6 +124,12 @@
   border: 1px solid $border;
   border-radius: $radius-md;
   background-color: $bg-surface;
+
+  @include inside-flush {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
 }
 
 .productRow {

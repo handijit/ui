@@ -82,6 +82,11 @@ on its fill against the page still has its `border`.
 
 - **No border inside a border.** A note inside a card is `Alert variant="inline"` (the tint, no
   frame). A framed box goes on the page or in a column, never in a framed card.
+  3.12: the rule is enforced for tables. `Panel isFlush` (on its body) and `Card` write
+  `data-ui-flush`; a framed table box directly inside (`DataTable`, `TableScroller`, the table
+  skeletons) drops its frame through `@include inside-flush` (`:where([data-ui-flush]) > &`, no
+  specificity added). `DataTable hasFrame={false}` is the explicit form. Guard:
+  `__tests__/styles/flush-frame.test.ts`.
 - **Two elevation levels for layers:** `shadow-2` menus, popovers, the mega menu; `shadow-3`
   dialogs. `shadow-1` is only the contact of a small floating control (a scroll button).
 

@@ -15,7 +15,10 @@ type Props = {
   actions?: ReactNode;
   /** Başlık şeridindeki ikon; başlığın solunda. */
   icon?: ReactNode;
-  /** Gövde dolgusunu kaldırır: tablo ve tam genişlikte listeler için. */
+  /**
+   * Gövde dolgusunu kaldırır: tablo ve tam genişlikte listeler için. 3.12: a table directly in the
+   * body (`DataTable`, `TableScroller`) drops its own frame — the panel is the frame.
+   */
   isFlush?: boolean;
   /** Gövde içindeki dikey aralık. */
   gap?: 'sm' | 'md' | 'lg';
@@ -68,6 +71,7 @@ const Panel: FC<Props> = ({
         isFlush && styles['panel__body--flush'],
         bodyClassName,
       )}
+      data-ui-flush={isFlush ? '' : undefined}
     >
       {children}
     </div>

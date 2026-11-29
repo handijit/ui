@@ -1283,6 +1283,10 @@ pictures, the cart state, a wider table and the page layout. Texts come from `la
 - **Row click and inner controls.** A click on a link, a button, a field, a quantity box, a toggle
   or anything inside `data-ui-row-ignore` never activates the row; neither does a click that ends
   a text selection (copying a part number).
+- **No border inside a border (3.12):** a `DataTable` (or `TableScroller`) directly in `Panel
+isFlush` or a `Card` drops its own frame — the container is the frame. Elsewhere pass
+  `hasFrame={false}`: `<Panel title="Kalemler" isFlush><DataTable … /></Panel>` needs nothing,
+  `<div className="my-framed-box"><DataTable hasFrame={false} … /></div>` asks for it.
 - **Quick view (3.11):** `Drawer size="xl"` is 960px wide (the window's width below that).
 - **Facet pictures (3.11):** `FacetOption.media` puts a picture before an option's label —
   `options={types.map(type => ({ value: type.slug, label: type.name, count: type.count, media:

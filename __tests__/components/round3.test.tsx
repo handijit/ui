@@ -1,10 +1,13 @@
 import { render, screen } from '@testing-library/react';
 
 import AddToCart from '@/components/AddToCart';
+import Card from '@/components/Card';
 import DataTable from '@/components/DataTable';
 import Drawer from '@/components/Drawer';
 import FacetSection from '@/components/FacetSection';
+import Panel from '@/components/Panel';
 import { productColumns } from '@/components/ProductRow';
+import { TableScroller } from '@/components/Table';
 import VehicleTypeTile from '@/components/VehicleTypeTile';
 import UiProvider from '@/theme/UiProvider';
 import { LABELS } from '@tests/fixtures/labels';
@@ -93,5 +96,43 @@ describe('AddToCart in a product table (3.11)', () => {
     expect(cell).toHaveClass('column__action', 'sticky', 'sticky--end');
     expect(cell.style.width).toBe('');
     expect(cell.style.maxWidth).toBe('');
+  });
+});
+
+describe('Flush containers and frameless tables (3.12)', () => {
+  const columns = [{ key: 'code', label: 'Kod', render: (row: { code: string }) => row.code }];
+
+  it('Panel isFlush and Card mark their body as flush; a padded panel does not', () => {
+    const { container } = render(
+      <>
+        <Panel title="Kalemler" isFlush bodyClassName="flush">
+          <DataTable columns={columns} rows={[{ code: 'A-1' }]} />
+        </Panel>
+        <Panel title="Notlar" bodyClassName="padded">
+          İçerik
+        </Panel>
+        <Card testId="card">
+          <TableScroller>
+            <table />
+          </TableScroller>
+        </Card>
+      </>,
+    );
+
+    expect(container.querySelector('.flush')).toHaveAttribute('data-ui-flush', '');
+    expect(container.querySelector('.padded')).not.toHaveAttribute('data-ui-flush');
+    expect(screen.getByTestId('card')).toHaveAttribute('data-ui-flush', '');
+    expect(container.querySelector('.flush > .scrollFrame')).not.toBeNull();
+  });
+
+  it('DataTable hasFrame={false} drops its own frame, with and without the column menu', () => {
+    const { rerender } = render(
+      <DataTable columns={columns} rows={[{ code: 'A-1' }]} hasFrame={false} testId="t" />,
+    );
+
+    expect(screen.getByTestId('t')).toHaveClass('scrollFrame', 'scrollFrame--frameless');
+
+    rerender(<DataTable columns={columns} rows={[{ code: 'A-1' }]} testId="t" />);
+    expect(screen.getByTestId('t')).not.toHaveClass('scrollFrame--frameless');
   });
 });

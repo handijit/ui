@@ -951,3 +951,13 @@ $header-offset: var(--ui-header-height, 0px);
     animation: none;
   }
 }
+
+// 3.12 — a framed box (a table's scroll box) inside a flush container: `Panel isFlush`'s body or a
+// `Card`, which write `data-ui-flush`. The container's frame is the frame; the box drops its own
+// hairline, radius and fill (no border inside a border). `:where()` keeps the selector at the
+// box's own specificity, so a caller's class still wins.
+@mixin inside-flush {
+  :where([data-ui-flush]) > & {
+    @content;
+  }
+}

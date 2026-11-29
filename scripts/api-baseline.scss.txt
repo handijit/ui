@@ -188,6 +188,7 @@ $z-tooltip
 @mixin hide-scrollbar
 @mixin input-base
 @mixin input-sm
+@mixin inside-flush
 @mixin interactive-surface
 @mixin label
 @mixin line-clamp

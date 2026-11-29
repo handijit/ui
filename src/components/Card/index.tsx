@@ -24,6 +24,8 @@ type CardProps = {
 const Card: FC<CardProps> = ({ children, isInteractive, as: Tag = 'div', className, testId }) => (
   <Tag
     className={cx(styles.card, isInteractive && styles['card--interactive'], className)}
+    /* 3.12: a card has no padding of its own; a table directly in it is framed by the card. */
+    data-ui-flush=""
     data-testid={testId}
   >
     {children}

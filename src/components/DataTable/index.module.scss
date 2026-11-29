@@ -221,6 +221,45 @@ thead .sticky {
   min-width: 0;
 }
 
+// 3.12 — no frame of its own (`hasFrame={false}`, or directly in a flush `Panel` / a `Card`, which
+// write `data-ui-flush`): the container frames it. The head's fill and rule and the row dividers
+// stay; the last row loses its divider (it would double the container's edge) and the shades meet
+// the box's edge. One selector list, written once (`inside-flush` spelled out for the list).
+.scrollFrame--frameless,
+:where([data-ui-flush]) > .scrollFrame,
+:where([data-ui-flush]) > .frame > .scrollFrame {
+  > .wrapper {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+
+    .table tbody tr:last-child > td {
+      border-bottom: 0;
+    }
+  }
+
+  > .shade {
+    inset-block: 0;
+  }
+
+  > .shade--start {
+    inset-inline-start: var(--ui-data-table-sticky-start, 0px);
+  }
+
+  > .shade--end {
+    inset-inline-end: var(--ui-data-table-sticky-end, 0px);
+  }
+}
+
+// With the column menu the table's root is `.frame`: its toolbar keeps a gutter in a flush body.
+.frame {
+  @include inside-flush {
+    > .toolbar {
+      padding: $space-2 $space-3 0;
+    }
+  }
+}
+
 .shade {
   position: absolute;
   inset-block: 1px;

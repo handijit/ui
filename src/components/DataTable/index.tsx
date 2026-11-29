@@ -210,6 +210,13 @@ type Props<T> = {
   /** Row density; `comfortable` by default. */
   density?: DataTableDensity;
   /**
+   * The table's own frame: hairline, radius and surface (3.12, default). `false` inside a container
+   * that already frames it; the head's fill, its rule and the row dividers stay, and so do the
+   * sticky columns and their shadows. A table directly in `Panel isFlush` or a `Card` drops the
+   * frame by itself.
+   */
+  hasFrame?: boolean;
+  /**
    * Turns on keyboard row navigation (data mode): ↑ ↓ move the active row, Home / End jump, Enter
    * (or a click outside the cell's own controls) calls this.
    */
@@ -350,6 +357,7 @@ const DataTable = <T,>({
   skeletonRows = 0,
   columnMenu,
   density,
+  hasFrame = true,
   onRowActivate,
   isVirtualized,
   rowHeight,
@@ -712,6 +720,7 @@ const DataTable = <T,>({
         edges.start && styles['scrollFrame--start'],
         edges.end && styles['scrollFrame--end'],
         hasSticky && styles['scrollFrame--sticky'],
+        !hasFrame && styles['scrollFrame--frameless'],
         !hasMenu && className,
       )}
       style={

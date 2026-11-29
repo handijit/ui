@@ -84,7 +84,8 @@ export default [
     /* ⚠ 35 → 37 kB (2026-11-29, 3.8.0). Measured 36.68 kB: the eight sheets of the B2B product parts (card, row and table columns, stock, types, add to cart, spec and part-number tables, status cell). */
     /* ⚠ 37 → 37.5 kB (2026-11-29, 3.9.0). Measured 37.33 kB: the `SearchField` sheet (field, panel, groups, options). */
     /* ⚠ 37.5 → 41.4 kB (2026-11-29, 3.10.0). Measured 41.04 kB: six new sheets (price anatomy, instalments, favourite, vehicle tile, page container and section), the B2B skeleton shapes, `DataTable`'s sticky edges and shades, `StatStrip`'s card, the cart state of `AddToCart`. An app that imports per-component CSS pays only its own. */
-    limit: '41.4 kB',
+    /* ⚠ 41.4 → 41.7 kB (2026-11-29, 3.12.0). Measured 41.40 kB: the flush-container rules (a table's frame dropped inside `Panel isFlush` / `Card`, `hasFrame={false}`), 3.11's `FacetOption.media` and `Drawer` `xl`; room for the CI gap. */
+    limit: '41.7 kB',
     gzip: true,
   },
   {

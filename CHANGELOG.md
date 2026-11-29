@@ -8,6 +8,29 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-11-29
+
+**No border inside a border.** A `DataTable` in a `Panel` or a `Card` drew its own frame inside
+the container's. Additive; a 3.11 caller changes nothing unless the table sat directly in a flush
+panel or a card, where the inner frame now goes (the fix).
+
+### Added
+
+- **`DataTable hasFrame`** (default `true`). `false` drops the table's own hairline, radius and
+  surface; the head's fill and rule, the row dividers, the sticky columns and their shadows stay,
+  and the last row's divider goes (it doubled the container's edge).
+- **`data-ui-flush`** — written by `Panel isFlush` on its body and by `Card` (no padding of its
+  own). A framed table box DIRECTLY inside drops its frame by itself: `DataTable` (with or without
+  the column menu; the menu's toolbar keeps a gutter), `TableScroller hasFrame`, `SkeletonTable`,
+  `SkeletonProductRow`. The selector is `:where([data-ui-flush]) > …`, so a caller's class still
+  wins; an application's own flush container may carry the attribute too.
+- SCSS mixin **`inside-flush`** for an application's own framed box.
+
+### Checked
+
+- `Table`, `SpecTable`, `PartNumberList`, `TotalsList` and `InstallmentTable` draw no outer frame
+  (row dividers only), so they need no rule; a style test keeps it that way.
+
 ## [3.11.0] - 2026-11-29
 
 **Three gaps the parts portal hit with 3.10.0.** Additive; a 3.10 caller changes nothing.

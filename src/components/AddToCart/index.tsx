@@ -70,8 +70,8 @@ const CONFIRM_MS = 1400;
 /**
  * AddToCart (3.8) — a quantity box and the add-to-cart button as ONE control: the same in a
  * product card, a product table row and on the product page. The box and the button are equally
- * tall at every size (3.10) and the row never shrinks below its content (`min-width:
- * min-content`), so a table cell widens to it instead of cutting the "+" off. With
+ * tall at every size (3.10); a table row (`sm`) is exactly its content's width (3.11:
+ * `max-content`, nothing in it flexes), so a table cell widens to it instead of cutting it off. With
  * `quantityInCart` it shows the cart's state; with `onUpdate` / `onRemove` the box edits the
  * cart and a remove button follows.
  * @example <AddToCart productName="Ön far (sol)" onAdd={quantity => addToCart(id, quantity)} />

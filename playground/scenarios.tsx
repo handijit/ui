@@ -3341,6 +3341,34 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         onClear={noop}
       />
     ),
+    media: (
+      <div style={{ display: 'grid', gap: 16, width: 272 }}>
+        <FacetSection
+          title="Araç tipi"
+          options={['Daily Şasi', 'Daily Panelvan', 'Eurocargo 4×2'].map((label, index) => ({
+            value: label,
+            label,
+            count: 14 - index * 4,
+            media: <VehicleTypeTile name={label} src={VEHICLE_IMAGE} size="xs" />,
+          }))}
+          selected={['Daily Şasi']}
+          onChange={noop}
+          onClear={noop}
+        />
+        <FacetSection
+          title="Araç tipi"
+          mode="radio"
+          options={['Daily Şasi', 'Stralis'].map((label, index) => ({
+            value: label,
+            label,
+            count: 9 - index * 3,
+            media: <VehicleTypeTile name={label} src={VEHICLE_IMAGE} size="xs" />,
+          }))}
+          selected={['Stralis']}
+          onChange={noop}
+        />
+      </div>
+    ),
     radio: (
       <FacetSection
         title="Kalite"

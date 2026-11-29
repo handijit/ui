@@ -31,6 +31,11 @@ export type FacetOption = {
   label: string;
   /** Matching results; an option with `0` and not selected is disabled (it leads to no result). */
   count?: number;
+  /**
+   * A leading picture before the label (3.11): a `VehicleTypeTile size="xs"`, a brand mark. It is
+   * decorative next to the label (give an image `alt=""`); the label stays the option's name.
+   */
+  media?: ReactNode;
   /** The option's page, in `link` mode (a category tree navigates instead of filtering). */
   href?: string;
   linkProps?: UiLinkExtraProps;
@@ -161,8 +166,14 @@ const FacetSection = ({
   const renderOption = (option: FacetOption) => {
     const isSelected = selected.includes(option.value);
     const isDisabled = option.isDisabled || (option.count === 0 && !isSelected);
+    const hasMedia = option.media !== undefined;
     const row = (
-      <span className={styles.option__row}>
+      <span className={cx(styles.option__row, hasMedia && styles['option__row--media'])}>
+        {hasMedia && (
+          <span aria-hidden className={styles.option__media}>
+            {option.media}
+          </span>
+        )}
         <span className={styles.option__label}>{option.label}</span>
         {option.count !== undefined && <span className={styles.option__count}>{option.count}</span>}
       </span>
@@ -177,6 +188,7 @@ const FacetSection = ({
             className={cx(
               styles.option,
               styles['option--link'],
+              hasMedia && styles['option--media'],
               isSelected && styles['option--current'],
             )}
             aria-current={isSelected ? 'page' : undefined}
@@ -193,7 +205,7 @@ const FacetSection = ({
      */
     if (mode === 'radio')
       return (
-        <div key={option.value} className={styles.option}>
+        <div key={option.value} className={cx(styles.option, hasMedia && styles['option--media'])}>
           <Radio
             name={name}
             label={row}
@@ -206,7 +218,7 @@ const FacetSection = ({
       );
 
     return (
-      <div key={option.value} className={styles.option}>
+      <div key={option.value} className={cx(styles.option, hasMedia && styles['option--media'])}>
         <Checkbox
           className={styles.option__control}
           label={row}

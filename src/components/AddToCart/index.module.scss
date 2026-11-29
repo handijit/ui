@@ -14,8 +14,12 @@
   gap: $space-2;
   min-width: min-content;
 
+  // 3.11: the box is exactly as wide as its parts (two buttons and the number), never a flexible
+  // item: a table measured the row's min-content ~29px narrower than it drew it (the portal's
+  // sticky action cell cut "Sepete ekle").
   &__stepper {
-    flex-shrink: 0;
+    flex: none;
+    inline-size: max-content;
   }
 
   &__button {
@@ -23,13 +27,18 @@
     white-space: nowrap;
   }
 
+  // A table row: the row is its content's width, so its min-content, max-content and drawn width
+  // are one number and the cell can never be narrower than the control.
   &--sm {
     display: inline-flex;
     flex-wrap: nowrap;
+    inline-size: max-content;
+    min-inline-size: max-content;
   }
 
-  &--sm &__button {
-    flex: 0 0 auto;
+  &--sm &__button,
+  &--sm &__status {
+    flex: none;
   }
 
   // In the cart without `onUpdate`: "Sepette 3" and a plus that says "one more".
@@ -55,7 +64,6 @@
   }
 
   &--sm &__status {
-    flex: 0 0 auto;
     padding-inline: $space-2;
   }
 

@@ -1487,6 +1487,22 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   FacetSection: {
+    media: (
+      <FacetSection
+        title="Araç tipi"
+        mode="radio"
+        options={[
+          {
+            value: 'daily',
+            label: 'Daily Şasi',
+            count: 14,
+            media: <VehicleTypeTile name="Daily Şasi" src="daily.png" size="xs" />,
+          },
+        ]}
+        selected={['daily']}
+        onChange={() => {}}
+      />
+    ),
     checkbox: (
       <FacetSection
         title="Marka"

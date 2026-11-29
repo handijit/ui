@@ -38,7 +38,8 @@ type Props = {
   children: ReactNode;
   /** Panelin hangi kenardan geldiği. */
   side?: 'start' | 'end';
-  size?: 'sm' | 'md' | 'lg';
+  /** `sm` 360 · `md` 480 (default) · `lg` 720 · `xl` 960px (3.11, a quick view); a phone is full width. */
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   /** Dipte duran eylem şeridi; gövde kaydırılırken yerinde kalır. */
   footer?: ReactNode;
   /** Başlığın altında duran, gövdeyle birlikte kaymayan şerit. */

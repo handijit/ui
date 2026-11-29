@@ -99,6 +99,27 @@
     min-width: 0;
   }
 
+  // 3.11: with a picture the control centres on the row too (its 2px nudge is for a text line).
+  &--media &__control {
+    align-items: center;
+  }
+
+  &--media &__control input {
+    margin-top: 0;
+  }
+
+  // 3.11: a leading picture. The row centres on it (a 32px tile beside a 20px line) and the count
+  // keeps its place at the end.
+  &__row--media {
+    align-items: center;
+  }
+
+  &__media {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
   &__label {
     flex: 1;
     min-width: 0;

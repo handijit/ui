@@ -8,6 +8,28 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.11.0] - 2026-11-29
+
+**Three gaps the parts portal hit with 3.10.0.** Additive; a 3.10 caller changes nothing.
+
+### Added
+
+- **`Drawer` `size="xl"`** — 960px, the width of a product quick view beside the list it was
+  opened from; the window's width under 960px and on a phone. `sm` / `md` / `lg` are unchanged.
+- **`FacetOption.media`** — a leading picture before an option's label (a `VehicleTypeTile
+size="xs"`, a brand mark), in checkbox, radio and link mode. The row and the control centre on
+  it, the count stays at the end; the picture is hidden from assistive technology (the label is
+  the option's name), so pass a tile without `details` or `href`.
+
+### Fixed
+
+- **`AddToCart size="sm"` in a table cell:** a table measured the row's min-content ~29px narrower
+  than it drew it, so the portal's sticky action cell cut "Sepete ekle". The row is now exactly
+  its content's width (`inline-size` and `min-inline-size: max-content`) and the box, the button
+  and the status never flex (`flex: none`, the box `inline-size: max-content`): min-content,
+  max-content and the drawn width are one number. `md` / `lg` keep filling a card and wrapping
+  in a narrow one.
+
 ## [3.10.0] - 2026-11-29
 
 **The parts portal's round 2.** A white surface mode, one price anatomy, card instalments, the

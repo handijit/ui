@@ -510,6 +510,13 @@ The portal's second round (`beta-otomotiv-portal/docs/arayuz-plani-tur-2.md` §5
   5.38 kB); a product grid already draws `StockStatus`, whose breakdown is the same tooltip
   (`ProductCard` + `StockStatus` 5.69 kB). `InstallmentTable` uses `Select` (8.41 kB): a raw
   `<select>` is not written (see "Yerel öğe korunur").
+- **3.11 — a table's intrinsic width is the control's width.** The portal measured `AddToCart
+size="sm"` at ~204px of min-content while it drew 233px (the sticky action cell cut the
+  button). `.add--sm` is `inline-size` and `min-inline-size: max-content`, and nothing inside it
+  flexes: min-content, max-content and the drawn width are one number. Guard:
+  `__tests__/styles/intrinsic-width.test.ts`. `md` / `lg` keep `min-width: min-content` and wrap.
+- **3.11 — `FacetOption.media`** is decorative (`aria-hidden`): the label is the name. A tile with
+  `details` or `href` would put a tab stop inside a hidden element, so the picture is a plain tile.
 - **`StatStrip` keeps `page` as its default.** The plan asked for the card by default; the Han
   Dijit hero draws the page strip, so the card is `variant="card"` and the portal passes it.
 

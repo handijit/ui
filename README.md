@@ -1283,8 +1283,14 @@ pictures, the cart state, a wider table and the page layout. Texts come from `la
 - **Row click and inner controls.** A click on a link, a button, a field, a quantity box, a toggle
   or anything inside `data-ui-row-ignore` never activates the row; neither does a click that ends
   a text selection (copying a part number).
-- **The add-to-cart column is never cut.** `AddToCart` has `min-width: min-content`, so a table
-  column widens to the box and the button instead of clipping the "+"; `productColumns` keeps the
+- **Quick view (3.11):** `Drawer size="xl"` is 960px wide (the window's width below that).
+- **Facet pictures (3.11):** `FacetOption.media` puts a picture before an option's label —
+  `options={types.map(type => ({ value: type.slug, label: type.name, count: type.count, media:
+<VehicleTypeTile name={type.name} src={type.imageUrl} size="xs" /> }))}`; the count stays at the
+  end, the control centres on the row.
+- **The add-to-cart column is never cut.** `AddToCart size="sm"` is exactly its content's width
+  (3.11: `inline-size` and `min-inline-size: max-content`, nothing in it flexes), so a table
+  column widens to the box and the button instead of clipping them; `productColumns` keeps the
   action column on one line and sticks it to the end edge.
 
 ### Commerce building blocks (3.4)

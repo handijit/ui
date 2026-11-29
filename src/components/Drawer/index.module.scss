@@ -32,6 +32,12 @@
     width: min(96vw, 720px);
   }
 
+  // 3.11: the product quick view — a whole product page beside the list it was opened from.
+  // Under 960px it takes the window's width (a tablet, a phone).
+  &--xl {
+    width: min(100vw, 960px);
+  }
+
   &--end {
     inset-inline: auto 0;
   }
@@ -92,7 +98,8 @@
     &,
     &--sm,
     &--md,
-    &--lg {
+    &--lg,
+    &--xl {
       width: 100vw;
     }
   }

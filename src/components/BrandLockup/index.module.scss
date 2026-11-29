@@ -59,6 +59,22 @@
       object-fit: contain;
     }
 
+    // A word mark (3.13): the logo's own box, sized by its `width` / `height`, not the square slot.
+    &--wordmark {
+      width: auto;
+      height: auto;
+      overflow: visible;
+
+      > img,
+      > svg,
+      .lockup__logo > img,
+      .lockup__logo > svg {
+        width: auto;
+        max-width: none;
+        height: auto;
+      }
+    }
+
     &--tile {
       border-radius: $radius-sm;
       background-color: $primary;
@@ -68,6 +84,37 @@
       font-weight: $weight-bold;
       line-height: 1;
     }
+  }
+
+  // The light and the dark logo (3.13): one shows, by the same rules as the tokens' themes — an
+  // explicit `data-theme` (the root's or an island's) wins over the system setting, and paper takes
+  // the light one whatever the screen shows.
+  &__logo {
+    display: inline-flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+
+    > img,
+    > svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    &--dark {
+      display: none;
+    }
+  }
+
+  &__mark--wordmark &__logo {
+    width: auto;
+    height: auto;
+  }
+
+  &__name--hidden {
+    @include visually-hidden;
   }
 
   &__text {
@@ -97,5 +144,57 @@
     font-size: $font-size-caption;
     line-height: $leading-snug;
     color: $text-2;
+  }
+}
+
+// The theme of the closest `data-theme` decides; specificity grows with the nesting so an island
+// (one level deep) beats the root and the system setting. Paper comes last and takes the light logo.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .lockup__logo--light {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) .lockup__logo--dark {
+    display: inline-flex;
+  }
+
+  :root:not([data-theme='light']) [data-theme='light'] .lockup__logo--light {
+    display: inline-flex;
+  }
+
+  :root:not([data-theme='light']) [data-theme='light'] .lockup__logo--dark {
+    display: none;
+  }
+}
+
+[data-theme='dark'] .lockup__logo--light,
+[data-theme='light'] [data-theme='dark'] .lockup__logo--light {
+  display: none;
+}
+
+[data-theme='dark'] .lockup__logo--dark,
+[data-theme='light'] [data-theme='dark'] .lockup__logo--dark {
+  display: inline-flex;
+}
+
+[data-theme='dark'] [data-theme='light'] .lockup__logo--light {
+  display: inline-flex;
+}
+
+[data-theme='dark'] [data-theme='light'] .lockup__logo--dark {
+  display: none;
+}
+
+@media print {
+  :root .lockup__logo--light,
+  :root [data-theme] .lockup__logo--light,
+  :root [data-theme] [data-theme] .lockup__logo--light {
+    display: inline-flex;
+  }
+
+  :root .lockup__logo--dark,
+  :root [data-theme] .lockup__logo--dark,
+  :root [data-theme] [data-theme] .lockup__logo--dark {
+    display: none;
   }
 }

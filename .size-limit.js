@@ -484,8 +484,9 @@ export default [
     name: 'only BrandLockup (3.4)',
     path: 'build/index.js',
     import: '{ BrandLockup }',
-    /* First measurement: 647 B. */
-    limit: '800 B',
+    /* First measurement: 647 B. ⚠ 800 → 900 B (2026-11-30, 3.13.0): 817 B with `isWordmark` and
+     * `logoDark` (a client's word mark and its negative file). */
+    limit: '900 B',
     gzip: true,
   },
   {

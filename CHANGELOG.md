@@ -8,6 +8,21 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-11-30
+
+**A client's own logo in `BrandLockup`.** Additive; a 3.12 caller changes nothing.
+
+### Added
+
+- **`BrandLockup isWordmark`** — for a logo that writes the name itself: the mark keeps the
+  proportions of the `<img>` / `<svg>` it is given (its `width` and `height`) instead of the
+  square slot, and the name is visually hidden; it stays the lockup's accessible name and the
+  link's. Without a `logo` the flag does nothing (the tile and the written name stay).
+- **`BrandLockup logoDark`** — the client's negative logo file, drawn instead of `logo` in the
+  dark theme. It follows the closest `data-theme` (root or island) and, without one, the system
+  setting, exactly like the tokens; on paper (`@media print`) `logo` always prints. Both files
+  are rendered and CSS shows one, so the server's HTML is right before any script runs.
+
 ## [3.12.0] - 2026-11-29
 
 **No border inside a border.** A `DataTable` in a `Panel` or a `Card` drew its own frame inside

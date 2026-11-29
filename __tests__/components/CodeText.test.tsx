@@ -112,4 +112,57 @@ describe('BrandLockup', () => {
 
     expect(container.querySelector('.lockup__mark--tile')).toHaveTextContent('');
   });
+
+  it('lets a word mark stand for the name, which stays the accessible name of the link', () => {
+    const { container } = render(
+      <BrandLockup
+        name="Beta Otomotiv"
+        href="/"
+        isWordmark
+        logo={<svg width={96} height={33} data-testid="mark" />}
+      />,
+    );
+
+    expect(container.querySelector('.lockup__mark')).toHaveClass('lockup__mark--wordmark');
+    expect(container.querySelector('.lockup__mark')).toHaveAttribute('aria-hidden', 'true');
+    const name = container.querySelector('.lockup__name');
+    expect(name).toHaveClass('lockup__name--hidden');
+    expect(name).not.toHaveAttribute('title');
+    expect(screen.getByRole('link', { name: 'Beta Otomotiv' })).toBeInTheDocument();
+  });
+
+  it('keeps the written name and the square slot without a logo, even when asked for a word mark', () => {
+    const { container } = render(<BrandLockup name="Han" isWordmark />);
+
+    expect(container.querySelector('.lockup__mark--wordmark')).toBeNull();
+    expect(container.querySelector('.lockup__mark--tile')).toHaveTextContent('H');
+    expect(container.querySelector('.lockup__name')).not.toHaveClass('lockup__name--hidden');
+    expect(container.querySelector('.lockup__name')).toHaveAttribute('title', 'Han');
+  });
+
+  it('draws the light and the dark logo side by side for the theme to pick one', () => {
+    const { container } = render(
+      <BrandLockup
+        name="Beta Otomotiv"
+        logo={<img src="black.svg" alt="" />}
+        logoDark={<img src="white.svg" alt="" />}
+      />,
+    );
+
+    const logos = container.querySelectorAll('.lockup__logo');
+    expect(logos).toHaveLength(2);
+    expect(logos[0]).toHaveClass('lockup__logo--light');
+    expect(logos[0]?.querySelector('img')).toHaveAttribute('src', 'black.svg');
+    expect(logos[1]).toHaveClass('lockup__logo--dark');
+    expect(logos[1]?.querySelector('img')).toHaveAttribute('src', 'white.svg');
+  });
+
+  it('ignores a dark logo without a light one', () => {
+    const { container } = render(
+      <BrandLockup name="Han" logoDark={<img src="white.svg" alt="" />} />,
+    );
+
+    expect(container.querySelector('.lockup__logo')).toBeNull();
+    expect(container.querySelector('.lockup__mark--tile')).toHaveTextContent('H');
+  });
 });

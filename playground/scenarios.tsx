@@ -3474,6 +3474,15 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   BrandLockup: {
     initial: <BrandLockup name="Yıldız Oto" tagline="Yedek parça" />,
     link: <BrandLockup name="Yıldız Oto" size="lg" href="#ana-sayfa" logo={<HeartFill />} />,
+    wordmark: (
+      <BrandLockup
+        name="Yıldız Oto"
+        href="#ana-sayfa"
+        isWordmark
+        logo={<HeartFill width={96} height={32} />}
+        logoDark={<HeartFill width={96} height={32} />}
+      />
+    ),
   },
   StickyActionBar: {
     visible: (

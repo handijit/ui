@@ -1465,6 +1465,24 @@ it is the home link.
 />
 ```
 
+A logo that writes the name itself (a word mark) takes `isWordmark` (3.13):
+the mark keeps the proportions its `width` and `height` give it instead of the
+square slot, and the name is no longer drawn next to it but stays the
+lockup's accessible name (and the link's). `logoDark` is the client's negative
+logo file for the dark theme: it follows `data-theme` (the root's or an
+island's) and the system setting like the tokens, and paper always prints
+`logo`. Never recolour a client's logo with CSS; pass both official files.
+
+```tsx
+<BrandLockup
+  name="Beta Otomotiv"
+  href="/"
+  isWordmark
+  logo={<img src="/logo-black.svg" alt="" width={96} height={33} />}
+  logoDark={<img src="/logo-white.svg" alt="" width={96} height={33} />}
+/>
+```
+
 **`StickyActionBar`.** Keeps the page's main action in reach: an
 edge-to-edge bar on a phone, a docked bar centred at the bottom on a wider
 screen. It appears once its target (`targetRef` or `targetId`, the buy box) has

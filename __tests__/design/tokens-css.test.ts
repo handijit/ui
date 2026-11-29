@@ -2,6 +2,7 @@
 import { staticGroups, themedGroups } from '@/design/generators/declarations';
 import renderTokensCss from '@/design/generators/tokens-css';
 import effects from '@/design/tokens/effects';
+import surfaces from '@/design/tokens/surfaces';
 import themes from '@/design/tokens/themes';
 
 type Rule = { selector: string; body: string; media: string | null };
@@ -51,16 +52,22 @@ const THEMED_NAMES = themedGroups('light').flatMap(({ declarations: list }) =>
   list.map(([name]) => `--hd-${name}`),
 );
 
+const FLAT_SELECTOR = ':root[data-surface="flat"], :root[data-surface="flat"] [data-theme="light"]';
+const FLAT_PRINT_SELECTOR =
+  ':root[data-surface="flat"]:not([data-theme="light"]), :root[data-surface="flat"] [data-theme="dark"]';
+
 describe('tokens.css', () => {
-  test('should consist of exactly the six documented rules', () => {
+  test('should consist of exactly the eight documented rules', () => {
     expect(
       rules.map(({ selector, media }) => (media === null ? selector : `${media} { ${selector} }`)),
     ).toEqual([
       ':root',
       ':root, [data-theme="light"]',
+      FLAT_SELECTOR,
       '@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }',
       ':root[data-theme="dark"], [data-theme="dark"]',
       '@media print { :root:not([data-theme="light"]), [data-theme="dark"] }',
+      `@media print { ${FLAT_PRINT_SELECTOR} }`,
       '@media (prefers-reduced-motion: reduce) { :root }',
     ]);
   });
@@ -158,6 +165,39 @@ describe('tokens.css', () => {
     });
   });
 
+  describe('flat surface (3.10)', () => {
+    test('should redeclare the neutrals of the light theme, and only them', () => {
+      for (const [selector, media] of [
+        [FLAT_SELECTOR, null],
+        [FLAT_PRINT_SELECTOR, '@media print'],
+      ] as const) {
+        const block = declarations(find(selector, media).body);
+
+        expect(block).toEqual(
+          Object.fromEntries(
+            Object.entries(surfaces.flat).map(([token, hex]) => [`--hd-${token}`, hex]),
+          ),
+        );
+      }
+    });
+
+    test('should come after the light rule and before every dark rule', () => {
+      const flat = rules.indexOf(find(FLAT_SELECTOR));
+      const darkRules = rules.filter(({ body }) => /color-scheme: dark/.test(body));
+
+      expect(flat).toBeGreaterThan(rules.indexOf(find(':root, [data-theme="light"]')));
+      expect(flat).toBeLessThan(Math.min(...darkRules.map(rule => rules.indexOf(rule))));
+    });
+
+    test('should keep paper flat under a flat root, after the light print rule', () => {
+      const print = find(':root:not([data-theme="light"]), [data-theme="dark"]', '@media print');
+
+      expect(rules.indexOf(find(FLAT_PRINT_SELECTOR, '@media print'))).toBeGreaterThan(
+        rules.indexOf(print),
+      );
+    });
+  });
+
   test('should shorten every duration for reduced motion without zeroing it', () => {
     const reduced = declarations(find(':root', '@media (prefers-reduced-motion: reduce)').body);
 
@@ -177,7 +217,7 @@ describe('tokens.css', () => {
       ([, property]) => property as string,
     );
 
-    expect(properties).toHaveLength(161 + 4 * 62 + 3);
+    expect(properties).toHaveLength(161 + 4 * 63 + 2 * 13 + 3);
     expect(properties.every(property => property.startsWith('--hd-'))).toBe(true);
   });
 

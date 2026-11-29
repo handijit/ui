@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp, LayoutThreeColumns } from 'react-bootstrap-icons';
 import { named } from '../../helpers/component.helper';
 import { resolveFormatter, resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
-import type { Formatter } from '../../types/theme.type';
+import type { Formatter, UiLabels } from '../../types/theme.type';
 import Checkbox from '../Checkbox';
 import DataTableColumnMenuContext from '../DataTable/context';
 import type { DataTableColumn } from '../DataTable';
@@ -28,8 +28,14 @@ type Props = {
   labels?: Partial<DataTableColumnMenuLabels>;
 };
 
-const columnName = (column: DataTableColumn<never>): string =>
-  column.srLabel ?? (typeof column.label === 'string' ? column.label : column.key);
+/*
+ * 3.10: `title` first — a column whose heading is a component (`productColumns`) or visually
+ * hidden used to be listed by its key ("partNumber").
+ */
+const columnName = (column: DataTableColumn<never>, labels: UiLabels | undefined): string =>
+  (typeof column.title === 'function' ? column.title(labels) : column.title) ??
+  column.srLabel ??
+  (typeof column.label === 'string' ? column.label : column.key);
 
 /**
  * The column menu of a data-mode `DataTable` (3.1): visibility checkboxes and move up / down in a
@@ -58,7 +64,7 @@ const DataTableColumnMenu = ({ labels }: Props) => {
     >
       <ul className={styles.columnMenu}>
         {columns.map((column, index) => {
-          const name = columnName(column);
+          const name = columnName(column, uiLabels);
 
           return (
             <li key={column.key} className={styles.columnMenu__item}>

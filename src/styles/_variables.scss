@@ -81,6 +81,12 @@ $brand-surface-blueprint-stroke-alpha: var(--hd-brand-surface-blueprint-stroke-a
 // The soft coral glow of the conversion button, only on the brand surface.
 $brand-surface-accent-glow: var(--hd-brand-surface-accent-glow);
 
+// --- Favourite: the one gold (3.10), the filled mark of `FavoriteToggle` and nothing else ---
+$favorite: var(--hd-favorite);
+
+// --- A photo's ground: white in both themes (3.10, `VehicleTypeTile`), the scale's white step ---
+$media-white: var(--hd-ink-0);
+
 // --- Inverse surface: dark in both themes (tooltip, terminal output, code badge) ---
 // Static ink steps, so the block does not flip with the theme the way a `bg-*` role does.
 $inverse-bg: var(--hd-ink-900);
@@ -231,6 +237,7 @@ $tap-target-size: 44px;
 
 // --- Shared animations (keyframes live in `base.css`) ---
 $anim-shimmer: var(--ui-anim-shimmer);
+$anim-confirm: var(--ui-anim-confirm);
 $anim-spin: var(--ui-anim-spin);
 $anim-fade-in-up: var(--ui-anim-fade-in-up);
 $anim-fade-in-down: var(--ui-anim-fade-in-down);

@@ -1,0 +1,70 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The page's content column (3.10): centred, capped, padded on every screen (24px, 16px on a phone,
+// never under the safe area), one gap between sections.
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+
+  @include safe-inline($tablet-padding);
+
+  @include for-mobile {
+    @include safe-inline($mobile-padding);
+  }
+
+  &--narrow {
+    max-width: $container-narrow;
+  }
+
+  &--default {
+    max-width: $container-max-width;
+  }
+
+  &--wide {
+    max-width: 1536px;
+  }
+
+  &--full {
+    max-width: none;
+  }
+
+  &--padded {
+    padding-block: $space-6 $space-12;
+
+    @include for-mobile {
+      padding-block: $space-4 $space-10;
+    }
+  }
+
+  &--gap-none {
+    gap: 0;
+  }
+
+  &--gap-sm {
+    gap: $space-4;
+
+    @include for-mobile {
+      gap: $space-3;
+    }
+  }
+
+  &--gap-md {
+    gap: $space-6;
+
+    @include for-mobile {
+      gap: $space-4;
+    }
+  }
+
+  &--gap-lg {
+    gap: $space-10;
+
+    @include for-mobile {
+      gap: $space-6;
+    }
+  }
+}

@@ -167,18 +167,21 @@
   }
 }
 
+// Sticky columns (3.10: start and end, several of each). The offset from the edge is measured and
+// written inline (`inset-inline-start` / `-end`); in the writing direction, so RTL needs nothing.
+// The column that meets the scrolling ones draws the hairline (`--edge`).
 .sticky {
   position: sticky;
-  left: 0;
+  inset-inline-start: 0;
   z-index: $z-raised;
   background-color: $bg-surface;
 
-  [dir='rtl'] & {
-    left: auto;
-    right: 0;
+  &--end {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
   }
 
-  &::after {
+  &--edge::after {
     content: '';
     position: absolute;
     inset-block: 0;
@@ -186,10 +189,85 @@
     width: 1px;
     background-color: $border;
   }
+
+  &--end.sticky--edge::after {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+  }
 }
 
 thead .sticky {
   background-color: $bg-raised;
+}
+
+// A hovered or active row keeps its fill under the sticky cells too (they paint their own ground).
+.table tbody tr:hover .sticky {
+  background-color: $bg-inset;
+}
+
+.table tbody tr.row--warning .sticky {
+  background-color: $bg-raised;
+}
+
+.table tbody tr.row--active .sticky {
+  background-color: $primary-soft;
+}
+
+// The scroll frame (3.10): the box and two edge shadows that do not scroll. Each shadow sits where
+// the scrolling columns meet the sticky ones (or at the box's inner edge) and shows while content
+// is hidden on its side. Built from the theme's shadow colour, as a box-shadow (no gradient).
+.scrollFrame {
+  position: relative;
+  min-width: 0;
+}
+
+.shade {
+  position: absolute;
+  inset-block: 1px;
+  z-index: $z-sticky;
+  width: $space-3;
+  pointer-events: none;
+  visibility: hidden;
+
+  &--start {
+    inset-inline-start: calc(1px + var(--ui-data-table-sticky-start, 0px));
+    box-shadow: inset 10px 0 8px -8px
+      rgb(var(--hd-shadow-color) / calc(var(--hd-shadow-alpha) * 1.6));
+  }
+
+  &--end {
+    inset-inline-end: calc(1px + var(--ui-data-table-sticky-end, 0px));
+    box-shadow: inset -10px 0 8px -8px
+      rgb(var(--hd-shadow-color) / calc(var(--hd-shadow-alpha) * 1.6));
+  }
+
+  @include for-rtl {
+    &--start {
+      box-shadow: inset -10px 0 8px -8px
+        rgb(var(--hd-shadow-color) / calc(var(--hd-shadow-alpha) * 1.6));
+    }
+
+    &--end {
+      box-shadow: inset 10px 0 8px -8px
+        rgb(var(--hd-shadow-color) / calc(var(--hd-shadow-alpha) * 1.6));
+    }
+  }
+}
+
+.scrollFrame--start .shade--start,
+.scrollFrame--end .shade--end {
+  visibility: visible;
+}
+
+.skeletonRow td {
+  padding-block: $space-3;
+}
+
+.skeletonBar {
+  @include skeleton;
+
+  display: block;
+  height: 1em;
 }
 
 .bulkBar {
@@ -223,8 +301,12 @@ thead .sticky {
     position: static;
   }
 
-  .sticky::after {
+  .sticky--edge::after {
     content: none;
+  }
+
+  .shade {
+    display: none;
   }
 
   .table thead {

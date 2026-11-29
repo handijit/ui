@@ -1,0 +1,25 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// One section of a page (3.10): heading over content, one gap inside.
+.section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &--sm {
+    gap: $space-3;
+  }
+
+  &--md {
+    gap: $space-4;
+  }
+
+  &--lg {
+    gap: $space-6;
+
+    @include for-mobile {
+      gap: $space-4;
+    }
+  }
+}

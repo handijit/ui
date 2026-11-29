@@ -17,6 +17,10 @@ type Props = ProductRowData & {
   signIn?: ReactNode;
   /** The row's end: an `AddToCart size="sm"`. */
   action?: ReactNode;
+  /** 3.10 — a `FavoriteToggle size="sm"`, before the action. */
+  favorite?: ReactNode;
+  /** 3.10 — a compare toggle (an `IconButton size="sm"`), before the action. */
+  compare?: ReactNode;
   /** The element: `li` inside a list (default `article`). */
   as?: 'article' | 'li' | 'div';
   className?: string;
@@ -36,18 +40,24 @@ const ProductRow = ({
   linkProps,
   partNumber,
   image,
+  preview,
   brand,
   vehicleTypes,
   stock,
   price,
   signIn,
   action,
+  favorite,
+  compare,
   as: Tag = 'article',
   className,
   testId,
 }: Props) => (
-  <Tag className={cx(styles.row, className)} data-testid={testId}>
-    <ProductThumb image={image} />
+  <Tag
+    className={cx(styles.row, Boolean(favorite || compare) && styles['row--tools'], className)}
+    data-testid={testId}
+  >
+    <ProductThumb image={image} preview={preview} />
     <span className={styles.row__main}>
       <CodeText code={partNumber} isCopyable size="sm" isMuted />
       <ProductIdentity name={name} href={href} linkProps={linkProps} vehicleTypes={vehicleTypes} />
@@ -62,6 +72,12 @@ const ProductRow = ({
       </>
     ) : (
       <span className={styles.row__access}>{signIn}</span>
+    )}
+    {(favorite || compare) && (
+      <span className={styles.row__tools}>
+        {favorite}
+        {compare}
+      </span>
     )}
     {action && <span className={styles.row__action}>{action}</span>}
   </Tag>

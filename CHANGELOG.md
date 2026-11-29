@@ -8,6 +8,89 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-11-29
+
+**The parts portal's round 2.** A white surface mode, one price anatomy, card instalments, the
+favourite, vehicle pictures, the cart state of add to cart, a wider catalogue table and the page
+layout. Everything is additive; a 3.9 caller changes nothing (two visible defaults below).
+
+### Added
+
+- **Flat surface mode** (`@handijitcom/ui/design`): `<html data-surface="flat">` makes the light
+  page white like its cards, separated by a 1px neutral grey `border`; secondary grounds and every
+  ink neutral become greys of the same role (`bg-page` `#ffffff`, `bg-surface` `#ffffff`,
+  `bg-raised` `#f7f7f7`, `bg-inset` `#f2f2f2`, `bg-overlay` `#ffffff`, `bg-disabled` `#f2f2f2`,
+  `border` `#e3e3e3`, `border-strong` `#d2d2d2`, `border-control` `#898989`, `text` `#161616`,
+  `text-2` `#5b5b5b`, `text-3` `#6f6f6f`, `text-disabled` `#ababab`). The dark theme and a page
+  without the attribute are unchanged. New exports `surfaces`, `SURFACE_ATTRIBUTE` and the types
+  `SurfaceName`, `SurfaceToken`, `SurfaceTheme`, `Surfaces`; `tokens.json` carries `surfaces` and
+  `surfaceAttribute`. Every light gate holds on it and the contrast gate measures it as a third
+  theme (318 pairs).
+- **`favorite` colour token** (light `#b57700`, dark `#f7be2b`; 3:1 on every ground in both themes
+  and on the flat grounds) — the palette's one gold, tied to `FavoriteToggle`.
+- **`FavoriteToggle`** — outline heart (or star) at rest, filled gold when active; a toggle button
+  with `aria-pressed`, `isLoading`, `variant` `ghost` / `secondary`, `size` `sm` / `md`.
+- **`VehicleTypeTile`** — a transparent PNG in a white rounded 3:2 box in both themes, sizes `xs`
+  48 · `sm` 72 · `md` 112 · `lg` 160px and `fill`; `details` (segment, models, engines, years,
+  product count — yours) in its tooltip; `href`, `hasCaption`. **`VehicleTypeList`** takes items
+  with pictures and draws them with `variant="tile"` (`tileSize`), then a "+N" box.
+- **`DealerPrice`** — the B2B price anatomy: net excluding VAT, the VAT-included net, the list
+  price (excl. / incl.) struck, discount percent and amount badges, the breakdown in a tooltip
+  (`sm`, `md`) or an expandable section (`lg`); `sm` is the two-line table cell; `align="end"`;
+  `signIn` for a visitor. Texts in `labels.dealerPrice`.
+- **`InstallmentTable`** — card family × instalment count, monthly over total, the lowest total of
+  a count marked "best" (tint, icon, word); a family selector in a narrow container (container
+  query; `layout` `auto` / `table` / `compact`); loading and empty states. Texts in
+  `labels.installments`.
+- **`AddToCart`**: `size="lg"`; `quantityInCart` ("Sepette 3"), `onUpdate` (the box edits the
+  cart, the button becomes the status), `onRemove`; a short confirmation and an announcement when
+  the cart grows (no motion with reduced motion). New labels `product.inCart`,
+  `product.removeFromCart`, `product.added`.
+- **`StatStrip`** `variant="card"` (its own card surface, labels on one line with an ellipsis and
+  the full text in `title`) and `hint`, a second line under the label.
+- **`DataTable`**: `column.sticky: 'start' | 'end'` (several of each, offsets measured), scroll-edge
+  shadows while content is hidden on a side, `defaultColumnState`, `skeletonRows`, `column.title`
+  (a string or a function of the labels) for the column menu.
+- **`productColumns`**: the image and the part number stick to the start edge and the action to
+  the end edge; `listPrice`, `discount` and `favorite` columns; `ProductRowData.preview` — a larger
+  image beside the thumbnail under a mouse pointer; every column named in the column menu. Labels
+  `product.listPrice`, `product.discount`, `product.favoriteColumn`, `product.favorite`.
+- **`ProductCard`** and **`ProductRow`**: `favorite` and `compare` slots.
+- **Skeleton shapes** `SkeletonProductCard`, `SkeletonProductRow`, `SkeletonProductDetail`,
+  `SkeletonStatCard`.
+- **`PageContainer`** (content width `narrow` 880 · `default` 1280 · `wide` 1536 · `full`, side
+  padding 24 / 16px, `spacing` between sections) and **`PageSection`** (an optional
+  `SectionHeader` naming the region, one spacing rule inside). `SectionHeader` takes an `id`.
+- **`Tooltip`**: `isPointerOnly` (no tab stop, no focus or touch opening — for a copy of a
+  decorative image) and `bubbleClassName`.
+- **`QuantityStepper`**: its outer height is a hook, `--ui-stepper-height`.
+- SCSS aliases `$favorite`, `$media-white`, `$anim-confirm`; the `ui-confirm` keyframes.
+
+### Fixed
+
+- **`AddToCart`**: the quantity box and the button were 34 and 32px (sm) or 34 and 40px (md) — they
+  are equally tall at every size now; the row no longer shrinks below its content, so a table cell
+  widens to it instead of cutting the "+" off; a narrow card puts the button on a second line.
+- **`FacetSection`**: the title is one line with an ellipsis; the room of "Temizle" is kept
+  whenever the section can be cleared, so picking a filter inside an open section no longer wraps
+  the title or moves the count.
+- **`FacetSidebar`**: "Tümünü temizle (n)" is text only on the title's line (no floating clear
+  icon), never wrapped; the header keeps its height when the button appears.
+- **`Gallery`** full-screen view: the image is laid over the stage, inset by the margins, so it is
+  centred and never taller than the window whatever the image element brings; the arrows sit
+  beside it on a wide window and never take room from it.
+- **`DataTableColumnMenu`** listed columns whose heading is a component by their key
+  ("partNumber"); it reads `column.title` first now.
+- **`DataTable`** row activation ignores the ARIA widgets inside a row (spinbutton, checkbox,
+  switch, slider, combobox, menuitem, link), `summary`, `data-ui-row-ignore` and a click that ends
+  a text selection.
+- **`useUiTokens`** re-reads its values when `data-surface` changes.
+
+### Visible defaults
+
+- `productColumns`: the image, the part number and the action columns are sticky.
+- `StatStrip` labels and hints carry their text in `title`.
+
 ## [3.9.1] - 2026-11-29
 
 **Components back on the type scale.** Fixes from the parts portal's storefront audit; nothing to

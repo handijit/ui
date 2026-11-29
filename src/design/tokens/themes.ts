@@ -70,6 +70,18 @@ const lightPage = neutral(0.96, 0.01);
  */
 const lightTextThree = neutral(0.53, 0.032);
 
+/**
+ * The favourite mark (3.10): the one gold of the palette, tied to one role (a favourited product's
+ * filled star or heart, `FavoriteToggle`). It is a graphic, so it is gated at 3:1 on every ground it
+ * sits on: light 3.32:1 on the page and 3.73:1 on white, dark 3.85:1 on the overlay. It never
+ * carries text and never fills a surface.
+ */
+const FAVORITE_HUE = 73;
+const favorite = {
+  light: oklchToHex({ l: 0.62, c: 0.135, h: FAVORITE_HUE }),
+  dark: oklchToHex({ l: 0.83, c: 0.16, h: FAVORITE_HUE + 12 }),
+};
+
 const light: Theme = {
   'bg-page': lightPage,
   'bg-surface': ink[0],
@@ -116,6 +128,7 @@ const light: Theme = {
   'chart-5': coral[800],
   'chart-6': ink[950],
   ...brandSurface,
+  favorite: favorite.light,
 };
 
 const dark: Theme = {
@@ -163,6 +176,7 @@ const dark: Theme = {
   'chart-5': coral[600],
   'chart-6': ink[500],
   ...brandSurface,
+  favorite: favorite.dark,
 };
 
 /**

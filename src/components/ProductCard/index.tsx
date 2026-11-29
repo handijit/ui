@@ -38,6 +38,13 @@ type Props = {
   signIn?: ReactNode;
   /** The action row at the card's foot: an `AddToCart`. */
   action?: ReactNode;
+  /**
+   * 3.10 — a `FavoriteToggle variant="secondary" size="sm"`, in the image's top corner. A sibling
+   * of the image link, never inside it.
+   */
+  favorite?: ReactNode;
+  /** 3.10 — a compare toggle (an `IconButton variant="secondary" size="sm"`), beside `favorite`. */
+  compare?: ReactNode;
   /** The name's heading level in the page's outline; default 3. */
   headingLevel?: 2 | 3 | 4;
   className?: string;
@@ -75,6 +82,8 @@ const ProductCard = ({
   price,
   signIn,
   action,
+  favorite,
+  compare,
   headingLevel = 3,
   className,
   testId,
@@ -84,6 +93,12 @@ const ProductCard = ({
     <UiLink {...linkProps} href={href} className={styles.card__media} tabIndex={-1} aria-hidden>
       {image}
     </UiLink>
+    {(favorite || compare) && (
+      <div className={styles.card__tools}>
+        {favorite}
+        {compare}
+      </div>
+    )}
 
     <div className={styles.card__body}>
       {(brand || badges) && (

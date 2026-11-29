@@ -3,6 +3,7 @@ ABOVE_TABLET_MEDIA_QUERY
 Accordion
 AccordionItem
 AddToCart
+AddToCartSize
 Alert
 AlertTone
 AlertVariant
@@ -81,6 +82,10 @@ DataTableRow
 DateField
 DateRange
 DateRangeValue
+DealerPrice
+DealerPriceBreakdownItem
+DealerPriceLabels
+DealerPriceSize
 Directory
 DirectoryGroup
 DirectoryJump
@@ -99,6 +104,8 @@ FacetRange
 FacetSection
 FacetSidebar
 FacetSidebarLabels
+FavoriteToggle
+FavoriteToggleIcon
 Field
 FieldChildProps
 FileUpload
@@ -119,6 +126,10 @@ HeadingSize
 IconButton
 IconButtonVariant
 Input
+InstallmentFamily
+InstallmentOption
+InstallmentTable
+InstallmentTableLabels
 Kbd
 ListboxNavigation
 ListboxNavigationOptions
@@ -136,7 +147,11 @@ MoneyInput
 NotificationCenter
 NotificationCenterLabels
 NotificationItem
+PageContainer
+PageContainerSize
 PageHeader
+PageSection
+PageSpacing
 Pagination
 Panel
 PanelForm
@@ -186,7 +201,11 @@ Select
 SelectOption
 Skeleton
 SkeletonCard
+SkeletonProductCard
+SkeletonProductDetail
+SkeletonProductRow
 SkeletonRows
+SkeletonStatCard
 SkeletonTable
 SortableItemState
 SortableList
@@ -267,6 +286,10 @@ UiThemeState
 UploadFile
 UserMenu
 VehicleTypeList
+VehicleTypeListItem
+VehicleTypeTile
+VehicleTypeTileDetail
+VehicleTypeTileSize
 VirtualRange
 hasOpenSurface
 matchesSearch

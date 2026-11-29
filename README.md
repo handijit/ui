@@ -115,6 +115,21 @@ without the attribute `prefers-color-scheme` decides. An explicit choice is
 never overridden by the system setting. The attribute also works on any
 element, to draw one region in the other theme.
 
+### The flat surface: `<html data-surface="flat">` (3.10)
+
+```html
+<html data-theme="light" data-surface="flat"></html>
+```
+
+A light-theme mode of `@handijitcom/ui/design` for a dense B2B interface: the page is white like
+its cards, a card is separated from the page by the 1px neutral grey `border` alone, and the
+secondary grounds (a table head, a well, a hovered row) are neutral light greys — every ink
+neutral becomes a grey of the same role. Nothing in a component changes: the mode redeclares 13
+neutral tokens (`surfaces.flat`, `SURFACE_ATTRIBUTE` in TypeScript). The dark theme ignores it; a
+page without the attribute (the Han Dijit site) is unchanged. The values and the measured
+contrast are in [`docs/design.md`](docs/design.md#flat-surface); the contrast gate measures every
+pair of the library on it as a third theme.
+
 ### Write it before the first paint: `UiThemeScript`
 
 ```tsx
@@ -419,6 +434,27 @@ either. Labels are given **once**, on the provider:
       action: 'Sepete ekle',
       numberType: 'Tür',
       number: 'Numara',
+      // 3.10
+      inCart: count => `Sepette ${count}`,
+      removeFromCart: 'Sepetten çıkar',
+      added: 'Sepete eklendi',
+      favorite: 'Favorilere ekle',
+      listPrice: 'Liste',
+      discount: 'İskonto',
+      favoriteColumn: 'Favori',
+    },
+    // 3.10
+    dealerPrice: { vatExcluded: 'KDV hariç', vatIncluded: 'KDV dahil', list: 'Liste', breakdown: 'İskonto dökümü' },
+    installments: {
+      family: 'Kart',
+      count: 'Taksit',
+      countValue: count => `${count} taksit`,
+      single: 'Tek çekim',
+      monthly: 'Aylık',
+      total: 'Toplam',
+      best: 'En uygun',
+      empty: 'Bu tutar için taksit seçeneği yok',
+      loading: 'Taksitler yükleniyor',
     },
     searchField: { clear: 'Aramayı temizle', loading: 'Aranıyor…', results: count => `${count} öneri` },
     rating: {
@@ -1149,6 +1185,107 @@ bottom; the name keeps two lines of room, so part numbers, prices and buttons li
   flags={[{ id: 'limit', icon: <ExclamationTriangle />, label: 'Limit aşımı', tone: 'danger' }]}
 />
 ```
+
+### B2B round 2 (3.10)
+
+The parts portal's second round: one price anatomy, card instalments, the favourite, vehicle
+pictures, the cart state, a wider table and the page layout. Texts come from `labels.product`,
+`labels.dealerPrice` and `labels.installments`.
+
+| Part                                                                                        | What it is                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DealerPrice`                                                                               | net (excl. VAT) first, VAT-included net under it, list price (excl. / incl.) struck, discount percent and amount badges, the breakdown in a tooltip (`sm`, `md`) or an expandable section (`lg`); `sm` is the two-line table cell; `signIn` is the visitor's slot |
+| `InstallmentTable`                                                                          | card family × instalment count, monthly over total, the lowest total of a count marked "best"; a family selector in a narrow container; loading and empty states                                                                                                  |
+| `FavoriteToggle`                                                                            | outline mark at rest, filled gold (`favorite`, the palette's one gold) when active; a toggle button (`aria-pressed`), heart or star                                                                                                                               |
+| `VehicleTypeTile`                                                                           | a transparent PNG in a white rounded 3:2 box in both themes, `xs` 48 · `sm` 72 · `md` 112 · `lg` 160px or `fill`; your `details` in its tooltip                                                                                                                   |
+| `VehicleTypeList variant="tile"`                                                            | the compatible types as tiles of one size, then "+N"                                                                                                                                                                                                              |
+| `AddToCart`                                                                                 | `size` `sm` / `md` / `lg`, box and button equally tall, never narrower than its content; `quantityInCart` ("Sepette 3"), `onUpdate` (the box edits the cart), `onRemove`; a short confirmation when the cart grows (none with reduced motion)                     |
+| `StatStrip variant="card"`                                                                  | the strip on its own card; labels one line with an ellipsis; `hint` is a second, smaller line                                                                                                                                                                     |
+| `DataTable`                                                                                 | `sticky: 'start' \| 'end'` (several of each, measured offsets), scroll-edge shadows, `defaultColumnState`, `skeletonRows`, column `title` for the menu, `data-ui-row-ignore`                                                                                      |
+| `productColumns`                                                                            | image and part number stick to the start, the action to the end; `listPrice`, `discount`, `favorite` columns; `preview` (a larger image beside the thumbnail)                                                                                                     |
+| `ProductCard` / `ProductRow`                                                                | `favorite` and `compare` slots                                                                                                                                                                                                                                    |
+| `SkeletonProductCard` · `SkeletonProductRow` · `SkeletonProductDetail` · `SkeletonStatCard` | loading shapes measured on the parts they stand for                                                                                                                                                                                                               |
+| `PageContainer` · `PageSection`                                                             | the content width (`narrow` 880 · `default` 1280 · `wide` 1536 · `full`), the side padding (24 / 16px) and one spacing rule between and inside sections                                                                                                           |
+
+```tsx
+<html data-surface="flat">…
+
+<DealerPrice
+  size="lg"
+  net="1.221,80"
+  netWithVat="1.466,16"
+  list="1.490,00"
+  listWithVat="1.788,00"
+  discountPercent={18}
+  discountAmount="268,20"
+  breakdown={[{ label: 'Bayi grubu', value: '%10' }, { label: 'Kampanya', value: '%8' }]}
+/>
+<DealerPrice signIn={<TextLink href="/giris">Fiyat ve stok için giriş yapın</TextLink>} listWithVat="1.788,00" />
+
+<InstallmentTable
+  label="Taksit seçenekleri"
+  families={[{ key: 'bonus', name: 'Bonus', options: [{ count: 3, monthly: '498,49', total: '1.495,48' }] }]}
+  isLoading={preview.status === 'loading'}
+/>
+
+<AddToCart
+  size="lg"
+  productName={product.name}
+  quantityInCart={line?.quantity ?? 0}
+  onAdd={quantity => cart.add(product.id, quantity)}
+  onUpdate={quantity => cart.set(product.id, quantity)}
+  onRemove={() => cart.remove(product.id)}
+/>
+
+<FavoriteToggle isActive={isFavorite} onChange={setFavorite} productName={product.name} />
+
+<VehicleTypeTile
+  name="Daily Şasi"
+  src="/araclar/daily-sasi.png"
+  size="fill"
+  details={[
+    { label: 'Segment', value: 'Hafif ticari' },
+    { label: 'Modeller', value: '35S – 72C' },
+    { label: 'Motorlar', value: 'F1A, F1C' },
+    { label: 'Yıllar', value: '2014–2024' },
+    { label: 'Ürün', value: '412' },
+  ]}
+/>
+
+<StatStrip
+  variant="card"
+  items={[{ value: <Price value="1.043.647,00" size="inherit" />, label: 'Kullanılabilir limit', hint: 'Limit ₺1.200.000,00' }]}
+/>
+
+<DataTable
+  rows={items}
+  columns={productColumns({
+    product: toRow, // { …, price: <DealerPrice size="sm" align="end" … />, preview: <img src={large} alt="" /> }
+    listPrice: item => <s><Price value={item.list} size="inherit" /></s>,
+    discount: item => <Badge tone="danger" variant="solid">%{item.discount}</Badge>,
+    favorite: item => <FavoriteToggle size="sm" isActive={item.isFavorite} onChange={…} productName={item.name} />,
+    action: item => <AddToCart size="sm" quantityInCart={item.inCart} onAdd={…} />,
+  })}
+  columnMenu={<DataTableColumnMenu />}
+  columnState={saved}
+  onColumnStateChange={save}
+  isLoading={isLoading}
+  skeletonRows={10}
+  onRowActivate={openQuickView}
+/>
+
+<PageContainer as="main" size="wide">
+  <PageHeader title="Katalog" />
+  <PageSection title="Ürünler">…</PageSection>
+</PageContainer>
+```
+
+- **Row click and inner controls.** A click on a link, a button, a field, a quantity box, a toggle
+  or anything inside `data-ui-row-ignore` never activates the row; neither does a click that ends
+  a text selection (copying a part number).
+- **The add-to-cart column is never cut.** `AddToCart` has `min-width: min-content`, so a table
+  column widens to the box and the button instead of clipping the "+"; `productColumns` keeps the
+  action column on one line and sticks it to the end edge.
 
 ### Commerce building blocks (3.4)
 
@@ -1881,9 +2018,9 @@ npm run playground # component gallery → http://localhost:5273
   dropped name is **breaking** and surfaces as a build error at the consumer's
   next install. For a deliberate change: `npm run build`, then
   `node scripts/check-api.mjs --update`, and a line in the CHANGELOG.
-- **Bundle size**: budgets in `.size-limit.js` (whole main entry 53.5 kB,
-  `styles.css` 26 kB gzip; per import, e.g. `DataTable` alone 3 kB, with
-  `DataTableColumnMenu` 7 kB). When `size-limit` turns red, measure what was
+- **Bundle size**: budgets in `.size-limit.js` (3.10.0: whole main entry 81.4 kB, measured
+  80.94 kB; `styles.css` 41.4 kB, measured 41.04 kB gzip; per import, e.g. `DataTable` alone
+  4.33 kB, with `DataTableColumnMenu` 8.14 kB, `DealerPrice` 4.78 kB). When `size-limit` turns red, measure what was
   added before raising a limit.
 - **Sub-entry boundary**: `chat` and `charts` import the main entry by PACKAGE
   NAME only (`subentry-boundary.test.ts`); a relative path would bundle a

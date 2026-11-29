@@ -6,6 +6,7 @@
 // lines of room, the meta and the types one, so the part numbers line up too.
 .card {
   display: flex;
+  position: relative;
   flex-direction: column;
   height: 100%;
   min-width: 0;
@@ -40,6 +41,17 @@
       height: 100%;
       object-fit: contain;
     }
+  }
+
+  // 3.10: favourite and compare over the image's top end corner, after the image link in the
+  // reading order (the name is read before them, then the tools, then the foot).
+  &__tools {
+    display: flex;
+    position: absolute;
+    inset-block-start: $space-2;
+    inset-inline-end: $space-2;
+    z-index: $z-raised;
+    gap: $space-1;
   }
 
   &__body {

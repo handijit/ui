@@ -20,6 +20,8 @@ import motion from './tokens/motion';
 import radii from './tokens/radii';
 import scales from './tokens/scales';
 import spacing from './tokens/spacing';
+import SURFACE_ATTRIBUTE from './tokens/surface-attribute';
+import surfaces from './tokens/surfaces';
 import THEME_ATTRIBUTE from './tokens/theme-attribute';
 import THEME_BOOT_SCRIPT from './tokens/theme-boot-script';
 import THEME_BOOT_SCRIPT_HASH from './tokens/theme-boot-script-hash';
@@ -68,6 +70,10 @@ import type {
   Spacing,
   StaticToken,
   StatusName,
+  SurfaceName,
+  SurfaceTheme,
+  SurfaceToken,
+  Surfaces,
   Theme,
   ThemeEffectValues,
   ThemeEffects,
@@ -104,6 +110,8 @@ export {
   radii,
   scales,
   spacing,
+  SURFACE_ATTRIBUTE,
+  surfaces,
   THEME_ATTRIBUTE,
   THEME_BOOT_SCRIPT,
   THEME_BOOT_SCRIPT_HASH,
@@ -153,6 +161,10 @@ export type {
   Spacing,
   StaticToken,
   StatusName,
+  SurfaceName,
+  SurfaceTheme,
+  SurfaceToken,
+  Surfaces,
   Theme,
   ThemeEffectValues,
   ThemeEffects,

@@ -1,0 +1,125 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// A vehicle type's picture (3.10): a white rounded box of a fixed 3:2 ratio in BOTH themes — the
+// photos are transparent PNGs drawn for a white ground. The hairline keeps the box on a white card
+// (light, flat surface); in dark the white box separates by itself.
+.tile {
+  display: inline-flex;
+  flex-direction: column;
+  gap: $space-1;
+  width: var(--ui-vehicle-tile-width);
+  min-width: 0;
+  vertical-align: top;
+
+  &--xs {
+    --ui-vehicle-tile-width: 48px;
+  }
+
+  &--sm {
+    --ui-vehicle-tile-width: 72px;
+  }
+
+  &--md {
+    --ui-vehicle-tile-width: 112px;
+  }
+
+  &--lg {
+    --ui-vehicle-tile-width: 160px;
+  }
+
+  &--fill {
+    --ui-vehicle-tile-width: 100%;
+  }
+
+  // The tooltip's anchor and the link fill the tile, so the box keeps the tile's width.
+  > :first-child {
+    display: flex;
+    width: 100%;
+  }
+
+  &__link {
+    display: block;
+    width: 100%;
+    border-radius: $radius-sm;
+    text-decoration: none;
+
+    @include focus-ring;
+  }
+
+  &__box {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    padding: 8%;
+    overflow: hidden;
+    border: 1px solid $border;
+    border-radius: $radius-sm;
+    // White in both themes, by token: the scale's white step, not a theme role.
+    background-color: $media-white;
+
+    > img,
+    > picture,
+    > svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &--xs &__box {
+    border-radius: $radius-xs;
+  }
+
+  &__caption {
+    @include text-truncate;
+
+    font-size: $font-size-caption;
+    color: $text-2;
+    text-align: center;
+  }
+
+  @media (forced-colors: active) {
+    &__box {
+      border-color: CanvasText;
+    }
+  }
+}
+
+// The tooltip: the type's name over a two-column list of what the application passed.
+.tip {
+  max-width: min(320px, calc(100vw - #{$space-6}));
+
+  &__title {
+    display: block;
+    margin-block-end: $space-1;
+    font-weight: $weight-semibold;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px $space-3;
+    margin: 0;
+  }
+
+  &__row {
+    display: contents;
+  }
+
+  &__label {
+    color: $text-2;
+  }
+
+  &__value {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.srOnly {
+  @include visually-hidden;
+}

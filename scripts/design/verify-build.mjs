@@ -59,12 +59,22 @@ const JSON_KEYS = {
   prefix: 'CSS_VARIABLE_PREFIX',
   themeAttribute: 'THEME_ATTRIBUTE',
   themeStorageKey: 'THEME_STORAGE_KEY',
+  surfaceAttribute: 'SURFACE_ATTRIBUTE',
 };
 for (const [key, value] of Object.entries(json)) {
   const name = JSON_KEYS[key] ?? key;
   check(
     isDeepStrictEqual(JSON.parse(JSON.stringify(esm[name])), value),
     `build/design/tokens.json: "${key}" differs from the "${name}" export`,
+  );
+}
+
+// 3b. The flat surface (3.10): its neutrals in the flat rule and in the flat print rule.
+for (const [token, value] of Object.entries(esm.surfaces.flat)) {
+  const declaration = `--${esm.CSS_VARIABLE_PREFIX}-${token}: ${value};`;
+  check(
+    css.split(declaration).length - 1 >= 2,
+    `build/design/tokens.css: expected "${declaration}" in the flat surface rules`,
   );
 }
 

@@ -68,9 +68,12 @@
     }
   }
 
+  // The outer height is a hook (3.10, `--ui-stepper-height`): `AddToCart` sets it to its button's
+  // height, so the box and the button of one row are equally tall. The buttons are the height
+  // minus the 1px frame on each side; the defaults are the 34 / 46px of 3.x.
   &--sm {
     .stepper__button {
-      height: 32px;
+      height: calc(var(--ui-stepper-height, 34px) - 2px);
       font-size: $icon-sm;
     }
 
@@ -86,7 +89,7 @@
 
   &--md {
     .stepper__button {
-      height: 44px;
+      height: calc(var(--ui-stepper-height, 46px) - 2px);
       font-size: $icon-md;
     }
 

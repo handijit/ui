@@ -38,6 +38,13 @@ type Props = {
    * @deprecated `side` kullanın.
    */
   position?: 'top' | 'bottom';
+  /**
+   * The bubble repeats what is already there for everyone (3.10): a larger copy of a decorative
+   * thumbnail. It opens under a mouse pointer only and adds no tab stop to the anchor.
+   */
+  isPointerOnly?: boolean;
+  /** A class on the bubble (3.10): a structured card or an image preview sizes its own bubble. */
+  bubbleClassName?: string;
   className?: string;
 };
 
@@ -57,6 +64,8 @@ const Tooltip = ({
   side,
   position,
   openDelay = OPEN_DELAY,
+  isPointerOnly = false,
+  bubbleClassName,
   className,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -196,17 +205,17 @@ const Tooltip = ({
          * ⚠ Cocuk zaten odaklanabiliyorsa (dugme, baglanti) `tabIndex` KONULMAZ: aksi halde ayni
          * ipucu icin sekmede IKI durak olusur.
          */
-        tabIndex={hasFocusableChild ? undefined : 0}
+        tabIndex={hasFocusableChild || isPointerOnly ? undefined : 0}
         onPointerEnter={event => event.pointerType === 'mouse' && open(openDelay)}
         onPointerLeave={event => {
           cancelLongPress();
           if (event.pointerType === 'mouse') close();
         }}
-        onPointerDown={handlePointerDown}
+        onPointerDown={isPointerOnly ? undefined : handlePointerDown}
         onPointerUp={cancelLongPress}
         onPointerCancel={cancelLongPress}
-        onFocus={() => open(0)}
-        onBlur={() => close(0)}
+        onFocus={isPointerOnly ? undefined : () => open(0)}
+        onBlur={isPointerOnly ? undefined : () => close(0)}
         onContextMenu={event => {
           if (isOpen || longPressRef.current) event.preventDefault();
         }}
@@ -230,7 +239,7 @@ const Tooltip = ({
             {...portal.attributes}
             id={id}
             role="tooltip"
-            className={cx(styles.bubble, styles[`bubble--${positioning.side}`])}
+            className={cx(styles.bubble, styles[`bubble--${positioning.side}`], bubbleClassName)}
             style={{
               ...positioning.style,
               ...portal.style,

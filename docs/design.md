@@ -9,8 +9,9 @@ script that works under a strict Content Security Policy.
 - **One source, five outputs.** `tokens.css`, `tokens.scss`, `tokens.json`,
   `fonts.css` and the logo SVGs are generated from the TypeScript tokens at
   build time; the build fails if they disagree with the JavaScript entry.
-- **223 tokens, 0 runtime dependencies.** 161 theme-independent custom
-  properties and 62 per theme (46 colours, 16 effects), all prefixed `--hd-`.
+- **224 tokens, 0 runtime dependencies.** 161 theme-independent custom
+  properties and 63 per theme (47 colours, 16 effects), all prefixed `--hd-`,
+  plus the flat surface mode (13 neutrals redeclared, 3.10).
 - **Cobalt, coral and ink.** The palette is cobalt (the interface and the brand
   surface), coral (the conversion action) and ink with its neutral steps, plus
   red for danger, the one status colour. A test fails on any other hue (3.0).
@@ -45,6 +46,7 @@ script that works under a strict Content Security Policy.
   - [Entry points](#entry-points)
   - [Theme model](#theme-model)
   - [Colour tokens](#colour-tokens)
+  - [Flat surface](#flat-surface) — `data-surface="flat"`, `surfaces`, `SURFACE_ATTRIBUTE`
   - [Effect tokens](#effect-tokens)
   - [Colour scales](#colour-scales)
   - [Typography tokens](#typography-tokens)
@@ -187,16 +189,18 @@ is free to drop everything you do not use from the JavaScript entry.
 
 ### Theme model
 
-`tokens.css` consists of six rules, in this order:
+`tokens.css` consists of eight rules, in this order:
 
-| Rule                                                                      | Declares                                  |
-| ------------------------------------------------------------------------- | ----------------------------------------- |
-| `:root`                                                                   | The 161 theme-independent tokens          |
-| `:root, [data-theme="light"]`                                             | The light theme and `color-scheme: light` |
-| `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` | The dark theme and `color-scheme: dark`   |
-| `:root[data-theme="dark"], [data-theme="dark"]`                           | The dark theme and `color-scheme: dark`   |
-| `@media print { :root:not([data-theme="light"]), [data-theme="dark"] }`   | The light theme and `color-scheme: light` |
-| `@media (prefers-reduced-motion: reduce) { :root }`                       | The three durations as `0.01ms`           |
+| Rule                                                                          | Declares                                     |
+| ----------------------------------------------------------------------------- | -------------------------------------------- |
+| `:root`                                                                       | The 161 theme-independent tokens             |
+| `:root, [data-theme="light"]`                                                 | The light theme and `color-scheme: light`    |
+| `:root[data-surface="flat"], :root[data-surface="flat"] [data-theme="light"]` | The flat surface's neutrals (3.10)           |
+| `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }`     | The dark theme and `color-scheme: dark`      |
+| `:root[data-theme="dark"], [data-theme="dark"]`                               | The dark theme and `color-scheme: dark`      |
+| `@media print { :root:not([data-theme="light"]), [data-theme="dark"] }`       | The light theme and `color-scheme: light`    |
+| `@media print { :root[data-surface="flat"]:not([data-theme="light"]), … }`    | The flat neutrals on paper under a flat root |
+| `@media (prefers-reduced-motion: reduce) { :root }`                           | The three durations as `0.01ms`              |
 
 Which theme an element gets:
 
@@ -228,7 +232,7 @@ already computed above it. Give an island its own paint:
 
 ### Colour tokens
 
-46 per theme. Every value is a six-digit hex colour. In TypeScript the names are
+47 per theme. Every value is a six-digit hex colour. In TypeScript the names are
 the `ColorToken` union and the values are `themes.light` and `themes.dark`.
 
 The palette is **cobalt, coral and ink**, plus red for danger: cobalt is the
@@ -236,54 +240,55 @@ interface and the brand surface, coral the conversion action, ink (`#091122`,
 the text colour) and its lightness steps every neutral. There is no other hue
 (3.0): no green, amber, violet, magenta, cyan or navy, and a test fails on any.
 
-| Custom property           | Light     | Dark      | Use                                                             |
-| ------------------------- | --------- | --------- | --------------------------------------------------------------- |
-| `--hd-bg-page`            | `#eef2f9` | `#080e1b` | Page background; 4.1 ΔE under the surface in both themes (3.7)  |
-| `--hd-bg-surface`         | `#ffffff` | `#0f1727` | Cards, panels, inputs                                           |
-| `--hd-bg-raised`          | `#f4f6fb` | `#172032` | Hovered rows and fills one step above a surface                 |
-| `--hd-bg-inset`           | `#ecf0f6` | `#040813` | Wells, code blocks, table headers                               |
-| `--hd-bg-overlay`         | `#ffffff` | `#202a3e` | Menus, popovers, dialogs                                        |
-| `--hd-bg-disabled`        | `#ecf0f6` | `#172032` | Fill of a disabled control                                      |
-| `--hd-border`             | `#dee3ed` | `#283145` | Default hairline                                                |
-| `--hd-border-strong`      | `#cbd1de` | `#414d64` | Dividers that must be seen, outlines of neutral buttons         |
-| `--hd-border-control`     | `#80899b` | `#69758d` | Boundary of a form control; 3:1 on every background             |
-| `--hd-text`               | `#091122` | `#f1f3f9` | Primary text: ink                                               |
-| `--hd-text-2`             | `#515b6e` | `#bac1d0` | Secondary text                                                  |
-| `--hd-text-3`             | `#626c7f` | `#8f99ab` | Tertiary text and placeholders                                  |
-| `--hd-text-disabled`      | `#a1a9ba` | `#4e586d` | Disabled text; deliberately below 4.5:1                         |
-| `--hd-primary`            | `#2661fa` | `#2661fa` | Primary action fill; the brand surface                          |
-| `--hd-primary-hover`      | `#053dea` | `#2e69fe` | Primary fill, hovered                                           |
-| `--hd-primary-active`     | `#0631b2` | `#053dea` | Primary fill, pressed                                           |
-| `--hd-on-primary`         | `#ffffff` | `#ffffff` | Text and icons on the primary fill and on the brand surface     |
-| `--hd-primary-soft`       | `#f4f7fd` | `#11234f` | Tinted background of a selected item                            |
-| `--hd-primary-soft-hover` | `#e6edfb` | `#172c62` | Tinted background, hovered                                      |
-| `--hd-primary-line`       | `#cfddf9` | `#24418d` | Border of a tinted primary area                                 |
-| `--hd-primary-text`       | `#053dea` | `#adc6f7` | Links and primary-coloured text                                 |
-| `--hd-accent`             | `#fb6041` | `#fb6041` | Conversion button fill                                          |
-| `--hd-accent-hover`       | `#f99884` | `#f99884` | Accent fill, hovered                                            |
-| `--hd-accent-active`      | `#f05133` | `#f05133` | Accent fill, pressed                                            |
-| `--hd-on-accent`          | `#091122` | `#091122` | Text on the accent fill: ink in both themes                     |
-| `--hd-accent-soft`        | `#fdf5f2` | `#3f1a12` | Tinted accent background                                        |
-| `--hd-accent-text`        | `#b72e11` | `#f9bdb0` | Accent-coloured text                                            |
-| `--hd-focus`              | `#5487fa` | `#82a8f7` | Focus ring                                                      |
-| `--hd-selection-bg`       | `#cfddf9` | `#24418d` | `::selection` background, under `text`                          |
-| `--hd-danger-bg`          | `#fdf4f5` | `#3e141a` | Danger message background                                       |
-| `--hd-danger-fg`          | `#a9143c` | `#f8afb5` | Text and icons on `danger-bg`                                   |
-| `--hd-danger-line`        | `#f9d1d3` | `#742633` | Border of a danger message                                      |
-| `--hd-danger-solid`       | `#d2154c` | `#d2154c` | Solid danger fill: buttons, badges, icons on a surface          |
-| `--hd-danger-on-solid`    | `#ffffff` | `#ffffff` | Text on `danger-solid`                                          |
-| `--hd-info-bg`            | `#f4f7fd` | `#11234f` | Info message background (cobalt)                                |
-| `--hd-info-fg`            | `#053dea` | `#adc6f7` | Text and icons on `info-bg`                                     |
-| `--hd-info-line`          | `#cfddf9` | `#24418d` | Border of an info message                                       |
-| `--hd-info-solid`         | `#2661fa` | `#2661fa` | Solid info fill: buttons, badges, icons on a surface            |
-| `--hd-info-on-solid`      | `#ffffff` | `#ffffff` | Text on `info-solid`                                            |
-| `--hd-chart-1`            | `#2661fa` | `#82a8f7` | Chart series 1 (cobalt)                                         |
-| `--hd-chart-2`            | `#e03611` | `#f99884` | Chart series 2 (coral)                                          |
-| `--hd-chart-3`            | `#677083` | `#ffffff` | Chart series 3 (ink)                                            |
-| `--hd-chart-4`            | `#05247e` | `#2661fa` | Chart series 4 (deep cobalt / cobalt)                           |
-| `--hd-chart-5`            | `#87230f` | `#e03611` | Chart series 5 (deep coral / coral)                             |
-| `--hd-chart-6`            | `#091122` | `#677083` | Chart series 6 (ink)                                            |
-| `--hd-brand-surface-deep` | `#0631b2` | `#0631b2` | The brand surface's deeper cobalt step; the same in both themes |
+| Custom property           | Light     | Dark      | Use                                                                       |
+| ------------------------- | --------- | --------- | ------------------------------------------------------------------------- |
+| `--hd-bg-page`            | `#eef2f9` | `#080e1b` | Page background; 4.1 ΔE under the surface in both themes (3.7)            |
+| `--hd-bg-surface`         | `#ffffff` | `#0f1727` | Cards, panels, inputs                                                     |
+| `--hd-bg-raised`          | `#f4f6fb` | `#172032` | Hovered rows and fills one step above a surface                           |
+| `--hd-bg-inset`           | `#ecf0f6` | `#040813` | Wells, code blocks, table headers                                         |
+| `--hd-bg-overlay`         | `#ffffff` | `#202a3e` | Menus, popovers, dialogs                                                  |
+| `--hd-bg-disabled`        | `#ecf0f6` | `#172032` | Fill of a disabled control                                                |
+| `--hd-border`             | `#dee3ed` | `#283145` | Default hairline                                                          |
+| `--hd-border-strong`      | `#cbd1de` | `#414d64` | Dividers that must be seen, outlines of neutral buttons                   |
+| `--hd-border-control`     | `#80899b` | `#69758d` | Boundary of a form control; 3:1 on every background                       |
+| `--hd-text`               | `#091122` | `#f1f3f9` | Primary text: ink                                                         |
+| `--hd-text-2`             | `#515b6e` | `#bac1d0` | Secondary text                                                            |
+| `--hd-text-3`             | `#626c7f` | `#8f99ab` | Tertiary text and placeholders                                            |
+| `--hd-text-disabled`      | `#a1a9ba` | `#4e586d` | Disabled text; deliberately below 4.5:1                                   |
+| `--hd-primary`            | `#2661fa` | `#2661fa` | Primary action fill; the brand surface                                    |
+| `--hd-primary-hover`      | `#053dea` | `#2e69fe` | Primary fill, hovered                                                     |
+| `--hd-primary-active`     | `#0631b2` | `#053dea` | Primary fill, pressed                                                     |
+| `--hd-on-primary`         | `#ffffff` | `#ffffff` | Text and icons on the primary fill and on the brand surface               |
+| `--hd-primary-soft`       | `#f4f7fd` | `#11234f` | Tinted background of a selected item                                      |
+| `--hd-primary-soft-hover` | `#e6edfb` | `#172c62` | Tinted background, hovered                                                |
+| `--hd-primary-line`       | `#cfddf9` | `#24418d` | Border of a tinted primary area                                           |
+| `--hd-primary-text`       | `#053dea` | `#adc6f7` | Links and primary-coloured text                                           |
+| `--hd-accent`             | `#fb6041` | `#fb6041` | Conversion button fill                                                    |
+| `--hd-accent-hover`       | `#f99884` | `#f99884` | Accent fill, hovered                                                      |
+| `--hd-accent-active`      | `#f05133` | `#f05133` | Accent fill, pressed                                                      |
+| `--hd-on-accent`          | `#091122` | `#091122` | Text on the accent fill: ink in both themes                               |
+| `--hd-accent-soft`        | `#fdf5f2` | `#3f1a12` | Tinted accent background                                                  |
+| `--hd-accent-text`        | `#b72e11` | `#f9bdb0` | Accent-coloured text                                                      |
+| `--hd-focus`              | `#5487fa` | `#82a8f7` | Focus ring                                                                |
+| `--hd-selection-bg`       | `#cfddf9` | `#24418d` | `::selection` background, under `text`                                    |
+| `--hd-danger-bg`          | `#fdf4f5` | `#3e141a` | Danger message background                                                 |
+| `--hd-danger-fg`          | `#a9143c` | `#f8afb5` | Text and icons on `danger-bg`                                             |
+| `--hd-danger-line`        | `#f9d1d3` | `#742633` | Border of a danger message                                                |
+| `--hd-danger-solid`       | `#d2154c` | `#d2154c` | Solid danger fill: buttons, badges, icons on a surface                    |
+| `--hd-danger-on-solid`    | `#ffffff` | `#ffffff` | Text on `danger-solid`                                                    |
+| `--hd-info-bg`            | `#f4f7fd` | `#11234f` | Info message background (cobalt)                                          |
+| `--hd-info-fg`            | `#053dea` | `#adc6f7` | Text and icons on `info-bg`                                               |
+| `--hd-info-line`          | `#cfddf9` | `#24418d` | Border of an info message                                                 |
+| `--hd-info-solid`         | `#2661fa` | `#2661fa` | Solid info fill: buttons, badges, icons on a surface                      |
+| `--hd-info-on-solid`      | `#ffffff` | `#ffffff` | Text on `info-solid`                                                      |
+| `--hd-chart-1`            | `#2661fa` | `#82a8f7` | Chart series 1 (cobalt)                                                   |
+| `--hd-chart-2`            | `#e03611` | `#f99884` | Chart series 2 (coral)                                                    |
+| `--hd-chart-3`            | `#677083` | `#ffffff` | Chart series 3 (ink)                                                      |
+| `--hd-chart-4`            | `#05247e` | `#2661fa` | Chart series 4 (deep cobalt / cobalt)                                     |
+| `--hd-chart-5`            | `#87230f` | `#e03611` | Chart series 5 (deep coral / coral)                                       |
+| `--hd-chart-6`            | `#091122` | `#677083` | Chart series 6 (ink)                                                      |
+| `--hd-brand-surface-deep` | `#0631b2` | `#0631b2` | The brand surface's deeper cobalt step; the same in both themes           |
+| `--hd-favorite`           | `#b57700` | `#f7be2b` | The favourite mark (3.10): the one gold, a graphic at 3:1 on every ground |
 
 The status families are `danger` and `info`. `info` is the cobalt family, so an
 informational message and a primary action share a hue. There is no success or
@@ -303,6 +308,52 @@ direct labels, markers or dash patterns.
 light theme's pressed primary, 10.05:1 under white. The surface itself is
 `primary` with `on-primary` on it, the same in both themes; it stands out of the
 page without an edge (4.86:1 light, 3.83:1 dark).
+
+`favorite` (3.10) is the one colour outside cobalt, coral, ink and red: the gold
+of a favourited product's filled mark, asked for by the parts portal. It is a
+token, not a scale, so nothing else can reach a gold step; it is a graphic
+(3:1: light 3.32:1 on the page and 3.73:1 on white, dark 3.85:1 on the overlay)
+and never carries text.
+
+### Flat surface
+
+A light-theme mode for a dense interface (a B2B portal, its desktop program):
+the page is white like its cards, and a card is separated from the page by the
+1px neutral grey `border` alone. Secondary grounds (a table head, a well, a
+hovered row) are neutral light greys, and every ink neutral becomes a grey of
+the same role, without the cobalt lean. Put the attribute on the root element:
+
+```html
+<html lang="tr" data-surface="flat"></html>
+```
+
+In TypeScript the attribute is `SURFACE_ATTRIBUTE` and the values are
+`surfaces.flat` (13 colours; the other 34 colours of the light theme stay). The
+dark theme ignores the mode: a night page keeps its step between page and card.
+A light island inside a flat root is flat; a dark island is dark. The default
+(no attribute) is unchanged.
+
+| Custom property       | Flat      |
+| --------------------- | --------- |
+| `--hd-bg-page`        | `#ffffff` |
+| `--hd-bg-surface`     | `#ffffff` |
+| `--hd-bg-raised`      | `#f7f7f7` |
+| `--hd-bg-inset`       | `#f2f2f2` |
+| `--hd-bg-overlay`     | `#ffffff` |
+| `--hd-bg-disabled`    | `#f2f2f2` |
+| `--hd-border`         | `#e3e3e3` |
+| `--hd-border-strong`  | `#d2d2d2` |
+| `--hd-border-control` | `#898989` |
+| `--hd-text`           | `#161616` |
+| `--hd-text-2`         | `#5b5b5b` |
+| `--hd-text-3`         | `#6f6f6f` |
+| `--hd-text-disabled`  | `#ababab` |
+
+Every light-theme gate holds on it (`gates.test.ts`, and the library's contrast
+gate measures it as a third theme): `text-3` 5.02:1 on white and 4.69:1 on
+`bg-raised`, `border-control` 3.50:1 on white and 3.12:1 on `bg-inset`, `border`
+1.28:1 on white. The page/surface step of the default light theme (4 ΔE) does
+not apply: the hairline separates.
 
 ### Effect tokens
 
@@ -530,6 +581,7 @@ import {
   layers,
   breakpoints,
   logos,
+  surfaces,
   // CSS references
   cssVar,
   cssVarName,
@@ -542,6 +594,7 @@ import {
   maxChroma,
   // theme
   THEME_ATTRIBUTE,
+  SURFACE_ATTRIBUTE,
   THEME_STORAGE_KEY,
   THEME_BOOT_SCRIPT,
   THEME_BOOT_SCRIPT_HASH,
@@ -567,6 +620,7 @@ import {
 | `breakpoints`  | `Breakpoints`                       | `breakpoints.lg` is `1024`                                         |
 | `logos`        | `Logos`                             | `logos.mark.viewBox` is `"0 0 618.034 1000"`                       |
 | `brandSurface` | `BrandSurfaceRecipe`                | `brandSurface.dotCell` is `22`, `brandSurface.glowAlpha` is `0.06` |
+| `surfaces`     | `Surfaces`                          | `surfaces.flat["bg-page"]` is `"#ffffff"` (3.10)                   |
 
 Lengths are numbers of CSS pixels and durations are numbers of milliseconds; the
 CSS output adds the units. The maps are typed `Readonly` and are plain objects:
@@ -760,6 +814,7 @@ argument.
 | Export                   | Value                                                   | Use                                                     |
 | ------------------------ | ------------------------------------------------------- | ------------------------------------------------------- |
 | `THEME_ATTRIBUTE`        | `"data-theme"`                                          | The attribute the stylesheet reads                      |
+| `SURFACE_ATTRIBUTE`      | `"data-surface"`                                        | The surface mode attribute (`"flat"`, 3.10)             |
 | `THEME_STORAGE_KEY`      | `"hd-theme"`                                            | The `localStorage` key the boot script reads            |
 | `THEME_BOOT_SCRIPT`      | A 283-byte script, as text                              | Inline it in `<head>`, before the first paint           |
 | `THEME_BOOT_SCRIPT_HASH` | `"sha256-yBtu0+cpsTaiuo7oykT/pEhxNmKXW7Q0szD6rE70zOM="` | The CSP source expression that allows exactly that text |
@@ -1029,6 +1084,8 @@ stylesheet finds the fonts by relative URL.
 | `border-strong` on `bg-page`, `bg-surface`, `bg-raised`                                           | 1.25:1                  |
 | `text-disabled` on `bg-page`, `bg-surface`, `bg-raised`, `bg-disabled`                            | 2:1, and below `text-3` |
 | Any two chart colours                                                                             | 10 ΔE                   |
+| `favorite` on `bg-page`, `bg-surface`, `bg-raised`, `bg-overlay` (and on the flat grounds)        | 3:1                     |
+| Flat surface: every light pair above; `border` on the white page                                  | 1.25:1                  |
 | `accent` and `danger-solid`                                                                       | 10 ΔE                   |
 
 Not guaranteed, by design:
@@ -1036,7 +1093,7 @@ Not guaranteed, by design:
 - `text-3` on `bg-inset` is 4.35:1 in the light theme. Use `text-2` in wells.
 - Every chromatic colour, scale step and hue is cobalt (250°–275°), coral
   (25°–45°) or danger red (355°–25°) in OKLCH; everything else is an ink neutral
-  (chroma ≤ 0.045). The palette has no green, amber, violet, cyan or navy (3.0).
+  (chroma ≤ 0.045). The one exception is the `favorite` token's gold (65°–95°, 3.10). The palette has no green, amber, violet, cyan or navy (3.0).
 - Coral on cobalt is 1.64:1: the coral button on the brand surface is identified
   by its label (6.15:1), and coral punctuation there is decoration.
 - `border` is a hairline between surfaces, not a WCAG-rated indicator. Use
@@ -1118,7 +1175,7 @@ token maps you do not import. CI fails when the minified browser bundle exceeds
 ## TypeScript
 
 - Token names are unions, so a typo is a compile error: `TokenName` is every
-  token, `ColorToken` the 46 theme colours, `EffectToken` the 16 effects,
+  token, `ColorToken` the 47 theme colours, `EffectToken` the 16 effects,
   `ThemedToken` both, `ScaleToken` the 46 scale steps and `StaticToken` every
   theme-independent token.
 - `Theme` is `Readonly<Record<ColorToken, string>>`: a theme cannot miss a token,
@@ -1132,7 +1189,8 @@ token maps you do not import. CI fails when the minified browser bundle exceeds
   `ChartIndex`, `Oklch`, `FontRole`, `Fonts`, `FontWeightName`, `FontWeights`,
   `TypeRole`, `TypeProperty`, `TypeStyle`, `Typography`, `SpaceStep`, `Spacing`,
   `RadiusName`, `Radii`, `DurationName`, `EasingName`, `Motion`, `LayerName`,
-  `Layers`, `BreakpointName`, `Breakpoints`, `LogoName`, `Logo`, `Logos`.
+  `Layers`, `BreakpointName`, `Breakpoints`, `LogoName`, `Logo`, `Logos`,
+  `SurfaceName`, `SurfaceToken`, `SurfaceTheme`, `Surfaces` (3.10).
 - `import "@handijitcom/ui/tokens.css"` type-checks under
   `noUncheckedSideEffectImports`: the package ships a declaration for each
   stylesheet.

@@ -70,7 +70,10 @@ const SERVER_SAFE = [
   'Kbd',
   /* 2.4: the four fixed-scale fields only fix props of `ScaledInput`, the client module. */
   'MoneyInput',
+  /* 3.10: the page's width and section spacing; `useId` names a section on the server too. */
+  'PageContainer',
   'PageHeader',
+  'PageSection',
   'Panel',
   'PercentInput',
   /* 3.8: the product parts; only their copy buttons, tooltips and add-to-cart are client modules. */
@@ -94,6 +97,8 @@ const SERVER_SAFE = [
   'TextLink',
   'Tile',
   'TotalsList',
+  /* 3.10: a picture in a white box; only its tooltip is a client module. */
+  'VehicleTypeTile',
 ];
 
 describe("'use client' dosya başına", () => {

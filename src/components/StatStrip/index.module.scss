@@ -41,10 +41,56 @@
     color: var(--ui-strip-label);
   }
 
+  // 3.10: the value's context, a quiet line under the label.
+  &__hint {
+    font-family: $font-body;
+    font-size: $font-size-caption;
+    line-height: $leading-snug;
+    color: var(--ui-strip-label);
+  }
+
   &--page {
     --ui-strip-line: #{$border};
     --ui-strip-value: #{$text};
     --ui-strip-label: #{$text-2};
+  }
+
+  // 3.10: a figures strip on its own card (a dealer's balance, a dashboard). The values lead at
+  // the start of each cell; a label and a hint are one line each, with an ellipsis and the full
+  // text in the tooltip (a label that broke onto two lines pushed its row's values apart).
+  &--card {
+    --ui-strip-line: #{$border};
+    --ui-strip-value: #{$text};
+    --ui-strip-label: #{$text-2};
+
+    // The 8.5rem column of the page strip broke a money value; a card's column fits one.
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    padding-block: $space-4;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background-color: $bg-surface;
+
+    @include for-mobile {
+      border-radius: $radius-sm;
+    }
+
+    .strip__item {
+      align-items: flex-start;
+      min-width: 0;
+      padding-inline: $space-5;
+      text-align: start;
+
+      @include for-mobile {
+        padding-inline: $space-4;
+      }
+    }
+
+    .strip__label,
+    .strip__hint {
+      @include text-truncate;
+
+      max-width: 100%;
+    }
   }
 
   // The deep strip at the foot of the brand surface: one cobalt step deeper, under a white

@@ -2,8 +2,6 @@
 
 import { memo, type ReactNode, useEffect, useId } from 'react';
 
-import { XCircleFill } from 'react-bootstrap-icons';
-
 import { ABOVE_TABLET_MEDIA_QUERY } from '../../constants/breakpoint.constants';
 import UISize from '../../enums/ui-size.enum';
 import UIVariant from '../../enums/ui-variant.enum';
@@ -98,14 +96,18 @@ const FacetSidebar = ({
         data-testid={testId}
       >
         <header className={styles.sidebar__header}>
-          <h2 id={headingId} className={styles.sidebar__title}>
+          <h2 id={headingId} className={styles.sidebar__title} title={heading}>
             {heading}
           </h2>
+          {/*
+            3.10: text only, on one line, on the title's line. The floating clear icon read as a
+            close button for the column, and the label broke onto two lines in a 272px column.
+          */}
           {canClear && (
             <Button
               variant={UIVariant.GHOST}
               size={UISize.XSMALL}
-              startIcon={<XCircleFill aria-hidden />}
+              className={styles.sidebar__clear}
               onClick={onClearAll}
             >
               {/*

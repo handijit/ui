@@ -190,7 +190,7 @@ describe('a facet row with one hover (3.7)', () => {
 
   it('keeps room for "clear" at the end of the header row', () => {
     expect(rule(facet, '.facet--clearable > details > summary')).toMatch(
-      /padding-inline-end: calc\(var\(--hd-space-3\) \+ var\(--ui-facet-clear-width, 5rem\)\)/,
+      /padding-inline-end: calc\(var\(--hd-space-2\) \+ var\(--ui-facet-clear-width, 4.5rem\)\)/,
     );
     expect(rule(facet, '.facet__clear')).toMatch(/position: absolute/);
   });

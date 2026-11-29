@@ -23,6 +23,7 @@ import { named } from '../../helpers/component.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import usePrinting from '../../hooks/usePrinting';
 import { useUi } from '../../theme/context';
+import type { UiLabels } from '../../types/theme.type';
 
 import DataTableColumnMenuContext, { type DataTableColumnMenuContextValue } from './context';
 import styles from './index.module.scss';
@@ -41,8 +42,19 @@ export type DataTableColumn<T = unknown> = {
    * metin kalır
    */
   isSortable?: boolean;
-  /** Sütun yatay kaydırmada YERİNDE kalır. */
+  /** Sütun yatay kaydırmada YERİNDE kalır (the start edge; `sticky="start"`). */
   isSticky?: boolean;
+  /**
+   * The column stays in place while the table scrolls sideways (3.10): `start` (the part number,
+   * after the image) or `end` (the add-to-cart column). Several start columns stack from the
+   * start edge, several end columns from the end edge; their offsets are measured.
+   */
+  sticky?: 'start' | 'end';
+  /**
+   * The column's plain name (3.10) for the column menu when `label` is not plain text (a
+   * component, a visually hidden heading). A function reads it from the provider's labels.
+   */
+  title?: string | ((labels: UiLabels | undefined) => string);
   /** Data mode (`rows`, 3.1): the cell of this column for one row. */
   render?: (row: T, index: number) => ReactNode;
   /** The column menu cannot hide this column (the code column of a parts list), 3.1. */
@@ -63,14 +75,74 @@ export type DataTableColumn<T = unknown> = {
 /** Where a column's content sits (3.4). */
 export type DataTableColumnAlign = 'start' | 'end' | 'center';
 
+/** Which edge a column sticks to (3.10); `isSticky` is the start edge. */
+const stickySide = (column: DataTableColumn<never>): 'start' | 'end' | undefined =>
+  column.sticky ?? (column.isSticky ? 'start' : undefined);
+
+/** Measured sticky offsets (3.10): px from the edge per column key, and each edge's total width. */
+type StickyLayout = {
+  offsets: Readonly<Record<string, number>>;
+  start: number;
+  end: number;
+};
+
+const NO_STICKY: StickyLayout = { offsets: {}, start: 0, end: 0 };
+
 /** The alignment and figure classes of a column's header and cells (3.4). */
-const columnClass = (column: DataTableColumn<never>): string =>
-  cx(
+const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<string>): string => {
+  const side = stickySide(column);
+
+  return cx(
     column.className,
-    column.isSticky && styles.sticky,
+    side && styles.sticky,
+    side === 'end' && styles['sticky--end'],
+    side && edgeKeys.has(column.key) && styles['sticky--edge'],
     styles[`cell--${column.align ?? (column.isNumeric ? 'end' : 'start')}`],
     column.isNumeric && styles['cell--numeric'],
   );
+};
+
+/** The inline offset of a sticky cell; nothing for a column that scrolls. */
+const stickyStyle = (
+  column: DataTableColumn<never>,
+  layout: StickyLayout,
+): CSSProperties | undefined => {
+  const side = stickySide(column);
+  if (!side) return undefined;
+  const offset = layout.offsets[column.key] ?? 0;
+
+  return side === 'start' ? { insetInlineStart: offset } : { insetInlineEnd: offset };
+};
+
+/** Sticky offsets from the header cells' widths, in display order (3.10). */
+export const measureSticky = (
+  columns: readonly DataTableColumn<never>[],
+  widths: readonly number[],
+): StickyLayout => {
+  const offsets: Record<string, number> = {};
+  let start = 0;
+  columns.forEach((column, index) => {
+    if (stickySide(column) !== 'start') return;
+    offsets[column.key] = start;
+    start += widths[index] ?? 0;
+  });
+
+  let end = 0;
+  for (let index = columns.length - 1; index >= 0; index -= 1) {
+    const column = columns[index] as DataTableColumn<never>;
+    if (stickySide(column) !== 'end') continue;
+    offsets[column.key] = end;
+    end += widths[index] ?? 0;
+  }
+
+  return { offsets, start, end };
+};
+
+const isSameLayout = (first: StickyLayout, second: StickyLayout): boolean =>
+  first.start === second.start &&
+  first.end === second.end &&
+  Object.keys(second.offsets).length === Object.keys(first.offsets).length &&
+  Object.entries(second.offsets).every(([key, value]) => first.offsets[key] === value);
 
 /** Column order and visibility (3.1). Keys missing from `order` follow in definition order. */
 export type DataTableColumnState = {
@@ -106,6 +178,11 @@ type Props<T> = {
   loadingMessage?: string;
   isLoading?: boolean;
   /**
+   * While loading, draw this many placeholder rows in the table's columns (3.10) instead of the
+   * loading sentence; the sentence is still read. The layout does not jump when the rows arrive.
+   */
+  skeletonRows?: number;
+  /**
    * Liste ÇEKİLEMEDİ. "Yüklenemedi" ile "boş" ayrı durumlardır: hata verilmişken boş mesajı asla
    * çizilmez
    */
@@ -119,6 +196,11 @@ type Props<T> = {
   /** Controlled column order and visibility (data mode); uncontrolled when omitted. */
   columnState?: DataTableColumnState;
   onColumnStateChange?: (state: DataTableColumnState) => void;
+  /**
+   * The starting column state of an uncontrolled table (3.10): the default set, e.g. the
+   * columns hidden until the user turns them on. Ignored when `columnState` is given.
+   */
+  defaultColumnState?: DataTableColumnState;
   /**
    * The column menu, drawn above the table (data mode): `<DataTableColumnMenu />` from
    * `@handijitcom/ui/data-table-column-menu`. It edits this table's column state; a separate
@@ -149,8 +231,30 @@ const ROW_HEIGHT: Record<DataTableDensity, number> = { compact: 36, comfortable:
 const INITIAL_VIEWPORT_ROWS = 20;
 const OVERSCAN = 8;
 
-/* A click on the cell's own control (a link, a button, a field) does not activate the row. */
-const INTERACTIVE = 'a,button,input,select,textarea,label,[role="button"],[contenteditable="true"]';
+/*
+ * A click on the cell's own control (a link, a button, a field, a quantity box, a toggle) does
+ * not activate the row (3.10: the ARIA widgets and `data-ui-row-ignore`, for a cell area the
+ * application wants to keep to itself).
+ */
+const INTERACTIVE = [
+  'a',
+  'button',
+  'input',
+  'select',
+  'textarea',
+  'label',
+  'summary',
+  '[role="button"]',
+  '[role="link"]',
+  '[role="checkbox"]',
+  '[role="switch"]',
+  '[role="spinbutton"]',
+  '[role="slider"]',
+  '[role="combobox"]',
+  '[role="menuitem"]',
+  '[contenteditable="true"]',
+  '[data-ui-row-ignore]',
+].join(',');
 
 /** Every column in display order: the keys of `order` first, the rest in definition order. */
 const orderColumns = <T,>(
@@ -242,6 +346,8 @@ const DataTable = <T,>({
   bulkBar,
   columnState,
   onColumnStateChange,
+  defaultColumnState,
+  skeletonRows = 0,
   columnMenu,
   density,
   onRowActivate,
@@ -255,13 +361,24 @@ const DataTable = <T,>({
   const isDataMode = rows !== undefined;
   const rowCount = isDataMode ? rows.length : Children.count(children);
 
-  const [innerState, setInnerState] = useState<DataTableColumnState>(EMPTY_STATE);
+  const [innerState, setInnerState] = useState<DataTableColumnState>(
+    defaultColumnState ?? EMPTY_STATE,
+  );
   const state = (isDataMode && (columnState ?? innerState)) || EMPTY_STATE;
   const orderedColumns = orderColumns(columns, state);
   const hidden = new Set(state.hidden);
   const visibleColumns = orderedColumns.filter(
     column => column.isAlwaysVisible || !hidden.has(column.key),
   );
+
+  /* The sticky columns that meet the scrolling ones carry the hairline and the shadow (3.10). */
+  const startSticky = visibleColumns.filter(column => stickySide(column) === 'start');
+  const endSticky = visibleColumns.filter(column => stickySide(column) === 'end');
+  const edgeKeys = new Set(
+    [startSticky.at(-1)?.key, endSticky[0]?.key].filter((key): key is string => key !== undefined),
+  );
+  const hasSticky = startSticky.length + endSticky.length > 0;
+  const cellClass = (column: DataTableColumn<T>) => columnClass(column, edgeKeys);
 
   const commitState = (next: DataTableColumnState) => {
     if (columnState === undefined) setInnerState(next);
@@ -277,6 +394,55 @@ const DataTable = <T,>({
    */
   const isPrinting = usePrinting(isWindowed);
   const rowWindow = useRowWindow(rowCount, height, isWindowed && !isPrinting);
+
+  /*
+   * 3.10: the sticky offsets (several start or end columns stack) and the scroll edges, measured
+   * on scroll and on resize. A shadow shows at an edge while more content is hidden behind it.
+   */
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [sticky, setSticky] = useState<StickyLayout>(NO_STICKY);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  const stickyKey = visibleColumns
+    .map(column => `${column.key}:${stickySide(column) ?? ''}`)
+    .join('|');
+  const columnsRef = useRef(visibleColumns);
+  columnsRef.current = visibleColumns;
+
+  useEffect(() => {
+    /* Both are drawn on every render (the scroller and its table), so they exist here. */
+    const node = rowWindow.scrollRef.current as HTMLDivElement;
+    const table = tableRef.current as HTMLTableElement;
+
+    const update = () => {
+      const header = (table.tHead as HTMLTableSectionElement).rows[0] as HTMLTableRowElement;
+      const cells = [...header.cells];
+      const next = measureSticky(
+        columnsRef.current,
+        cells.map(cell => cell.getBoundingClientRect().width),
+      );
+      setSticky(previous => (isSameLayout(previous, next) ? previous : next));
+
+      /* `scrollLeft` is negative in a right-to-left table. */
+      const scrolled = Math.abs(node.scrollLeft);
+      const hidden = node.scrollWidth - node.clientWidth - scrolled;
+      setEdges(previous =>
+        previous.start === scrolled > 1 && previous.end === hidden > 1
+          ? previous
+          : { start: scrolled > 1, end: hidden > 1 },
+      );
+    };
+
+    update();
+    node.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(node);
+    observer?.observe(table);
+
+    return () => {
+      node.removeEventListener('scroll', update);
+      observer?.disconnect();
+    };
+  }, [rowWindow.scrollRef, stickyKey, rowCount]);
 
   const [activeIndex, setActiveIndex] = useState(-1);
   const current = Math.min(activeIndex, rowCount - 1);
@@ -336,6 +502,8 @@ const DataTable = <T,>({
     if (!row) return;
     const control = target.closest(INTERACTIVE);
     if (control && row.contains(control)) return;
+    /* Selecting a part number to copy it is not a click on the row. */
+    if (window.getSelection?.()?.toString()) return;
     const index = Number(row.dataset.rowIndex);
     setActiveIndex(index);
     activate(index);
@@ -351,6 +519,31 @@ const DataTable = <T,>({
       </td>
     </tr>
   );
+
+  /*
+   * 3.10: placeholder rows in the table's own columns while it loads. The sentence is still read
+   * (a status in the first cell); the other rows are hidden from assistive technology.
+   */
+  const renderSkeletonRows = (message: string) =>
+    Array.from({ length: skeletonRows }, (_, index) => (
+      <tr
+        key={`skeleton-${index}`}
+        aria-hidden={index > 0 || undefined}
+        className={styles.skeletonRow}
+      >
+        {visibleColumns.map((column, position) => (
+          <td key={column.key} className={cellClass(column)} style={stickyStyle(column, sticky)}>
+            {index === 0 && position === 0 && (
+              <span role="status" className={styles.srOnly}>
+                {message}
+              </span>
+            )}
+            {/* Its own placeholder bar: a table without loading rows does not bundle `Skeleton`. */}
+            <span aria-hidden className={styles.skeletonBar} />
+          </td>
+        ))}
+      </tr>
+    ));
 
   const renderSpacer = (size: number, key: string) =>
     size > 0 && (
@@ -381,7 +574,11 @@ const DataTable = <T,>({
             )}
           >
             {visibleColumns.map(column => (
-              <td key={column.key} className={columnClass(column)}>
+              <td
+                key={column.key}
+                className={cellClass(column)}
+                style={stickyStyle(column, sticky)}
+              >
                 {column.render?.(item, index)}
               </td>
             ))}
@@ -401,9 +598,13 @@ const DataTable = <T,>({
         'error',
       )
     : isLoading
-      ? renderStateRow(
-          resolveLabel('DataTable.loadingMessage', loadingMessage, labels?.dataTable?.loading),
-        )
+      ? skeletonRows > 0
+        ? renderSkeletonRows(
+            resolveLabel('DataTable.loadingMessage', loadingMessage, labels?.dataTable?.loading),
+          )
+        : renderStateRow(
+            resolveLabel('DataTable.loadingMessage', loadingMessage, labels?.dataTable?.loading),
+          )
       : rowCount === 0
         ? renderStateRow(
             resolveLabel('DataTable.emptyMessage', emptyMessage, labels?.dataTable?.empty),
@@ -423,16 +624,15 @@ const DataTable = <T,>({
         styles.wrapper,
         hasViewportCap && styles['wrapper--capped'],
         isWindowed && styles['wrapper--virtual'],
-        !hasMenu && className,
       )}
       style={
         isWindowed ? ({ '--ui-data-table-row-height': `${height}px` } as CSSProperties) : undefined
       }
-      data-testid={hasMenu ? undefined : testId}
     >
       {bulkBar && <div className={styles.bulkBar}>{bulkBar}</div>}
 
       <table
+        ref={tableRef}
         className={cx(styles.table, density === 'compact' && styles['table--compact'])}
         aria-label={label}
         aria-rowcount={isWindowed ? rowCount + 1 : undefined}
@@ -449,7 +649,8 @@ const DataTable = <T,>({
                   key={column.key}
                   scope="col"
                   aria-sort={column.ariaSort}
-                  className={columnClass(column)}
+                  className={cellClass(column)}
+                  style={stickyStyle(column, sticky)}
                 >
                   {isSortable ? (
                     /* Siralama bir DUGME, ` `ye yazilan `onClick` degil. */
@@ -499,7 +700,35 @@ const DataTable = <T,>({
     </div>
   );
 
-  if (!hasMenu) return scroller;
+  /*
+   * 3.10: the scroll frame holds the box and its two edge shadows. A shadow sits where the
+   * scrolling columns meet the sticky ones (or the box's edge) and shows while content is hidden
+   * on that side; it never scrolls with the rows.
+   */
+  const frame = (
+    <div
+      className={cx(
+        styles.scrollFrame,
+        edges.start && styles['scrollFrame--start'],
+        edges.end && styles['scrollFrame--end'],
+        hasSticky && styles['scrollFrame--sticky'],
+        !hasMenu && className,
+      )}
+      style={
+        {
+          '--ui-data-table-sticky-start': `${sticky.start}px`,
+          '--ui-data-table-sticky-end': `${sticky.end}px`,
+        } as CSSProperties
+      }
+      data-testid={hasMenu ? undefined : testId}
+    >
+      {scroller}
+      <span aria-hidden className={cx(styles.shade, styles['shade--start'])} />
+      <span aria-hidden className={cx(styles.shade, styles['shade--end'])} />
+    </div>
+  );
+
+  if (!hasMenu) return frame;
 
   const menu: DataTableColumnMenuContextValue = {
     columns: orderedColumns,
@@ -527,7 +756,7 @@ const DataTable = <T,>({
           {columnMenu}
         </DataTableColumnMenuContext.Provider>
       </div>
-      {scroller}
+      {frame}
     </div>
   );
 };

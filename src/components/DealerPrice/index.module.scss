@@ -1,0 +1,178 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The B2B price anatomy (3.10). Lines, top to bottom: the net (excluding VAT, the value compared),
+// the net including VAT, the list price struck with the discount badges, the breakdown. Every
+// figure is tabular; the price stays in the text colour (a struck list price is `text-3`).
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+
+  &--end {
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  &__net {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: $space-1 $space-2;
+    color: $text;
+  }
+
+  &__tag {
+    font-size: $font-size-caption;
+    font-weight: $weight-medium;
+    color: $text-2;
+  }
+
+  &__vat {
+    font-size: $font-size-small;
+    color: $text-2;
+    white-space: nowrap;
+  }
+
+  &__listRow {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-1 $space-2;
+    margin-block-start: $space-1;
+  }
+
+  &--end &__listRow {
+    justify-content: flex-end;
+  }
+
+  &__list {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: $space-1;
+    font-size: $font-size-small;
+    color: $text-3;
+  }
+
+  &__listVat {
+    white-space: nowrap;
+  }
+
+  &__badges {
+    display: inline-flex;
+    gap: $space-1;
+  }
+
+  &__breakdown {
+    margin-block-start: $space-2;
+    border-block-start: 1px solid $border;
+  }
+
+  &__signIn {
+    min-width: 0;
+  }
+
+  // A table cell (3.2): two lines, the net in the cell's voice, the VAT line in a caption.
+  &--sm {
+    gap: 0;
+
+    .price__net {
+      flex-wrap: nowrap;
+      align-items: center;
+      font-weight: $weight-semibold;
+    }
+
+    .price__vat {
+      font-size: $font-size-caption;
+    }
+
+    .price__listRow {
+      margin-block-start: 0;
+    }
+  }
+
+  &--lg {
+    gap: $space-1;
+
+    .price__tag {
+      font-size: $font-size-small;
+    }
+
+    .price__vat {
+      font-size: $font-size-body;
+    }
+  }
+}
+
+// A quiet amount takes its line's colour and weight (`Price` writes the text colour and 600).
+.price .quiet,
+.price .quiet * {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.struck {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+// The discount: the percent is the one small solid badge (as in `Price`); the amount beside it is
+// a tint, so two badges never shout together.
+.badge {
+  padding: 2px $space-1;
+  border-radius: $radius-xs;
+  background-color: $danger-solid;
+  color: $danger-on-solid;
+  font-size: $font-size-caption;
+  font-weight: $weight-semibold;
+  line-height: $leading-none;
+
+  &--amount {
+    @include tint(danger);
+  }
+}
+
+// The breakdown's trigger at `sm` and `md`: an info mark at the end of the net line, aligned.
+.info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 2px;
+  border: none;
+  border-radius: $radius-xs;
+  background: none;
+  color: $text-2;
+  font-size: $icon-xs;
+  cursor: help;
+
+  @include tap-target;
+
+  &:hover {
+    color: $text;
+  }
+
+  @include focus-ring;
+}
+
+.breakdown {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px $space-3;
+
+  &__row {
+    display: contents;
+  }
+
+  &__label {
+    color: $text-2;
+  }
+
+  &__value {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}

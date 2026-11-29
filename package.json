@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/ui",
-  "version": "3.9.1",
+  "version": "3.10.0",
   "description": "Accessible React component library on SCSS Modules, themed by its own design tokens (@handijitcom/ui/design): light and dark from one set of --hd-* tokens, a CSP-ready theme boot script, and Bootstrap Icons for iconography.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -306,6 +306,16 @@
         "default": "./build/components/DateField/index.cjs"
       }
     },
+    "./dealer-price": {
+      "import": {
+        "types": "./build/components/DealerPrice/index.d.ts",
+        "default": "./build/components/DealerPrice/index.js"
+      },
+      "require": {
+        "types": "./build/components/DealerPrice/index.d.cts",
+        "default": "./build/components/DealerPrice/index.cjs"
+      }
+    },
     "./directory": {
       "import": {
         "types": "./build/components/Directory/index.d.ts",
@@ -384,6 +394,16 @@
       "require": {
         "types": "./build/components/FacetSidebar/index.d.cts",
         "default": "./build/components/FacetSidebar/index.cjs"
+      }
+    },
+    "./favorite-toggle": {
+      "import": {
+        "types": "./build/components/FavoriteToggle/index.d.ts",
+        "default": "./build/components/FavoriteToggle/index.js"
+      },
+      "require": {
+        "types": "./build/components/FavoriteToggle/index.d.cts",
+        "default": "./build/components/FavoriteToggle/index.cjs"
       }
     },
     "./field": {
@@ -466,6 +486,16 @@
         "default": "./build/components/Input/index.cjs"
       }
     },
+    "./installment-table": {
+      "import": {
+        "types": "./build/components/InstallmentTable/index.d.ts",
+        "default": "./build/components/InstallmentTable/index.js"
+      },
+      "require": {
+        "types": "./build/components/InstallmentTable/index.d.cts",
+        "default": "./build/components/InstallmentTable/index.cjs"
+      }
+    },
     "./kbd": {
       "import": {
         "types": "./build/components/Kbd/index.d.ts",
@@ -526,6 +556,16 @@
         "default": "./build/components/NotificationCenter/index.cjs"
       }
     },
+    "./page-container": {
+      "import": {
+        "types": "./build/components/PageContainer/index.d.ts",
+        "default": "./build/components/PageContainer/index.js"
+      },
+      "require": {
+        "types": "./build/components/PageContainer/index.d.cts",
+        "default": "./build/components/PageContainer/index.cjs"
+      }
+    },
     "./page-header": {
       "import": {
         "types": "./build/components/PageHeader/index.d.ts",
@@ -534,6 +574,16 @@
       "require": {
         "types": "./build/components/PageHeader/index.d.cts",
         "default": "./build/components/PageHeader/index.cjs"
+      }
+    },
+    "./page-section": {
+      "import": {
+        "types": "./build/components/PageSection/index.d.ts",
+        "default": "./build/components/PageSection/index.js"
+      },
+      "require": {
+        "types": "./build/components/PageSection/index.d.cts",
+        "default": "./build/components/PageSection/index.cjs"
       }
     },
     "./pagination": {
@@ -1094,6 +1144,16 @@
       "require": {
         "types": "./build/components/VehicleTypeList/index.d.cts",
         "default": "./build/components/VehicleTypeList/index.cjs"
+      }
+    },
+    "./vehicle-type-tile": {
+      "import": {
+        "types": "./build/components/VehicleTypeTile/index.d.ts",
+        "default": "./build/components/VehicleTypeTile/index.js"
+      },
+      "require": {
+        "types": "./build/components/VehicleTypeTile/index.d.cts",
+        "default": "./build/components/VehicleTypeTile/index.cjs"
       }
     },
     "./chat": {

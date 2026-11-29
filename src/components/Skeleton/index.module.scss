@@ -78,3 +78,133 @@
   align-items: center;
   min-height: 40px;
 }
+
+// 3.10 — the B2B shapes, measured on the parts they stand for, so nothing jumps when they arrive.
+.productCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background-color: $bg-surface;
+
+  &__media {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+
+  &__body {
+    @include stack($space-2);
+
+    flex: 1;
+    padding: $space-4;
+  }
+
+  &__foot {
+    @include stack($space-2);
+
+    margin-top: auto;
+    padding-top: $space-2;
+  }
+}
+
+.productRows {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background-color: $bg-surface;
+}
+
+.productRow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.25fr) 7rem 10rem;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-3 $space-4;
+  border-block-end: 1px solid $border;
+
+  &:last-child {
+    border-block-end: none;
+  }
+
+  @include for-mobile {
+    grid-template-columns: 40px minmax(0, 1fr);
+
+    > :nth-child(n + 3) {
+      display: none;
+    }
+  }
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: $space-6;
+
+  @include for-tablet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__gallery {
+    @include stack($space-3);
+  }
+
+  &__image {
+    aspect-ratio: 1;
+    width: 100%;
+    height: auto;
+    border-radius: $radius-md;
+  }
+
+  &__thumbs {
+    @include row($space-2);
+  }
+
+  &__info {
+    @include stack($space-3);
+
+    align-self: start;
+    padding: $space-5;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background-color: $bg-surface;
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-3;
+    padding-block: $space-2;
+  }
+
+  &__tabs {
+    @include stack($space-4);
+
+    grid-column: 1 / -1;
+    padding: $space-5;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background-color: $bg-surface;
+  }
+
+  &__tabBar {
+    @include row($space-4);
+
+    padding-block-end: $space-3;
+    border-block-end: 1px solid $border;
+    overflow: hidden;
+  }
+}
+
+.statCard {
+  @include stack($space-3);
+
+  padding: $space-5;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background-color: $bg-surface;
+}

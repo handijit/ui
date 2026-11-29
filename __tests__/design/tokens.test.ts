@@ -11,6 +11,7 @@ import motion from '@/design/tokens/motion';
 import radii from '@/design/tokens/radii';
 import scales from '@/design/tokens/scales';
 import spacing from '@/design/tokens/spacing';
+import surfaces from '@/design/tokens/surfaces';
 import brandSurface from '@/design/tokens/brand-surface';
 import themes from '@/design/tokens/themes';
 import typography from '@/design/tokens/typography';
@@ -59,6 +60,14 @@ const NEUTRAL_CHROMA = 0.045;
 const isAllowedHue = (h: number): boolean =>
   ALLOWED_HUES.some(([, from, to]) => h >= from && h <= to) || h >= 355;
 
+/*
+ * 3.10: the one exception, tied to one role — the gold of a favourited product (`favorite`), asked
+ * for by the parts portal. It is a token of its own, never a scale: no component can reach a gold
+ * step for anything else, and `colour-footprint.test.ts` ties the token to `FavoriteToggle`.
+ */
+const GOLD: readonly [from: number, to: number] = [65, 95];
+const isFavorite = (name: string): boolean => / favorite$/.test(name);
+
 describe('palette', () => {
   test('should hold only cobalt, coral, danger red and ink: no other hue anywhere', () => {
     const colours = [
@@ -70,15 +79,31 @@ describe('palette', () => {
       ),
     ];
     const offHue = colours
-      .filter(([, hex]) => {
+      .filter(([name, hex]) => {
         const { c, h } = hexToOklch(hex);
-        return c > NEUTRAL_CHROMA && !isAllowedHue(h);
+        return (
+          c > NEUTRAL_CHROMA &&
+          !isAllowedHue(h) &&
+          !(isFavorite(name) && h >= GOLD[0] && h <= GOLD[1])
+        );
       })
       .map(([name]) => name);
 
     expect(Object.keys(hues).sort()).toEqual(['cobalt', 'coral', 'danger']);
     expect(Object.values(hues).filter(hue => !isAllowedHue(hue))).toEqual([]);
     expect(offHue).toEqual([]);
+  });
+
+  test('should keep the favourite gold on its hue and the flat surface grey (3.10)', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const { c, h } = hexToOklch(themes[theme].favorite);
+
+      expect(c).toBeGreaterThan(NEUTRAL_CHROMA);
+      expect(h >= GOLD[0] && h <= GOLD[1]).toBe(true);
+    }
+    for (const hex of Object.values(surfaces.flat)) {
+      expect(hexToOklch(hex).c).toBeLessThan(0.002);
+    }
   });
 
   test('should keep the neutrals on ink: ink is the darkest step, every step leans to it', () => {

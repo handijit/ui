@@ -1,0 +1,17 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The favourite toggle (3.10): an outline mark in the button's own colour at rest, the filled
+// gold mark when pressed. Gold is a graphic here (3:1 on every ground, gated); the button's frame
+// and its hover veil stay the `IconButton` variant's.
+.favorite {
+  &--active .favorite__mark {
+    color: $favorite;
+  }
+
+  @media (forced-colors: active) {
+    &--active .favorite__mark {
+      color: Highlight;
+    }
+  }
+}

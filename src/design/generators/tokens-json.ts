@@ -10,6 +10,8 @@ import motion from '../tokens/motion';
 import radii from '../tokens/radii';
 import scales from '../tokens/scales';
 import spacing from '../tokens/spacing';
+import SURFACE_ATTRIBUTE from '../tokens/surface-attribute';
+import surfaces from '../tokens/surfaces';
 import THEME_ATTRIBUTE from '../tokens/theme-attribute';
 import THEME_STORAGE_KEY from '../tokens/theme-storage-key';
 import themes from '../tokens/themes';
@@ -25,9 +27,11 @@ const renderTokensJson = (): string =>
       prefix: CSS_VARIABLE_PREFIX,
       themeAttribute: THEME_ATTRIBUTE,
       themeStorageKey: THEME_STORAGE_KEY,
+      surfaceAttribute: SURFACE_ATTRIBUTE,
       hues,
       scales,
       themes,
+      surfaces,
       effects,
       effectValues,
       fonts,

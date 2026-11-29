@@ -60,3 +60,12 @@ where it was found and what would close it.
   2.4.0 tarball in a scratch copy of handijit-frontend: vitest 79 files, 721/721 tests, `tsc` 0
   errors. The typed-number grammar is the data contract's; the one difference — an
   extra decimal place typed is refused, not rounded — is documented. Tree clean at `a409561`.
+
+## 3.10 — the parts portal's round 2
+
+- **Visual baselines.** The playground has scenarios for the new components and states
+  (`DealerPrice`, `InstallmentTable`, `FavoriteToggle`, `VehicleTypeTile`, the cart state of
+  `AddToCart`, `StatStrip` card, the skeleton shapes, `PageContainer`); the Playwright baselines
+  (`npm run test:visual`, outside `verify`) are not redrawn. The equal height of the add-to-cart
+  row and the gallery's full-screen fit at 1440 / 390 are checked in the portal's screen audit
+  (round 2 §7), not in this package (no e2e here).

@@ -1,19 +1,87 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The box keeps its width, the button takes the rest of the row (3.8).
+// One control (3.10): the box and the button share the row's height (`--ui-stepper-height`, set by
+// the component to the button's 32 / 40 / 48px) and the row never shrinks below its content, so a
+// table cell widens to it and nothing is cut. In a card and on a product page the button takes the
+// rest of the row; in a table row it keeps its own width.
 .add {
   display: flex;
-  align-items: center;
+  // A card narrower than box + button puts the button on a second line of the same height; a
+  // table row never wraps (`--sm`).
+  flex-wrap: wrap;
+  align-items: stretch;
   gap: $space-2;
-  min-width: 0;
+  min-width: min-content;
+
+  &__stepper {
+    flex-shrink: 0;
+  }
 
   &__button {
-    flex: 1;
-    min-width: 0;
+    flex: 1 0 auto;
+    white-space: nowrap;
+  }
+
+  &--sm {
+    display: inline-flex;
+    flex-wrap: nowrap;
   }
 
   &--sm &__button {
     flex: 0 0 auto;
   }
+
+  // In the cart without `onUpdate`: "Sepette 3" and a plus that says "one more".
+  &__plus {
+    margin-inline-start: $space-1;
+  }
+
+  // In the cart with `onUpdate`: a status the height of the row, not a button — the box edits the
+  // cart, the status reports it. The info tint: a state, never a saturated fill.
+  &__status {
+    @include tint(info);
+
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    padding-inline: $space-3;
+    border-radius: $radius-sm;
+    font-size: $font-size-small;
+    font-weight: $weight-semibold;
+    white-space: nowrap;
+  }
+
+  &--sm &__status {
+    flex: 0 0 auto;
+    padding-inline: $space-2;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    font-size: $icon-sm;
+  }
+
+  // The remove button is as tall as the row and square.
+  & &__remove {
+    flex-shrink: 0;
+    width: var(--ui-stepper-height);
+    height: var(--ui-stepper-height);
+  }
+
+  // The cart grew: the button (or the status) swells once. Nothing moves with reduced motion.
+  &--confirmed &__button,
+  &--confirmed &__status {
+    animation: $anim-confirm $duration-slow $ease-standard;
+
+    @include reduced-motion {
+      animation: none;
+    }
+  }
+}
+
+.srOnly {
+  @include visually-hidden;
 }

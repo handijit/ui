@@ -4,6 +4,7 @@ import contrast from '@/design/modules/contrast';
 import deltaE from '@/design/modules/delta-e';
 import effectValues from '@/design/tokens/effect-values';
 import effects from '@/design/tokens/effects';
+import surfaces from '@/design/tokens/surfaces';
 import themes from '@/design/tokens/themes';
 import type { ColorToken, StatusName, ThemeName } from '@/design/types';
 
@@ -196,11 +197,78 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
     expect(contrast(themes[theme]['bg-overlay'], dimmed)).toBeGreaterThanOrEqual(BORDER);
   });
 
+  // 3.10: the favourite mark is a graphic on every ground a card, a row or a page gives it.
+  test('should keep the favourite gold at 3:1 on every ground', () => {
+    for (const ground of [...SURFACES, 'bg-overlay'] as const) {
+      expect(contrast(themes[theme].favorite, themes[theme][ground])).toBeGreaterThanOrEqual(
+        GRAPHIC,
+      );
+    }
+  });
+
   test('should use opaque six-digit hex and never pure black', () => {
     const colours = Object.values(themes[theme]);
 
     expect(colours).not.toContain('#000000');
     expect(colours.every(hex => /^#[0-9a-f]{6}$/.test(hex))).toBe(true);
+  });
+});
+
+// 3.10: the flat surface is the light theme with grey neutrals. Every light gate holds on it, the
+// page and the card are one white, and the hairline is what separates them.
+describe('accessibility gates: flat surface (light)', () => {
+  const flat: Record<ColorToken, string> = { ...themes.light, ...surfaces.flat };
+  const flatFailures = (pairs: Pair[]): string[] =>
+    pairs
+      .filter(
+        ([foreground, background, minimum]) =>
+          contrast(flat[foreground], flat[background]) < minimum,
+      )
+      .map(([foreground, background]) => `flat: ${foreground} on ${background}`);
+
+  test('should pass every pair of the recipe and of the added tokens', () => {
+    expect(flatFailures([...recipePairs(), ...addedPairs()])).toEqual([]);
+  });
+
+  test('should make the page and the card white, apart by a visible neutral hairline', () => {
+    expect(flat['bg-page']).toBe('#ffffff');
+    expect(flat['bg-surface']).toBe('#ffffff');
+    expect(contrast(flat.border, flat['bg-page'])).toBeGreaterThanOrEqual(BORDER);
+    expect(contrast(flat['border-strong'], flat['bg-page'])).toBeGreaterThan(
+      contrast(flat.border, flat['bg-page']),
+    );
+  });
+
+  test('should keep a secondary ground (well, table head, hover) apart from the card', () => {
+    for (const ground of ['bg-raised', 'bg-inset', 'bg-disabled'] as const) {
+      expect(deltaE(flat[ground], flat['bg-surface'])).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  test('should keep the control boundary, tertiary and disabled text in their order', () => {
+    for (const ground of CONTROL_GROUNDS) {
+      const boundary = contrast(flat['border-control'], flat[ground]);
+
+      expect(boundary).toBeGreaterThanOrEqual(GRAPHIC);
+      expect(boundary).toBeLessThan(contrast(flat['text-3'], flat[ground]));
+    }
+    for (const surface of SURFACES) {
+      expect(contrast(flat['text-disabled'], flat[surface])).toBeLessThan(
+        contrast(flat['text-3'], flat[surface]),
+      );
+    }
+  });
+
+  test('should keep the favourite gold at 3:1 on every flat ground', () => {
+    for (const ground of [...SURFACES, 'bg-overlay'] as const) {
+      expect(contrast(flat.favorite, flat[ground])).toBeGreaterThanOrEqual(GRAPHIC);
+    }
+  });
+
+  test('should report a failing flat pair in words', () => {
+    expect(flatFailures([['text-disabled', 'bg-page', TEXT]])).toEqual([
+      'flat: text-disabled on bg-page',
+    ]);
   });
 });
 

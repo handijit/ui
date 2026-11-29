@@ -37,3 +37,45 @@
     @include visually-hidden;
   }
 }
+
+// 3.10: the pictures — tiles of one size, then a "+N" box of the same size. Still one line: the
+// strip clips what does not fit; the "+N" never shrinks.
+.types--tile {
+  gap: $space-2;
+  // Room for a tile link's focus ring inside the clipping strip.
+  padding: 3px;
+
+  .types__tile {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .types__more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 3 / 2;
+    padding: 0;
+    border: 1px solid $border;
+    border-radius: $radius-sm;
+    background-color: $bg-raised;
+    color: $text-2;
+  }
+
+  .types__more--xs {
+    width: 48px;
+    border-radius: $radius-xs;
+  }
+
+  .types__more--sm {
+    width: 72px;
+  }
+
+  .types__more--md {
+    width: 112px;
+  }
+
+  .types__more--lg {
+    width: 160px;
+  }
+}

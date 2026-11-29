@@ -15,6 +15,8 @@ type Props = {
   action?: ReactNode;
   as?: 'h1' | 'h2' | 'h3';
   size?: 'sm' | 'md' | 'lg';
+  /** The heading's id (3.10): `PageSection` names its region with it. */
+  id?: string;
   className?: string;
   testId?: string;
 };
@@ -28,6 +30,7 @@ const SectionHeader: FC<Props> = ({
   action,
   as: Heading = 'h2',
   size = 'md',
+  id,
   className,
   testId,
 }) => (
@@ -43,7 +46,9 @@ const SectionHeader: FC<Props> = ({
           {overline}
         </span>
       )}
-      <Heading className={styles.header__title}>{title}</Heading>
+      <Heading id={id} className={styles.header__title}>
+        {title}
+      </Heading>
       {description && <p className={styles.header__description}>{description}</p>}
     </div>
 

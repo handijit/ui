@@ -139,6 +139,17 @@ import {
   StatusCell,
   StockStatus,
   VehicleTypeList,
+  VehicleTypeTile,
+  productColumns,
+  DealerPrice,
+  FavoriteToggle,
+  InstallmentTable,
+  PageContainer,
+  PageSection,
+  SkeletonProductCard,
+  SkeletonProductDetail,
+  SkeletonProductRow,
+  SkeletonStatCard,
   Textarea,
   TextLink,
   Tile,
@@ -194,6 +205,32 @@ import { SOLO_ONLY } from './solo';
 
 /** GALERİ DEFTERİ — görsel dilin tek görüldüğü yer. */
 
+/* 3.10: a vehicle silhouette for the tiles (a transparent picture, as the portal's PNGs are). */
+const VEHICLE_IMAGE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><path fill="#263044" d="M8 40V18h52v22zm54 0V26h22l14 10v4zM20 52a6 6 0 1 1 0-1zm64 0a6 6 0 1 1 0-1z"/></svg>',
+)}`;
+
+const INSTALLMENT_FAMILIES = [
+  {
+    key: 'bonus',
+    name: 'Bonus',
+    options: [
+      { count: 1, monthly: '1.466,16', total: '1.466,16' },
+      { count: 3, monthly: '498,49', total: '1.495,48' },
+      { count: 6, monthly: '254,10', total: '1.524,60' },
+    ],
+  },
+  {
+    key: 'world',
+    name: 'World',
+    options: [
+      { count: 1, monthly: '1.466,16', total: '1.466,16' },
+      { count: 3, monthly: '501,20', total: '1.503,60' },
+      { count: 6, monthly: '251,90', total: '1.511,40' },
+    ],
+  },
+];
+
 export const LABELS: UiLabels = {
   close: 'Kapat',
   notifications: 'Bildirimler',
@@ -207,6 +244,58 @@ export const LABELS: UiLabels = {
   selectPlaceholder: 'Seçin',
   locale: 'tr-TR',
   currency: 'TL',
+  product: {
+    addToCart: 'Sepete ekle',
+    quantity: 'Adet',
+    vehicleTypes: 'Uyumlu araç tipleri',
+    moreVehicleTypes: count => `${count} araç tipi daha`,
+    image: 'Görsel',
+    partNumber: 'Parça no',
+    name: 'Ürün',
+    brand: 'Marka',
+    stock: 'Stok',
+    price: 'Net fiyat',
+    access: 'Fiyat ve stok',
+    action: 'Sepete ekle',
+    numberType: 'Tür',
+    number: 'Numara',
+    inCart: count => `Sepette ${count}`,
+    removeFromCart: 'Sepetten çıkar',
+    added: 'Sepete eklendi',
+    favorite: 'Favorilere ekle',
+    listPrice: 'Liste',
+    discount: 'İskonto',
+    favoriteColumn: 'Favori',
+  },
+  facets: {
+    title: 'Filtreler',
+    clearAll: 'Tümünü temizle',
+    clear: 'Temizle',
+    apply: 'Sonuçları göster',
+    applyRange: 'Uygula',
+    showMore: count => `${count} seçenek daha`,
+    showLess: 'Daha az göster',
+    search: title => `${title} içinde ara`,
+    noMatch: term => `“${term}” için sonuç yok`,
+    selected: count => `${count} seçili`,
+  },
+  dealerPrice: {
+    vatExcluded: 'KDV hariç',
+    vatIncluded: 'KDV dahil',
+    list: 'Liste',
+    breakdown: 'İskonto dökümü',
+  },
+  installments: {
+    family: 'Kart',
+    count: 'Taksit',
+    countValue: count => `${count} taksit`,
+    single: 'Tek çekim',
+    monthly: 'Aylık',
+    total: 'Toplam',
+    best: 'En uygun',
+    empty: 'Bu tutar için taksit seçeneği yok',
+    loading: 'Taksitler yükleniyor',
+  },
   combobox: {
     searchPlaceholder: 'Ara',
     emptyMessage: 'Sonuç yok',
@@ -1068,6 +1157,26 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
   AddToCart: {
     default: <AddToCart productName="Ön far (sol)" onAdd={() => {}} />,
+    sizes: (
+      <div style={{ display: 'grid', gap: 12, justifyItems: 'start' }}>
+        <AddToCart size="sm" productName="Ön far (sol)" onAdd={() => {}} />
+        <AddToCart size="md" productName="Ön far (sol)" onAdd={() => {}} />
+        <AddToCart size="lg" productName="Ön far (sol)" onAdd={() => {}} />
+      </div>
+    ),
+    inCart: (
+      <div style={{ display: 'grid', gap: 12, justifyItems: 'start' }}>
+        <AddToCart size="md" quantityInCart={3} productName="Ön far (sol)" onAdd={() => {}} />
+        <AddToCart
+          size="lg"
+          quantityInCart={3}
+          productName="Ön far (sol)"
+          onAdd={() => {}}
+          onUpdate={() => {}}
+          onRemove={() => {}}
+        />
+      </div>
+    ),
   },
   Heading: {
     scale: (
@@ -1806,6 +1915,21 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
   StatStrip: {
     pageWide: <StatStrip items={BRAND_FACTS} aria-label="Rakamlarla" />,
+    card: (
+      <StatStrip
+        variant="card"
+        aria-label="Cari durum"
+        items={[
+          { value: <Price value="156.353,00" currency="₺" size="inherit" />, label: 'Bakiye' },
+          {
+            value: <Price value="1.043.647,00" currency="₺" size="inherit" />,
+            label: 'Kullanılabilir limit',
+            hint: 'Limit ₺1.200.000,00',
+          },
+          { value: <Price value="0,00" currency="₺" size="inherit" />, label: 'Vadesi geçen' },
+        ]}
+      />
+    ),
     brandWide: (
       <BrandSurface
         as="div"
@@ -1995,6 +2119,130 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   SkeletonCard: { default: <SkeletonCard /> },
   SkeletonRows: { default: <SkeletonRows count={3} /> },
   SkeletonTable: { default: <SkeletonTable count={3} columns={3} /> },
+  SkeletonProductCard: {
+    default: (
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+          gap: 16,
+        }}
+      >
+        <SkeletonProductCard count={3} />
+      </div>
+    ),
+  },
+  SkeletonProductRow: { default: <SkeletonProductRow count={3} /> },
+  SkeletonProductDetail: { default: <SkeletonProductDetail /> },
+  SkeletonStatCard: {
+    default: (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+        <SkeletonStatCard count={3} />
+      </div>
+    ),
+  },
+  FavoriteToggle: {
+    states: (
+      <div style={{ display: 'flex', gap: 8 }}>
+        <FavoriteToggle isActive={false} onChange={() => {}} productName="Ön far (sol)" />
+        <FavoriteToggle isActive onChange={() => {}} productName="Ön far (sol)" />
+        <FavoriteToggle isActive icon="star" variant="secondary" size="sm" onChange={() => {}} />
+      </div>
+    ),
+  },
+  VehicleTypeTile: {
+    sizes: (
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12 }}>
+        {(['xs', 'sm', 'md', 'lg'] as const).map(size => (
+          <VehicleTypeTile
+            key={size}
+            name="Daily Şasi"
+            src={VEHICLE_IMAGE}
+            size={size}
+            hasCaption={size !== 'xs'}
+            details={[
+              { label: 'Segment', value: 'Hafif ticari' },
+              { label: 'Modeller', value: '35S – 72C' },
+              { label: 'Motorlar', value: 'F1A, F1C' },
+              { label: 'Yıllar', value: '2014–2024' },
+              { label: 'Ürün', value: '412' },
+            ]}
+          />
+        ))}
+      </div>
+    ),
+  },
+  DealerPrice: {
+    sizes: (
+      <div style={{ display: 'grid', gap: 24 }}>
+        <DealerPrice
+          size="lg"
+          currency="₺"
+          net="1.221,80"
+          netWithVat="1.466,16"
+          list="1.490,00"
+          listWithVat="1.788,00"
+          discountPercent={18}
+          discountAmount="268,20"
+          breakdown={[
+            { label: 'Bayi grubu', value: '%10' },
+            { label: 'Kampanya', value: '%8' },
+          ]}
+        />
+        <DealerPrice
+          currency="₺"
+          net="1.221,80"
+          netWithVat="1.466,16"
+          list="1.490,00"
+          discountPercent={18}
+          discountAmount="268,20"
+          breakdown={[{ label: 'Bayi grubu', value: '%18' }]}
+        />
+        <DealerPrice size="sm" align="end" currency="₺" net="1.221,80" netWithVat="1.466,16" />
+        <DealerPrice signIn={<TextLink href="#giris">Fiyat için giriş yapın</TextLink>} />
+      </div>
+    ),
+  },
+  InstallmentTable: {
+    default: (
+      <InstallmentTable label="Taksit seçenekleri" currency="₺" families={INSTALLMENT_FAMILIES} />
+    ),
+    compact: (
+      <InstallmentTable
+        label="Taksit seçenekleri"
+        currency="₺"
+        layout="compact"
+        families={INSTALLMENT_FAMILIES}
+      />
+    ),
+  },
+  PageContainer: {
+    default: (
+      <PageContainer size="narrow" spacing="md">
+        <PageSection title="Çok satanlar" description="Son 30 günün en çok sipariş edilenleri.">
+          <Skeleton height={48} />
+        </PageSection>
+        <PageSection title="Yeni gelenler">
+          <Skeleton height={48} />
+        </PageSection>
+      </PageContainer>
+    ),
+  },
+  PageSection: {
+    default: (
+      <PageSection title="Uyumlu araçlar" action={<TextLink href="#tumu">Tümünü gör</TextLink>}>
+        <VehicleTypeList
+          variant="tile"
+          tileSize="sm"
+          max={3}
+          types={['Daily Şasi', 'Daily Panelvan', 'Eurocargo', 'Stralis'].map(name => ({
+            name,
+            src: VEHICLE_IMAGE,
+          }))}
+        />
+      </PageSection>
+    ),
+  },
 
   // --- Kipsel (yalnızca `?solo=`) ---
   Modal: {
@@ -2140,6 +2388,59 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   DataTable: {
+    products: (
+      <div style={{ maxWidth: 720 }}>
+        <DataTable
+          label="Ürünler"
+          rows={[
+            { id: '1', name: 'Ön far (sol) – Stralis / S-Way / Trakker', code: '428959612' },
+            { id: '2', name: 'Fren balatası ön takım', code: '2995815' },
+          ]}
+          getRowKey={row => row.id}
+          onRowActivate={() => {}}
+          columns={productColumns<{ id: string; name: string; code: string }>({
+            product: row => ({
+              name: row.name,
+              href: `#${row.id}`,
+              partNumber: row.code,
+              image: <img src={VEHICLE_IMAGE} alt="" />,
+              preview: <img src={VEHICLE_IMAGE} alt="" />,
+              brand: 'IVECO',
+              vehicleTypes: ['Daily Şasi', 'Daily Panelvan', 'Eurocargo'],
+              stock: <StockStatus tone="available" label="Stokta (24)" />,
+              price: (
+                <DealerPrice
+                  size="sm"
+                  align="end"
+                  currency="₺"
+                  net="1.221,80"
+                  netWithVat="1.466,16"
+                />
+              ),
+            }),
+            listPrice: () => (
+              <s>
+                <Price value="1.490,00" currency="₺" size="inherit" />
+              </s>
+            ),
+            discount: () => (
+              <Badge tone="danger" variant="solid">
+                %18
+              </Badge>
+            ),
+            favorite: row => (
+              <FavoriteToggle
+                size="sm"
+                isActive={row.id === '1'}
+                onChange={() => {}}
+                productName={row.name}
+              />
+            ),
+            action: row => <AddToCart size="sm" productName={row.name} onAdd={() => {}} />,
+          })}
+        />
+      </div>
+    ),
     rows: (
       <DataTable columns={COLUMNS}>
         <DataTableRow>

@@ -69,11 +69,36 @@ type ColorToken =
   | 'selection-bg'
   | `${StatusName}-${'bg' | 'fg' | 'line' | 'solid' | 'on-solid'}`
   | `chart-${ChartIndex}`
-  | 'brand-surface-deep';
+  | 'brand-surface-deep'
+  | 'favorite';
 
 type Theme = Readonly<Record<ColorToken, string>>;
 
 type Themes = Readonly<Record<ThemeName, Theme>>;
+
+/** A surface mode (3.10): `flat` is white page and cards apart by a neutral grey hairline. */
+type SurfaceName = 'flat';
+
+/** The neutral colours a surface mode redeclares: grounds, hairlines and text. */
+type SurfaceToken =
+  | 'bg-page'
+  | 'bg-surface'
+  | 'bg-raised'
+  | 'bg-inset'
+  | 'bg-overlay'
+  | 'bg-disabled'
+  | 'border'
+  | 'border-strong'
+  | 'border-control'
+  | 'text'
+  | 'text-2'
+  | 'text-3'
+  | 'text-disabled';
+
+/** What a surface mode changes in the light theme; the dark theme keeps its own neutrals. */
+type SurfaceTheme = Readonly<Record<SurfaceToken, string>>;
+
+type Surfaces = Readonly<Record<SurfaceName, SurfaceTheme>>;
 
 type FontRole = 'display' | 'body' | 'mono';
 
@@ -361,6 +386,10 @@ export type {
   Spacing,
   StaticToken,
   StatusName,
+  SurfaceName,
+  SurfaceTheme,
+  SurfaceToken,
+  Surfaces,
   Theme,
   ThemeEffectValues,
   ThemeEffects,

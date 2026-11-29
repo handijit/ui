@@ -271,6 +271,12 @@ const FacetSection = ({
       : null;
 
   const canClear = Boolean(onClear) && count > 0;
+  /*
+   * 3.10: the header keeps the room of "Temizle" whenever the section CAN be cleared, selected or
+   * not. Reserving it only while something was selected made the title wrap ("Stok durumu" on two
+   * lines) and the count jump the moment a filter was picked inside an open section.
+   */
+  const hasClearSlot = Boolean(onClear);
 
   /*
    * 3.7: "Temizle" sits in the header row, at its end (until 3.6 it took a line of its own under
@@ -279,14 +285,18 @@ const FacetSection = ({
    */
   return (
     <div
-      className={cx(styles.facet, canClear && styles['facet--clearable'], className)}
+      className={cx(styles.facet, hasClearSlot && styles['facet--clearable'], className)}
       data-testid={testId}
     >
       <Disclosure
         variant="plain"
         className={styles.facet__disclosure}
         isDefaultOpen={isDefaultOpen || count > 0}
-        summary={title}
+        summary={
+          <span className={styles.facet__title} title={title}>
+            {title}
+          </span>
+        }
         meta={
           count > 0 ? (
             <>

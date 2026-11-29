@@ -1,0 +1,170 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// Card instalments (3.10): counts down the side, card families across; each cell the monthly
+// payment over the total. The lowest total of a count is marked with the info tint, an icon and
+// the word "best" — never colour alone. In a narrow container (`auto`) a family selector over one
+// family's plans takes over; the swap is a container query, so the table fits a side panel too.
+.installments {
+  container-type: inline-size;
+  min-width: 0;
+
+  &--auto .installments__narrow {
+    display: none;
+  }
+
+  @container (max-width: 34rem) {
+    &--auto .installments__wide {
+      display: none;
+    }
+
+    &--auto .installments__narrow {
+      display: block;
+    }
+  }
+
+  &__wide {
+    position: relative;
+    overflow-x: auto;
+
+    @include custom-scrollbar;
+  }
+}
+
+.table {
+  @include data-table;
+
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: $space-2 $space-3;
+  }
+
+  thead th {
+    text-align: end;
+
+    &:first-child {
+      text-align: start;
+    }
+  }
+
+  tbody th {
+    font-weight: $weight-medium;
+    color: $text;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background-color: transparent;
+  }
+
+  &--compact td {
+    text-align: end;
+  }
+}
+
+.family {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+
+  &__logo {
+    display: inline-flex;
+    height: 16px;
+
+    > img,
+    > svg {
+      height: 100%;
+      width: auto;
+    }
+  }
+}
+
+.installments .money,
+.installments .money * {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.table .cell {
+  text-align: end;
+  white-space: nowrap;
+
+  &--none {
+    color: $text-3;
+  }
+
+  &--best {
+    background-color: $info-bg;
+  }
+
+  &__monthly {
+    display: block;
+    font-weight: $weight-semibold;
+    color: $text;
+  }
+
+  &__total {
+    display: block;
+    font-size: $font-size-caption;
+    color: $text-2;
+  }
+
+  &__best {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+    margin-block-start: 2px;
+    color: $info-fg;
+    font-size: $font-size-caption;
+    font-weight: $weight-semibold;
+  }
+}
+
+.row--best {
+  background-color: $info-bg;
+
+  // Under the count, so three columns fit a phone.
+  th .cell__best {
+    display: flex;
+  }
+}
+
+.compact {
+  @include stack($space-3);
+
+  position: relative;
+  overflow-x: auto;
+
+  // Table cells, not the stacked spans of the matrix: a `display: block` cell broke the row.
+  &__monthly {
+    font-weight: $weight-semibold;
+    color: $text;
+    white-space: nowrap;
+  }
+
+  &__total {
+    font-size: $font-size-caption;
+    color: $text-2;
+    white-space: nowrap;
+  }
+}
+
+.skeleton {
+  @include stack($space-3);
+
+  padding-block: $space-2;
+}
+
+.empty {
+  margin: 0;
+  padding: $space-3 0;
+  font-size: $font-size-small;
+  color: $text-2;
+}
+
+.srOnly {
+  @include visually-hidden;
+}

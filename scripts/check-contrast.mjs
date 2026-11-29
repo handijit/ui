@@ -14,7 +14,7 @@
 import evaluateTypescript from './design/evaluate-typescript.mjs';
 
 // The tokens are read from source, so the gate runs before any build.
-const { contrast, scales, themes } = await evaluateTypescript('./src/design/index.ts');
+const { contrast, scales, surfaces, themes } = await evaluateTypescript('./src/design/index.ts');
 
 const THRESHOLD = { text: 4.5, graphic: 3 };
 
@@ -131,6 +131,13 @@ const buildPairs = () => {
    */
   for (const fill of ['primary', 'brand-surface-deep']) add('on-primary', fill, 'graphic');
 
+  /* 3.10: the best plan of `InstallmentTable` — figures and the total on the info tint. */
+  add('text', 'info-bg');
+  add('text-2', 'info-bg');
+
+  /* 3.10: the filled mark of `FavoriteToggle` — a graphic on every ground a card or a row gives it. */
+  for (const surface of GRAPHIC_SURFACES) add('favorite', surface, 'graphic');
+
   return pairs;
 };
 
@@ -183,8 +190,18 @@ const pairs = buildPairs();
 const advisory = buildAdvisoryPairs();
 const failures = [];
 
-for (const name of ['light', 'dark']) {
-  const theme = { ...themes[name], ...INVERSE };
+/*
+ * 3.10: the flat surface (`data-surface="flat"`) is the light theme with grey neutrals; every pair
+ * is measured on it as a third theme.
+ */
+const THEMES = {
+  light: themes.light,
+  dark: themes.dark,
+  'light flat': { ...themes.light, ...surfaces.flat },
+};
+
+for (const [name, values] of Object.entries(THEMES)) {
+  const theme = { ...values, ...INVERSE };
   const rows = measure(theme, pairs);
   const failed = rows.filter(row => row.isFailing);
   failures.push(...failed);
@@ -208,7 +225,7 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `\nui: ${pairs.length * 2} contrast pairs clean` +
+  `\nui: ${pairs.length * Object.keys(THEMES).length} contrast pairs clean` +
     ` (text ≥${THRESHOLD.text}:1, focus and graphics ≥${THRESHOLD.graphic}:1).` +
     ` Every number: UI_CONTRAST_VERBOSE=1\n`,
 );

@@ -106,6 +106,13 @@ export default {
     './src/components/VehicleTypeList/': FULL,
     /* 3.9: the storefront search. */
     './src/components/SearchField/': FULL,
+    /* 3.10: the B2B portal's round 2 — price, instalments, favourite, vehicle tiles, page layout. */
+    './src/components/DealerPrice/': FULL,
+    './src/components/FavoriteToggle/': FULL,
+    './src/components/InstallmentTable/': FULL,
+    './src/components/VehicleTypeTile/': FULL,
+    './src/components/PageContainer/': FULL,
+    './src/components/PageSection/': FULL,
     './src/helpers/facet.helper.ts': FULL,
     './src/helpers/carousel.helper.ts': FULL,
     './src/helpers/sticky-bar.helper.ts': FULL,

@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-import { cssVarName, THEME_ATTRIBUTE, type TokenName } from '@handijitcom/ui/design';
+import {
+  cssVarName,
+  SURFACE_ATTRIBUTE,
+  THEME_ATTRIBUTE,
+  type TokenName,
+} from '@handijitcom/ui/design';
 import { isClient } from '@handijitcom/utils';
 
 /** Returned on the server and in the first frame: drawing libraries paint an empty string black. */
@@ -55,7 +60,7 @@ const useUiTokens = <TName extends TokenName>(names: readonly TName[]): Record<T
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: [THEME_ATTRIBUTE, 'style', 'class'],
+      attributeFilter: [THEME_ATTRIBUTE, SURFACE_ATTRIBUTE, 'style', 'class'],
     });
     /* A stylesheet added later (the application's brand override) changes the values too. */
     observer.observe(document.head, { childList: true });

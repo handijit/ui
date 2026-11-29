@@ -3,6 +3,7 @@ $accent-active
 $accent-hover
 $accent-soft
 $accent-text
+$anim-confirm
 $anim-fade-in
 $anim-fade-in-down
 $anim-fade-in-up
@@ -57,6 +58,7 @@ $duration-spin
 $ease-enter
 $ease-exit
 $ease-standard
+$favorite
 $focus
 $focus-halo
 $focus-inset
@@ -98,6 +100,7 @@ $leading-snug
 $leading-tight
 $measure
 $measure-narrow
+$media-white
 $mobile-padding
 $on-accent
 $on-primary

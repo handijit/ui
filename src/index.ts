@@ -154,11 +154,22 @@ export { default as Panel, PanelForm, PanelRow } from './components/Panel';
 export { default as Price, type PriceCurrencyPosition } from './components/Price';
 export { default as Rating } from './components/Rating';
 export { default as SectionHeader } from './components/SectionHeader';
+/* 3.10: the page's content width and section spacing, one rule for every screen. */
+export {
+  default as PageContainer,
+  type PageContainerSize,
+  type PageSpacing,
+} from './components/PageContainer';
+export { default as PageSection } from './components/PageSection';
 export { default as ScrollArea } from './components/ScrollArea';
 export {
   default as Skeleton,
   SkeletonCard,
+  SkeletonProductCard,
+  SkeletonProductDetail,
+  SkeletonProductRow,
   SkeletonRows,
+  SkeletonStatCard,
   SkeletonTable,
 } from './components/Skeleton';
 export { default as Stat, type StatTrend } from './components/Stat';
@@ -187,14 +198,27 @@ export {
   type TimelineStatus,
 } from './components/Timeline';
 
-// --- B2B product parts (3.8) -------------------------------------------
+// --- B2B product parts (3.8; 3.10 price, instalments, favourite, vehicle tiles) ----
 /*
  * A parts catalogue's product in a grid (`ProductCard`), in a list (`ProductRow`) and in a table
  * (`productColumns` for `DataTable`), from the same parts: `StockStatus`, `VehicleTypeList`,
  * `AddToCart`. A product page's details: `SpecTable`, `PartNumberList`. A table's status rule:
  * `StatusCell`.
  */
-export { default as AddToCart } from './components/AddToCart';
+export { default as AddToCart, type AddToCartSize } from './components/AddToCart';
+export {
+  default as DealerPrice,
+  type DealerPriceBreakdownItem,
+  type DealerPriceLabels,
+  type DealerPriceSize,
+} from './components/DealerPrice';
+export { default as FavoriteToggle, type FavoriteToggleIcon } from './components/FavoriteToggle';
+export {
+  default as InstallmentTable,
+  type InstallmentFamily,
+  type InstallmentOption,
+  type InstallmentTableLabels,
+} from './components/InstallmentTable';
 export { default as PartNumberList, type PartNumberItem } from './components/PartNumberList';
 export { default as ProductCard } from './components/ProductCard';
 export {
@@ -221,7 +245,12 @@ export {
   type StockBreakdownItem,
   type StockTone,
 } from './components/StockStatus';
-export { default as VehicleTypeList } from './components/VehicleTypeList';
+export { default as VehicleTypeList, type VehicleTypeListItem } from './components/VehicleTypeList';
+export {
+  default as VehicleTypeTile,
+  type VehicleTypeTileDetail,
+  type VehicleTypeTileSize,
+} from './components/VehicleTypeTile';
 
 // --- Brand surface (3.0) -----------------------------------------------
 /*

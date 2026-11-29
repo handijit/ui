@@ -8,6 +8,16 @@ import { axe } from '@tests/support/axe';
 import * as ui from '@/index';
 
 const {
+  DealerPrice,
+  FavoriteToggle,
+  InstallmentTable,
+  PageContainer,
+  PageSection,
+  SkeletonProductCard,
+  SkeletonProductDetail,
+  SkeletonProductRow,
+  SkeletonStatCard,
+  VehicleTypeTile,
   Heading,
   Text,
   StatCard,
@@ -433,6 +443,16 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   StatStrip: {
+    card: (
+      <StatStrip
+        variant="card"
+        aria-label="Cari durum"
+        items={[
+          { value: '₺156.353,00', label: 'Bakiye' },
+          { value: '₺1.043.647,00', label: 'Kullanılabilir limit', hint: 'Limit ₺1.200.000,00' },
+        ]}
+      />
+    ),
     page: (
       <StatStrip
         aria-label="Rakamlarla"
@@ -640,8 +660,112 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   StockStatus: { default: <StockStatus tone="unavailable" label="Stokta yok" /> },
-  VehicleTypeList: { default: <VehicleTypeList types={['Daily', 'Eurocargo', 'Stralis']} /> },
-  AddToCart: { default: <AddToCart productName="Ön far" onAdd={() => {}} isDisabled /> },
+  VehicleTypeList: {
+    default: <VehicleTypeList types={['Daily', 'Eurocargo', 'Stralis']} />,
+    tiles: (
+      <VehicleTypeList
+        variant="tile"
+        types={[
+          { name: 'Daily', src: 'daily.png', details: [{ label: 'Yıllar', value: '2014–2024' }] },
+          { name: 'Eurocargo', src: 'eurocargo.png', href: '/arac/eurocargo' },
+          { name: 'Stralis' },
+        ]}
+      />
+    ),
+  },
+  VehicleTypeTile: {
+    default: <VehicleTypeTile name="Daily Şasi" src="daily.png" hasCaption />,
+    link: (
+      <VehicleTypeTile
+        name="Daily Şasi"
+        src="daily.png"
+        href="/arac/daily"
+        details={[{ label: 'Segment', value: 'Hafif ticari' }]}
+      />
+    ),
+  },
+  AddToCart: {
+    default: <AddToCart productName="Ön far" onAdd={() => {}} isDisabled />,
+    inCart: <AddToCart productName="Ön far" onAdd={() => {}} quantityInCart={3} />,
+    editing: (
+      <AddToCart
+        productName="Ön far"
+        size="lg"
+        onAdd={() => {}}
+        quantityInCart={3}
+        onUpdate={() => {}}
+        onRemove={() => {}}
+      />
+    ),
+  },
+  FavoriteToggle: {
+    off: <FavoriteToggle isActive={false} onChange={() => {}} productName="Ön far" />,
+    on: <FavoriteToggle isActive icon="star" variant="secondary" onChange={() => {}} />,
+  },
+  DealerPrice: {
+    lg: (
+      <DealerPrice
+        size="lg"
+        net="1.221,80"
+        netWithVat="1.466,16"
+        list="1.490,00"
+        listWithVat="1.788,00"
+        discountPercent={18}
+        discountAmount="268,20"
+        breakdown={[{ label: 'Bayi grubu', value: '%18' }]}
+      />
+    ),
+    sm: (
+      <DealerPrice
+        size="sm"
+        align="end"
+        net="1.221,80"
+        netWithVat="1.466,16"
+        breakdown="Bayi grubu %18"
+      />
+    ),
+    visitor: <DealerPrice signIn={<a href="/giris">Fiyat için giriş yapın</a>} />,
+  },
+  InstallmentTable: {
+    default: (
+      <InstallmentTable
+        label="Taksit seçenekleri"
+        families={[
+          {
+            key: 'bonus',
+            name: 'Bonus',
+            options: [{ count: 3, monthly: '498,49', total: '1.495,48' }],
+          },
+          {
+            key: 'world',
+            name: 'World',
+            options: [{ count: 3, monthly: '501,20', total: '1.503,60' }],
+          },
+        ]}
+      />
+    ),
+    loading: <InstallmentTable label="Taksit seçenekleri" families={[]} isLoading />,
+    empty: <InstallmentTable label="Taksit seçenekleri" families={[]} />,
+  },
+  PageContainer: {
+    default: (
+      <PageContainer as="main">
+        <PageSection title="Çok satanlar">İçerik</PageSection>
+      </PageContainer>
+    ),
+  },
+  PageSection: {
+    default: (
+      <PageSection
+        title="Uyumlu araçlar"
+        description="Yedi araç tipi"
+        action={<a href="#t">Tümü</a>}
+      >
+        İçerik
+      </PageSection>
+    ),
+    untitled: <PageSection>İçerik</PageSection>,
+  },
   Heading: {
     levels: (
       <>
@@ -1059,6 +1183,10 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   SkeletonCard: { default: <SkeletonCard /> },
   SkeletonRows: { default: <SkeletonRows count={3} /> },
   SkeletonTable: { default: <SkeletonTable count={3} columns={3} /> },
+  SkeletonProductCard: { default: <SkeletonProductCard count={2} /> },
+  SkeletonProductRow: { default: <SkeletonProductRow count={2} /> },
+  SkeletonProductDetail: { default: <SkeletonProductDetail /> },
+  SkeletonStatCard: { default: <SkeletonStatCard count={2} /> },
 
   BottomSheet: {
     default: (

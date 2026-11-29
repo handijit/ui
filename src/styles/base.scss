@@ -86,8 +86,22 @@
   }
 }
 
+// 3.10: `AddToCart` confirms an addition — a short swell of the control, once. Transform only: no
+// fade, so the label keeps its contrast through the whole animation.
+@keyframes ui-confirm {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.04);
+  }
+}
+
 :root {
   --ui-anim-shimmer: ui-shimmer;
+  --ui-anim-confirm: ui-confirm;
   --ui-anim-spin: ui-spin;
   --ui-anim-fade-in-up: ui-fade-in-up;
   --ui-anim-fade-in-down: ui-fade-in-down;

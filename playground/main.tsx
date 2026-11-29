@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { THEME_ATTRIBUTE } from '@handijitcom/ui/design';
+import { SURFACE_ATTRIBUTE, THEME_ATTRIBUTE } from '@handijitcom/ui/design';
 
 import { UiProvider, LABELS, SCENARIOS } from './scenarios';
 import { SOLO_ONLY } from './solo';
@@ -13,7 +13,10 @@ import '../src/styles/base.scss';
 
 import './playground.css';
 
-/** COMPONENT GALLERY — every component in every state; `?theme=dark`, `?dir=rtl`, `?solo=<name>`. */
+/**
+ * COMPONENT GALLERY — every component in every state; `?theme=dark`, `?dir=rtl`, `?solo=<name>`,
+ * `?surface=flat` (3.10, the flat surface mode).
+ */
 
 const params = new URLSearchParams(window.location.search);
 
@@ -23,6 +26,8 @@ const solo = params.get('solo');
 
 document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
 document.documentElement.setAttribute('dir', direction);
+if (params.get('surface') === 'flat')
+  document.documentElement.setAttribute(SURFACE_ATTRIBUTE, 'flat');
 
 const entries = Object.entries(SCENARIOS).filter(([name]) =>
   solo ? name === solo : !SOLO_ONLY.includes(name as (typeof SOLO_ONLY)[number]),

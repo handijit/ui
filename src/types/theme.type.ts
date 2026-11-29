@@ -293,6 +293,51 @@ export type UiLabels = Partial<{
     /** `PartNumberList`: the kind of a number ("Tür": OEM, Muadil) and the number ("Numara"). */
     numberType: string;
     number: string;
+    /** 3.10 — `AddToCart` in the cart: the status, e.g. `count => 'Sepette ' + count`. */
+    inCart: Formatter<[count: number]>;
+    /** 3.10 — `AddToCart`: the remove button ("Sepetten çıkar"). */
+    removeFromCart: string;
+    /** 3.10 — `AddToCart`: read when the quantity reaches the cart ("Sepete eklendi"). */
+    added: string;
+    /** 3.10 — `FavoriteToggle`: the toggle's name ("Favorilere ekle"); `aria-pressed` says the state. */
+    favorite: string;
+    /** 3.10 — `productColumns`: the list price and discount columns ("Liste", "İskonto"). */
+    listPrice: string;
+    discount: string;
+    /** 3.10 — `productColumns`: the favourite column's name ("Favori"); no visible heading. */
+    favoriteColumn: string;
+  }>;
+
+  /** `DealerPrice` (3.10): the B2B price anatomy. */
+  dealerPrice: Partial<{
+    /** After the net amount ("KDV hariç"). */
+    vatExcluded: string;
+    /** Before the VAT-included amount ("KDV dahil"). */
+    vatIncluded: string;
+    /** Before the struck list price ("Liste"). */
+    list: string;
+    /** The discount breakdown's button and title ("İskonto dökümü"). */
+    breakdown: string;
+  }>;
+
+  /** `InstallmentTable` (3.10). */
+  installments: Partial<{
+    /** The card family column and the narrow selector ("Kart"). */
+    family: string;
+    /** The installment count column ("Taksit"). */
+    count: string;
+    /** A count, e.g. `count => count + ' taksit'`; `1` is `single`. */
+    countValue: Formatter<[count: number]>;
+    /** One payment ("Tek çekim"). */
+    single: string;
+    monthly: string;
+    total: string;
+    /** The mark of the lowest total for a count ("En uygun"). */
+    best: string;
+    /** No option for this amount ("Bu tutar için taksit seçeneği yok"). */
+    empty: string;
+    /** Read while the options load ("Taksitler yükleniyor"). */
+    loading: string;
   }>;
 
   /** `SearchField` (3.9). */

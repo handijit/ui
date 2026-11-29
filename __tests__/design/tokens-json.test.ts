@@ -11,9 +11,11 @@ describe('tokens.json', () => {
       'prefix',
       'themeAttribute',
       'themeStorageKey',
+      'surfaceAttribute',
       'hues',
       'scales',
       'themes',
+      'surfaces',
       'effects',
       'effectValues',
       'fonts',
@@ -32,9 +34,11 @@ describe('tokens.json', () => {
       prefix: api.CSS_VARIABLE_PREFIX,
       themeAttribute: api.THEME_ATTRIBUTE,
       themeStorageKey: api.THEME_STORAGE_KEY,
+      surfaceAttribute: api.SURFACE_ATTRIBUTE,
       hues: api.hues,
       scales: api.scales,
       themes: api.themes,
+      surfaces: api.surfaces,
       effects: api.effects,
       effectValues: api.effectValues,
       fonts: api.fonts,
@@ -53,6 +57,14 @@ describe('tokens.json', () => {
 
     expect(themes.dark?.['bg-page']).toBe('#080e1b');
     expect(themes.light?.['bg-page']).toBe('#eef2f9');
+  });
+
+  test('should give an Electron main process the flat surface (3.10)', () => {
+    const surfaces = parsed.surfaces as Record<string, Record<string, string>>;
+
+    expect(parsed.surfaceAttribute).toBe('data-surface');
+    expect(surfaces.flat?.['bg-page']).toBe('#ffffff');
+    expect(surfaces.flat?.border).toBe('#e3e3e3');
   });
 
   test('should give an Electron main process its scrim and shadow colour', () => {

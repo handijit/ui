@@ -23,6 +23,8 @@ const EXPECTED_EXPORTS = [
   'radii',
   'scales',
   'spacing',
+  'SURFACE_ATTRIBUTE',
+  'surfaces',
   'THEME_ATTRIBUTE',
   'THEME_BOOT_SCRIPT',
   'THEME_BOOT_SCRIPT_HASH',
@@ -73,6 +75,7 @@ describe('public entry point', () => {
       api.radii,
       api.scales,
       api.spacing,
+      api.surfaces,
       api.themes,
       api.typography,
     ];

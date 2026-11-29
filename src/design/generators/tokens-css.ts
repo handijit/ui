@@ -1,7 +1,9 @@
 import cssVarName from '../modules/css-var-name';
 import motion from '../tokens/motion';
+import SURFACE_ATTRIBUTE from '../tokens/surface-attribute';
+import surfaces from '../tokens/surfaces';
 import THEME_ATTRIBUTE from '../tokens/theme-attribute';
-import type { ThemeName } from '../types';
+import type { SurfaceToken, ThemeName } from '../types';
 import type { DeclarationGroup } from './declarations';
 import { staticGroups, themedGroups } from './declarations';
 
@@ -23,6 +25,34 @@ const renderGroups = (groups: readonly DeclarationGroup[], indent: string): stri
 const renderTheme = (theme: ThemeName, indent: string): string =>
   `${indent}color-scheme: ${theme};\n\n${renderGroups(themedGroups(theme), indent)}`;
 
+const FLAT_ROOT = `:root[${SURFACE_ATTRIBUTE}="flat"]`;
+
+const renderFlat = (indent: string): string =>
+  renderGroups(
+    [
+      {
+        title: 'Flat surface',
+        declarations: Object.entries(surfaces.flat) as [SurfaceToken, string][],
+      },
+    ],
+    indent,
+  );
+
+/*
+ * The flat surface (3.10) is a mode of the LIGHT theme, set on the root element. Its rule comes
+ * right after the light rule and before every dark rule: `:root[data-surface="flat"]` (0,2,0) has
+ * the specificity of the system-dark `:root:not([data-theme="light"])` and of
+ * `:root[data-theme="dark"]`, so a dark root still wins by source order. A light island inside a
+ * flat root is flat too (0,3,0 over the island's 0,1,0); a dark island never matches.
+ */
+const FLAT_SELECTORS = [FLAT_ROOT, `${FLAT_ROOT} ${themeSelector('light')}`] as const;
+
+/* Paper under a flat root: the print rule's light neutrals, then the flat ones, more specific. */
+const FLAT_PRINT_SELECTORS = [
+  `${FLAT_ROOT}:not(${themeSelector('light')})`,
+  `${FLAT_ROOT} ${themeSelector('dark')}`,
+] as const;
+
 /*
  * Paper is light. Every selector that can turn a theme dark (the system preference on the root,
  * an explicit dark root, a dark island) is redeclared light inside `@media print`, with the same
@@ -41,11 +71,13 @@ const renderTokensCss = (): string =>
     '/* @handijitcom/ui/design — generated from the TypeScript tokens. Do not edit. */',
     `:root {\n${renderGroups(staticGroups(), '  ')}\n}`,
     `:root,\n${themeSelector('light')} {\n${renderTheme('light', '  ')}\n}`,
+    '/* Flat surface: <html data-surface="flat">, light theme only. */',
+    `${FLAT_SELECTORS.join(',\n')} {\n${renderFlat('  ')}\n}`,
     '/* System mode: no explicit choice on the root element. */',
     `@media (prefers-color-scheme: dark) {\n  :root:not(${themeSelector('light')}) {\n${renderTheme('dark', '    ')}\n  }\n}`,
     `:root${themeSelector('dark')},\n${themeSelector('dark')} {\n${renderTheme('dark', '  ')}\n}`,
     '/* Print: paper is light, whatever the theme on screen. */',
-    `@media print {\n  ${PRINT_SELECTORS.join(',\n  ')} {\n${renderTheme('light', '    ')}\n  }\n}`,
+    `@media print {\n  ${PRINT_SELECTORS.join(',\n  ')} {\n${renderTheme('light', '    ')}\n  }\n\n  ${FLAT_PRINT_SELECTORS.join(',\n  ')} {\n${renderFlat('    ')}\n  }\n}`,
     `@media (prefers-reduced-motion: reduce) {\n  :root {\n${Object.keys(motion.duration)
       .map(
         name =>

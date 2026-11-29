@@ -59,8 +59,14 @@ export default [
      * gap as 3.3.0.
      * ⚠ 73 → 74.8 kB (2026-11-29, 3.9.0). Measured 74.28 kB locally (+1.3): `SearchField`, the
      * storefront search (3.26 kB alone, measured below); room for the usual ~0.2 kB CI gap.
+     * ⚠ 74.8 → 81.4 kB (2026-11-29, 3.10.0). Measured 80.94 kB locally (+6.7): the parts
+     * portal's round 2 — `DealerPrice` (4.78 kB alone, with `Price`, `Tooltip`, `Disclosure`),
+     * `InstallmentTable` (8.41 kB with `Select`), `VehicleTypeTile` (3.28 kB with `Tooltip`),
+     * `FavoriteToggle`, `PageContainer`/`PageSection`, four skeleton shapes, `AddToCart`'s cart
+     * state and `DataTable`'s sticky edges and scroll shadows. Each on its own subpath and
+     * measured below; no page downloads this figure. Room for the ~0.2 kB CI gap.
      */
-    limit: '74.8 kB',
+    limit: '81.4 kB',
     gzip: true,
   },
   {
@@ -77,7 +83,8 @@ export default [
     /* ⚠ 33.5 → 35 kB (2026-11-29, 3.7.0). Measured 34.88 kB: the `Heading`, `Text` and `StatCard` sheets, the `Tabs` card look and line, the mega menu's columns and feature block, the one active-navigation mark on three navigations. */
     /* ⚠ 35 → 37 kB (2026-11-29, 3.8.0). Measured 36.68 kB: the eight sheets of the B2B product parts (card, row and table columns, stock, types, add to cart, spec and part-number tables, status cell). */
     /* ⚠ 37 → 37.5 kB (2026-11-29, 3.9.0). Measured 37.33 kB: the `SearchField` sheet (field, panel, groups, options). */
-    limit: '37.5 kB',
+    /* ⚠ 37.5 → 41.4 kB (2026-11-29, 3.10.0). Measured 41.04 kB: six new sheets (price anatomy, instalments, favourite, vehicle tile, page container and section), the B2B skeleton shapes, `DataTable`'s sticky edges and shades, `StatStrip`'s card, the cart state of `AddToCart`. An app that imports per-component CSS pays only its own. */
+    limit: '41.4 kB',
     gzip: true,
   },
   {
@@ -227,7 +234,8 @@ export default [
      * ⚠ 3 → 3.3 kB (2026-11-28, 3.3.0). Measured 3.15 kB: printing — `usePrinting` (a virtualized
      * table renders every row while printing) and the table's `@media print` rules in its sheet.
      */
-    limit: '3.3 kB',
+    /* ⚠ 3.3 → 4.6 kB (2026-11-29, 3.10.0). Measured 4.33 kB: sticky start and end columns with measured offsets, the scroll-edge shadows (a scroll listener and a ResizeObserver), `defaultColumnState`, the loading rows and the wider row-click guard, all asked for by the parts portal's catalogue table. */
+    limit: '4.6 kB',
     gzip: true,
   },
   {
@@ -251,7 +259,8 @@ export default [
     path: 'build/index.js',
     import: '{ ProductCard }',
     /* First measurement: 2.26 kB, with `CodeText`'s copy button, `Heading`, `VehicleTypeList`. */
-    limit: '2.5 kB',
+    /* ⚠ 2.5 → 5.7 kB (2026-11-29, 3.10.0). Measured 5.38 kB: `VehicleTypeList` can draw `VehicleTypeTile`s, whose details are a `Tooltip`. A product grid already draws `StockStatus` (its warehouse breakdown is the same `Tooltip`): `ProductCard` with `StockStatus` is 5.69 kB (measured below), the tooltip paid once. */
+    limit: '5.7 kB',
     gzip: true,
   },
   {
@@ -259,7 +268,8 @@ export default [
     path: 'build/index.js',
     import: '{ productColumns }',
     /* First measurement: 2.27 kB, the cells' parts without `DataTable` itself. */
-    limit: '2.5 kB',
+    /* ⚠ 2.5 → 6.1 kB (2026-11-29, 3.10.0). Measured 5.76 kB: the image preview beside the thumbnail and the vehicle tiles share `Tooltip`, which the table's stock cells (`StockStatus`) already bring; the sticky and title metadata of the columns. */
+    limit: '6.1 kB',
     gzip: true,
   },
   {
@@ -268,6 +278,70 @@ export default [
     import: '{ SearchField }',
     /* First measurement: 3.26 kB, with `IconButton`, `Kbd`, `Spinner` and the link. */
     limit: '3.5 kB',
+    gzip: true,
+  },
+  {
+    name: 'only DealerPrice (3.10.0)',
+    path: 'build/index.js',
+    import: '{ DealerPrice }',
+    /* First measurement: 4.78 kB, with `Price`, `Tooltip` (the breakdown at sm / md) and `Disclosure` (at lg). */
+    limit: '5 kB',
+    gzip: true,
+  },
+  {
+    name: 'only InstallmentTable (3.10.0)',
+    path: 'build/index.js',
+    import: '{ InstallmentTable }',
+    /* First measurement: 8.41 kB, with `Select` (the narrow family selector), `Price` and `Skeleton`. */
+    limit: '8.7 kB',
+    gzip: true,
+  },
+  {
+    name: 'only FavoriteToggle (3.10.0)',
+    path: 'build/index.js',
+    import: '{ FavoriteToggle }',
+    /* First measurement: 1.04 kB, with `IconButton`. */
+    limit: '1.3 kB',
+    gzip: true,
+  },
+  {
+    name: 'only VehicleTypeTile (3.10.0)',
+    path: 'build/index.js',
+    import: '{ VehicleTypeTile }',
+    /* First measurement: 3.28 kB, with `Tooltip` and the link. */
+    limit: '3.5 kB',
+    gzip: true,
+  },
+  {
+    name: 'only AddToCart (3.10.0)',
+    path: 'build/index.js',
+    import: '{ AddToCart }',
+    /* First measurement: 3.43 kB, with `QuantityStepper`, `Button` and `IconButton` (the remove button). */
+    limit: '3.7 kB',
+    gzip: true,
+  },
+  {
+    name: 'PageContainer with PageSection (3.10.0)',
+    path: 'build/index.js',
+    import: '{ PageContainer, PageSection }',
+    /* First measurement: 0.91 kB, with `SectionHeader`. */
+    limit: '1.2 kB',
+    gzip: true,
+  },
+  {
+    name: 'only StockStatus (3.10.0 reference: the tooltip every product card already draws)',
+    path: 'build/index.js',
+    import: '{ StockStatus }',
+    /* First measurement: 2.97 kB, with `Tooltip`; kept as the reference of the shared tooltip. */
+    limit: '3.2 kB',
+    gzip: true,
+  },
+  {
+    name: 'ProductCard with StockStatus (3.10.0: what a product grid draws)',
+    path: 'build/index.js',
+    import: '{ ProductCard, StockStatus }',
+    /* First measurement: 5.69 kB — what a product grid pays for a card with its stock line. */
+    limit: '6 kB',
     gzip: true,
   },
   {
@@ -283,7 +357,8 @@ export default [
     import: '{ DataTable, DataTableColumnMenu }',
     /* First measurement: 6.66 kB — what a table with the menu pays (6.53 kB before the split). */
     /* ⚠ 7 → 7.3 kB (2026-11-28, 3.4.0). Measured 7.04 kB: column `align` / `isNumeric` classes (the table alone 3.25 kB, under its 3.3 kB). */
-    limit: '7.3 kB',
+    /* ⚠ 7.3 → 8.4 kB (2026-11-29, 3.10.0). Measured 8.14 kB: the table's 3.10 additions (above) and the menu's column titles. */
+    limit: '8.4 kB',
     gzip: true,
   },
   {

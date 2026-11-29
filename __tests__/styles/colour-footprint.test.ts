@@ -19,6 +19,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 const FAMILIES = {
   accent: /\$(?:accent(?:-[a-z]+)?|on-accent)(?![\w-])/g,
   brandSurface: /\$brand-surface-[a-z0-9-]+(?![\w-])/g,
+  favorite: /\$favorite(?![\w-])/g,
 } as const;
 
 type Family = keyof typeof FAMILIES;
@@ -36,6 +37,9 @@ const ALLOWED: Record<Family, Record<string, string>> = {
     Button: 'the ON_BRAND variant, and the glow of ACCENT on the brand surface',
     Eyebrow: 'its rules on the brand surface',
     StatStrip: '`variant="brand"` — the deep strip at the foot of the brand surface',
+  },
+  favorite: {
+    FavoriteToggle: 'the filled mark of a favourited product (3.10) — the one gold of the palette',
   },
 };
 

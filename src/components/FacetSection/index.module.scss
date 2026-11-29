@@ -13,9 +13,16 @@
     border-block-end: none;
   }
 
-  // The header row keeps room at its end for "Temizle" (3.7), drawn over it as a sibling.
+  // The header row keeps room at its end for "Temizle" (3.7), drawn over it as a sibling. 3.10:
+  // whenever the section can be cleared, so picking a filter never moves the title or the count.
   &--clearable > details > summary {
-    padding-inline-end: calc(#{$space-3} + var(--ui-facet-clear-width, 5rem));
+    padding-inline-end: calc(#{$space-2} + var(--ui-facet-clear-width, 4.5rem));
+  }
+
+  // 3.10: the title is one line with an ellipsis (its full text in the tooltip); the count and
+  // "Temizle" keep their places at the end.
+  &__title {
+    @include text-truncate;
   }
 
   // 3.7: the selected count is a count like every other — secondary figures, cobalt for "applied",
@@ -37,11 +44,13 @@
     align-self: flex-start;
   }
 
-  // Centred on the 52px header row (4px border + 12px padding + 20px line, each side).
+  // Centred on the header row (4px border + 12px padding + a 20px line, each side) and never
+  // wrapped: the row reserves its width (`--ui-facet-clear-width`).
   &__clear {
     position: absolute;
     inset-block-start: $space-3;
-    inset-inline-end: $space-2;
+    inset-inline-end: $space-1;
+    white-space: nowrap;
   }
 
   &__empty {

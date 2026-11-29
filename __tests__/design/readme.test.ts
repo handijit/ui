@@ -28,7 +28,7 @@ describe('README', () => {
       .map(name => name.trim())
       .filter(name => name !== '');
 
-    expect(types).toHaveLength(53);
+    expect(types).toHaveLength(57);
     expect(types.filter(name => !readme.includes(`\`${name}\``))).toEqual([]);
   });
 
@@ -40,7 +40,15 @@ describe('README', () => {
         ),
     );
 
-    expect(keysOf(api.themes.light)).toHaveLength(46);
+    expect(keysOf(api.themes.light)).toHaveLength(47);
+    expect(missing).toEqual([]);
+  });
+
+  test('should list every flat surface colour (3.10)', () => {
+    const missing = Object.entries(api.surfaces.flat).filter(
+      ([token, hex]) => !readme.includes(`| \`${cssVarName(token as ColorToken)}\` | \`${hex}\` |`),
+    );
+
     expect(missing).toEqual([]);
   });
 

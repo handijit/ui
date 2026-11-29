@@ -73,6 +73,13 @@ surface; until 3.6 it was ink 25, **1.25 ΔE**, and the parts portal drew border
 up for it. `gates.test.ts` holds page/surface ≥ 4 ΔE in both themes (dark 4.08). Light `text-3` moved
 one step darker (`#626c7f`) to keep 4.5:1 on that page (4.71:1, and 4.62:1 in a well).
 
+**The flat surface (3.10)** is the exception, by mode and on purpose: `<html data-surface="flat">`
+(the parts portal, web and desktop) makes the light page white like its cards, so the card is
+separated by its 1px neutral grey `border` alone and the 4 ΔE page step does not apply; the
+secondary grounds and every ink neutral become greys (`surfaces.flat`, `docs/design.md`). A
+component draws the same tokens in both modes and never asks which mode is on — a card that relied
+on its fill against the page still has its `border`.
+
 - **No border inside a border.** A note inside a card is `Alert variant="inline"` (the tint, no
   frame). A framed box goes on the page or in a column, never in a framed card.
 - **Two elevation levels for layers:** `shadow-2` menus, popovers, the mega menu; `shadow-3`
@@ -213,6 +220,11 @@ loads none of it (`styles.css` and `base.css` declare no token) and the applicat
 | Status — `danger` / `info` × `-bg` `-fg` `-line` `-solid` `-on-solid`                                                                                     | a state, not an action; red is the one status hue, `info` is cobalt         | `Alert`, `Badge`, `Toast`, `StatusDot`, field errors; `danger-solid` is also the fill of a destructive BUTTON. A success is cobalt (`info`), a warning ink (`tint(ink)`), each with its icon |
 | Series — `chart-1…6`                                                                                                                                      | chart series, legend squares, category dots: tints of cobalt, coral and ink | `/charts`, `Legend`, `SegmentBar`; `muted` is the neutral tone. Over three series, label directly or add markers / dashes                                                                    |
 | Neutrals — `bg-page/-surface/-raised/-inset/-overlay/-disabled`, `border`, `border-strong`, `border-control`, `text`, `text-2`, `text-3`, `text-disabled` | everything else: ink and its lightness steps (`ink-*`, 3.0: was `slate`)    | `border-control` is the resting edge of a form control and nothing else (see "State layers")                                                                                                 |
+
+⚠ **The one gold (3.10): `favorite`.** The parts portal asked for a gold favourite mark. It is a
+token, not a scale (no other component can reach a gold step), gated at 3:1 as a graphic on every
+ground in both themes and on the flat surface, and tied to `FavoriteToggle` in the footprint list
+below. `tokens.test.ts` allows its hue (65°–95°) for that one token and nowhere else.
 
 ⚠ **Guard `__tests__/styles/colour-footprint.test.ts`.** Coral and the brand surface are tied to
 an allow-list of components, each with its reason; the removed names (`$highlight*`, `$success-*`,
@@ -357,7 +369,8 @@ tone is a **compile error** (in 1.x it fell back to neutral and a typo shipped a
 ### Contrast gate — `scripts/check-contrast.mjs`
 
 It measures **the pairs the components actually draw**, with the values of the installed design
-package, in both themes: 100 pairs per theme, 200 in total (3.0: the success, warning and band
+package, in both themes and on the flat surface (3.10, a third column): 106 pairs per theme, 318 in
+total (3.10: `favorite` on four grounds, `text` / `text-2` on `info-bg`; until 3.9: 100 per theme, 200 in total (3.0: the success, warning and band
 pairs left; `on-primary` on `brand-surface-deep` and `accent-text` on every surface came in), text ≥ 4.5:1, focus and graphics
 ≥ 3:1. `UI_CONTRAST_VERBOSE=1 npm run check:contrast` prints every number. A failing pair is fixed
 by drawing with **another token**, never with a one-off colour, and never by editing a value: the
@@ -461,6 +474,44 @@ table), `productColumns` (`DataTable`), built from `StockStatus`, `VehicleTypeLi
   conversion button of a page (checkout).
 - **Status rule:** one primary state per table cell; a second one is an icon with a tooltip
   (`StatusCell`) — two stacked badges doubled the row's height.
+
+### B2B round 2 (3.10)
+
+The portal's second round (`beta-otomotiv-portal/docs/arayuz-plani-tur-2.md` §5). Measured decisions:
+
+- **One price anatomy (`DealerPrice`).** Net excluding VAT is the value a dealer compares, so it
+  leads; VAT included under it; the list price struck in `text-3` with the percent as the one solid
+  badge and the amount as a danger tint beside it (two solid badges shouted). `sm` is two lines in
+  a table cell: list price and discount move to their own columns (`productColumns` `listPrice`,
+  `discount`) — the 3.8 cell stacked price, info icon and badge on top of each other.
+- **Add to cart is one control.** The box's outer height is the button's (`--ui-stepper-height`:
+  32 / 40 / 48px); measured before: 34 vs 32 (sm) and 34 vs 40 (md, the box was `sm` in a card).
+  The row is `min-width: min-content`: a table column widens to it (the "+" was cut at 3.8 because
+  the button could shrink to 0). In the cart with `onUpdate` the button becomes a status (info tint,
+  not a fill): the box edits the cart, the status reports it — a "Sepette 3" button that also added
+  promised two actions. The confirmation is a 4% swell once (`ui-confirm`, transform only, no fade)
+  plus a status sentence; reduced motion keeps the sentence.
+- **A facet header never moves.** The room of "Temizle" is reserved whenever `onClear` is given,
+  not only while something is selected: reserving it on selection wrapped "Stok durumu" and moved
+  the count under the pointer. "Tümünü temizle (n)" is text only; the floating clear icon read as
+  closing the column.
+- **Sticky columns are measured, not guessed.** Several start or end columns stack by the header
+  cells' widths (a `ResizeObserver` and the scroll event); the shadow sits where the scrolling
+  columns meet the sticky ones and only while content is hidden on that side. Box-shadow, not a
+  gradient (a consumer's e2e rejects computed gradients). A sticky cell paints its own ground, so
+  hover, active and warning rows repaint it.
+- **Row click vs controls:** the ARIA widgets, `summary`, `data-ui-row-ignore` and a click that
+  ends a text selection never activate a row (copying a part number opened the product).
+- **A vehicle picture is on white in both themes.** The PNGs are cut for white; a dark box made a
+  hole of the cut-out (round 1 screenshot). `$media-white` is the scale's white step, not a role.
+- **A pointer-only tooltip** (`Tooltip isPointerOnly`) is allowed only for a copy of something
+  already there for everyone (the larger thumbnail): no tab stop on an `aria-hidden` image.
+- **Bundle:** `VehicleTypeList` can draw tiles, so `ProductCard` alone brings `Tooltip` (2.26 →
+  5.38 kB); a product grid already draws `StockStatus`, whose breakdown is the same tooltip
+  (`ProductCard` + `StockStatus` 5.69 kB). `InstallmentTable` uses `Select` (8.41 kB): a raw
+  `<select>` is not written (see "Yerel öğe korunur").
+- **`StatStrip` keeps `page` as its default.** The plan asked for the card by default; the Han
+  Dijit hero draws the page strip, so the card is `variant="card"` and the portal passes it.
 
 ### `SearchField` (3.9)
 

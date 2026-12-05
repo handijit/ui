@@ -535,6 +535,34 @@ the focus; Enter clicks the active link, so the app's router link navigates). Es
 Escape clears. The matched part is marked by weight, not a fill (no marker colour in the palette).
 The component does not fetch or debounce a request itself beyond `debounceMs` on `onQueryChange`.
 
+### Top layout, `Ticker`, `HeroSlider`, `ExportActions` (3.14)
+
+The owner's rule (5 Dec 2026): everything added here is generic — no project, industry or currency
+in names, props, label keys, docs or examples. Measured decisions:
+
+- **`AppShell layout="top"` reuses the data, not a second nav.** `AppShellNav` reads `orientation`
+  from the shell's context and draws `TopNav` (a row; a group is a `Popover` dropdown of links, a
+  disclosure, not an ARIA menu). Overflow is measured on a hidden copy of the row (`nav__mirror`,
+  every entry at its natural width) so the visible row never has to render everything to measure;
+  the arithmetic is the pure `countFittingItems`. Below the tablet width the row is hidden and the
+  same drawer as the side layout opens.
+- **Stickiness:** menu row sticky above the tablet width; below it the `<header>` sticks with a
+  negative offset of the measured utility strip (`--app-utility-height`), so the header row stays
+  and the strip scrolls away. `--ui-header-height` is the sticky band's height.
+- **The utility strip is a `data-theme="dark"` island**, not `inverse-*` colours: an app's links
+  and buttons inside it then draw dark-theme tokens and keep their contrast without new pairs.
+- **`Ticker` moves with CSS** (`ui-marquee`, two copies, `-50%`; duration = list width / speed),
+  not a JS frame loop; the copy is `aria-hidden` with links at `tabindex=-1`. Reduced motion swaps
+  to a rotation driven by `setInterval`, the others visually hidden but still in the list.
+- **`HeroSlider` is not a `Carousel` option:** `Carousel` derives its page from the scroll
+  position of a multi-card rail; a hero is one slide per view, an index driven by a timer
+  (`shouldAutoplay`: pause button, hover, focus inside the slides, `IntersectionObserver`,
+  `visibilitychange`, reduced motion), a transform track with a pointer swipe, controls over the
+  picture (two-class selectors, see `overlay-controls.test.ts`).
+- **API baseline:** the new names (`Ticker`, `HeroSlider`, `ExportActions`, their item/label
+  types, `AppShellLayout`, `AppShellUtilityBar`, `AppShellNavItemLayout`, `CarouselAspectRatio`)
+  and `$anim-marquee` were added on purpose with `check-api.mjs --update`.
+
 ## Erişilebilirlik
 
 ### Kontrast eşikleri

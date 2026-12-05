@@ -1,4 +1,4 @@
-import { findActiveHref, matchesPath } from '@/helpers/app-shell.helper';
+import { countFittingItems, findActiveHref, matchesPath } from '@/helpers/app-shell.helper';
 
 describe('matchesPath', () => {
   it.each([
@@ -32,5 +32,34 @@ describe('findActiveHref', () => {
   it('has no active link without a path or a match', () => {
     expect(findActiveHref(hrefs, undefined)).toBeUndefined();
     expect(findActiveHref(hrefs, '/elsewhere')).toBeUndefined();
+  });
+});
+
+describe('countFittingItems (3.14)', () => {
+  it('keeps every item when they fit, gaps included', () => {
+    expect(countFittingItems([100, 100, 100], 316, 80, 8)).toBe(3);
+  });
+
+  it('counts the gaps: one pixel short moves the last item into "More"', () => {
+    expect(countFittingItems([100, 100, 100], 315, 80, 8)).toBe(2);
+  });
+
+  it('keeps as many as fit beside the "More" button', () => {
+    // 80 (More) + 8 + 100 + 8 + 100 = 296 ≤ 300; a third would need 404.
+    expect(countFittingItems([100, 100, 100, 100], 300, 80, 8)).toBe(2);
+  });
+
+  it('stops at the first item that does not fit, in order', () => {
+    expect(countFittingItems([50, 400, 50], 300, 60)).toBe(1);
+  });
+
+  it('leaves only "More" when not even the first item fits beside it', () => {
+    expect(countFittingItems([200, 200], 250, 80)).toBe(0);
+  });
+
+  it('keeps every item in a row with no room measured (not laid out, or hidden)', () => {
+    expect(countFittingItems([0, 0, 0], 0, 0, 4)).toBe(3);
+    expect(countFittingItems([120, 120], 0, 80)).toBe(2);
+    expect(countFittingItems([], 0, 0)).toBe(0);
   });
 });

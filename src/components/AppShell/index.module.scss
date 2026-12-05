@@ -25,6 +25,11 @@ $row-height: 36px;
   }
 }
 
+// 3.14: the top layout has no sidebar at any width.
+:global(:root):has(.shell--top) {
+  --app-sidebar-width: 0px;
+}
+
 // The brand is usually a link of an icon and the product's name (`TextLink`, which wraps both in
 // one label span): icon and name sit on one line, a gap apart, as in a navigation row.
 @mixin brand-link {
@@ -386,6 +391,220 @@ $row-height: 36px;
   }
 }
 
+// --- Top layout (3.14) ------------------------------------------------------------------------
+// A utility strip and the header row scroll away; the menu row sticks to the top. At the tablet
+// width and below the menu row is in the drawer and the header row sticks instead, its strip
+// scrolled out above it (`--app-utility-height`, measured).
+$utility-height: 32px;
+$header-row-height: 64px;
+$menu-row-height: 56px;
+
+.shell--top {
+  display: flex;
+  flex-direction: column;
+
+  .shell__content {
+    width: 100%;
+  }
+}
+
+.shell__masthead {
+  background-color: $bg-surface;
+
+  @include for-tablet {
+    position: sticky;
+    inset-block-start: calc(-1 * var(--app-utility-height, 0px));
+    z-index: $z-sticky;
+    border-block-end: 1px solid $border;
+  }
+}
+
+// A dark island (`data-theme="dark"` in the markup): the strip draws the dark theme's tokens.
+.shell__utility {
+  @include row($space-4);
+
+  justify-content: space-between;
+  min-height: $utility-height;
+  padding-inline: $space-6;
+  background-color: $bg-page;
+  color: $text-2;
+  font-size: $font-size-caption;
+
+  @include for-tablet {
+    padding-inline: $space-4;
+  }
+
+  @include for-mobile {
+    padding-inline: $space-3;
+  }
+}
+
+.shell__utility-start,
+.shell__utility-end {
+  @include row($space-3);
+
+  min-width: 0;
+}
+
+.shell__utility-end {
+  margin-inline-start: auto;
+}
+
+.shell__header-row {
+  @include row($space-4);
+
+  min-height: $header-row-height;
+  padding-inline: $space-6;
+
+  @include for-tablet {
+    gap: $space-3;
+    min-height: $topbar-height;
+    padding-inline: $space-4;
+  }
+
+  @include for-mobile {
+    gap: $space-2;
+    padding-inline: $space-3;
+  }
+}
+
+.shell__header-brand {
+  @include row($space-2);
+  @include block-title;
+  @include brand-link;
+
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+// The search takes every pixel between the brand and the actions.
+.shell__header-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.shell__menubar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: $z-sticky;
+  padding-inline: $space-4;
+  border-block: 1px solid $border;
+  background-color: $bg-surface;
+
+  @include for-tablet {
+    display: none;
+  }
+}
+
+.shell__announcement {
+  min-width: 0;
+}
+
+.nav--top {
+  display: flex;
+  align-items: stretch;
+  gap: $space-1;
+  min-height: $menu-row-height;
+}
+
+// The visible row: as wide as the menu row allows; what does not fit went into "More".
+.nav__row {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nav__top-list {
+  display: flex;
+  align-items: stretch;
+  gap: $space-1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    flex-shrink: 0;
+  }
+}
+
+// Every entry at its natural width, out of sight and out of the flow: the widths are read here.
+.nav__mirror {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nav__item--top {
+  width: auto;
+  border-radius: 0;
+  white-space: nowrap;
+
+  // The current mark is the line under the item, as under a tab (`nav-indicator(bottom)`).
+  &::after {
+    inset-block: auto 0;
+    inset-inline: $space-2;
+    width: auto;
+    height: 2px;
+  }
+
+  .nav__label {
+    flex: none;
+    overflow: visible;
+  }
+
+  &.nav__item--active {
+    background-color: transparent;
+
+    &:hover:not(:disabled) {
+      background-color: $state-hover;
+    }
+  }
+}
+
+.nav__item--stacked {
+  flex-direction: column;
+  justify-content: center;
+  gap: $space-1;
+  min-height: $menu-row-height;
+  padding: $space-1 $space-3;
+  font-size: $font-size-caption;
+  text-align: center;
+
+  .nav__icon {
+    font-size: $icon-lg;
+  }
+
+  // The count rides on the icon's corner; the chevron sits beside the label.
+  .nav__badge {
+    position: absolute;
+    inset-block-start: $space-1;
+    inset-inline-start: calc(50% + #{$space-2});
+  }
+}
+
+// A group's label and its chevron stay on one line, in both layouts.
+.nav__caption {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+}
+
+.nav__item--inline {
+  min-height: $menu-row-height;
+}
+
+// A top item's dropdown: the links as a vertical list, a little wider than the popover's minimum.
+.nav__dropdown {
+  min-width: 220px;
+  padding: $space-2;
+}
+
 // The icon rail: labels stay for the screen reader, the count becomes a mark on the icon.
 .shell--collapsed .shell__sidebar {
   .nav__section-label,
@@ -432,7 +651,10 @@ $row-height: 36px;
 
   .shell__skip,
   .shell__sidebar,
-  .shell__topbar {
+  .shell__topbar,
+  .shell__masthead,
+  .shell__menubar,
+  .shell__announcement {
     display: none;
   }
 

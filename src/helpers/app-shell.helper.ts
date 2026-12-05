@@ -37,3 +37,29 @@ export const findActiveHref = (
 
   return active;
 };
+
+/**
+ * How many of the top menu's items fit on its row (3.14), in order: all of them when their widths
+ * (with `gap` between two neighbours) add up to the room, otherwise as many as fit beside the
+ * "More" button, which then holds the rest. A row with no room measured (not laid out yet, or
+ * hidden below the tablet width) keeps them all.
+ */
+export const countFittingItems = (
+  widths: readonly number[],
+  available: number,
+  moreWidth: number,
+  gap = 0,
+): number => {
+  const total = widths.reduce((sum, width, index) => sum + width + (index > 0 ? gap : 0), 0);
+  if (available <= 0 || total <= available) return widths.length;
+
+  let used = moreWidth;
+  let count = 0;
+  for (const width of widths) {
+    if (used + gap + width > available) break;
+    used += gap + width;
+    count += 1;
+  }
+
+  return count;
+};

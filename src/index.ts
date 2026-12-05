@@ -332,13 +332,31 @@ export {
   AppShellNavGroup,
   AppShellNavItem,
   type AppShellLabels,
+  type AppShellLayout,
   type AppShellNavGroupProps,
+  type AppShellNavItemLayout,
   type AppShellNavItemProps,
   type AppShellNavLink,
   type AppShellNavProps,
   type AppShellNavSection,
+  type AppShellUtilityBar,
 } from './components/AppShell';
 export { default as UserMenu } from './components/UserMenu';
+/* 3.14: the top layout's pieces — a notice strip, wide slides and a table's export buttons. */
+export { default as Ticker, type TickerItem, type TickerLabels } from './components/Ticker';
+export {
+  default as HeroSlider,
+  type CarouselAspectRatio,
+  type HeroSlide,
+  type HeroSlideImage,
+  type HeroSliderLabels,
+} from './components/HeroSlider';
+export {
+  default as ExportActions,
+  type ExportActionHandler,
+  type ExportActionKind,
+  type ExportActionsLabels,
+} from './components/ExportActions';
 export { default as FilterBar, FilterBarField } from './components/FilterBar';
 export { default as Pagination } from './components/Pagination';
 

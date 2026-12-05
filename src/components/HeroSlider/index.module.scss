@@ -1,0 +1,188 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// 3.14: one wide slide in sight, the controls over it. The ratio comes from `aspectRatio` as one
+// custom property per breakpoint, each filled from the one below (`aspectRatioStyle`).
+.hero {
+  --ui-hero-ratio: var(--ui-hero-ratio-base, 4 / 3);
+
+  position: relative;
+  overflow: hidden;
+  border-radius: $radius-md;
+  background-color: $bg-inset;
+
+  @media (min-width: #{$breakpoint-sm + 1px}) {
+    --ui-hero-ratio: var(--ui-hero-ratio-sm, 4 / 3);
+  }
+
+  @media (min-width: #{$breakpoint-md + 1px}) {
+    --ui-hero-ratio: var(--ui-hero-ratio-md, 4 / 3);
+  }
+
+  @media (min-width: #{$breakpoint-lg + 1px}) {
+    --ui-hero-ratio: var(--ui-hero-ratio-lg, 4 / 3);
+  }
+
+  @media (min-width: #{$breakpoint-xl + 1px}) {
+    --ui-hero-ratio: var(--ui-hero-ratio-xl, 4 / 3);
+  }
+}
+
+// A horizontal drag is the slider's; a vertical one still scrolls the page.
+.hero__viewport {
+  aspect-ratio: var(--ui-hero-ratio);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.hero__track {
+  --ui-hero-direction: 1;
+
+  display: flex;
+  height: 100%;
+  transform: translateX(calc(var(--ui-hero-index, 0) * -100% * var(--ui-hero-direction)));
+  transition: transform $duration-slow $ease-standard;
+
+  @include for-rtl {
+    --ui-hero-direction: -1;
+  }
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+.hero__slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.hero__link {
+  display: block;
+  height: 100%;
+
+  @include focus-ring($focus, -3px);
+}
+
+.hero__picture {
+  display: block;
+  height: 100%;
+}
+
+.hero__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+// The overlay lets the pointer through to the slide's link; its own links and buttons catch it.
+.hero__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: $space-3;
+  padding: $space-8 $space-16;
+  pointer-events: none;
+
+  :where(a, button, input, select, textarea, label) {
+    pointer-events: auto;
+  }
+
+  @include for-tablet {
+    padding: $space-6 $space-12;
+  }
+
+  @include for-mobile {
+    justify-content: flex-end;
+    padding: $space-4 $space-4 $space-10;
+  }
+}
+
+// IconButtons over the picture: two classes, so `.iconButton`'s own `position` does not win.
+.hero .hero__arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  box-shadow: $shadow-1;
+}
+
+.hero__arrow--previous {
+  inset-inline-start: $space-3;
+}
+
+.hero__arrow--next {
+  inset-inline-end: $space-3;
+}
+
+.hero__arrowIcon {
+  @include mirror-in-rtl;
+}
+
+.hero .hero__toggle {
+  position: absolute;
+  inset-block-end: $space-3;
+  inset-inline-end: $space-3;
+  z-index: $z-raised;
+  box-shadow: $shadow-1;
+}
+
+.hero__dots {
+  @include row($space-1);
+
+  position: absolute;
+  inset-block-end: $space-3;
+  inset-inline: 0;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hero__dot {
+  @include tap-target;
+
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: $radius-pill;
+  background-color: $media-white;
+  box-shadow: $shadow-1;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color $duration-fast $ease-standard,
+    width $duration-fast $ease-standard;
+
+  &--active {
+    width: 20px;
+    background-color: $primary;
+  }
+
+  @include focus-ring($focus, 2px);
+
+  @include reduced-motion {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    background-color: ButtonBorder;
+
+    &--active {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@media print {
+  .hero .hero__arrow,
+  .hero .hero__toggle,
+  .hero__dots {
+    display: none;
+  }
+}

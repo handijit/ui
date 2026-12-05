@@ -8,6 +8,44 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-05
+
+**A top-navigation layout and three generic pieces for it.** Additive; a 3.13 caller changes
+nothing (`AppShell`'s `layout` defaults to `side`, drawn as before).
+
+### Added
+
+- **`AppShell layout="top"`** — a utility strip (`utilityBar={{ start, end }}`, a dark-theme
+  island), a header row (`brand`, a `search` that takes the free width, `actions`), a horizontal
+  menu row and an optional full-width `announcement` row above the full-width content. The same
+  `AppShellNav` data draws as one row: items with the icon above the label (`navItemLayout="stacked"`,
+  default) or inline; a group opens its links in a `Popover` dropdown (click, Enter, Space or ↓;
+  ↑/↓/Home/End inside; Escape, outside click, Tab out or a followed link close it), ←/→/Home/End
+  move along the row; the current link is `aria-current="page"`, the group or "More" holding it
+  `aria-current="true"`. Entries that do not fit move into a "More" dropdown, measured on a hidden
+  copy of the row with a `ResizeObserver` (`countFittingItems`). At the tablet width and below the
+  menu row moves into the side layout's drawer. The menu row is sticky above the tablet width, the
+  header row below it; `--ui-header-height` is the sticky band's measured height and
+  `--app-sidebar-width` is `0`. New types `AppShellLayout`, `AppShellUtilityBar`,
+  `AppShellNavItemLayout`; new label `appShell.more`.
+- **`Ticker`** (`@handijitcom/ui/ticker`) — a strip of short notices (text or links) that scrolls
+  without end: an optional leading `Badge` (`label`, `tone`), `speed` in pixels a second, a
+  pause/play button, paused under the pointer and on focus. With `prefers-reduced-motion` it shows
+  one notice at a time, rotating every `interval`, still pausable. One list for a screen reader, no
+  live region; no items draw nothing. Labels `ticker.label`, `pause`, `play`.
+- **`HeroSlider`** (`@handijitcom/ui/hero-slider`) — wide slides with a `<picture>` (wide `src`,
+  narrow `narrowSrc`, `alt`), optional link and overlay `content`, `aspectRatio` per breakpoint,
+  arrows, dots, ←/→, swipe, and autoplay (`interval`, `isAutoplay`) with a pause button; it holds
+  still under the pointer, on focus, off screen, in a hidden tab and with reduced motion. First
+  image eager, the rest lazy; APG carousel roles. Labels under `heroSlider`. Its own entry rather
+  than a `Carousel` option: `Carousel` is a multi-card rail driven by its scroll position.
+- **`ExportActions`** (`@handijitcom/ui/export-actions`) — Copy / Excel / PDF / Print buttons, each
+  drawn only when its callback is given, a busy state per button while its promise is pending,
+  `isIconOnly`, `size`, `isDisabled`. UI only; it makes no file. Labels under `exportActions`.
+- Helpers behind them, unit tested: `countFittingItems`, `shouldAutoplay`, `wrapIndex`,
+  `marqueeDuration`, `aspectRatioStyle`; the `ui-marquee` keyframes (`$anim-marquee` in the SCSS
+  API).
+
 ## [3.13.0] - 2026-11-30
 
 **A client's own logo in `BrandLockup`.** Additive; a 3.12 caller changes nothing.

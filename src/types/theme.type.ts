@@ -165,6 +165,46 @@ export type UiLabels = Partial<{
     badge: Formatter<[count: number]>;
     /** The account menu's name ("Hesap"). `UserMenu`. */
     userMenu: string;
+    /** 3.14 — `layout="top"`: the dropdown of the menu items that do not fit ("Daha fazla"). */
+    more: string;
+  }>;
+
+  /** `Ticker` (3.14): a strip of short notices that scrolls. */
+  ticker: Partial<{
+    /** The strip's name when it has no visible `label` ("Duyurular"). */
+    label: string;
+    /** The button that stops the movement ("Duraklat"). */
+    pause: string;
+    /** The button that starts it again ("Oynat"). */
+    play: string;
+  }>;
+
+  /** `HeroSlider` (3.14): the wide slides at the top of a page. */
+  heroSlider: Partial<{
+    /** The slider's name when no `label` prop is given ("Öne çıkanlar"). */
+    label: string;
+    /** Read as the kind of the region instead of "region" ("slayt gösterisi"). */
+    roleDescription: string;
+    /** Read as the kind of each slide ("slayt"). */
+    slideRoleDescription: string;
+    /** A slide's name and its dot's, e.g. `(index, total) => index + ' / ' + total`. */
+    slide: Formatter<[index: number, total: number]>;
+    /** The arrows ("Önceki slayt", "Sonraki slayt"). */
+    previous: string;
+    next: string;
+    /** The autoplay button while it plays ("Duraklat") and while it is paused ("Oynat"). */
+    pause: string;
+    play: string;
+  }>;
+
+  /** `ExportActions` (3.14): a table's copy, spreadsheet, PDF and print buttons. */
+  exportActions: Partial<{
+    /** The group's name ("Dışa aktar"). */
+    label: string;
+    copy: string;
+    excel: string;
+    pdf: string;
+    print: string;
   }>;
 
   /** `FacetSidebar` and `FacetSection` (3.4). */

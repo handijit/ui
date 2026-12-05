@@ -113,6 +113,12 @@ export default {
     './src/components/VehicleTypeTile/': FULL,
     './src/components/PageContainer/': FULL,
     './src/components/PageSection/': FULL,
+    /* 3.14: the top layout's pieces and the logic behind them. */
+    './src/components/Ticker/': FULL,
+    './src/components/HeroSlider/': FULL,
+    './src/components/ExportActions/': FULL,
+    './src/helpers/autoplay.helper.ts': FULL,
+    './src/hooks/useReducedMotion.ts': FULL,
     './src/helpers/facet.helper.ts': FULL,
     './src/helpers/carousel.helper.ts': FULL,
     './src/helpers/sticky-bar.helper.ts': FULL,

@@ -1,0 +1,7 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// 3.14: a table's export buttons, side by side; they wrap on a narrow toolbar.
+.exportActions {
+  @include wrap-row($space-2);
+}

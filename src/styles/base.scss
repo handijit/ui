@@ -99,7 +99,20 @@
   }
 }
 
+// 3.14: `Ticker`'s endless strip — two copies of the items side by side, moved by one copy's width
+// (`-50%`). `--ui-marquee-direction` is -1 in a right-to-left page, where the copy is on the left.
+@keyframes ui-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-50% * var(--ui-marquee-direction, 1)));
+  }
+}
+
 :root {
+  --ui-anim-marquee: ui-marquee;
   --ui-anim-shimmer: ui-shimmer;
   --ui-anim-confirm: ui-confirm;
   --ui-anim-spin: ui-spin;

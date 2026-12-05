@@ -10,14 +10,17 @@ AlertVariant
 AnnouncePoliteness
 AppShell
 AppShellLabels
+AppShellLayout
 AppShellNav
 AppShellNavGroup
 AppShellNavGroupProps
 AppShellNavItem
+AppShellNavItemLayout
 AppShellNavItemProps
 AppShellNavLink
 AppShellNavProps
 AppShellNavSection
+AppShellUtilityBar
 AppliedFilter
 AppliedFilters
 AppliedFiltersLabels
@@ -48,6 +51,7 @@ CardMedia
 CardMediaFit
 CardOverlay
 Carousel
+CarouselAspectRatio
 CarouselItemsPerView
 Checkbox
 Chip
@@ -95,6 +99,10 @@ DisclosureVariant
 Divider
 Drawer
 EmptyState
+ExportActionHandler
+ExportActionKind
+ExportActions
+ExportActionsLabels
 Eyebrow
 EyebrowAlign
 FacetLabels
@@ -123,6 +131,10 @@ GalleryRenderImageProps
 Heading
 HeadingLevel
 HeadingSize
+HeroSlide
+HeroSlideImage
+HeroSlider
+HeroSliderLabels
 IconButton
 IconButtonVariant
 Input
@@ -254,6 +266,9 @@ TextTone
 TextVariant
 TextWeight
 Textarea
+Ticker
+TickerItem
+TickerLabels
 Tile
 Timeline
 TimelineEvent

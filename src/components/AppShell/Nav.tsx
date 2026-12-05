@@ -7,10 +7,12 @@ import { ChevronDown } from 'react-bootstrap-icons';
 import { findActiveHref } from '../../helpers/app-shell.helper';
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
-import { resolveFormatter, resolveLabel } from '../../helpers/label.helper';
+import { resolveLabel } from '../../helpers/label.helper';
 import type { UiLinkExtraProps } from '../../types/link.type';
 import UiLink from '../Link';
+import CountBadge from './CountBadge';
 import { useAppShell, useAppShellLabels } from './context';
+import { NavDropdown, TopNav } from './TopNav';
 
 import styles from './index.module.scss';
 
@@ -40,25 +42,6 @@ export type AppShellNavSection = {
   /** Shown above the entries; read as the group's name. */
   label?: string;
   items: AppShellNavLink[];
-};
-
-/* Above this the badge reads "99+": a wider badge pushes the label out. */
-const BADGE_MAX = 99;
-
-const CountBadge = ({ count }: { count: number }) => {
-  const labels = useAppShellLabels();
-
-  return (
-    <>
-      <span aria-hidden className={styles.nav__badge}>
-        {count > BADGE_MAX ? `${BADGE_MAX}+` : count}
-      </span>
-      <span className={styles.srOnly}>
-        {', '}
-        {resolveFormatter('AppShell.labels.badge', labels.badge, count)}
-      </span>
-    </>
-  );
 };
 
 export type AppShellNavItemProps = {
@@ -93,7 +76,15 @@ const AppShellNavItemBase = ({
   className,
   testId,
 }: AppShellNavItemProps) => {
-  const { isCollapsed, onNavigate } = useAppShell();
+  const { isCollapsed, onNavigate, orientation, itemLayout = 'stacked' } = useAppShell();
+  const isTop = orientation === 'horizontal';
+  /* 3.14: in the top menu row the item is a column (icon above the label) or an inline item. */
+  const itemClass = cx(
+    styles.nav__item,
+    isTop && styles['nav__item--top'],
+    isTop && styles[`nav__item--${itemLayout}`],
+  );
+  const topProps = isTop ? { 'data-ui-top-item': '' } : {};
 
   const content = (
     <>
@@ -117,8 +108,9 @@ const AppShellNavItemBase = ({
       <li className={className} data-testid={testId}>
         <button
           type="button"
-          className={styles.nav__item}
+          className={itemClass}
           title={title}
+          {...topProps}
           onClick={() => {
             onClick();
             onNavigate?.();
@@ -133,7 +125,7 @@ const AppShellNavItemBase = ({
     return (
       <li className={className} data-testid={testId}>
         <span
-          className={cx(styles.nav__item, styles['nav__item--disabled'])}
+          className={cx(itemClass, styles['nav__item--disabled'])}
           aria-disabled="true"
           title={title}
         >
@@ -152,10 +144,11 @@ const AppShellNavItemBase = ({
       <UiLink
         {...linkProps}
         href={href}
-        className={cx(styles.nav__item, isActive && styles['nav__item--active'])}
+        className={cx(itemClass, isActive && styles['nav__item--active'])}
         aria-current={isActive ? 'page' : undefined}
         title={title}
         onClick={handleClick}
+        {...topProps}
       >
         {content}
       </UiLink>
@@ -183,7 +176,7 @@ export type AppShellNavGroupProps = {
 };
 
 /** A row that opens and closes a nested list of links. */
-const AppShellNavGroupBase = ({
+const SideGroup = ({
   label,
   icon,
   badge,
@@ -248,6 +241,29 @@ const AppShellNavGroupBase = ({
   );
 };
 
+/**
+ * A group: a row that opens its links in place (sidebar, drawer, dropdowns), or in the top menu
+ * row (3.14) an item that opens them in a dropdown.
+ */
+const AppShellNavGroupBase = (props: AppShellNavGroupProps) => {
+  const { orientation } = useAppShell();
+
+  return orientation === 'horizontal' ? (
+    <NavDropdown
+      label={props.label}
+      icon={props.icon}
+      badge={props.badge}
+      isCurrent={props.hasActiveItem ?? false}
+      className={props.className}
+      testId={props.testId}
+    >
+      {props.children}
+    </NavDropdown>
+  ) : (
+    <SideGroup {...props} />
+  );
+};
+
 export const AppShellNavGroup = /*#__PURE__*/ memo(
   /*#__PURE__*/ named(AppShellNavGroupBase, 'AppShellNavGroup'),
 ) as typeof AppShellNavGroupBase;
@@ -281,6 +297,7 @@ const AppShellNavBase = ({
   testId,
 }: AppShellNavProps) => {
   const labels = useAppShellLabels();
+  const { orientation } = useAppShell();
   const baseId = useId();
 
   const activeHref = useMemo(
@@ -319,12 +336,25 @@ const AppShellNavBase = ({
       />
     );
 
+  const name = resolveLabel('AppShellNav.label', label, labels.navigation);
+
+  /* 3.14: the top menu row draws the same data as one row of items; section titles are left out. */
+  if (orientation === 'horizontal')
+    return (
+      <TopNav
+        links={sections.flatMap(section => section.items)}
+        renderLink={renderLink}
+        isCurrent={link => isActive(link) || containsActive(link)}
+        label={name}
+        className={className}
+        testId={testId}
+      >
+        {children}
+      </TopNav>
+    );
+
   return (
-    <nav
-      aria-label={resolveLabel('AppShellNav.label', label, labels.navigation)}
-      className={cx(styles.nav, className)}
-      data-testid={testId}
-    >
+    <nav aria-label={name} className={cx(styles.nav, className)} data-testid={testId}>
       {sections.map(section => {
         const headingId = `${baseId}-${section.id}`;
 

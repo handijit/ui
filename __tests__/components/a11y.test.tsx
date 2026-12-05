@@ -65,6 +65,9 @@ const {
   AppShellNavGroup,
   AppShellNavItem,
   UserMenu,
+  Ticker,
+  HeroSlider,
+  ExportActions,
   TreeSelect,
   DateField,
   DateRange,
@@ -1432,9 +1435,59 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         <h1>Siparişler</h1>
       </AppShell>
     ),
+    top: (
+      <AppShell
+        layout="top"
+        brand={<a href="/">Marka</a>}
+        navigation={<AppShellNav sections={SHELL_SECTIONS} currentPath="/panel/stock/transfers" />}
+        search={<input aria-label="Ara" />}
+        actions={<UserMenu name="Ayşe Yılmaz" items={USER_ITEMS} />}
+        utilityBar={{ start: <span>0212 000 00 00</span>, end: <a href="/help">Yardım</a> }}
+        announcement={<Ticker label="Duyuru" items={[{ id: 'a', label: 'Bakım pazar gecesi' }]} />}
+      >
+        <h1>Transferler</h1>
+      </AppShell>
+    ),
   },
   AppShellNav: {
     default: <AppShellNav sections={SHELL_SECTIONS} currentPath="/panel" />,
+  },
+  /* 3.14: the top layout, its sticky menu row and an announcement strip. */
+  Ticker: {
+    default: (
+      <Ticker
+        label="Duyuru"
+        items={[
+          { id: 'a', label: 'Çalışma saatleri değişti', href: '/news/hours' },
+          { id: 'b', label: 'Yardım sayfaları yenilendi' },
+        ]}
+      />
+    ),
+    unlabelled: <Ticker items={[{ id: 'a', label: 'Bakım pazar gecesi' }]} />,
+  },
+  HeroSlider: {
+    default: (
+      <HeroSlider
+        slides={[
+          {
+            id: 'one',
+            image: {
+              src: '/one.jpg',
+              narrowSrc: '/one-narrow.jpg',
+              alt: 'Aydınlık bir çalışma alanı',
+            },
+            href: '/one',
+            content: <h2>Yeni sezon</h2>,
+          },
+          { id: 'two', image: { src: '/two.jpg', alt: 'Sessiz bir kütüphane' } },
+        ]}
+      />
+    ),
+    single: <HeroSlider slides={[{ id: 'one', image: { src: '/one.jpg', alt: 'Bir şehir' } }]} />,
+  },
+  ExportActions: {
+    default: <ExportActions onCopy={noop} onExcel={noop} onPdf={noop} onPrint={noop} />,
+    iconOnly: <ExportActions onCopy={noop} onPrint={noop} isIconOnly />,
   },
   AppShellNavItem: {
     default: (

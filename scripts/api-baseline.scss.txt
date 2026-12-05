@@ -7,6 +7,7 @@ $anim-confirm
 $anim-fade-in
 $anim-fade-in-down
 $anim-fade-in-up
+$anim-marquee
 $anim-progress-slide
 $anim-pulse
 $anim-shimmer

@@ -50,6 +50,9 @@ import {
   AppShellNavGroup,
   AppShellNavItem,
   UserMenu,
+  Ticker,
+  HeroSlider,
+  ExportActions,
   TreeSelect,
   DateField,
   DateRange,
@@ -380,6 +383,10 @@ const COLUMNS: DataTableColumn[] = [
 ];
 
 const noop = () => {};
+
+/* A neutral picture for the slider: a gradient, no file to load. */
+const HERO_IMAGE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23c9d3e6'/%3E%3Cstop offset='1' stop-color='%23eef1f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23g)'/%3E%3C/svg%3E";
 
 /* Takvim: bir hafta (Pazartesi 9 Kasım 2026'dan), iki derslik ve bir ay. Günler ÇAĞIRANDAN gelir. */
 const WEEK_DAYS: CalendarDay[] = [
@@ -3266,6 +3273,19 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         <p>İçerik</p>
       </AppShell>
     ),
+    top: (
+      <AppShell
+        layout="top"
+        brand={<strong>Marka</strong>}
+        navigation={<AppShellNav sections={SHELL_SECTIONS} currentPath="/panel/orders" />}
+        search={<SearchField label="Ara" placeholder="Ara" />}
+        actions={<UserMenu name="Ayşe Yılmaz" items={USER_ITEMS} />}
+        utilityBar={{ start: <span>0212 000 00 00</span>, end: <span>Yardım</span> }}
+        announcement={<Ticker label="Duyuru" items={[{ id: 'a', label: 'Planlı bakım' }]} />}
+      >
+        <p>İçerik</p>
+      </AppShell>
+    ),
     collapsed: (
       <AppShell
         isDefaultCollapsed
@@ -3278,6 +3298,39 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
   AppShellNav: {
     default: <AppShellNav sections={SHELL_SECTIONS} currentPath="/panel/stock/transfers" />,
+  },
+  Ticker: {
+    default: (
+      <Ticker
+        label="Duyuru"
+        items={[
+          { id: 'a', label: 'Çalışma saatleri önümüzdeki hafta değişiyor', href: '#saatler' },
+          { id: 'b', label: 'Yardım sayfaları yenilendi' },
+          { id: 'c', label: 'Pazar gecesi planlı bakım var', href: '#bakim' },
+        ]}
+      />
+    ),
+  },
+  HeroSlider: {
+    default: (
+      <HeroSlider
+        label="Öne çıkanlar"
+        aspectRatio={{ base: '4 / 3', md: '3 / 1' }}
+        slides={[
+          {
+            id: 'one',
+            image: { src: HERO_IMAGE, alt: '' },
+            href: '#bir',
+            content: <h2>Yeni sezon</h2>,
+          },
+          { id: 'two', image: { src: HERO_IMAGE, alt: 'İkinci slayt' } },
+        ]}
+      />
+    ),
+  },
+  ExportActions: {
+    default: <ExportActions onCopy={noop} onExcel={noop} onPdf={noop} onPrint={noop} />,
+    iconOnly: <ExportActions onCopy={noop} onPrint={noop} isIconOnly />,
   },
   AppShellNavItem: {
     default: (

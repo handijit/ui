@@ -65,8 +65,11 @@ export default [
      * `FavoriteToggle`, `PageContainer`/`PageSection`, four skeleton shapes, `AddToCart`'s cart
      * state and `DataTable`'s sticky edges and scroll shadows. Each on its own subpath and
      * measured below; no page downloads this figure. Room for the ~0.2 kB CI gap.
+     * ⚠ 81.4 → 86.9 kB (2026-12-05, 3.14.0). Measured 86.47 kB locally (+5.26): `AppShell
+     * layout="top"` (its menu row on `Popover`, +4.15 kB on the shell's import), `Ticker`
+     * (2.18 kB alone), `HeroSlider` (2.83 kB), `ExportActions` (2.28 kB), measured below.
      */
-    limit: '81.4 kB',
+    limit: '86.9 kB',
     gzip: true,
   },
   {
@@ -85,7 +88,8 @@ export default [
     /* ⚠ 37 → 37.5 kB (2026-11-29, 3.9.0). Measured 37.33 kB: the `SearchField` sheet (field, panel, groups, options). */
     /* ⚠ 37.5 → 41.4 kB (2026-11-29, 3.10.0). Measured 41.04 kB: six new sheets (price anatomy, instalments, favourite, vehicle tile, page container and section), the B2B skeleton shapes, `DataTable`'s sticky edges and shades, `StatStrip`'s card, the cart state of `AddToCart`. An app that imports per-component CSS pays only its own. */
     /* ⚠ 41.4 → 41.7 kB (2026-11-29, 3.12.0). Measured 41.40 kB: the flush-container rules (a table's frame dropped inside `Panel isFlush` / `Card`, `hasFrame={false}`), 3.11's `FacetOption.media` and `Drawer` `xl`; room for the CI gap. */
-    limit: '41.7 kB',
+    /* ⚠ 41.7 → 43.9 kB (2026-12-05, 3.14.0). Measured 43.63 kB: the top layout's rules in the AppShell sheet (+0.59), the `Ticker` (0.76) and `HeroSlider` (1.1) sheets, `ExportActions`' row. */
+    limit: '43.9 kB',
     gzip: true,
   },
   {
@@ -418,7 +422,13 @@ export default [
     path: 'build/index.js',
     import: '{ AppShell, AppShellNav }',
     /* First measurement (2026-11-28): 5.43 kB — `Drawer`, `IconButton` and the link adapter. */
-    limit: '6 kB',
+    /*
+     * ⚠ 6 → 10 kB (2026-12-05, 3.14). Measured 9.73 kB (+4.15): `layout="top"`'s menu row —
+     * its dropdowns are `Popover` (positioning, portal, focus return, Escape) and the overflow
+     * measuring. The navigation picks its drawing at render time from the shell's context, so a
+     * side-layout panel imports it too; a separate entry would split one data model in two.
+     */
+    limit: '10 kB',
     gzip: true,
   },
   {
@@ -429,11 +439,51 @@ export default [
     limit: '4.5 kB',
     gzip: true,
   },
+  /* 3.14: the top layout's pieces, each its own subpath. */
+  {
+    name: 'only Ticker (3.14: Badge, IconButton)',
+    path: 'build/index.js',
+    import: '{ Ticker }',
+    /* First measurement (2026-12-05): 2.18 kB. */
+    limit: '2.5 kB',
+    gzip: true,
+  },
+  {
+    name: 'only HeroSlider (3.14: IconButton, link adapter)',
+    path: 'build/index.js',
+    import: '{ HeroSlider }',
+    /* First measurement (2026-12-05): 2.83 kB. */
+    limit: '3.2 kB',
+    gzip: true,
+  },
+  {
+    name: 'only ExportActions (3.14: Button, IconButton, Spinner)',
+    path: 'build/index.js',
+    import: '{ ExportActions }',
+    /* First measurement (2026-12-05): 2.28 kB. */
+    limit: '2.6 kB',
+    gzip: true,
+  },
+  {
+    name: 'only Ticker CSS (components/Ticker/style.css)',
+    path: 'build/components/Ticker/style.css',
+    /* First measurement (2026-12-05): 763 B. */
+    limit: '0.9 kB',
+    gzip: true,
+  },
+  {
+    name: 'only HeroSlider CSS (components/HeroSlider/style.css)',
+    path: 'build/components/HeroSlider/style.css',
+    /* First measurement (2026-12-05): 1.1 kB. */
+    limit: '1.3 kB',
+    gzip: true,
+  },
   {
     name: 'only AppShell CSS (components/AppShell/style.css)',
     path: 'build/components/AppShell/style.css',
     /* First measurement (2026-11-28): 2.05 kB. */
-    limit: '2.5 kB',
+    /* ⚠ 2.5 → 3 kB (2026-12-05, 3.14). Measured 2.84 kB: the top layout's strip, header row, menu row and items. */
+    limit: '3 kB',
     gzip: true,
   },
   /*

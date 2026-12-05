@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/ui",
-  "version": "3.13.0",
+  "version": "3.14.0",
   "description": "Accessible React component library on SCSS Modules, themed by its own design tokens (@handijitcom/ui/design): light and dark from one set of --hd-* tokens, a CSP-ready theme boot script, and Bootstrap Icons for iconography.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -366,6 +366,16 @@
         "default": "./build/components/EmptyState/index.cjs"
       }
     },
+    "./export-actions": {
+      "import": {
+        "types": "./build/components/ExportActions/index.d.ts",
+        "default": "./build/components/ExportActions/index.js"
+      },
+      "require": {
+        "types": "./build/components/ExportActions/index.d.cts",
+        "default": "./build/components/ExportActions/index.cjs"
+      }
+    },
     "./eyebrow": {
       "import": {
         "types": "./build/components/Eyebrow/index.d.ts",
@@ -464,6 +474,16 @@
       "require": {
         "types": "./build/components/Heading/index.d.cts",
         "default": "./build/components/Heading/index.cjs"
+      }
+    },
+    "./hero-slider": {
+      "import": {
+        "types": "./build/components/HeroSlider/index.d.ts",
+        "default": "./build/components/HeroSlider/index.js"
+      },
+      "require": {
+        "types": "./build/components/HeroSlider/index.d.cts",
+        "default": "./build/components/HeroSlider/index.cjs"
       }
     },
     "./icon-button": {
@@ -1054,6 +1074,16 @@
       "require": {
         "types": "./build/components/TextLink/index.d.cts",
         "default": "./build/components/TextLink/index.cjs"
+      }
+    },
+    "./ticker": {
+      "import": {
+        "types": "./build/components/Ticker/index.d.ts",
+        "default": "./build/components/Ticker/index.js"
+      },
+      "require": {
+        "types": "./build/components/Ticker/index.d.cts",
+        "default": "./build/components/Ticker/index.cjs"
       }
     },
     "./tile": {

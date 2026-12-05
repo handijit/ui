@@ -347,6 +347,25 @@ either. Labels are given **once**, on the provider:
       expand: 'Kenar çubuğunu genişlet',
       badge: count => `${count} yeni`,
       userMenu: 'Hesap',
+      more: 'Daha fazla',
+    },
+    ticker: { label: 'Duyurular', pause: 'Duraklat', play: 'Oynat' },
+    heroSlider: {
+      label: 'Öne çıkanlar',
+      roleDescription: 'slayt gösterisi',
+      slideRoleDescription: 'slayt',
+      slide: (index, total) => `${index} / ${total}`,
+      previous: 'Önceki slayt',
+      next: 'Sonraki slayt',
+      pause: 'Duraklat',
+      play: 'Oynat',
+    },
+    exportActions: {
+      label: 'Dışa aktar',
+      copy: 'Kopyala',
+      excel: 'Excel',
+      pdf: 'PDF',
+      print: 'Yazdır',
     },
     bulkPaste: {
       summary: count => `${count} satır okundu`,
@@ -541,22 +560,22 @@ and changes when an announcement strip appears.
 
 ## Component catalogue
 
-| Group                 | Components                                                                                                                                                                                                                                                                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Action                | `Button` · `IconButton` · `TextLink` · `Tooltip` · `Menu` · `ContextMenu` · `Popover`                                                                                                                                                                                                                                               |
-| Choice                | `Chip` · `ChipGroup` · `SegmentedControl` · `Select` · `Combobox` · `TreeSelect` · `Checkbox` · `Switch` · `Radio` · `RadioCard` · `RangeSlider` · `RatingInput` · `QuantityStepper` · `TableCheckbox`                                                                                                                              |
-| Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput`                                                                                                                       |
-| Surface               | `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs`    |
-| Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`                    |
-| Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                       |
-| Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`) · `UserMenu`                                                                                                                                                                                                                                                    |
-| Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette`                                                                                                                                                                                                                                            |
-| Data                  | `Table` (+ `TableScroller`) · `DataTable` (+ `DataTableRow`, `DataTableColumnMenu`) · `FilterBar` (+ `FilterBarField`) · `Pagination` · `Timeline`                                                                                                                                                                                  |
-| Commerce (3.4)        | `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `SortableList` · `CodeText` · `BrandLockup` · `StickyActionBar` · `CompareTray` · `ProductCarousel` · `MegaMenu`                                                                                                                                             |
-| Theme and hooks       | `UiProvider` · `UiThemeScript` · `useUi` · `useUiTheme` · `useUiTokens` · `useAnnounce` · `useStickToBottom` · `usePositioning` · `useVirtualList` · `useListboxNavigation` · `hasOpenSurface`                                                                                                                                      |
-| Chat, `/chat`         | `ChatThread` · `ChatMessage` · `PromptInput` · `PromptSuggestions` · `Prose` · `CodeBlock` · `ReasoningBlock` (+ `ReasoningText`) · `ToolCall` (+ `ToolCallSection`) · `TerminalOutput` · `SourceList` · `Citation` · `MessageActions` · `AppBar` · `ActionList` (+ `ActionListItem`) · `SegmentBar` · `Legend` · `DescriptionList` |
-| Charts, `/charts`     | `LineChart` · `AreaChart` · `BarChart` · `ComposedChart` · `PieChart` · `ScatterPlot` · `Heatmap` · `BoxPlot` · `Histogram` · `RadarChart`                                                                                                                                                                                          |
-| Calendar, `/calendar` | `Calendar`                                                                                                                                                                                                                                                                                                                          |
+| Group                 | Components                                                                                                                                                                                                                                                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Action                | `Button` · `IconButton` · `TextLink` · `Tooltip` · `Menu` · `ContextMenu` · `Popover`                                                                                                                                                                                                                                                           |
+| Choice                | `Chip` · `ChipGroup` · `SegmentedControl` · `Select` · `Combobox` · `TreeSelect` · `Checkbox` · `Switch` · `Radio` · `RadioCard` · `RangeSlider` · `RatingInput` · `QuantityStepper` · `TableCheckbox`                                                                                                                                          |
+| Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput`                                                                                                                                   |
+| Surface               | `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `HeroSlider` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs` |
+| Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`                                |
+| Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                   |
+| Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"` 3.14) · `UserMenu` · `Ticker`                                                                                                                                                                                                                                |
+| Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette`                                                                                                                                                                                                                                                        |
+| Data                  | `Table` (+ `TableScroller`) · `DataTable` (+ `DataTableRow`, `DataTableColumnMenu`) · `ExportActions` · `FilterBar` (+ `FilterBarField`) · `Pagination` · `Timeline`                                                                                                                                                                            |
+| Commerce (3.4)        | `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `SortableList` · `CodeText` · `BrandLockup` · `StickyActionBar` · `CompareTray` · `ProductCarousel` · `MegaMenu`                                                                                                                                                         |
+| Theme and hooks       | `UiProvider` · `UiThemeScript` · `useUi` · `useUiTheme` · `useUiTokens` · `useAnnounce` · `useStickToBottom` · `usePositioning` · `useVirtualList` · `useListboxNavigation` · `hasOpenSurface`                                                                                                                                                  |
+| Chat, `/chat`         | `ChatThread` · `ChatMessage` · `PromptInput` · `PromptSuggestions` · `Prose` · `CodeBlock` · `ReasoningBlock` (+ `ReasoningText`) · `ToolCall` (+ `ToolCallSection`) · `TerminalOutput` · `SourceList` · `Citation` · `MessageActions` · `AppBar` · `ActionList` (+ `ActionListItem`) · `SegmentBar` · `Legend` · `DescriptionList`             |
+| Charts, `/charts`     | `LineChart` · `AreaChart` · `BarChart` · `ComposedChart` · `PieChart` · `ScatterPlot` · `Heatmap` · `BoxPlot` · `Histogram` · `RadarChart`                                                                                                                                                                                                      |
+| Calendar, `/calendar` | `Calendar`                                                                                                                                                                                                                                                                                                                                      |
 
 **Overflow on a narrow screen (3.2.1).** `Tabs` that do not fit fade out at
 the edge they continue past, with a round scroll button there under a mouse
@@ -950,7 +969,153 @@ router link), the current page comes from `currentPath`.
   `--ui-header-height`, the top bar's measured height, so sticky components
   stop below it.
 - Labels: `appShell.skipToContent`, `navigation`, `openNavigation`,
-  `collapse`, `expand`, `badge`, `userMenu` (provider or the `labels` prop).
+  `collapse`, `expand`, `badge`, `userMenu`, `more` (3.14) (provider or the
+  `labels` prop).
+
+#### Top layout (3.14)
+
+`layout="top"` draws the same shell as a portal: a thin dark utility strip, a
+header row (brand, a search that takes the free width, actions), a horizontal
+menu row, an optional full-width announcement row, then the full-width content.
+`layout="side"` stays the default and is unchanged.
+
+```tsx
+<AppShell
+  layout="top"
+  brand={<BrandLockup … />}
+  search={<SearchField label="Search" … />}
+  actions={<UserMenu … />}
+  utilityBar={{ start: <span>Mon–Fri 09:00–18:00</span>, end: <TextLink href="/help">Help</TextLink> }}
+  announcement={<Ticker label="Notice" items={notices} />}
+  navigation={<AppShellNav sections={sections} currentPath={pathname} />}
+  navItemLayout="stacked" // icon above the label (default) or "inline"
+>
+  {children}
+</AppShell>
+```
+
+- **Same data.** `AppShellNav`'s `sections` draw as one row: each entry an
+  item (icon above the label, or inline), an entry with `items` a button that
+  opens its links in a dropdown (`Popover`: click, Enter, Space or ↓ open it and
+  focus the first link; ↑/↓/Home/End move inside; Escape, a click outside, Tab
+  past the end or a followed link close it). ←/→/Home/End move along the row.
+  Section titles are not drawn in the row. The current link has
+  `aria-current="page"`; a group that holds it has `aria-current="true"` and
+  the same underline. Hand-composed `AppShellNavItem` / `AppShellNavGroup`
+  rows work in the row too (after the sections, never moved into "More").
+- **Overflow.** Entries that do not fit move, from the end, into a "More"
+  dropdown (`labels.appShell.more`), marked when it holds the current page.
+  The widths are read from a hidden copy of the row and watched with a
+  `ResizeObserver`; the arithmetic is `countFittingItems` (unit tested). Without
+  a measurement (server render, first paint) every entry is drawn.
+- **Narrow windows.** At the tablet width and below the menu row is hidden and
+  the menu button opens the side layout's `Drawer` with the vertical
+  navigation (section titles, collapsible groups).
+- **Stickiness.** Above the tablet width the menu row sticks to the top; the
+  utility strip and the header row scroll away. Below it the header row
+  sticks (the strip scrolls out above it). `--ui-header-height` is the
+  measured height of whichever band sticks, so `DataTable` captions and
+  `DirectoryGroup` stop under it; `--app-sidebar-width` is `0` at every width.
+- **Utility strip.** A `data-theme="dark"` island: links and buttons in it draw
+  the dark theme's tokens in both themes. Drawn only when `start` or `end` is
+  given. `title`, `sidebarFooter` and the collapse props do not apply.
+- **Accessibility.** The skip link, `header`, `nav` and `main` landmarks as in
+  the side layout. Print hides the strip, the header, the menu row and the
+  announcement.
+
+### Ticker, hero slider and export buttons (3.14)
+
+Three generic pieces a top-layout page composes; every text comes from
+`UiProvider` labels (or the `labels` prop).
+
+**`Ticker`** (`@handijitcom/ui/ticker`) — a strip of short notices that
+scrolls without end, for an announcement row.
+
+```tsx
+<Ticker
+  label="Notice" // a Badge at the start; it also names the region
+  tone="danger" // a Badge tone: neutral · ink · info · danger
+  speed={60} // pixels a second
+  interval={5000} // reduced motion: ms per notice
+  items={[
+    { id: 'hours', label: 'Opening hours change next week', href: '/news/hours' },
+    { id: 'help', label: 'New help pages are online' },
+  ]}
+/>
+```
+
+- Pauses under the pointer, while a notice has the focus, and with its
+  pause/play button (WCAG 2.2.2). The duration is the list's measured width
+  over `speed`, so a long and a short text move at the same pace; it does not
+  move before it is measured.
+- `prefers-reduced-motion`: no scrolling; one notice at a time, the next after
+  `interval`, still pausable; Tab reaches every notice and shows it.
+- The notices are one list for a screen reader (the moving copy is
+  `aria-hidden` with its links out of the tab order); nothing is announced as
+  they pass. No items: nothing is drawn. Labels: `ticker.label` (the region's
+  name without a badge), `pause`, `play`.
+
+**`HeroSlider`** (`@handijitcom/ui/hero-slider`) — wide slides at the top of a
+page.
+
+```tsx
+<HeroSlider
+  label="Highlights"
+  aspectRatio={{ base: '4 / 3', md: '21 / 9' }} // per breakpoint, filled upward
+  interval={6000}
+  slides={[
+    {
+      id: 'new',
+      image: {
+        src: '/hero/new-wide.jpg',
+        narrowSrc: '/hero/new-narrow.jpg',
+        alt: '',
+        width: 1600,
+        height: 600,
+      },
+      href: '/new',
+      content: <Heading level={2}>New this season</Heading>, // overlay; its links stay clickable
+    },
+  ]}
+/>
+```
+
+- Each slide is a `<picture>`: `narrowSrc` up to 640px, `src` above, `alt` on
+  the `<img>`. The first image loads eagerly, the others lazily.
+- Arrows, dots, ←/→ (turned round in a right-to-left page) and a swipe. A
+  swipe never follows the slide's link.
+- Autoplay (`isAutoplay`, on by default) with a pause button; it also holds
+  still under the pointer, while a slide has the focus, off screen
+  (`IntersectionObserver`), in a hidden tab and with `prefers-reduced-motion`
+  (no autoplay, no pause button). A slide chosen by hand gets its whole
+  interval. The rule is `shouldAutoplay` (unit tested).
+- APG carousel pattern: a region with `aria-roledescription`, each slide a
+  named group, only the current slide reachable (the others `inert`), and the
+  change announced (`aria-live="polite"`) only while it does not play.
+- Not built on `Carousel`: that is a rail of several cards whose state is read
+  from its scroll position; a hero shows one slide whose index a timer drives,
+  with the controls over the picture. Labels: `heroSlider.label`,
+  `roleDescription`, `slideRoleDescription`, `slide`, `previous`, `next`,
+  `pause`, `play`.
+
+**`ExportActions`** (`@handijitcom/ui/export-actions`) — a table's Copy,
+Excel, PDF and Print buttons. UI only: it makes no file.
+
+```tsx
+<ExportActions
+  onCopy={copyRows}
+  onExcel={() => api.downloadSheet(filters)} // a promise keeps this button busy
+  onPrint={() => window.print()}
+  size="sm" // or "md"; isIconOnly for icons with accessible names
+/>
+```
+
+- Only the callbacks given draw a button, always in the order Copy, Excel,
+  PDF, Print, in a named `group`. A callback that returns a promise keeps its
+  own button busy (spinner, `aria-busy`, disabled) until it settles; the others
+  stay usable. A rejected promise only ends the wait — report the error from
+  the callback. `isDisabled` disables them all. Labels: `exportActions.label`,
+  `copy`, `excel`, `pdf`, `print`.
 
 ### Totals (3.3.0)
 

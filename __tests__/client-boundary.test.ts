@@ -68,6 +68,8 @@ const SERVER_SAFE = [
   'Heading',
   'IconButton',
   'Kbd',
+  /* 3.16: an image on a light plate. */
+  'LogoPlate',
   /* 2.4: the four fixed-scale fields only fix props of `ScaledInput`, the client module. */
   'MoneyInput',
   /* 3.10: the page's width and section spacing; `useId` names a section on the server too. */

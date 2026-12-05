@@ -1,0 +1,57 @@
+@use '../../styles/variables' as *;
+
+// A third-party image on a light plate (3.16). The plate is a light-theme island
+// (`data-theme="light"` in the markup), so `$border` here is the light theme's hairline in both
+// themes: it keeps the white plate visible on a white card and frames it on a dark page. The ground
+// is the scale's white step, not a theme role. The image is never filtered or recoloured.
+.plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px $space-2;
+  box-sizing: border-box;
+  border: 1px solid $border;
+  border-radius: $radius-xs;
+  background-color: $media-white;
+  line-height: 0;
+  vertical-align: middle;
+
+  // `start` adds nothing: the plate flows at the line's start like any inline content.
+  &--center {
+    margin-inline: auto;
+  }
+
+  &--sm {
+    --ui-logo-plate-height: 20px;
+    --ui-logo-plate-max-width: 96px;
+  }
+
+  &--md {
+    --ui-logo-plate-height: 28px;
+    --ui-logo-plate-max-width: 128px;
+
+    border-radius: $radius-sm;
+  }
+
+  &--lg {
+    --ui-logo-plate-height: 40px;
+    --ui-logo-plate-max-width: 176px;
+
+    padding: $space-1 $space-3;
+    border-radius: $radius-sm;
+  }
+
+  &__image {
+    display: block;
+    width: auto;
+    max-width: min(var(--ui-logo-plate-max-width), 100%);
+    height: var(--ui-logo-plate-height);
+    object-fit: contain;
+  }
+
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+  }
+}

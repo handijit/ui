@@ -573,9 +573,19 @@ in names, props, label keys, docs or examples. Measured decisions:
   `display: inline-flex` came later in `styles.css`, so the drawer button stayed on wide screens.
   **Rule (extends the 3.2.1 two-class rule):** a class handed to an `IconButton` that changes its
   `display` or `position` carries two classes. `overlay-controls.test.ts` scans every `<IconButton
-  className={styles.x}>` in `src` and fails on a one-class `.x` with another value (repeating
+className={styles.x}>` in `src` and fails on a one-class `.x` with another value (repeating
   `inline-flex` / `relative` is harmless). The scan also caught `PasswordInput`, `SearchField` and
   `ChatThread` (fixed in 3.15).
+
+### `LogoPlate` (3.16)
+
+- **The inverted island.** `UtilityBar` is a `data-theme="dark"` island; `LogoPlate` is a
+  `data-theme="light"` one, so `$border` on the plate is the light hairline in both themes. A light
+  island inside a dark root works because theme tokens are redeclared on every theme selector
+  (`tokens-css.ts`), never inherited through `var()`. The ground is `$media-white` (the scale's
+  white step, like `VehicleTypeTile`'s box), not `$bg-surface`: a flat-surface root would tint it.
+- The image is never filtered; a unit test fails on `filter`, `mix-blend-mode` or `opacity` in the
+  sheet. No fallback prop: what stands without `src` is the app's (YAGNI).
 
 ## Erişilebilirlik
 

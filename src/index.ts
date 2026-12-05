@@ -251,6 +251,12 @@ export {
   type VehicleTypeTileDetail,
   type VehicleTypeTileSize,
 } from './components/VehicleTypeTile';
+/* 3.16: a third-party image on a plate that stays light in both themes. */
+export {
+  default as LogoPlate,
+  type LogoPlateAlign,
+  type LogoPlateSize,
+} from './components/LogoPlate';
 
 // --- Brand surface (3.0) -----------------------------------------------
 /*

@@ -55,6 +55,7 @@ import {
   Ticker,
   UtilityBar,
   UtilityBarItem,
+  LogoPlate,
   HeroSlider,
   ExportActions,
   TreeSelect,
@@ -215,6 +216,11 @@ import { SOLO_ONLY } from './solo';
 /* 3.10: a vehicle silhouette for the tiles (a transparent picture, as the portal's PNGs are). */
 const VEHICLE_IMAGE = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><path fill="#263044" d="M8 40V18h52v22zm54 0V26h22l14 10v4zM20 52a6 6 0 1 1 0-1zm64 0a6 6 0 1 1 0-1z"/></svg>',
+)}`;
+
+/* 3.16: a dark navy mark, the kind that disappears on a dark page without a plate. */
+const LOGO_IMAGE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 32"><rect x="2" y="6" width="20" height="20" rx="4" fill="#14215a"/><path fill="#14215a" d="M30 8h6v16h-6zm10 0h18v4H46v2h10v4H46v2h12v4H40zm22 0h6l4 10 4-10h6l-7 16h-6z"/></svg>',
 )}`;
 
 const INSTALLMENT_FAMILIES = [
@@ -3304,6 +3310,21 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     default: <AppShellNav sections={SHELL_SECTIONS} currentPath="/panel/stock/transfers" />,
   },
   /* 3.15: the strip above a header, on its own; `AppShell layout="top"` draws it too. */
+  /* 3.16: a dark mark stays legible on the plate in the dark theme too. */
+  LogoPlate: {
+    sizes: (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        {(['sm', 'md', 'lg'] as const).map(size => (
+          <LogoPlate key={size} src={LOGO_IMAGE} alt="Örnek" title="Örnek" size={size} />
+        ))}
+      </div>
+    ),
+    centred: (
+      <div style={{ display: 'flex', flexDirection: 'column', width: 240 }}>
+        <LogoPlate src={LOGO_IMAGE} alt="Örnek" size="lg" align="center" />
+      </div>
+    ),
+  },
   UtilityBar: {
     default: (
       <UtilityBar

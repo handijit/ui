@@ -7,6 +7,8 @@ import { HeartFill, HouseFill } from 'react-bootstrap-icons';
 import { axe } from '@tests/support/axe';
 import * as ui from '@/index';
 
+const LOGO_IMAGE = '/logo.svg';
+
 const {
   DealerPrice,
   FavoriteToggle,
@@ -68,6 +70,7 @@ const {
   Ticker,
   UtilityBar,
   UtilityBarItem,
+  LogoPlate,
   HeroSlider,
   ExportActions,
   TreeSelect,
@@ -1455,6 +1458,11 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     default: <AppShellNav sections={SHELL_SECTIONS} currentPath="/panel" />,
   },
   /* 3.15: the strip on its own; a dark island by default. */
+  /* 3.16: an image on a light plate; named, or decorative next to its visible name. */
+  LogoPlate: {
+    default: <LogoPlate src={LOGO_IMAGE} alt="Örnek" title="Örnek" />,
+    decorative: <LogoPlate src={LOGO_IMAGE} alt="" size="md" align="center" />,
+  },
   UtilityBar: {
     default: (
       <UtilityBar

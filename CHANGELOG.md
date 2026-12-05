@@ -8,6 +8,20 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.16.0] - 2026-12-05
+
+**A light plate for third-party images.** Additive; a 3.15 caller changes nothing.
+
+### Added
+
+- **`LogoPlate`** (`@handijitcom/ui/logo-plate`) — an image (a logo, a partner's mark) on a plate
+  that stays light in both themes, so a dark mark stays legible on a dark page. A
+  `data-theme="light"` island: the white ground and the hairline are the light theme's tokens. The
+  image keeps its proportions up to a maximum width (`object-fit: contain`) and is never filtered.
+  Props: `src`, `alt` (required), `size` (`sm` 20px · `md` 28px · `lg` 40px image height),
+  `align` (`start` · `center`), `title`, `loading` (default `lazy`), `decoding` (default
+  `async`). Server-safe. New types `LogoPlateSize`, `LogoPlateAlign`.
+
 ## [3.15.0] - 2026-12-05
 
 **The utility strip on its own, and the drawer button hidden on wide screens again.** Additive; a
@@ -16,7 +30,7 @@ README of the 1.0.0 tarball.
 ### Added
 
 - **`UtilityBar`** (`@handijitcom/ui/utility-bar`) — the thin strip above a header that `AppShell
-  layout="top"` drew, as a public component for pages without the shell: `start` and `end` slots,
+layout="top"` drew, as a public component for pages without the shell: `start` and `end` slots,
   a dark-theme island by default or the page's theme with `tone="page"`, `isContained` to line it
   up with a `PageContainer` (`containerSize`: `narrow` · `default` · `wide` · `full`, the same
   widths and side padding), `isWrapping` for narrow screens, a `ref` on its root. Server-safe.

@@ -145,6 +145,9 @@ InstallmentTableLabels
 Kbd
 ListboxNavigation
 ListboxNavigationOptions
+LogoPlate
+LogoPlateAlign
+LogoPlateSize
 MOBILE_BREAKPOINT
 MegaMenu
 MegaMenuColumn

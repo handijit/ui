@@ -566,7 +566,7 @@ and changes when an announcement strip appears.
 | Choice                | `Chip` · `ChipGroup` · `SegmentedControl` · `Select` · `Combobox` · `TreeSelect` · `Checkbox` · `Switch` · `Radio` · `RadioCard` · `RangeSlider` · `RatingInput` · `QuantityStepper` · `TableCheckbox`                                                                                                                                          |
 | Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput`                                                                                                                                   |
 | Surface               | `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `HeroSlider` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs` |
-| Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`                                |
+| Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `LogoPlate` (3.16) · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`           |
 | Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                   |
 | Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"` 3.14) · `UserMenu` · `Ticker` · `UtilityBar` (+ `UtilityBarItem`, 3.15)                                                                                                                                                                                      |
 | Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette`                                                                                                                                                                                                                                                        |
@@ -1145,13 +1145,13 @@ import UtilityBar, { UtilityBarItem } from '@handijitcom/ui/utility-bar';
 />;
 ```
 
-| Prop            | Default   | What it does                                                                                  |
-| --------------- | --------- | --------------------------------------------------------------------------------------------- |
-| `start`, `end`  | —         | The two slots, at the row's ends. Without either the strip draws nothing.                     |
-| `tone`          | `dark`    | `dark`: a `data-theme="dark"` island in both themes. `page`: the page's theme, a quiet well.  |
-| `isContained`   | `false`   | The content sits in a centred column with `PageContainer`'s width and side padding.           |
-| `containerSize` | `default` | The column's width when contained: `PageContainer`'s `narrow` · `default` · `wide` · `full`.  |
-| `isWrapping`    | `false`   | Slots and items take more lines on a narrow screen instead of one row.                        |
+| Prop            | Default   | What it does                                                                                 |
+| --------------- | --------- | -------------------------------------------------------------------------------------------- |
+| `start`, `end`  | —         | The two slots, at the row's ends. Without either the strip draws nothing.                    |
+| `tone`          | `dark`    | `dark`: a `data-theme="dark"` island in both themes. `page`: the page's theme, a quiet well. |
+| `isContained`   | `false`   | The content sits in a centred column with `PageContainer`'s width and side padding.          |
+| `containerSize` | `default` | The column's width when contained: `PageContainer`'s `narrow` · `default` · `wide` · `full`. |
+| `isWrapping`    | `false`   | Slots and items take more lines on a narrow screen instead of one row.                       |
 
 - **`UtilityBarItem`** — an optional decorative `icon` and a short text; with
   `href` it is a link through `UiProvider`'s link component (`linkProps` for
@@ -1164,6 +1164,34 @@ import UtilityBar, { UtilityBarItem } from '@handijitcom/ui/utility-bar';
   keeps its colours from the dark theme's tokens, so it needs no app CSS.
 - An app that imports per-component CSS adds
   `components/UtilityBar/style.css` (also for `AppShell`'s strip since 3.15).
+
+### Logo plate (3.16)
+
+**`LogoPlate`** (`@handijitcom/ui/logo-plate`) — a third-party image (a
+logo, a partner's mark) on a plate that stays light in both themes, so a dark
+mark keeps reading on a dark page. The plate is a `data-theme="light"` island:
+its white ground and hairline come from the light theme's tokens whatever the
+page's theme. The image is drawn whole and never filtered or recoloured.
+
+```tsx
+import LogoPlate from '@handijitcom/ui/logo-plate';
+
+<LogoPlate src="/logos/partner.svg" alt="Partner" title="Partner" size="md" />;
+```
+
+| Prop                  | Default         | What it does                                                                   |
+| --------------------- | --------------- | ------------------------------------------------------------------------------ |
+| `src`, `alt`          | — (required)    | The image and its text. `alt=""` only when a visible text next to it names it. |
+| `size`                | `sm`            | Image height `sm` 20px (a table row) · `md` 28px (a card) · `lg` 40px.         |
+| `align`               | `start`         | `center` centres the plate in its block (`margin-inline: auto`).               |
+| `title`               | —               | The native tooltip on hover.                                                   |
+| `loading`, `decoding` | `lazy`, `async` | Passed to the `<img>`.                                                         |
+
+- The image keeps its proportions up to a maximum width (96 · 128 · 176px)
+  with `object-fit: contain`; the plate wraps it with a small inline padding.
+- No image, no plate: what stands without `src` (a name, a dash) is the app's.
+- Server-safe (no `'use client'`). An app that imports per-component CSS adds
+  `components/LogoPlate/style.css`.
 
 ### Totals (3.3.0)
 

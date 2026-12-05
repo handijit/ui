@@ -119,6 +119,8 @@ export default {
     './src/components/ExportActions/': FULL,
     /* 3.15: the standalone strip. */
     './src/components/UtilityBar/': FULL,
+    /* 3.16: the light plate. */
+    './src/components/LogoPlate/': FULL,
     './src/helpers/autoplay.helper.ts': FULL,
     './src/hooks/useReducedMotion.ts': FULL,
     './src/helpers/facet.helper.ts': FULL,

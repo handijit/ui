@@ -498,6 +498,21 @@ export default [
     gzip: true,
   },
   {
+    name: 'only LogoPlate (3.16)',
+    path: 'build/index.js',
+    import: '{ LogoPlate }',
+    /* First measurement (2026-12-05): 404 B. */
+    limit: '0.6 kB',
+    gzip: true,
+  },
+  {
+    name: 'only LogoPlate CSS (components/LogoPlate/style.css)',
+    path: 'build/components/LogoPlate/style.css',
+    /* First measurement (2026-12-05): 398 B. */
+    limit: '0.5 kB',
+    gzip: true,
+  },
+  {
     name: 'only AppShell CSS (components/AppShell/style.css)',
     path: 'build/components/AppShell/style.css',
     /* First measurement (2026-11-28): 2.05 kB. */

@@ -117,7 +117,7 @@ describe('AppShell layout="top"', () => {
 
     expect(container.firstElementChild).toHaveClass('shell', 'shell--top');
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
-    const utility = banner.querySelector('.shell__utility') as HTMLElement;
+    const utility = banner.querySelector('.bar') as HTMLElement;
     expect(utility).toHaveAttribute('data-theme', 'dark');
     expect(utility).toHaveTextContent('phone');
     expect(utility).toHaveTextContent('Help');
@@ -139,7 +139,7 @@ describe('AppShell layout="top"', () => {
       actions: undefined,
     });
 
-    expect(container.querySelector('.shell__utility')).toBeNull();
+    expect(container.querySelector('.bar')).toBeNull();
     expect(container.querySelector('.shell__announcement')).toBeNull();
     expect(container.querySelector('.shell__header-brand')).toBeNull();
     expect(container.querySelector('.shell__header-search')).toBeNull();
@@ -148,7 +148,7 @@ describe('AppShell layout="top"', () => {
   it('draws the strip with only one side given', () => {
     const { container } = renderTop({ utilityBar: { end: <span>end only</span> } });
 
-    expect(container.querySelector('.shell__utility')).toHaveTextContent('end only');
+    expect(container.querySelector('.bar')).toHaveTextContent('end only');
   });
 
   it('draws the sections as one row of items, icon above the label, section titles left out', () => {
@@ -429,7 +429,7 @@ describe('AppShell layout="top"', () => {
     installResizeObserver();
     let menuHeight = 56;
     mockLayout(element => {
-      if (element.classList.contains('shell__utility')) return { height: 32 };
+      if (element.classList.contains('bar')) return { height: 32 };
       if (element.classList.contains('shell__masthead')) return { height: 96 };
       if (element.classList.contains('shell__menubar')) return { height: menuHeight };
       return {};

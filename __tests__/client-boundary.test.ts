@@ -97,6 +97,8 @@ const SERVER_SAFE = [
   'TextLink',
   'Tile',
   'TotalsList',
+  /* 3.15: a strip of two slots; its link item is the provider's link component. */
+  'UtilityBar',
   /* 3.10: a picture in a white box; only its tooltip is a client module. */
   'VehicleTypeTile',
 ];

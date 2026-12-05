@@ -563,6 +563,20 @@ in names, props, label keys, docs or examples. Measured decisions:
   types, `AppShellLayout`, `AppShellUtilityBar`, `AppShellNavItemLayout`, `CarouselAspectRatio`)
   and `$anim-marquee` were added on purpose with `check-api.mjs --update`.
 
+### `UtilityBar` and the menu-button fix (3.15)
+
+- **`UtilityBar` is the one strip.** `AppShell layout="top"` renders it (`ref` for the
+  `--app-utility-height` measurement); the shell's sheet has no `utility` rule left (guard in
+  `overlay-controls.test.ts`). Server-safe: `forwardRef` and `UiLink` need no directive.
+  `isContained` copies `PageContainer`'s widths and padding (a test compares the two sheets).
+- **3.14 bug:** `.shell__menu-button { display: none }` was one class; `.iconButton`'s one-class
+  `display: inline-flex` came later in `styles.css`, so the drawer button stayed on wide screens.
+  **Rule (extends the 3.2.1 two-class rule):** a class handed to an `IconButton` that changes its
+  `display` or `position` carries two classes. `overlay-controls.test.ts` scans every `<IconButton
+  className={styles.x}>` in `src` and fails on a one-class `.x` with another value (repeating
+  `inline-flex` / `relative` is harmless). The scan also caught `PasswordInput`, `SearchField` and
+  `ChatThread` (fixed in 3.15).
+
 ## Erişilebilirlik
 
 ### Kontrast eşikleri

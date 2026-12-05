@@ -8,6 +8,37 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-05
+
+**The utility strip on its own, and the drawer button hidden on wide screens again.** Additive; a
+3.14 caller changes nothing.
+
+### Added
+
+- **`UtilityBar`** (`@handijitcom/ui/utility-bar`) — the thin strip above a header that `AppShell
+  layout="top"` drew, as a public component for pages without the shell: `start` and `end` slots,
+  a dark-theme island by default or the page's theme with `tone="page"`, `isContained` to line it
+  up with a `PageContainer` (`containerSize`: `narrow` · `default` · `wide` · `full`, the same
+  widths and side padding), `isWrapping` for narrow screens, a `ref` on its root. Server-safe.
+  Draws nothing without content. New types `UtilityBarTone`, `UtilityBarBreakpoint`.
+- **`UtilityBarItem`** — an icon and a short text, or a link with `href` (through the provider's
+  link component, `linkProps`); `hideBelow="tablet" | "mobile"` drops it on narrow screens.
+
+### Changed
+
+- `AppShell layout="top"` draws `utilityBar` with `UtilityBar`: one implementation, the same
+  look. An app that imports per-component CSS adds `components/UtilityBar/style.css` next to
+  `AppShell`'s.
+
+### Fixed
+
+- **`AppShell`'s menu button showed on wide screens** (3.14, most visibly in `layout="top"`): its
+  hide rule was one class, and `IconButton`'s one-class `display: inline-flex` came later. The
+  rule now has two classes. The same latent fight is fixed for `PasswordInput`'s toggle,
+  `SearchField`'s clear button and `ChatThread`'s "latest" button (`position: absolute` against
+  `IconButton`'s `relative`). A style test now fails for any class given to an `IconButton` that
+  changes its `display` or `position` at one class.
+
 ## [3.14.0] - 2026-12-05
 
 **A top-navigation layout and three generic pieces for it.** Additive; a 3.13 caller changes

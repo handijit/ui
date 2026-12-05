@@ -68,8 +68,10 @@ export default [
      * ⚠ 81.4 → 86.9 kB (2026-12-05, 3.14.0). Measured 86.47 kB locally (+5.26): `AppShell
      * layout="top"` (its menu row on `Popover`, +4.15 kB on the shell's import), `Ticker`
      * (2.18 kB alone), `HeroSlider` (2.83 kB), `ExportActions` (2.28 kB), measured below.
+     * ⚠ 86.9 → 87.3 kB (2026-12-05, 3.15.0). Measured 86.94 kB: `UtilityBar` and its item
+     * (0.89 kB alone, mostly the link adapter it shares), measured below.
      */
-    limit: '86.9 kB',
+    limit: '87.3 kB',
     gzip: true,
   },
   {
@@ -89,7 +91,8 @@ export default [
     /* ⚠ 37.5 → 41.4 kB (2026-11-29, 3.10.0). Measured 41.04 kB: six new sheets (price anatomy, instalments, favourite, vehicle tile, page container and section), the B2B skeleton shapes, `DataTable`'s sticky edges and shades, `StatStrip`'s card, the cart state of `AddToCart`. An app that imports per-component CSS pays only its own. */
     /* ⚠ 41.4 → 41.7 kB (2026-11-29, 3.12.0). Measured 41.40 kB: the flush-container rules (a table's frame dropped inside `Panel isFlush` / `Card`, `hasFrame={false}`), 3.11's `FacetOption.media` and `Drawer` `xl`; room for the CI gap. */
     /* ⚠ 41.7 → 43.9 kB (2026-12-05, 3.14.0). Measured 43.63 kB: the top layout's rules in the AppShell sheet (+0.59), the `Ticker` (0.76) and `HeroSlider` (1.1) sheets, `ExportActions`' row. */
-    limit: '43.9 kB',
+    /* ⚠ 43.9 → 44.3 kB (2026-12-05, 3.15.0). Measured 43.98 kB: the `UtilityBar` sheet (contained column, tones, wrapping, items) replaces the shell's strip rules. */
+    limit: '44.3 kB',
     gzip: true,
   },
   {
@@ -427,8 +430,9 @@ export default [
      * its dropdowns are `Popover` (positioning, portal, focus return, Escape) and the overflow
      * measuring. The navigation picks its drawing at render time from the shell's context, so a
      * side-layout panel imports it too; a separate entry would split one data model in two.
+     * ⚠ 10 → 10.4 kB (2026-12-05, 3.15). Measured 10.12 kB: the strip is `UtilityBar` now.
      */
-    limit: '10 kB',
+    limit: '10.4 kB',
     gzip: true,
   },
   {
@@ -476,6 +480,21 @@ export default [
     path: 'build/components/HeroSlider/style.css',
     /* First measurement (2026-12-05): 1.1 kB. */
     limit: '1.3 kB',
+    gzip: true,
+  },
+  {
+    name: 'only UtilityBar (3.15: link adapter)',
+    path: 'build/index.js',
+    import: '{ UtilityBar, UtilityBarItem }',
+    /* First measurement (2026-12-05): 887 B. */
+    limit: '1.1 kB',
+    gzip: true,
+  },
+  {
+    name: 'only UtilityBar CSS (components/UtilityBar/style.css)',
+    path: 'build/components/UtilityBar/style.css',
+    /* First measurement (2026-12-05): 758 B. */
+    limit: '0.9 kB',
     gzip: true,
   },
   {

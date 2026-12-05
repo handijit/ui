@@ -342,6 +342,13 @@ export {
   type AppShellUtilityBar,
 } from './components/AppShell';
 export { default as UserMenu } from './components/UserMenu';
+/* 3.15: the strip above a header, on its own for a page without the shell (`AppShell` draws it). */
+export {
+  default as UtilityBar,
+  UtilityBarItem,
+  type UtilityBarBreakpoint,
+  type UtilityBarTone,
+} from './components/UtilityBar';
 /* 3.14: the top layout's pieces — a notice strip, wide slides and a table's export buttons. */
 export { default as Ticker, type TickerItem, type TickerLabels } from './components/Ticker';
 export {

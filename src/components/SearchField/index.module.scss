@@ -36,7 +36,9 @@
     }
   }
 
-  &__clear,
+  // Two classes (3.15): the clear button is an `IconButton`, whose one-class `position: relative`
+  // must not win.
+  & &__clear,
   &__hint {
     position: absolute;
     inset-inline-end: $space-2;

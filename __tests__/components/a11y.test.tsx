@@ -66,6 +66,8 @@ const {
   AppShellNavItem,
   UserMenu,
   Ticker,
+  UtilityBar,
+  UtilityBarItem,
   HeroSlider,
   ExportActions,
   TreeSelect,
@@ -1451,6 +1453,26 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
   AppShellNav: {
     default: <AppShellNav sections={SHELL_SECTIONS} currentPath="/panel" />,
+  },
+  /* 3.15: the strip on its own; a dark island by default. */
+  UtilityBar: {
+    default: (
+      <UtilityBar
+        start={<UtilityBarItem icon={<HouseFill />}>0212 000 00 00</UtilityBarItem>}
+        end={<UtilityBarItem href="/help">Yardım</UtilityBarItem>}
+      />
+    ),
+    page: (
+      <UtilityBar
+        tone="page"
+        isContained
+        end={<UtilityBarItem href="/help">Yardım</UtilityBarItem>}
+      />
+    ),
+  },
+  UtilityBarItem: {
+    default: <UtilityBarItem icon={<HouseFill />}>Hafta içi 09:00–18:00</UtilityBarItem>,
+    link: <UtilityBarItem href="/help">Yardım</UtilityBarItem>,
   },
   /* 3.14: the top layout, its sticky menu row and an announcement strip. */
   Ticker: {

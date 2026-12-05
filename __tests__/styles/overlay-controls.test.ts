@@ -2,7 +2,8 @@
  * @jest-environment node
  */
 /* dart2js Sass fails under jsdom; compiling needs no DOM. */
-import { join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 
 import { compile } from 'sass';
 
@@ -124,5 +125,112 @@ describe('capitals can be turned off (3.2.1)', () => {
     ['src/components/SectionHeader/index.module.scss', '.header__overline--as-written'],
   ])('%s %s', (path, selector) => {
     expect(declarationsOf(rulesOf(path), selector)['text-transform']).toBe('none');
+  });
+});
+
+/** Every `.tsx` under `src`, with the stylesheet it imports as `styles` (its folder's module). */
+const sourcesWithSheets = (): { file: string; sheet: string }[] =>
+  readdirSync(join(ROOT, 'src'), { recursive: true, encoding: 'utf8' })
+    .filter(file => file.endsWith('.tsx'))
+    .map(file => ({ file, sheet: join(dirname(file), 'index.module.scss') }))
+    .filter(({ file, sheet }) => {
+      const source = readFileSync(join(ROOT, 'src', file), 'utf8');
+      return source.includes("from './index.module.scss'") && existsSync(join(ROOT, 'src', sheet));
+    });
+
+/** The classes a file hands to an `IconButton` (`className={styles.x}` / `styles['x']` inside the tag). */
+const iconButtonClasses = (source: string): string[] =>
+  [...source.matchAll(/<IconButton\b/g)].flatMap(({ index }) => {
+    /* The tag ends at the first `>` outside braces: its props hold JSX (`icon={<List />}`). */
+    let depth = 0;
+    let end = index + '<IconButton'.length;
+    for (; end < source.length; end += 1) {
+      const char = source[end];
+      if (char === '{') depth += 1;
+      else if (char === '}') depth -= 1;
+      else if (char === '>' && depth === 0) break;
+    }
+    const tag = source.slice(index, end);
+    const className = /className=\{/.exec(tag);
+    if (!className) return [];
+
+    let close = className.index + 'className={'.length;
+    for (let open = 1; open > 0; close += 1) {
+      if (tag[close] === '{') open += 1;
+      else if (tag[close] === '}') open -= 1;
+    }
+    const value = tag.slice(className.index, close);
+    return [...value.matchAll(/styles(?:\.([\w-]+)|\['([\w-]+)'\])/g)].map(
+      ([, dotted, quoted]) => dotted ?? quoted,
+    );
+  });
+
+/*
+ * A CLASS GIVEN TO AN ICONBUTTON CHANGES ITS BOX AT TWO CLASSES. `.iconButton` writes `display` and
+ * `position` at one class and comes later in `styles.css` (or anywhere, when an app imports the
+ * component sheets one by one), so a one-class `display: none` / `position: absolute` loses.
+ * 3.14's top layout kept its drawer button on wide screens: `.shell__menu-button { display: none }`.
+ */
+describe('a class given to an IconButton changes its `display` or `position` only at two classes', () => {
+  const cases = sourcesWithSheets().flatMap(({ file, sheet }) => {
+    const classes = iconButtonClasses(readFileSync(join(ROOT, 'src', file), 'utf8'));
+    return classes.length ? [[file, sheet, classes] as const] : [];
+  });
+
+  it('finds the IconButtons that take a class (the scan itself works)', () => {
+    expect(cases.map(([file]) => file)).toEqual(
+      expect.arrayContaining([
+        join('components', 'AppShell', 'index.tsx'),
+        join('components', 'Gallery', 'index.tsx'),
+      ]),
+    );
+  });
+
+  it.each(cases)('%s', (_file, sheet, classes) => {
+    const rules = rulesOf(join('src', sheet));
+    /* Repeating `.iconButton`'s own values is harmless; a different one is a fight it may win. */
+    const offenders = rules
+      .filter(
+        ({ declarations: { display, position } }) =>
+          (display !== undefined && display !== 'inline-flex') ||
+          (position !== undefined && position !== 'relative'),
+      )
+      .flatMap(rule => rule.selectors)
+      .filter(selector => classes.some(name => selector === `.${name}`));
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('AppShell: the menu button hides above the tablet width at two classes', () => {
+    const rules = rulesOf('src/components/AppShell/index.module.scss');
+    const hide = rules.filter(rule => rule.selectors.includes('.shell .shell__menu-button'));
+
+    expect(hide.map(rule => rule.declarations.display)).toEqual(['none', 'inline-flex']);
+  });
+});
+
+describe('UtilityBar (3.15)', () => {
+  const rules = rulesOf('src/components/UtilityBar/index.module.scss');
+  const page = rulesOf('src/components/PageContainer/index.module.scss');
+
+  it('a contained strip is exactly as wide as the PageContainer of the same size', () => {
+    for (const size of ['narrow', 'default', 'wide', 'full'])
+      expect(declarationsOf(rules, `.bar__inner--${size}`)['max-width']).toBe(
+        declarationsOf(page, `.container--${size}`)['max-width'],
+      );
+    expect(declarationsOf(rules, '.bar__inner--contained')['padding-left']).toBe(
+      declarationsOf(page, '.container')['padding-left'],
+    );
+  });
+
+  it('an item hides below its width', () => {
+    expect(declarationsOf(rules, '.item--hide-below-tablet').display).toBe('none');
+    expect(declarationsOf(rules, '.item--hide-below-mobile').display).toBe('none');
+  });
+
+  it('the shell no longer draws a strip of its own', () => {
+    const shell = rulesOf('src/components/AppShell/index.module.scss');
+
+    expect(shell.flatMap(rule => rule.selectors).filter(s => s.includes('utility'))).toEqual([]);
   });
 });

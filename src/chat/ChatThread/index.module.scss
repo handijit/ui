@@ -50,8 +50,9 @@ $column: 768px;
   background: linear-gradient(to bottom, transparent, $bg-page $space-5);
 }
 
-// Yöne bağımsız ortalama (RTL'de `translate: -50%` ters yöne kayıyordu).
-.thread__latest {
+// Yöne bağımsız ortalama (RTL'de `translate: -50%` ters yöne kayıyordu). Two classes (3.15):
+// `.iconButton`'s one-class `position: relative` must not win.
+.thread__dock .thread__latest {
   position: absolute;
   inset-block-start: calc(-1 * #{$space-12});
   inset-inline: 0;

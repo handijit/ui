@@ -300,6 +300,10 @@ UiThemeScript
 UiThemeState
 UploadFile
 UserMenu
+UtilityBar
+UtilityBarBreakpoint
+UtilityBarItem
+UtilityBarTone
 VehicleTypeList
 VehicleTypeListItem
 VehicleTypeTile

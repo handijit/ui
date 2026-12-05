@@ -204,7 +204,11 @@ $row-height: 36px;
     }
   }
 
-  &__menu-button {
+  // TWO classes on purpose (3.15): the button is an `IconButton`, whose one-class root writes
+  // `display: inline-flex` and comes later in `styles.css` (and in an app that imports the sheets one
+  // by one in any order). A lone `.shell__menu-button` lost there and the menu button stayed on wide
+  // screens, beside the sidebar or the menu row.
+  & &__menu-button {
     display: none;
 
     @include for-tablet {
@@ -395,7 +399,6 @@ $row-height: 36px;
 // A utility strip and the header row scroll away; the menu row sticks to the top. At the tablet
 // width and below the menu row is in the drawer and the header row sticks instead, its strip
 // scrolled out above it (`--app-utility-height`, measured).
-$utility-height: 32px;
 $header-row-height: 64px;
 $menu-row-height: 56px;
 
@@ -419,36 +422,7 @@ $menu-row-height: 56px;
   }
 }
 
-// A dark island (`data-theme="dark"` in the markup): the strip draws the dark theme's tokens.
-.shell__utility {
-  @include row($space-4);
-
-  justify-content: space-between;
-  min-height: $utility-height;
-  padding-inline: $space-6;
-  background-color: $bg-page;
-  color: $text-2;
-  font-size: $font-size-caption;
-
-  @include for-tablet {
-    padding-inline: $space-4;
-  }
-
-  @include for-mobile {
-    padding-inline: $space-3;
-  }
-}
-
-.shell__utility-start,
-.shell__utility-end {
-  @include row($space-3);
-
-  min-width: 0;
-}
-
-.shell__utility-end {
-  margin-inline-start: auto;
-}
+// The utility strip is `UtilityBar` (3.15): its own sheet, a dark island.
 
 .shell__header-row {
   @include row($space-4);

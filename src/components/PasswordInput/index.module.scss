@@ -11,7 +11,8 @@
     }
   }
 
-  &__toggle {
+  // Two classes (3.15): `.iconButton`'s one-class `position: relative` must not win.
+  & &__toggle {
     position: absolute;
     inset-inline-end: $space-2;
     top: 50%;

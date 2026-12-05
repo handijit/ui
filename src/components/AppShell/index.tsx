@@ -22,6 +22,7 @@ import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 import Drawer from '../Drawer';
 import IconButton from '../IconButton';
+import UtilityBar from '../UtilityBar';
 import AppShellContext, {
   type AppShellContextValue,
   type AppShellLabels,
@@ -45,7 +46,10 @@ export type { AppShellLabels, AppShellNavItemLayout } from './context';
 /** The shell's arrangement (3.14): a sidebar, or a header with a menu row under it. */
 export type AppShellLayout = 'side' | 'top';
 
-/** The thin strip above the header of `layout="top"` (3.14): content at its start and its end. */
+/**
+ * The thin strip above the header of `layout="top"` (3.14): content at its start and its end. Drawn
+ * with `UtilityBar` (3.15), which a page without the shell uses on its own.
+ */
 export type AppShellUtilityBar = {
   start?: ReactNode;
   end?: ReactNode;
@@ -297,13 +301,8 @@ const AppShell = ({
         {skipLink}
 
         <header ref={headerRef} className={styles.shell__masthead}>
-          {(utilityBar?.start || utilityBar?.end) && (
-            /* A dark island: links and buttons in it take the dark theme's tokens, in both themes. */
-            <div ref={utilityRef} className={styles.shell__utility} data-theme="dark">
-              <div className={styles['shell__utility-start']}>{utilityBar.start}</div>
-              <div className={styles['shell__utility-end']}>{utilityBar.end}</div>
-            </div>
-          )}
+          {/* 3.15: the standalone strip; a dark island, drawn only with `start` or `end`. */}
+          <UtilityBar ref={utilityRef} start={utilityBar?.start} end={utilityBar?.end} />
           <div className={styles['shell__header-row']}>
             {menuButton}
             {brand && <div className={styles['shell__header-brand']}>{brand}</div>}

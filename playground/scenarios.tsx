@@ -4,10 +4,12 @@ import {
   ArrowRepeat,
   ArrowUp,
   Clipboard,
+  Clock,
   HeartFill,
   HouseFill,
   MoonStarsFill,
   StarFill,
+  Telephone,
   TerminalFill,
   TrashFill,
   ZoomIn,
@@ -51,6 +53,8 @@ import {
   AppShellNavItem,
   UserMenu,
   Ticker,
+  UtilityBar,
+  UtilityBarItem,
   HeroSlider,
   ExportActions,
   TreeSelect,
@@ -3298,6 +3302,40 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
   AppShellNav: {
     default: <AppShellNav sections={SHELL_SECTIONS} currentPath="/panel/stock/transfers" />,
+  },
+  /* 3.15: the strip above a header, on its own; `AppShell layout="top"` draws it too. */
+  UtilityBar: {
+    default: (
+      <UtilityBar
+        start={
+          <>
+            <UtilityBarItem icon={<Telephone />}>0212 000 00 00</UtilityBarItem>
+            <UtilityBarItem icon={<Clock />} hideBelow="mobile">
+              Hafta içi 09:00–18:00
+            </UtilityBarItem>
+          </>
+        }
+        end={<UtilityBarItem href="#yardim">Yardım</UtilityBarItem>}
+      />
+    ),
+    contained: (
+      <UtilityBar
+        isContained
+        tone="page"
+        isWrapping
+        start={<UtilityBarItem icon={<Telephone />}>0212 000 00 00</UtilityBarItem>}
+        end={
+          <>
+            <UtilityBarItem href="#iletisim">İletişim</UtilityBarItem>
+            <UtilityBarItem href="#yardim">Yardım</UtilityBarItem>
+          </>
+        }
+      />
+    ),
+  },
+  UtilityBarItem: {
+    default: <UtilityBarItem icon={<Clock />}>Hafta içi 09:00–18:00</UtilityBarItem>,
+    link: <UtilityBarItem href="#yardim">Yardım</UtilityBarItem>,
   },
   Ticker: {
     default: (

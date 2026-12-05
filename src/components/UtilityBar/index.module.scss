@@ -1,0 +1,135 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The thin strip above a header (3.15, drawn by `AppShell layout="top"` since 3.14): two slots at
+// the ends of one row, caption-sized. `dark` is a dark-theme island (`data-theme="dark"` in the
+// markup), so `bg-page` and `text-2` here are the dark theme's; `page` is a quiet well of the page's
+// own theme.
+$bar-height: 32px;
+
+.bar {
+  min-width: 0;
+  font-size: $font-size-caption;
+  color: $text-2;
+
+  &--dark {
+    background-color: $bg-page;
+  }
+
+  &--page {
+    border-block-end: 1px solid $border;
+    background-color: $bg-inset;
+  }
+
+  // Full width: the shell's side padding (24 · 16 · 12px).
+  &__inner {
+    @include row($space-4);
+
+    justify-content: space-between;
+    min-height: $bar-height;
+    padding-inline: $space-6;
+
+    @include for-tablet {
+      padding-inline: $space-4;
+    }
+
+    @include for-mobile {
+      padding-inline: $space-3;
+    }
+
+    // In a column: `PageContainer`'s width and side padding, so the strip lines up with the page.
+    &--contained {
+      width: 100%;
+      margin-inline: auto;
+      box-sizing: border-box;
+
+      @include safe-inline($tablet-padding);
+
+      @include for-mobile {
+        @include safe-inline($mobile-padding);
+      }
+    }
+
+    &--narrow {
+      max-width: $container-narrow;
+    }
+
+    &--default {
+      max-width: $container-max-width;
+    }
+
+    &--wide {
+      max-width: 1536px;
+    }
+
+    &--full {
+      max-width: none;
+    }
+  }
+
+  &__start,
+  &__end {
+    @include row($space-3);
+
+    min-width: 0;
+  }
+
+  &__end {
+    margin-inline-start: auto;
+  }
+
+  // On a narrow screen the slots and their items take more lines instead of running off the edge.
+  &--wrapping &__inner,
+  &--wrapping &__start,
+  &--wrapping &__end {
+    flex-wrap: wrap;
+    row-gap: $space-1;
+  }
+
+  &--wrapping &__inner {
+    padding-block: $space-1;
+  }
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  min-width: 0;
+  white-space: nowrap;
+
+  &__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: $icon-xs;
+  }
+
+  &__text {
+    @include truncate;
+  }
+
+  &--link {
+    border-radius: $radius-xs;
+    color: inherit;
+    text-decoration: none;
+
+    @include focus-ring;
+
+    &:hover {
+      color: $text;
+      text-decoration: underline;
+    }
+  }
+
+  &--hide-below-tablet {
+    @include for-tablet {
+      display: none;
+    }
+  }
+
+  &--hide-below-mobile {
+    @include for-mobile {
+      display: none;
+    }
+  }
+}

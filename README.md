@@ -568,7 +568,7 @@ and changes when an announcement strip appears.
 | Surface               | `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `HeroSlider` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs` |
 | Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`                                |
 | Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                   |
-| Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"` 3.14) · `UserMenu` · `Ticker`                                                                                                                                                                                                                                |
+| Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"` 3.14) · `UserMenu` · `Ticker` · `UtilityBar` (+ `UtilityBarItem`, 3.15)                                                                                                                                                                                      |
 | Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette`                                                                                                                                                                                                                                                        |
 | Data                  | `Table` (+ `TableScroller`) · `DataTable` (+ `DataTableRow`, `DataTableColumnMenu`) · `ExportActions` · `FilterBar` (+ `FilterBarField`) · `Pagination` · `Timeline`                                                                                                                                                                            |
 | Commerce (3.4)        | `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `SortableList` · `CodeText` · `BrandLockup` · `StickyActionBar` · `CompareTray` · `ProductCarousel` · `MegaMenu`                                                                                                                                                         |
@@ -1016,9 +1016,13 @@ menu row, an optional full-width announcement row, then the full-width content.
   sticks (the strip scrolls out above it). `--ui-header-height` is the
   measured height of whichever band sticks, so `DataTable` captions and
   `DirectoryGroup` stop under it; `--app-sidebar-width` is `0` at every width.
-- **Utility strip.** A `data-theme="dark"` island: links and buttons in it draw
-  the dark theme's tokens in both themes. Drawn only when `start` or `end` is
-  given. `title`, `sidebarFooter` and the collapse props do not apply.
+- **Utility strip.** Drawn with [`UtilityBar`](#utility-bar-315) (3.15): a
+  `data-theme="dark"` island, so links and buttons in it draw the dark theme's
+  tokens in both themes. Drawn only when `start` or `end` is given; fill it with
+  `UtilityBarItem`s. `title`, `sidebarFooter` and the collapse props do not
+  apply.
+- **Menu button.** Shown at the tablet width and below only, in both layouts
+  (3.15 fixed it showing on wide screens: `IconButton`'s own `display` won).
 - **Accessibility.** The skip link, `header`, `nav` and `main` landmarks as in
   the side layout. Print hides the strip, the header, the menu row and the
   announcement.
@@ -1116,6 +1120,50 @@ Excel, PDF and Print buttons. UI only: it makes no file.
   stay usable. A rejected promise only ends the wait — report the error from
   the callback. `isDisabled` disables them all. Labels: `exportActions.label`,
   `copy`, `excel`, `pdf`, `print`.
+
+### Utility bar (3.15)
+
+**`UtilityBar`** (`@handijitcom/ui/utility-bar`) — the thin strip above a
+header: contact lines, short links, a language or theme switch. `AppShell
+layout="top"` draws its `utilityBar` with it; a page without the shell (a
+public site's header) uses it on its own instead of re-creating its colours.
+
+```tsx
+import UtilityBar, { UtilityBarItem } from '@handijitcom/ui/utility-bar';
+
+<UtilityBar
+  isContained // line up with a PageContainer; containerSize="wide" to match one
+  start={
+    <>
+      <UtilityBarItem icon={<Telephone />}>+00 000 000 00 00</UtilityBarItem>
+      <UtilityBarItem icon={<Clock />} hideBelow="mobile">
+        Mon–Fri 09:00–18:00
+      </UtilityBarItem>
+    </>
+  }
+  end={<UtilityBarItem href="/help">Help</UtilityBarItem>}
+/>;
+```
+
+| Prop            | Default   | What it does                                                                                  |
+| --------------- | --------- | --------------------------------------------------------------------------------------------- |
+| `start`, `end`  | —         | The two slots, at the row's ends. Without either the strip draws nothing.                     |
+| `tone`          | `dark`    | `dark`: a `data-theme="dark"` island in both themes. `page`: the page's theme, a quiet well.  |
+| `isContained`   | `false`   | The content sits in a centred column with `PageContainer`'s width and side padding.           |
+| `containerSize` | `default` | The column's width when contained: `PageContainer`'s `narrow` · `default` · `wide` · `full`.  |
+| `isWrapping`    | `false`   | Slots and items take more lines on a narrow screen instead of one row.                        |
+
+- **`UtilityBarItem`** — an optional decorative `icon` and a short text; with
+  `href` it is a link through `UiProvider`'s link component (`linkProps` for
+  the router). `hideBelow="tablet"` (1024px) or `"mobile"` (640px) drops it at
+  that width and below.
+- **Narrow screens.** One row by default: hide what is secondary with
+  `hideBelow`, or let it wrap with `isWrapping`. Items never break inside;
+  a long text is cut with an ellipsis.
+- Server-safe (no `'use client'`), takes a `ref` on its root. A dark strip
+  keeps its colours from the dark theme's tokens, so it needs no app CSS.
+- An app that imports per-component CSS adds
+  `components/UtilityBar/style.css` (also for `AppShell`'s strip since 3.15).
 
 ### Totals (3.3.0)
 

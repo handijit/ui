@@ -121,6 +121,8 @@ export default {
     './src/components/UtilityBar/': FULL,
     /* 3.16: the light plate. */
     './src/components/LogoPlate/': FULL,
+    /* 3.17: the tour's geometry (placement, presence, reveal). */
+    './src/helpers/tour.helper.ts': FULL,
     './src/helpers/autoplay.helper.ts': FULL,
     './src/hooks/useReducedMotion.ts': FULL,
     './src/helpers/facet.helper.ts': FULL,

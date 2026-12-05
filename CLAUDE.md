@@ -587,6 +587,19 @@ className={styles.x}>` in `src` and fails on a one-class `.x` with another value
 - The image is never filtered; a unit test fails on `filter`, `mix-blend-mode` or `opacity` in the
   sheet. No fallback prop: what stands without `src` is the app's (YAGNI).
 
+### `Tour` (3.17)
+
+- **One shadow dims, transparent blocks stop the pointer.** The spotlight is a box with a 200vmax
+  `$scrim` shadow, so the hole's corners follow `$radius-md`; a shadow takes no pointer, so the
+  page is blocked by transparent blocks — one over the whole screen, or four around the hole
+  when the step's target is interactive. The layer itself is `pointer-events: none`.
+- **Presence is read after the render, from the document,** never during it: `checkVisibility`
+  (`display: none` through an ancestor — a menu inside a closed drawer), a box where the browser
+  lacks it. A missing step is skipped in the direction of travel and left out of "2 / 7".
+- The card is keyed by the step's `id`: a new dialog per step, so a screen reader reads the new
+  title and text when focus lands on the forward button. Geometry is pure
+  (`helpers/tour.helper.ts`, held at 100%).
+
 ## Erişilebilirlik
 
 ### Kontrast eşikleri

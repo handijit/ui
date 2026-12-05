@@ -285,6 +285,11 @@ ToastTone
 Tooltip
 TotalsList
 TotalsListItem
+Tour
+TourCloseReason
+TourLabels
+TourStep
+TourTarget
 TreeSelect
 TreeSelectLabels
 TreeSelectNode

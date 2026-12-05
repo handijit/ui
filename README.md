@@ -569,7 +569,7 @@ and changes when an announcement strip appears.
 | Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `LogoPlate` (3.16) · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`           |
 | Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                   |
 | Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"` 3.14) · `UserMenu` · `Ticker` · `UtilityBar` (+ `UtilityBarItem`, 3.15)                                                                                                                                                                                      |
-| Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette`                                                                                                                                                                                                                                                        |
+| Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette` · `Tour` (3.17)                                                                                                                                                                                                                                        |
 | Data                  | `Table` (+ `TableScroller`) · `DataTable` (+ `DataTableRow`, `DataTableColumnMenu`) · `ExportActions` · `FilterBar` (+ `FilterBarField`) · `Pagination` · `Timeline`                                                                                                                                                                            |
 | Commerce (3.4)        | `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `SortableList` · `CodeText` · `BrandLockup` · `StickyActionBar` · `CompareTray` · `ProductCarousel` · `MegaMenu`                                                                                                                                                         |
 | Theme and hooks       | `UiProvider` · `UiThemeScript` · `useUi` · `useUiTheme` · `useUiTokens` · `useAnnounce` · `useStickToBottom` · `usePositioning` · `useVirtualList` · `useListboxNavigation` · `hasOpenSurface`                                                                                                                                                  |
@@ -1164,6 +1164,78 @@ import UtilityBar, { UtilityBarItem } from '@handijitcom/ui/utility-bar';
   keeps its colours from the dark theme's tokens, so it needs no app CSS.
 - An app that imports per-component CSS adds
   `components/UtilityBar/style.css` (also for `AppShell`'s strip since 3.15).
+
+### Guided tour (3.17)
+
+**`Tour`** (`@handijitcom/ui/tour`) — an onboarding walkthrough: the page is
+dimmed, a spotlight is cut around one element at a time and a card beside it
+explains it (title, text, "2 / 7", back, next — finish on the last step — and
+skip). Controlled and free of any router: the app decides when it opens and
+remembers that it was seen.
+
+```tsx
+import Tour, { type TourStep } from '@handijitcom/ui/tour';
+
+const steps: TourStep[] = [
+  {
+    id: 'search',
+    target: '[data-tour="search"]',
+    title: 'Search',
+    content: 'Find by name or code.',
+  },
+  {
+    id: 'menu',
+    target: () => menuRef.current,
+    title: 'Menu',
+    content: 'Every page.',
+    placement: 'left',
+  },
+  { id: 'done', target: null, title: 'Ready', content: 'Replay it from the account menu.' },
+];
+
+<Tour steps={steps} isOpen={isOpen} onClose={reason => setIsOpen(false)} />;
+```
+
+| Prop                        | Default | What it does                                                                               |
+| --------------------------- | ------- | ------------------------------------------------------------------------------------------ |
+| `steps`                     | —       | The stops, in order (fields below).                                                        |
+| `isOpen`                    | —       | The tour is on screen.                                                                     |
+| `stepIndex`, `onStepChange` | —       | Controlled step. Without `stepIndex` the tour keeps its own, from `defaultStepIndex`.      |
+| `defaultStepIndex`          | `0`     | Where an uncontrolled tour starts each time it opens.                                      |
+| `onClose(reason, index)`    | —       | `finish` (last step's button), `skip` (the skip button) or `escape`. The caller closes it. |
+| `labels`                    | —       | `next`, `back`, `finish`, `skip`, `progress(current, total)`; else `UiProvider`'s `tour`.  |
+
+| Step field            | Default  | What it does                                                                             |
+| --------------------- | -------- | ---------------------------------------------------------------------------------------- |
+| `id`                  | —        | Stable key; the card is drawn anew per step, so a screen reader reads it.                |
+| `target`              | —        | A CSS selector, a function returning the element, or `null` for a centred card.          |
+| `title`, `content`    | —        | The card's heading (it names the dialog) and its text.                                   |
+| `placement`           | `bottom` | The preferred side; the card turns to the opposite or another side when it does not fit. |
+| `spotlightPadding`    | `8`      | Room between the target and the hole's edge, px.                                         |
+| `isTargetInteractive` | `false`  | The target stays clickable through the hole; elsewhere the page is blocked.              |
+| `actionLabel`         | —        | This step's forward button text.                                                         |
+
+- **A missing target is skipped.** A step whose element is not in the page or
+  is hidden (`checkVisibility`) is passed over in the direction of travel and
+  left out of the count; `onStepChange` hears of the move. With no step on
+  screen the tour draws nothing. If the element leaves the page while its step
+  is open, the step is resolved again.
+- **Into view.** The target is scrolled into the part of the screen below a
+  sticky header (`--ui-header-height`, written by `AppShell`) unless it sits
+  in a fixed or sticky layer; the spotlight and the card follow scrolling,
+  resizing and the target's own size. Smooth scrolling and the fade turn off
+  with `prefers-reduced-motion`.
+- **Phone width** (≤ `MOBILE_BREAKPOINT`): the card docks at the bottom edge,
+  at the top when the target is in the lower half of the screen.
+- **Keyboard and focus.** Focus moves to the card's forward button on every
+  step and returns where it was when the tour closes; `Tab` stays in the card,
+  `←`/`→` step (mirrored in a right-to-left page), `Escape` closes with
+  `escape` and takes part in the overlay stack (`hasOpenSurface()` is `true`
+  while it is open). The card is a `role="dialog"` named by its title and
+  described by its text; `aria-modal` unless the target is interactive.
+- The layer sits at the modal level above sticky headers; a menu the target
+  opens is portalled above it. Hidden in print. An app that imports
+  per-component CSS adds `components/Tour/style.css`.
 
 ### Logo plate (3.16)
 

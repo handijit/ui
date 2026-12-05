@@ -71,6 +71,7 @@ const {
   UtilityBar,
   UtilityBarItem,
   LogoPlate,
+  Tour,
   HeroSlider,
   ExportActions,
   TreeSelect,
@@ -1458,6 +1459,19 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     default: <AppShellNav sections={SHELL_SECTIONS} currentPath="/panel" />,
   },
   /* 3.15: the strip on its own; a dark island by default. */
+  /* 3.17: a tour's centred card (jsdom draws no box, so a step with a target is skipped). */
+  Tour: {
+    centred: (
+      <Tour
+        isOpen
+        onClose={() => {}}
+        steps={[
+          { id: 'a', target: null, title: 'Hoş geldiniz', content: 'Kısa bir tur.' },
+          { id: 'b', target: null, title: 'Arama', content: 'Buradan arayın.' },
+        ]}
+      />
+    ),
+  },
   /* 3.16: an image on a light plate; named, or decorative next to its visible name. */
   LogoPlate: {
     default: <LogoPlate src={LOGO_IMAGE} alt="Örnek" title="Örnek" />,

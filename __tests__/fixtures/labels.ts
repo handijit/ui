@@ -72,6 +72,13 @@ export const LABELS: ui.UiLabels = {
     pause: 'Duraklat',
     play: 'Oynat',
   },
+  tour: {
+    next: 'İleri',
+    back: 'Geri',
+    finish: 'Bitir',
+    skip: 'Turu geç',
+    progress: (current, total) => `${current} / ${total}`,
+  },
   exportActions: {
     label: 'Dışa aktar',
     copy: 'Kopyala',

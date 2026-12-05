@@ -70,8 +70,10 @@ export default [
      * (2.18 kB alone), `HeroSlider` (2.83 kB), `ExportActions` (2.28 kB), measured below.
      * ⚠ 86.9 → 87.3 kB (2026-12-05, 3.15.0). Measured 86.94 kB: `UtilityBar` and its item
      * (0.89 kB alone, mostly the link adapter it shares), measured below.
+     * ⚠ 87.3 → 90.3 kB (2026-12-05, 3.17.0). Measured 89.92 kB: `Tour` and its geometry helper
+     * (5.11 kB alone with `Button` and the focus stack), measured below.
      */
-    limit: '87.3 kB',
+    limit: '90.3 kB',
     gzip: true,
   },
   {
@@ -92,7 +94,8 @@ export default [
     /* ⚠ 41.4 → 41.7 kB (2026-11-29, 3.12.0). Measured 41.40 kB: the flush-container rules (a table's frame dropped inside `Panel isFlush` / `Card`, `hasFrame={false}`), 3.11's `FacetOption.media` and `Drawer` `xl`; room for the CI gap. */
     /* ⚠ 41.7 → 43.9 kB (2026-12-05, 3.14.0). Measured 43.63 kB: the top layout's rules in the AppShell sheet (+0.59), the `Ticker` (0.76) and `HeroSlider` (1.1) sheets, `ExportActions`' row. */
     /* ⚠ 43.9 → 44.3 kB (2026-12-05, 3.15.0). Measured 43.98 kB: the `UtilityBar` sheet (contained column, tones, wrapping, items) replaces the shell's strip rules. */
-    limit: '44.3 kB',
+    /* ⚠ 44.3 → 44.9 kB (2026-12-05, 3.17.0). Measured 44.63 kB: the `Tour` sheet (0.99 kB alone). */
+    limit: '44.9 kB',
     gzip: true,
   },
   {
@@ -510,6 +513,21 @@ export default [
     path: 'build/components/LogoPlate/style.css',
     /* First measurement (2026-12-05): 398 B. */
     limit: '0.5 kB',
+    gzip: true,
+  },
+  {
+    name: 'only Tour (3.17: Button, focus stack)',
+    path: 'build/index.js',
+    import: '{ Tour }',
+    /* First measurement (2026-12-05): 5.11 kB. */
+    limit: '5.6 kB',
+    gzip: true,
+  },
+  {
+    name: 'only Tour CSS (components/Tour/style.css)',
+    path: 'build/components/Tour/style.css',
+    /* First measurement (2026-12-05): 999 B. */
+    limit: '1.2 kB',
     gzip: true,
   },
   {

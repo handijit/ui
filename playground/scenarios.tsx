@@ -1,4 +1,4 @@
-import { type ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 
 import {
   ArrowRepeat,
@@ -56,6 +56,8 @@ import {
   UtilityBar,
   UtilityBarItem,
   LogoPlate,
+  Tour,
+  type TourStep,
   HeroSlider,
   ExportActions,
   TreeSelect,
@@ -245,6 +247,13 @@ const INSTALLMENT_FAMILIES = [
 ];
 
 export const LABELS: UiLabels = {
+  tour: {
+    next: 'İleri',
+    back: 'Geri',
+    finish: 'Bitir',
+    skip: 'Turu geç',
+    progress: (current, total) => `${current} / ${total}`,
+  },
   close: 'Kapat',
   notifications: 'Bildirimler',
   cancel: 'Vazgeç',
@@ -393,6 +402,58 @@ const COLUMNS: DataTableColumn[] = [
 ];
 
 const noop = () => {};
+
+/* 3.17: a tour over three controls and a centred closing card. */
+const TOUR_STEPS: TourStep[] = [
+  {
+    id: 'search',
+    target: '[data-demo-tour="search"]',
+    title: 'Arama',
+    content: 'Ad ya da kodla arayın.',
+  },
+  {
+    id: 'filter',
+    target: '[data-demo-tour="filter"]',
+    title: 'Filtre',
+    content: 'Sonuçları daraltın; bu adımda düğme tıklanabilir.',
+    placement: 'right',
+    isTargetInteractive: true,
+  },
+  {
+    id: 'missing',
+    target: '[data-demo-tour="missing"]',
+    title: 'Görünmeyen',
+    content: 'Hedefi olmayan adım atlanır.',
+  },
+  {
+    id: 'save',
+    target: '[data-demo-tour="save"]',
+    title: 'Kaydet',
+    content: 'Değişiklikleri kaydedin.',
+    placement: 'top',
+  },
+  { id: 'done', target: null, title: 'Hazırsınız', content: 'Tur bitti.', actionLabel: 'Başla' },
+];
+
+const TourDemo = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+      <Button onClick={() => setIsOpen(true)}>Turu başlat</Button>
+      <div style={{ display: 'flex', gap: 12 }}>
+        <Button variant={UIVariant.SECONDARY} data-demo-tour="search">
+          Ara
+        </Button>
+        <Button variant={UIVariant.SECONDARY} data-demo-tour="filter">
+          Filtrele
+        </Button>
+      </div>
+      <Button data-demo-tour="save">Kaydet</Button>
+      <Tour steps={TOUR_STEPS} isOpen={isOpen} onClose={() => setIsOpen(false)} />
+    </div>
+  );
+};
 
 /* A neutral picture for the slider: a gradient, no file to load. */
 const HERO_IMAGE =
@@ -3310,6 +3371,10 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     default: <AppShellNav sections={SHELL_SECTIONS} currentPath="/panel/stock/transfers" />,
   },
   /* 3.15: the strip above a header, on its own; `AppShell layout="top"` draws it too. */
+  /* 3.17: a guided tour; the missing step is skipped and left out of the count. */
+  Tour: {
+    default: <TourDemo />,
+  },
   /* 3.16: a dark mark stays legible on the plate in the dark theme too. */
   LogoPlate: {
     sizes: (

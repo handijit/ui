@@ -1,0 +1,214 @@
+import type { PositioningRect, PositionSide } from '@/types/positioning.type';
+
+/**
+ * What a tour step points at: a CSS selector, a function that returns the element (read when the
+ * step opens, so it may find an element rendered later), or `null` for a card in the middle of
+ * the screen with no spotlight.
+ */
+export type TourTarget = string | (() => Element | null | undefined) | null;
+
+/**
+ * Where the card stands: beside the spotlight on one of its sides, in the middle of the screen
+ * (no target), or `over` a target too large to stand beside (the card takes the free end of the
+ * screen and covers part of it).
+ */
+export type TourCardSide = PositionSide | 'center' | 'over';
+
+/** The card's top-left corner in viewport coordinates and the side it took. */
+export type TourCardPlacement = { top: number; left: number; side: TourCardSide };
+
+type Size = { width: number; height: number };
+
+const OPPOSITE: Record<PositionSide, PositionSide> = {
+  top: 'bottom',
+  bottom: 'top',
+  left: 'right',
+  right: 'left',
+};
+
+/* The two sides the preferred one and its opposite leave, the vertical pair first. */
+const FALLBACK_ORDER: readonly PositionSide[] = ['bottom', 'top', 'right', 'left'];
+
+/** An inverted range keeps `min`: the card leans on the start edge rather than leaving the screen. */
+const clamp = (value: number, min: number, max: number): number =>
+  max < min ? min : Math.min(Math.max(value, min), max);
+
+/**
+ * The step's element, or `null` when the target is `null`, the selector matches nothing or is not
+ * a valid selector, or the function finds nothing (or throws: a tour never breaks the page).
+ */
+export const resolveTourTarget = (target: TourTarget): Element | null => {
+  if (target === null) return null;
+
+  try {
+    return (typeof target === 'function' ? target() : document.querySelector(target)) ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The element is in the document and drawn: not `display: none` itself or through an ancestor
+ * (a menu inside a closed drawer, a column the user hid). `checkVisibility` where the browser has
+ * it; elsewhere an undrawn element has no box.
+ */
+export const isTargetPresent = (element: Element | null): boolean => {
+  if (!element?.isConnected) return false;
+  if (typeof element.checkVisibility === 'function') return element.checkVisibility();
+
+  return element.getClientRects().length > 0;
+};
+
+/**
+ * The first index from `from` in `direction` whose step is present, or `-1`. A step without a
+ * target is always present.
+ */
+export const findPresentStep = (
+  present: readonly boolean[],
+  from: number,
+  direction: 1 | -1,
+): number => {
+  for (let index = from; index >= 0 && index < present.length; index += direction) {
+    if (present[index]) return index;
+  }
+
+  return -1;
+};
+
+/** The target's box grown by `padding` on every side: the spotlight's hole. */
+export const padRect = (rect: PositioningRect, padding: number): PositioningRect => ({
+  top: rect.top - padding,
+  left: rect.left - padding,
+  width: rect.width + padding * 2,
+  height: rect.height + padding * 2,
+});
+
+/** The card's corner on one side of the hole, centred on the cross axis. */
+const besideHole = (hole: PositioningRect, card: Size, side: PositionSide, gap: number) => {
+  const isVertical = side === 'top' || side === 'bottom';
+  const main = {
+    top: hole.top - gap - card.height,
+    bottom: hole.top + hole.height + gap,
+    left: hole.left - gap - card.width,
+    right: hole.left + hole.width + gap,
+  }[side];
+
+  return isVertical
+    ? { top: main, left: hole.left + hole.width / 2 - card.width / 2 }
+    : { top: hole.top + hole.height / 2 - card.height / 2, left: main };
+};
+
+const fitsOnSide = (
+  position: { top: number; left: number },
+  card: Size,
+  side: PositionSide,
+  viewport: Size,
+  margin: number,
+): boolean =>
+  ({
+    top: position.top >= margin,
+    bottom: position.top + card.height <= viewport.height - margin,
+    left: position.left >= margin,
+    right: position.left + card.width <= viewport.width - margin,
+  })[side];
+
+/**
+ * Where the card goes: on the preferred side of the hole if it fits there, else the opposite side,
+ * else one of the other two; with no hole in the middle of the screen; and when no side has room
+ * (a target as large as the screen) over the target at the end of the screen with more free room.
+ * The cross axis is clamped to the screen, `margin` from its edges.
+ */
+export const placeTourCard = (
+  hole: PositioningRect | null,
+  card: Size,
+  viewport: Size,
+  preferred: PositionSide,
+  { gap = 12, margin = 12 }: { gap?: number; margin?: number } = {},
+): TourCardPlacement => {
+  const centredLeft = clamp(
+    (viewport.width - card.width) / 2,
+    margin,
+    viewport.width - card.width - margin,
+  );
+
+  if (!hole) {
+    return {
+      top: Math.round(
+        clamp((viewport.height - card.height) / 2, margin, viewport.height - card.height - margin),
+      ),
+      left: Math.round(centredLeft),
+      side: 'center',
+    };
+  }
+
+  const order = [
+    preferred,
+    OPPOSITE[preferred],
+    ...FALLBACK_ORDER.filter(side => side !== preferred && side !== OPPOSITE[preferred]),
+  ];
+
+  for (const side of order) {
+    const position = besideHole(hole, card, side, gap);
+    if (!fitsOnSide(position, card, side, viewport, margin)) continue;
+
+    return {
+      top: Math.round(clamp(position.top, margin, viewport.height - card.height - margin)),
+      left: Math.round(clamp(position.left, margin, viewport.width - card.width - margin)),
+      side,
+    };
+  }
+
+  const isHoleLow = hole.top + hole.height / 2 > viewport.height / 2;
+
+  return {
+    top: Math.round(isHoleLow ? margin : Math.max(margin, viewport.height - card.height - margin)),
+    left: Math.round(centredLeft),
+    side: 'over',
+  };
+};
+
+/**
+ * The element sits in a layer that does not scroll with the page (a fixed or sticky header, a
+ * fixed bar): scrolling would not bring it closer, so the tour does not scroll for it.
+ */
+export const isInFixedLayer = (element: Element): boolean => {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const position = getComputedStyle(node).position;
+    if (position === 'fixed' || position === 'sticky') return true;
+  }
+
+  return false;
+};
+
+/**
+ * Brings the target into the part of the screen the card does not cover: below the sticky header
+ * (`--ui-header-height`) and above `bottomInset` (the docked card on a phone). Nothing moves when
+ * it is already there or sits in a fixed layer. A target taller than the free room is aligned at
+ * its top.
+ */
+export const revealTarget = (
+  element: Element,
+  { isReducedMotion, bottomInset = 0 }: { isReducedMotion: boolean; bottomInset?: number },
+): void => {
+  if (isInFixedLayer(element) || typeof element.scrollIntoView !== 'function') return;
+
+  const header =
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--ui-header-height'),
+    ) || 0;
+  const rect = element.getBoundingClientRect();
+  const bottom = window.innerHeight - bottomInset;
+  if (rect.top >= header && rect.bottom <= bottom) return;
+
+  const isTall = rect.height > bottom - header;
+  const { style } = element as HTMLElement;
+  const previous = style.scrollMarginTop;
+  /* The scroll's end is computed when it is asked for: the margin is only needed for this call. */
+  style.scrollMarginTop = `${header + 16}px`;
+  element.scrollIntoView({
+    block: isTall || bottomInset > 0 ? 'start' : 'center',
+    inline: 'nearest',
+    behavior: isReducedMotion ? 'auto' : 'smooth',
+  });
+  style.scrollMarginTop = previous;
+};

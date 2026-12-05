@@ -8,6 +8,24 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.17.0] - 2026-12-05
+
+**A guided tour.** Additive; a 3.16 caller changes nothing.
+
+### Added
+
+- **`Tour`** (`@handijitcom/ui/tour`) — an onboarding walkthrough: a dimmed page with a spotlight
+  around one element at a time and a card beside it (title, text, "2 / 7", back, next or finish,
+  skip). Controlled and router-agnostic: `steps`, `isOpen`, `stepIndex` + `onStepChange` (or
+  `defaultStepIndex`), `onClose(reason, index)` with `finish` · `skip` · `escape`. A step takes
+  `id`, `target` (CSS selector, element getter or `null` for a centred card), `title`,
+  `content`, `placement`, `spotlightPadding`, `isTargetInteractive` and `actionLabel`. A missing
+  or hidden target is skipped and left out of the count; the target is scrolled below
+  `--ui-header-height`; the spotlight follows scrolling and resizing; the card docks at the
+  bottom (or top) at phone width; `Escape`, `←`/`→`, `Tab` kept in the card, focus in and back;
+  reduced motion; hidden in print. New types `TourStep`, `TourTarget`, `TourCloseReason`,
+  `TourLabels`; new label group `UiLabels.tour` (`next`, `back`, `finish`, `skip`, `progress`).
+
 ## [3.16.0] - 2026-12-05
 
 **A light plate for third-party images.** Additive; a 3.15 caller changes nothing.

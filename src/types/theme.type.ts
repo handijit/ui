@@ -197,6 +197,20 @@ export type UiLabels = Partial<{
     play: string;
   }>;
 
+  /** `Tour` (3.17): the card's buttons and its position among the steps. */
+  tour: Partial<{
+    /** The forward button ("İleri"). */
+    next: string;
+    /** The backward button ("Geri"). */
+    back: string;
+    /** The forward button on the last step ("Bitir"). */
+    finish: string;
+    /** Ends the tour from any step ("Turu geç"). */
+    skip: string;
+    /** The position among the steps on screen, e.g. `(current, total) => current + ' / ' + total`. */
+    progress: Formatter<[current: number, total: number]>;
+  }>;
+
   /** `ExportActions` (3.14): a table's copy, spreadsheet, PDF and print buttons. */
   exportActions: Partial<{
     /** The group's name ("Dışa aktar"). */

@@ -355,6 +355,14 @@ export {
   type UtilityBarBreakpoint,
   type UtilityBarTone,
 } from './components/UtilityBar';
+/* 3.17: a guided tour — a spotlight on one element at a time and a card beside it. */
+export {
+  default as Tour,
+  type TourCloseReason,
+  type TourLabels,
+  type TourStep,
+  type TourTarget,
+} from './components/Tour';
 /* 3.14: the top layout's pieces — a notice strip, wide slides and a table's export buttons. */
 export { default as Ticker, type TickerItem, type TickerLabels } from './components/Ticker';
 export {

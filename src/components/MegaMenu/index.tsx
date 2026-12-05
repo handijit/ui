@@ -7,6 +7,7 @@ import {
   memo,
   type PointerEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -14,8 +15,9 @@ import {
   useState,
 } from 'react';
 
-import { ChevronDown } from 'react-bootstrap-icons';
+import { ChevronDown, ThreeDots } from 'react-bootstrap-icons';
 
+import { countFittingItems } from '../../helpers/app-shell.helper';
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
 import { FOCUSABLE_SELECTOR } from '../../helpers/focus.helper';
@@ -73,6 +75,8 @@ export type MegaMenuLabels = {
   navigation: string;
   menu: string;
   seeAll: Formatter<[label: string]>;
+  /** The dropdown of the items that do not fit on the bar (`hasOverflowMenu`). */
+  more: string;
 };
 
 type Props = {
@@ -86,6 +90,12 @@ type Props = {
    */
   isDrawerOpen?: boolean;
   onDrawerClose?: () => void;
+  /**
+   * 3.19: the bar stays one row. The items that do not fit move, from the end, into a "More"
+   * dropdown that lists them as the drawer does (a link, or a section that opens in place). Off
+   * by default: the items wrap to a second line.
+   */
+  hasOverflowMenu?: boolean;
   labels?: Partial<MegaMenuLabels>;
   className?: string;
   testId?: string;
@@ -95,7 +105,12 @@ type Props = {
 const OPEN_DELAY = 120;
 const CLOSE_DELAY = 200;
 
-const hasPanel = (item: MegaMenuItem): boolean => (item.columns?.length ?? 0) > 0;
+const hasPanel = (item: Pick<MegaMenuItem, 'columns'>): boolean => (item.columns?.length ?? 0) > 0;
+
+/** The "More" item's id among the top-level ids (`openId`, `data-ui-mega-top`). */
+const MORE_ID = '__more';
+
+const widthOf = (element: Element): number => element.getBoundingClientRect().width;
 
 /** A panel never has more than three columns; a lone group splits its links up to that. */
 const MAX_COLUMNS = 3;
@@ -121,6 +136,7 @@ const MegaMenu = ({
   label,
   isDrawerOpen = false,
   onDrawerClose,
+  hasOverflowMenu = false,
   labels: labelProps,
   className,
   testId,
@@ -131,6 +147,9 @@ const MegaMenu = ({
   const navRef = useRef<HTMLElement>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const [openId, setOpenId] = useState<string | null>(null);
+  const barRef = useRef<HTMLUListElement>(null);
+  const mirrorRef = useRef<HTMLUListElement>(null);
+  const [fitCount, setFitCount] = useState(items.length);
 
   const navigation = resolveLabel(
     'MegaMenu.label',
@@ -159,6 +178,41 @@ const MegaMenu = ({
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [openId]);
 
+  /*
+   * 3.19 `hasOverflowMenu`: the widths are read on a hidden copy of the bar (every item and the
+   * "More" item at their natural width) and watched with a `ResizeObserver`, as `AppShell`'s top
+   * menu does; the arithmetic is `countFittingItems`. A hidden bar (tablet width) keeps them all.
+   */
+  const signature = items.map(item => `${item.id}:${item.label}:${hasPanel(item)}`).join('|');
+
+  const measure = useCallback(() => {
+    const bar = barRef.current;
+    const mirror = mirrorRef.current;
+    /* A queued ResizeObserver callback can run after the unmount has cleared the refs. */
+    if (bar === null || mirror === null) return;
+    const widths = [...mirror.querySelectorAll('[data-ui-measure="item"]')].map(widthOf);
+    const more = widthOf(mirror.querySelector('[data-ui-measure="more"]') as Element);
+    const gap = Number.parseFloat(getComputedStyle(bar).columnGap) || 0;
+    setFitCount(countFittingItems(widths, widthOf(bar), more, gap));
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!hasOverflowMenu) return;
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(barRef.current as Element);
+    observer.observe(mirrorRef.current as Element);
+    return () => observer.disconnect();
+  }, [hasOverflowMenu, measure, signature]);
+
+  const visibleItems = hasOverflowMenu ? items.slice(0, fitCount) : items;
+  const overflowItems = hasOverflowMenu ? items.slice(fitCount) : [];
+  const moreLabel = hasOverflowMenu
+    ? resolveLabel('MegaMenu.labels.more', labelProps?.more, text?.more)
+    : '';
+
   const triggerOf = (id: string) =>
     navRef.current?.querySelector<HTMLElement>(`[data-ui-mega-top="${id}"]`);
 
@@ -171,8 +225,12 @@ const MegaMenu = ({
   useLayoutEffect(() => {
     if (openId === null) return;
 
-    /* Only a category with a panel opens; mounted, its trigger is the button before it. */
-    const panel = document.getElementById(`${baseId}-${openId}`) as HTMLElement;
+    /*
+     * Only a category with a panel (or "More") opens; mounted, its trigger is the button before
+     * it. One that has just moved into "More" has no panel of its own left.
+     */
+    const panel = document.getElementById(`${baseId}-${openId}`);
+    if (panel === null) return;
     const nav = navRef.current as HTMLElement;
     const trigger = panel.previousElementSibling as HTMLElement;
 
@@ -190,7 +248,10 @@ const MegaMenu = ({
   };
 
   /* ←/→/Home/End along the top level; ↓ opens a panel and enters it; Escape closes it. */
-  const handleKeyDown = (event: KeyboardEvent<HTMLElement>, item: MegaMenuItem) => {
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLElement>,
+    item: Pick<MegaMenuItem, 'id' | 'columns'>,
+  ) => {
     const target = event.target as HTMLElement;
 
     if (event.key === 'Escape' && openId === item.id) {
@@ -201,7 +262,7 @@ const MegaMenu = ({
 
     if (target.dataset.uiMegaTop === undefined) return;
 
-    if (event.key === 'ArrowDown' && hasPanel(item)) {
+    if (event.key === 'ArrowDown' && (hasPanel(item) || item.id === MORE_ID)) {
       event.preventDefault();
       setOpenId(item.id);
       /* The panel is shown by this render: enter it once it is in the tree. */
@@ -237,9 +298,8 @@ const MegaMenu = ({
     tops[next].focus();
   };
 
-  const handlePointerEnter = (event: PointerEvent<HTMLElement>, item: MegaMenuItem) => {
-    if (event.pointerType !== 'mouse') return;
-    schedule(hasPanel(item) ? item.id : null, OPEN_DELAY);
+  const handlePointerEnter = (event: PointerEvent<HTMLElement>, id: string | null) => {
+    if (event.pointerType === 'mouse') schedule(id, OPEN_DELAY);
   };
 
   const handlePointerLeave = (event: PointerEvent<HTMLElement>) => {
@@ -274,8 +334,12 @@ const MegaMenu = ({
     </li>
   );
 
-  /* `scope` keeps the ids of the bar's panel and the drawer's copy apart. */
-  const renderColumns = (item: MegaMenuItem, scope: 'bar' | 'drawer', onNavigate?: () => void) =>
+  /* `scope` keeps the ids of the bar's panel, the "More" list and the drawer's copy apart. */
+  const renderColumns = (
+    item: MegaMenuItem,
+    scope: 'bar' | 'more' | 'drawer',
+    onNavigate?: () => void,
+  ) =>
     item.columns?.map(column => {
       const headingId = `${baseId}-${scope}-${item.id}-${column.id}`;
       /* A lone long group flows into the panel's columns; several groups take one column each. */
@@ -306,17 +370,67 @@ const MegaMenu = ({
 
   const closeDrawer = () => onDrawerClose?.();
 
+  /* The drawer's list: a link per plain item, a section that opens in place per panel. */
+  const renderSections = (
+    list: MegaMenuItem[],
+    scope: 'more' | 'drawer',
+    onNavigate: () => void,
+  ) => (
+    <ul className={cx(styles.drawer, scope === 'more' && styles['drawer--more'])}>
+      {list.map(item =>
+        hasPanel(item) ? (
+          <li key={item.id}>
+            <Disclosure variant="plain" summary={item.label} isDefaultOpen={item.isActive}>
+              <div className={styles.drawer__section}>
+                {item.href && (
+                  <UiLink
+                    {...item.linkProps}
+                    href={item.href}
+                    className={styles.panel__all}
+                    onClick={onNavigate}
+                  >
+                    {seeAll(item)}
+                  </UiLink>
+                )}
+                {renderColumns(item, scope, onNavigate)}
+              </div>
+            </Disclosure>
+          </li>
+        ) : (
+          <li key={item.id}>
+            <UiLink
+              {...item.linkProps}
+              href={item.href ?? '#'}
+              className={styles.drawer__link}
+              aria-current={item.isActive ? 'page' : undefined}
+              onClick={onNavigate}
+            >
+              {item.label}
+            </UiLink>
+          </li>
+        ),
+      )}
+    </ul>
+  );
+
+  const closeMore = () => {
+    window.clearTimeout(timerRef.current);
+    setOpenId(null);
+  };
+  const isMoreOpen = openId === MORE_ID;
+  const moreId = `${baseId}-${MORE_ID}`;
+
   return (
     <>
       <nav
         ref={navRef}
         aria-label={navigation}
-        className={cx(styles.menu, className)}
+        className={cx(styles.menu, hasOverflowMenu && styles['menu--single-row'], className)}
         data-testid={testId}
         onBlur={handleBlur}
       >
-        <ul className={styles.menu__bar}>
-          {items.map(item => {
+        <ul ref={barRef} className={styles.menu__bar}>
+          {visibleItems.map(item => {
             const isOpen = openId === item.id;
             const panelId = `${baseId}-${item.id}`;
 
@@ -325,7 +439,7 @@ const MegaMenu = ({
                 <li
                   key={item.id}
                   className={styles.menu__entry}
-                  onPointerEnter={event => handlePointerEnter(event, item)}
+                  onPointerEnter={event => handlePointerEnter(event, null)}
                 >
                   <UiLink
                     {...item.linkProps}
@@ -349,7 +463,7 @@ const MegaMenu = ({
               <li
                 key={item.id}
                 className={styles.menu__entry}
-                onPointerEnter={event => handlePointerEnter(event, item)}
+                onPointerEnter={event => handlePointerEnter(event, item.id)}
                 onPointerLeave={handlePointerLeave}
                 onKeyDown={event => handleKeyDown(event, item)}
               >
@@ -399,7 +513,73 @@ const MegaMenu = ({
               </li>
             );
           })}
+
+          {overflowItems.length > 0 && (
+            <li
+              className={styles.menu__entry}
+              onPointerEnter={event => handlePointerEnter(event, MORE_ID)}
+              onPointerLeave={handlePointerLeave}
+              onKeyDown={event => handleKeyDown(event, { id: MORE_ID })}
+            >
+              <button
+                type="button"
+                data-ui-mega-top={MORE_ID}
+                className={cx(
+                  styles.top,
+                  overflowItems.some(item => item.isActive) && styles['top--active'],
+                  isMoreOpen && styles['top--open'],
+                )}
+                aria-expanded={isMoreOpen}
+                aria-controls={moreId}
+                onClick={() => {
+                  window.clearTimeout(timerRef.current);
+                  setOpenId(isMoreOpen ? null : MORE_ID);
+                }}
+              >
+                <span aria-hidden className={styles.top__icon}>
+                  <ThreeDots />
+                </span>
+                {moreLabel}
+                <ChevronDown aria-hidden className={styles.top__chevron} />
+              </button>
+
+              <div
+                id={moreId}
+                className={cx(styles.panel, styles['panel--more'])}
+                hidden={!isMoreOpen}
+                style={{ '--ui-mega-offset': `${isMoreOpen ? offset : 0}px` } as CSSProperties}
+              >
+                {renderSections(overflowItems, 'more', closeMore)}
+              </div>
+            </li>
+          )}
         </ul>
+
+        {/* The measuring copy: every item and the "More" item, unseen and unread. */}
+        {hasOverflowMenu && (
+          <div aria-hidden className={styles.menu__measure}>
+            <ul ref={mirrorRef} className={styles.menu__mirror}>
+              {items.map(item => (
+                <li key={item.id} data-ui-measure="item" className={styles.menu__entry}>
+                  <span className={styles.top}>
+                    {item.icon && <span className={styles.top__icon}>{item.icon}</span>}
+                    {item.label}
+                    {hasPanel(item) && <ChevronDown className={styles.top__chevron} />}
+                  </span>
+                </li>
+              ))}
+              <li data-ui-measure="more" className={styles.menu__entry}>
+                <span className={styles.top}>
+                  <span className={styles.top__icon}>
+                    <ThreeDots />
+                  </span>
+                  {moreLabel}
+                  <ChevronDown className={styles.top__chevron} />
+                </span>
+              </li>
+            </ul>
+          </div>
+        )}
       </nav>
 
       {/* Drawn only while open, like `FacetSidebar`'s drawer. */}
@@ -411,43 +591,7 @@ const MegaMenu = ({
           side="start"
           size="sm"
         >
-          <nav aria-label={navigation}>
-            <ul className={styles.drawer}>
-              {items.map(item =>
-                hasPanel(item) ? (
-                  <li key={item.id}>
-                    <Disclosure variant="plain" summary={item.label} isDefaultOpen={item.isActive}>
-                      <div className={styles.drawer__section}>
-                        {item.href && (
-                          <UiLink
-                            {...item.linkProps}
-                            href={item.href}
-                            className={styles.panel__all}
-                            onClick={closeDrawer}
-                          >
-                            {seeAll(item)}
-                          </UiLink>
-                        )}
-                        {renderColumns(item, 'drawer', closeDrawer)}
-                      </div>
-                    </Disclosure>
-                  </li>
-                ) : (
-                  <li key={item.id}>
-                    <UiLink
-                      {...item.linkProps}
-                      href={item.href ?? '#'}
-                      className={styles.drawer__link}
-                      aria-current={item.isActive ? 'page' : undefined}
-                      onClick={closeDrawer}
-                    >
-                      {item.label}
-                    </UiLink>
-                  </li>
-                ),
-              )}
-            </ul>
-          </nav>
+          <nav aria-label={navigation}>{renderSections(items, 'drawer', closeDrawer)}</nav>
         </Drawer>
       )}
     </>

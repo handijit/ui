@@ -321,6 +321,8 @@ export type UiLabels = Partial<{
     menu: string;
     /** The panel's link to the whole category, e.g. `label => 'Tüm ' + label`. */
     seeAll: Formatter<[label: string]>;
+    /** 3.19 — `hasOverflowMenu`: the dropdown of the items that do not fit ("Diğer"). */
+    more: string;
   }>;
 
   /** The B2B product parts (3.8): `ProductCard`, `ProductRow`, `productColumns`, `AddToCart`, `PartNumberList`. */

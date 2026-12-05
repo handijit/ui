@@ -1870,6 +1870,14 @@ section that opens in place.
 <MegaMenu items={categories} isDrawerOpen={isMenuOpen} onDrawerClose={closeMenu} />
 ```
 
+3.19: `hasOverflowMenu` keeps the bar on one row. The items that do not fit
+move, from the end, into a "More" dropdown (`labels.megaMenu.more`) that lists
+them as the drawer does: a link, or a section that opens in place. The widths
+are measured on a hidden copy of the bar and watched with a `ResizeObserver`;
+"More" is on the bar's keys (←/→, ↓ enters it, Escape returns) and carries the
+active mark when the current page is inside it. Without the prop the items
+wrap to a second line.
+
 **Smaller additions.**
 
 | Component     | 3.4 option                                                                                                                                                   |

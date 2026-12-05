@@ -386,3 +386,197 @@ describe('MegaMenu panel layout (3.7)', () => {
     },
   );
 });
+
+describe('MegaMenu hasOverflowMenu (3.19)', () => {
+  /* A ResizeObserver that the test fires by hand. */
+  let callbacks: ResizeObserverCallback[] = [];
+  let barWidth = 300;
+
+  beforeEach(() => {
+    callbacks = [];
+    barWidth = 300;
+    window.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        callbacks.push(callback);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    /* Every item is 100px wide, "More" 80px, the bar `barWidth`. */
+    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const measure = (this as HTMLElement).dataset?.uiMeasure;
+      const width = this.classList.contains('menu__bar')
+        ? barWidth
+        : measure === 'item'
+          ? 100
+          : measure === 'more'
+            ? 80
+            : 0;
+      return {
+        width,
+        height: 40,
+        top: 0,
+        left: 0,
+        right: width,
+        bottom: 40,
+        x: 0,
+        y: 0,
+      } as DOMRect;
+    });
+  });
+
+  afterEach(() => {
+    delete (window as { ResizeObserver?: unknown }).ResizeObserver;
+  });
+
+  const resizeTo = (width: number) => {
+    barWidth = width;
+    act(() => callbacks.forEach(callback => callback([], {} as ResizeObserver)));
+  };
+  const bar = () => screen.getByTestId('menu').querySelector('.menu__bar') as HTMLElement;
+
+  it('wraps by default: no "More", no measuring copy', () => {
+    renderMenu();
+
+    expect(screen.queryByRole('button', { name: 'Diğer' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('menu')).not.toHaveClass('menu--single-row');
+    expect(screen.getByTestId('menu').querySelector('.menu__measure')).toBeNull();
+  });
+
+  it('keeps one row: the items that do not fit go, from the end, into "More"', async () => {
+    renderMenu({ hasOverflowMenu: true });
+    const more = screen.getByRole('button', { name: 'Diğer' });
+
+    expect(screen.getByTestId('menu')).toHaveClass('menu--single-row');
+    expect(within(bar()).getByRole('button', { name: 'Fren' })).toBeInTheDocument();
+    expect(within(bar()).getByRole('button', { name: 'Filtre' })).toBeInTheDocument();
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    /* The current page ("Yeni") is inside: "More" carries the active mark. */
+    expect(more).toHaveClass('top--active');
+    expect(screen.getByTestId('menu').querySelector('.menu__measure')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+
+    await userEvent.click(more);
+    const panel = panelOf('Diğer');
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).toBeVisible();
+    expect(within(panel).getByRole('link', { name: 'Kampanyalar' })).toHaveAttribute(
+      'href',
+      '/kampanya',
+    );
+    expect(within(panel).getByRole('link', { name: 'Yeni' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(await axe(document.body)).toHaveNoViolations();
+    await userEvent.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(more);
+
+    const link = within(panel).getByRole('link', { name: 'Kampanyalar' });
+    link.addEventListener('click', event => event.preventDefault());
+    await userEvent.click(link);
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('measures again on resize, and a hidden bar keeps every item', () => {
+    renderMenu({ hasOverflowMenu: true });
+    expect(screen.getByRole('button', { name: 'Diğer' })).toBeInTheDocument();
+
+    resizeTo(1000);
+    expect(screen.queryByRole('button', { name: 'Diğer' })).not.toBeInTheDocument();
+    expect(within(bar()).getByRole('link', { name: 'Kampanyalar' })).toBeInTheDocument();
+
+    resizeTo(0);
+    expect(screen.queryByRole('button', { name: 'Diğer' })).not.toBeInTheDocument();
+  });
+
+  it('lists a category with a panel as a section that opens in place', async () => {
+    barWidth = 100;
+    renderMenu({ hasOverflowMenu: true, labels: { more: 'Daha' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Daha' }));
+    const panel = panelOf('Daha');
+
+    /* The current category's section starts open, as in the drawer; the others closed. */
+    const fren = within(panel).getByText('Fren').closest('details') as HTMLDetailsElement;
+    expect(fren.open).toBe(true);
+    expect(within(fren).getByRole('link', { name: 'Tüm Fren' })).toHaveAttribute('href', '/fren');
+    const section = within(panel).getByText('Filtre').closest('details') as HTMLDetailsElement;
+    expect(section.open).toBe(false);
+    await userEvent.click(within(section).getByText('Filtre'));
+    expect(section.open).toBe(true);
+    expect(within(section).getByText('Yağ filtresi').closest('a')).toHaveAttribute(
+      'href',
+      '/filtre/yag',
+    );
+  });
+
+  it("is on the bar's keys: → reaches it, ↓ enters its list, Escape returns", () => {
+    renderMenu({ hasOverflowMenu: true });
+    const filtre = screen.getByRole('button', { name: 'Filtre' });
+    const more = screen.getByRole('button', { name: 'Diğer' });
+
+    filtre.focus();
+    fireEvent.keyDown(filtre, { key: 'ArrowRight' });
+    expect(more).toHaveFocus();
+
+    fireEvent.keyDown(more, { key: 'ArrowDown' });
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    const first = within(panelOf('Diğer')).getByRole('link', { name: 'Kampanyalar' });
+    expect(first).toHaveFocus();
+
+    fireEvent.keyDown(first, { key: 'Escape' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(more).toHaveFocus();
+  });
+
+  it('opens on a resting mouse pointer', () => {
+    jest.useFakeTimers();
+    renderMenu({ hasOverflowMenu: true });
+    const more = screen.getByRole('button', { name: 'Diğer' });
+
+    fireEvent.pointerEnter(more.parentElement as HTMLElement, { pointerType: 'mouse' });
+    act(() => jest.advanceTimersByTime(200));
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    jest.useRealTimers();
+  });
+
+  it('measures once without a ResizeObserver', () => {
+    delete (window as { ResizeObserver?: unknown }).ResizeObserver;
+    renderMenu({ hasOverflowMenu: true });
+
+    expect(screen.getByRole('button', { name: 'Diğer' })).toBeInTheDocument();
+  });
+
+  it('opens nothing when a category moves into "More" while the pointer rests on it', () => {
+    jest.useFakeTimers();
+    barWidth = 1000;
+    renderMenu({ hasOverflowMenu: true });
+    fireEvent.pointerEnter(
+      screen.getByRole('button', { name: 'Fren' }).parentElement as HTMLElement,
+      { pointerType: 'mouse' },
+    );
+
+    resizeTo(100);
+    expect(() => act(() => jest.advanceTimersByTime(200))).not.toThrow();
+    expect(screen.getByRole('button', { name: 'Diğer' })).toHaveAttribute('aria-expanded', 'false');
+    jest.useRealTimers();
+  });
+
+  it('survives an open category moving into "More" and a resize after unmount', async () => {
+    barWidth = 1000;
+    const { unmount } = renderMenu({ hasOverflowMenu: true });
+    await userEvent.click(screen.getByRole('button', { name: 'Fren' }));
+
+    expect(() => resizeTo(100)).not.toThrow();
+    expect(within(bar()).queryByRole('button', { name: 'Fren' })).not.toBeInTheDocument();
+
+    unmount();
+    expect(() => resizeTo(300)).not.toThrow();
+  });
+});

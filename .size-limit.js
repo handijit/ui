@@ -72,8 +72,10 @@ export default [
      * (0.89 kB alone, mostly the link adapter it shares), measured below.
      * ⚠ 87.3 → 90.3 kB (2026-12-05, 3.17.0). Measured 89.92 kB: `Tour` and its geometry helper
      * (5.11 kB alone with `Button` and the focus stack), measured below.
+     * ⚠ 90.3 → 91 kB (2026-12-05, 3.19.0). Measured 90.62 kB: `MegaMenu.hasOverflowMenu` (the
+     * measuring copy, the "More" item and its list), measured below; room for the CI gap.
      */
-    limit: '90.3 kB',
+    limit: '91 kB',
     gzip: true,
   },
   {
@@ -620,7 +622,8 @@ export default [
     path: 'build/index.js',
     import: '{ MegaMenu }',
     /* First measurement: 5.24 kB: `Drawer` and `Disclosure` for the narrow screen. */
-    limit: '5.8 kB',
+    /* ⚠ 5.8 → 6.6 kB (2026-12-05, 3.19.0). Measured 6.32 kB: `hasOverflowMenu` (the measuring copy, "More" and its list, `countFittingItems`). */
+    limit: '6.6 kB',
     gzip: true,
   },
   {

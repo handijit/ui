@@ -142,6 +142,7 @@ export const LABELS: ui.UiLabels = {
     navigation: 'Kategoriler',
     menu: 'Menü',
     seeAll: label => `Tüm ${label}`,
+    more: 'Diğer',
   },
   product: {
     addToCart: 'Sepete ekle',

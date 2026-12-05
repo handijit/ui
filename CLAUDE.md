@@ -600,6 +600,16 @@ className={styles.x}>` in `src` and fails on a one-class `.x` with another value
   title and text when focus lands on the forward button. Geometry is pure
   (`helpers/tour.helper.ts`, held at 100%).
 
+### `MegaMenu.hasOverflowMenu` (3.19)
+
+- **Same measurement as `TopNav`, different clip.** A hidden copy of the bar (`menu__mirror`
+  inside a clipped `menu__measure` box, so its `max-content` width never widens the page) gives
+  the widths; `countFittingItems` decides. The bar itself is `overflow-x: clip`, never `hidden`:
+  `hidden` would make it a scroll box and cut off the panels that hang below it.
+- **"More" reuses the drawer's list** (`renderSections`, scope `more`), not the bar's panels: a
+  panel inside a dropdown would need a second level of positioning. An open category that moves
+  into "More" on a resize has no panel left; the offset effect returns on a missing panel.
+
 ## Erişilebilirlik
 
 ### Kontrast eşikleri

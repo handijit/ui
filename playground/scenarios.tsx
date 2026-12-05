@@ -3732,6 +3732,30 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         ]}
       />
     ),
+    overflow: (
+      <MegaMenu
+        hasOverflowMenu
+        items={Array.from({ length: 12 }, (_, index) => ({
+          id: `section-${index + 1}`,
+          label: `Bölüm ${index + 1}`,
+          href: `#bolum-${index + 1}`,
+          isActive: index === 10,
+          columns:
+            index % 3 === 0
+              ? [
+                  {
+                    id: `group-${index + 1}`,
+                    links: [1, 2, 3].map(link => ({
+                      id: `link-${index + 1}-${link}`,
+                      label: `Sayfa ${link}`,
+                      href: `#bolum-${index + 1}-${link}`,
+                    })),
+                  },
+                ]
+              : undefined,
+        }))}
+      />
+    ),
   },
   Pagination: {
     links: <Pagination page={4} totalPages={42} buildHref={page => `#sayfa-${page}`} />,

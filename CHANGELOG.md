@@ -8,6 +8,20 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.19.0] - 2026-12-05
+
+**A one-row category bar.** Additive; a 3.18 caller changes nothing.
+
+### Added
+
+- **`MegaMenu.hasOverflowMenu`** — the bar stays on one row: the items that do not fit move, from
+  the end, into a "More" dropdown listing them as the drawer does (a link, or a section that
+  opens in place). Measured on a hidden copy of the bar with a `ResizeObserver`, as `AppShell`'s
+  top menu does (`countFittingItems`); "More" is on the bar's keys (←/→/Home/End, ↓ enters it,
+  Escape returns to it), opens on a resting mouse pointer, says `aria-expanded` and carries the
+  active mark when the current page is inside it. Off by default (the items wrap). New label
+  `UiLabels.megaMenu.more` and `MegaMenuLabels.more`.
+
 ## [3.18.0] - 2026-12-05
 
 **Printed lists and the brand surface.** Additive; a 3.17 caller changes nothing.

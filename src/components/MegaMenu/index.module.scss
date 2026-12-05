@@ -23,6 +23,33 @@
   &__entry {
     flex-shrink: 0;
   }
+
+  // 3.19 `hasOverflowMenu`: one row; what does not fit went into "More". Clipped on the inline axis
+  // only (`clip`, not `hidden`), so the panels still hang below the bar; the clip only shows before
+  // the first measurement.
+  &--single-row &__bar {
+    flex-wrap: nowrap;
+    overflow-x: clip;
+  }
+
+  // The measuring copy: every item at its natural width, out of sight, out of the flow and inside a
+  // clipped box, so its width never widens the page.
+  &__measure {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  &__mirror {
+    @include row($space-1);
+
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 }
 
 .top {
@@ -104,6 +131,16 @@
 
   &[hidden] {
     display: none;
+  }
+
+  // "More": the drawer's list of the items that did not fit, in a box of its own that scrolls.
+  &--more {
+    display: block;
+    width: 20rem;
+    max-height: min(70vh, 32rem);
+    padding: $space-2;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   // One grid column per group (one to three); a lone long group fills them through `column--split`.
@@ -258,6 +295,10 @@
 
   > li {
     border-block-end: 1px solid $border;
+  }
+
+  &--more > li:last-child {
+    border-block-end: none;
   }
 
   &__section {

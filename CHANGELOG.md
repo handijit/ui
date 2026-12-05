@@ -8,6 +8,16 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.20.0] - 2026-12-06
+
+**A row says why it is listed.** Additive; a 3.19 caller changes nothing.
+
+### Added
+
+- **`ProductRow.note`** — one muted line under the name, in the caption size with an ellipsis (its
+  tooltip the full text when it is a string): why the row is listed, such as the part number an
+  equivalent shares ("Ortak numara: 504255295").
+
 ## [3.19.0] - 2026-12-05
 
 **A one-row category bar.** Additive; a 3.18 caller changes nothing.

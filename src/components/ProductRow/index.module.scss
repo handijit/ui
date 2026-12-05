@@ -33,6 +33,12 @@
     color: $text-2;
   }
 
+  // 3.20: why the row is listed, muted under the name.
+  &__note {
+    color: $text-2;
+    font-size: $font-size-caption;
+  }
+
   &__stock {
     grid-area: stock;
     min-width: 0;

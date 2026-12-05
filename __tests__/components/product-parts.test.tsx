@@ -223,6 +223,20 @@ describe('ProductRow (3.8)', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
+  it('writes the note muted under the name, its tooltip the full text (3.20)', () => {
+    withLabels(<ProductRow {...PRODUCT} note="Ortak numara: 504255295" testId="row" />);
+
+    const note = screen.getByTestId('row').querySelector('.row__main .row__note');
+    expect(note).toHaveTextContent('Ortak numara: 504255295');
+    expect(note).toHaveAttribute('title', 'Ortak numara: 504255295');
+  });
+
+  it('draws no note line without a note', () => {
+    withLabels(<ProductRow {...PRODUCT} testId="row" />);
+
+    expect(screen.getByTestId('row').querySelector('.row__note')).toBeNull();
+  });
+
   it('puts the sign-in prompt where a visitor would see stock and price', () => {
     withLabels(<ProductRow {...PRODUCT} signIn={<span>Giriş yapın</span>} testId="row" />);
 

@@ -1448,17 +1448,17 @@ app answers `onQueryChange` (debounced by `debounceMs`) with `groups` and `isLoa
 A parts catalogue's product in a grid, a list and a table, from the same parts — so a stock state, a
 price and the add-to-cart row look the same everywhere. Texts come from `labels.product`.
 
-| Part              | What it is                                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------------- |
-| `ProductCard`     | a grid card: 4:3 image (`contain`), brand + badges, name (2 lines), copyable part number, types, foot     |
-| `ProductRow`      | the same product on one line outside a table (equivalents, a phone cart): 40px image … add to cart        |
-| `productColumns`  | the same columns for `DataTable`; with `signIn` stock and price merge into one visitor column             |
-| `StockStatus`     | `available` (cobalt, filled dot) · `limited` (ink, ring) · `unavailable` (red) + words; warehouse tooltip |
-| `VehicleTypeList` | compatible types on one line: the first `max` (2), then "+N", the whole list in the tooltip               |
-| `AddToCart`       | the quantity box and the button on one row; `onAdd(quantity)`; `size="sm"` in a row                       |
-| `SpecTable`       | key → value specifications in two aligned columns, hairlines, no zebra                                    |
-| `PartNumberList`  | kind · brand · number (mono, copy button) in a table                                                      |
-| `StatusCell`      | the status rule: one primary badge per cell, any second state an icon with its words in a tooltip         |
+| Part              | What it is                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProductCard`     | a grid card: 4:3 image (`contain`), brand + badges, name (2 lines), copyable part number, types, foot                                         |
+| `ProductRow`      | the same product on one line outside a table (equivalents, a phone cart): 40px image … add to cart; `note` (3.20) a muted line under the name |
+| `productColumns`  | the same columns for `DataTable`; with `signIn` stock and price merge into one visitor column                                                 |
+| `StockStatus`     | `available` (cobalt, filled dot) · `limited` (ink, ring) · `unavailable` (red) + words; warehouse tooltip                                     |
+| `VehicleTypeList` | compatible types on one line: the first `max` (2), then "+N", the whole list in the tooltip                                                   |
+| `AddToCart`       | the quantity box and the button on one row; `onAdd(quantity)`; `size="sm"` in a row                                                           |
+| `SpecTable`       | key → value specifications in two aligned columns, hairlines, no zebra                                                                        |
+| `PartNumberList`  | kind · brand · number (mono, copy button) in a table                                                                                          |
+| `StatusCell`      | the status rule: one primary badge per cell, any second state an icon with its words in a tooltip                                             |
 
 Every card of a grid row is as tall as the row and its foot (stock, price, add to cart) sits at the
 bottom; the name keeps two lines of room, so part numbers, prices and buttons line up across the row.

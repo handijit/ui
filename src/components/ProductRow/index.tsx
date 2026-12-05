@@ -21,6 +21,11 @@ type Props = ProductRowData & {
   favorite?: ReactNode;
   /** 3.10 — a compare toggle (an `IconButton size="sm"`), before the action. */
   compare?: ReactNode;
+  /**
+   * 3.20 — one muted line under the name: why the row is listed ("Ortak numara: 504255295").
+   * One line with an ellipsis; its tooltip is the full text when it is a string.
+   */
+  note?: ReactNode;
   /** The element: `li` inside a list (default `article`). */
   as?: 'article' | 'li' | 'div';
   className?: string;
@@ -49,6 +54,7 @@ const ProductRow = ({
   action,
   favorite,
   compare,
+  note,
   as: Tag = 'article',
   className,
   testId,
@@ -61,6 +67,11 @@ const ProductRow = ({
     <span className={styles.row__main}>
       <CodeText code={partNumber} isCopyable size="sm" isMuted />
       <ProductIdentity name={name} href={href} linkProps={linkProps} vehicleTypes={vehicleTypes} />
+      {note != null && note !== false && (
+        <span className={cx(styles.row__note, styles.truncate)} title={clampTitle(note)}>
+          {note}
+        </span>
+      )}
     </span>
     <span className={cx(styles.row__brand, styles.truncate)} title={clampTitle(brand)}>
       {brand}

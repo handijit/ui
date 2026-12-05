@@ -4,4 +4,9 @@
 // 3.14: a table's export buttons, side by side; they wrap on a narrow toolbar.
 .exportActions {
   @include wrap-row($space-2);
+
+  // 3.18: copying, saving and printing are screen actions; a printed table does not show them.
+  @media print {
+    display: none;
+  }
 }

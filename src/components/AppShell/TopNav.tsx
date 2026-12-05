@@ -194,9 +194,13 @@ export const TopNav = ({
   const signature = links.map(link => `${link.id}:${link.label}:${link.badge ?? ''}`).join('|');
 
   const measure = useCallback(() => {
-    /* Both lists are always drawn: the refs are set before any effect runs. */
-    const row = rowRef.current as HTMLDivElement;
-    const mirror = mirrorRef.current as HTMLUListElement;
+    /*
+     * Both lists are drawn while mounted, but a ResizeObserver callback already queued can run
+     * after the unmount has cleared the refs (signing out): then there is nothing to measure.
+     */
+    const row = rowRef.current;
+    const mirror = mirrorRef.current;
+    if (row === null || mirror === null) return;
     const widths = [...mirror.querySelectorAll('[data-ui-measure="item"]')].map(widthOf);
     const more = widthOf(mirror.querySelector('[data-ui-measure="more"]') as Element);
     const gap = Number.parseFloat(getComputedStyle(mirror).columnGap) || 0;

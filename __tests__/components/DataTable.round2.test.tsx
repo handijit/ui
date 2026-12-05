@@ -75,6 +75,24 @@ describe('DataTable sticky columns and scroll shadows (3.10)', () => {
     jest.restoreAllMocks();
   });
 
+  it('marks the columns that stay off paper (3.18)', () => {
+    render(
+      <DataTable
+        columns={[
+          { key: 'name', label: 'Ad', render: (row: Row) => row.name },
+          { key: 'go', srLabel: 'Ayrıntı', isPrintHidden: true, render: () => '›' },
+        ]}
+        rows={ROWS}
+        getRowKey={row => row.id}
+      />,
+    );
+    const [name, go] = screen.getAllByRole('columnheader');
+
+    expect(name).not.toHaveClass('cell--print-hidden');
+    expect(go).toHaveClass('cell--print-hidden');
+    expect(screen.getAllByRole('cell')[1]).toHaveClass('cell--print-hidden');
+  });
+
   it('pins the start and end columns at their measured offsets, the edges ruled', () => {
     render(<DataTable columns={COLUMNS} rows={ROWS} getRowKey={row => row.id} testId="t" />);
     const [image, code, name, , action] = screen.getAllByRole('columnheader');

@@ -1887,15 +1887,17 @@ section that opens in place.
 The paper holds the page, not the screen's controls. Nothing to call: the
 rules are in each component's stylesheet under `@media print`.
 
-| Component                                                   | On paper                                                                                                                                          |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AppShell`                                                  | the sidebar, the top bar and the skip link are hidden; the content takes the full width without the frame's padding                               |
-| `Drawer` · `Modal` · `BottomSheet` · `Popover` · `ToastHub` | never printed, open or not (so the dialogs built on `Modal` too)                                                                                  |
-| `DataTable`                                                 | every row; no scroll box, cap or sticky header/column; the header repeats on each page; rows never break across pages; no column menu or bulk bar |
-| `Table`                                                     | no scroll box or sticky head; the header repeats; rows never break across pages                                                                   |
-| `TotalsList`                                                | rows never break across pages                                                                                                                     |
-| every theme (`tokens.css`, 3.3.1)                           | light, whatever `data-theme` or the system says: a dark page printed with Ctrl/Cmd+P is dark text on white paper, with no print button of its own |
-| `BrandSurface` (3.3.1)                                      | no cobalt fill or imagery: a framed region with ink text; `Eyebrow`, the `ON_BRAND` button and a `brand` `StatStrip` on it print in page colours  |
+| Component                                                   | On paper                                                                                                                                                                                                       |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppShell`                                                  | the sidebar, the top bar and the skip link are hidden; the content takes the full width without the frame's padding                                                                                            |
+| `Drawer` · `Modal` · `BottomSheet` · `Popover` · `ToastHub` | never printed, open or not (so the dialogs built on `Modal` too)                                                                                                                                               |
+| `DataTable`                                                 | every row; no scroll box, cap or sticky header/column; the header repeats on each page; rows never break across pages; no column menu or bulk bar; no sort arrows, and no column marked `isPrintHidden` (3.18) |
+| `ExportActions` (3.18)                                      | hidden: copying, saving and printing are screen actions                                                                                                                                                        |
+| `Heading` · `EmptyState` (3.18)                             | on a `BrandSurface` they are white on screen (`on-primary`, the surface's only text colour) and ink on paper                                                                                                   |
+| `Table`                                                     | no scroll box or sticky head; the header repeats; rows never break across pages                                                                                                                                |
+| `TotalsList`                                                | rows never break across pages                                                                                                                                                                                  |
+| every theme (`tokens.css`, 3.3.1)                           | light, whatever `data-theme` or the system says: a dark page printed with Ctrl/Cmd+P is dark text on white paper, with no print button of its own                                                              |
+| `BrandSurface` (3.3.1)                                      | no cobalt fill or imagery: a framed region with ink text; `Eyebrow`, the `ON_BRAND` button and a `brand` `StatStrip` on it print in page colours                                                               |
 
 **A virtualized `DataTable` renders all of its rows while printing.** On
 `beforeprint` (or when the `print` media query starts to match) it turns its

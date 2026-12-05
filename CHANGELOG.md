@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.18.0] - 2026-12-05
+
+**Printed lists and the brand surface.** Additive; a 3.17 caller changes nothing.
+
+### Added
+
+- **`DataTableColumn.isPrintHidden`** — the column stays off paper (a row's action buttons, a
+  detail link, a selection box).
+
+### Fixed
+
+- **`DataTable` print** — the sort arrows are no longer printed next to the header labels.
+- **`ExportActions` print** — the Copy / Excel / PDF / Print buttons are hidden on paper.
+- **`Heading` and `EmptyState` on a `BrandSurface`** — they read `data-ui-brand-surface` and are
+  white (`on-primary`, 5.03:1 on cobalt) instead of the page's ink and secondary grey (about
+  3.7:1 and 1.4:1); the empty state's icon disc takes the surface's hairline. On paper they print
+  in ink.
+- **`AppShell` `TopNav`** — a `ResizeObserver` callback that arrives after the menu unmounted
+  (signing out) no longer throws `Cannot read properties of null (reading 'querySelectorAll')`.
+
 ## [3.17.0] - 2026-12-05
 
 **A guided tour.** Additive; a 3.16 caller changes nothing.

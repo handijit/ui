@@ -308,6 +308,16 @@ describe('AppShell layout="top"', () => {
     expect(within(row).getByRole('link', { name: 'Contact' })).toBeInTheDocument();
   });
 
+  it('ignores a resize callback that arrives after the menu unmounted (3.18)', () => {
+    installResizeObserver();
+    mockLayout(() => ({ width: 100 }));
+    const { unmount } = renderTop();
+    const callbacks = observers.map(({ callback }) => callback);
+    unmount();
+
+    expect(() => callbacks.forEach(callback => callback([], {} as ResizeObserver))).not.toThrow();
+  });
+
   it('does not mark "More" when the current page is among the visible items', () => {
     installResizeObserver();
     mockLayout(element => {

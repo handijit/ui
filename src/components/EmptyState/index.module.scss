@@ -83,3 +83,30 @@
     color: $danger-fg;
   }
 }
+
+// 3.18: on the brand surface the title and the description are white — the surface has no
+// secondary text colour (white at 92% drops under 4.5:1) — and the icon's disc takes the surface's
+// hairline. On paper they print in ink.
+:where([data-ui-brand-surface]) .empty {
+  .empty__title,
+  .empty__description,
+  .empty__icon {
+    color: $on-primary;
+  }
+
+  .empty__icon {
+    background-color: transparent;
+    border-color: $brand-surface-line;
+  }
+
+  @media print {
+    .empty__title,
+    .empty__icon {
+      color: $text;
+    }
+
+    .empty__description {
+      color: $text-2;
+    }
+  }
+}

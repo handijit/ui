@@ -46,3 +46,13 @@
     @include line-clamp(3);
   }
 }
+
+// 3.18: on the brand surface (`BrandSurface`, or any element carrying `data-ui-brand-surface`) a
+// heading is white, the surface's only text colour (5.03:1 on cobalt); on paper it is ink again.
+:where([data-ui-brand-surface]) .heading {
+  color: $on-primary;
+
+  @media print {
+    color: $text;
+  }
+}

@@ -364,10 +364,13 @@ thead .sticky {
     white-space: normal;
   }
 
-  // Screen controls: the column menu, the selection's bulk actions, the windowing spacers.
+  // Screen controls: the column menu, the selection's bulk actions, the windowing spacers, the
+  // sort arrows (the header keeps its label) and the columns marked `isPrintHidden` (3.18).
   .toolbar,
   .bulkBar,
-  .spacer {
+  .spacer,
+  .sort__arrow,
+  .table .cell--print-hidden {
     display: none;
   }
 }

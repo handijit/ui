@@ -35,6 +35,7 @@ const ALLOWED: Record<Family, Record<string, string>> = {
   brandSurface: {
     BrandSurface: 'the surface itself: its deeper step, white imagery and hairlines',
     Button: 'the ON_BRAND variant, and the glow of ACCENT on the brand surface',
+    EmptyState: 'its icon disc on the brand surface takes the surface hairline (3.18)',
     Eyebrow: 'its rules on the brand surface',
     StatStrip: '`variant="brand"` — the deep strip at the foot of the brand surface',
   },

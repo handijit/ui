@@ -69,6 +69,11 @@ export type DataTableColumn<T = unknown> = {
    * tabular figures, so the digits of every row line up.
    */
   isNumeric?: boolean;
+  /**
+   * The column stays off paper (3.18): a row's action buttons, a detail link, a selection box —
+   * screen controls that mean nothing on a printed list.
+   */
+  isPrintHidden?: boolean;
   className?: string;
 };
 
@@ -99,6 +104,7 @@ const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<strin
     side && edgeKeys.has(column.key) && styles['sticky--edge'],
     styles[`cell--${column.align ?? (column.isNumeric ? 'end' : 'start')}`],
     column.isNumeric && styles['cell--numeric'],
+    column.isPrintHidden && styles['cell--print-hidden'],
   );
 };
 

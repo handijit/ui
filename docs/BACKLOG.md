@@ -57,7 +57,7 @@ where it was found and what would close it.
 - **Checked in the 2.4 round (no action):** `npm run verify` green, 90 suites, 1353/1353 tests;
   sizes in budget (main entry; `calendar` 5.94 / 7 kB, `calendar.css` 2.07 / 2.5 kB, `MoneyInput`
   2.01 / 2.5 kB); program-tools `verify contract` 11/11 GREEN; the API surface only added to; the
-  2.4.0 tarball in a scratch copy of handijit-frontend: vitest 79 files, 721/721 tests, `tsc` 0
+  2.4.0 tarball in a scratch copy of handijit-web: vitest 79 files, 721/721 tests, `tsc` 0
   errors. The typed-number grammar is the data contract's; the one difference — an
   extra decimal place typed is refused, not rounded — is documented. Tree clean at `a409561`.
 

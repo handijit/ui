@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.21.0] - 2026-12-13
+
+**A signature pad.** Additive; a 3.20 caller changes nothing.
+
+### Added
+
+- **`SignaturePad`** (`@handijitcom/ui/signature-pad`) — sign with a mouse, a pen or a finger
+  (Pointer Events on a `<canvas>`, no library), take the last stroke back, wipe the
+  pad, and export the signature as a PNG `Blob` or data URL at `width` × `height`
+  through a `ref` (`SignaturePadHandle`: `toBlob`, `toDataURL`, `isEmpty`, `clear`, `undo`).
+  Strokes are kept in the exported pixels (`value` / `defaultValue` / `onChange`); the screen ink
+  follows the theme, the export draws `exportInk` on a transparent ground or `background`.
+  `isDisabled`, `isReadOnly`, `Field`'s `id` / `aria-invalid` / `aria-describedby`; the pad is an
+  image named by `labels.label` and described by the hint while empty. Every text comes
+  from the required `labels` prop (`label`, `hint`, `clear`, `undo`). New types
+  `SignaturePadHandle`, `SignaturePadLabels`, `SignatureStroke`, `SignaturePoint`,
+  `SignatureExportOptions`.
+- Tests: `jest.setup.ts` stubs `HTMLCanvasElement.getContext` (null, without jsdom's log); a
+  test that looks at the drawing spies on it with a recording context.
+
 ## [3.20.0] - 2026-12-06
 
 **A row says why it is listed.** Additive; a 3.19 caller changes nothing.

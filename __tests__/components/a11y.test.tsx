@@ -7,6 +7,13 @@ import { HeartFill, HouseFill } from 'react-bootstrap-icons';
 import { axe } from '@tests/support/axe';
 import * as ui from '@/index';
 
+const SIGNATURE_LABELS = {
+  label: 'İmza',
+  hint: 'Fare, kalem ya da parmakla imzalayın.',
+  clear: 'Temizle',
+  undo: 'Geri al',
+};
+
 const LOGO_IMAGE = '/logo.svg';
 
 const {
@@ -117,6 +124,7 @@ const {
   Rating,
   RatingInput,
   ScaledInput,
+  SignaturePad,
   ScrollArea,
   SectionHeader,
   SegmentedControl,
@@ -317,6 +325,37 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   RatingInput: {
     default: <RatingInput value={4} onChange={() => {}} label="Ürün puanı" />,
     empty: <RatingInput value={null} onChange={() => {}} label="Ürün puanı" />,
+  },
+  SignaturePad: {
+    empty: <SignaturePad labels={SIGNATURE_LABELS} />,
+    signed: (
+      <SignaturePad
+        labels={SIGNATURE_LABELS}
+        defaultValue={[
+          [
+            { x: 40, y: 120 },
+            { x: 120, y: 60 },
+            { x: 200, y: 140 },
+            { x: 320, y: 70 },
+          ],
+        ]}
+      />
+    ),
+    disabled: <SignaturePad labels={SIGNATURE_LABELS} isDisabled />,
+    readOnly: (
+      <SignaturePad
+        labels={SIGNATURE_LABELS}
+        isReadOnly
+        defaultValue={[
+          [
+            { x: 40, y: 120 },
+            { x: 120, y: 60 },
+            { x: 200, y: 140 },
+            { x: 320, y: 70 },
+          ],
+        ]}
+      />
+    ),
   },
   QuantityStepper: { default: <QuantityStepper value={1} onChange={() => {}} /> },
   TableCheckbox: {

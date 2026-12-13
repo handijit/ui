@@ -89,6 +89,14 @@ export { default as Radio } from './components/Radio';
 export { default as RadioCard } from './components/RadioCard';
 export { default as RangeSlider, type RangeValue } from './components/RangeSlider';
 export { default as RatingInput, type RatingLabels } from './components/RatingInput';
+export {
+  default as SignaturePad,
+  type SignatureExportOptions,
+  type SignaturePadHandle,
+  type SignaturePadLabels,
+  type SignaturePoint,
+  type SignatureStroke,
+} from './components/SignaturePad';
 export { default as QuantityStepper } from './components/QuantityStepper';
 export { default as TableCheckbox } from './components/TableCheckbox';
 

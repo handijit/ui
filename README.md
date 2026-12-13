@@ -564,7 +564,7 @@ and changes when an announcement strip appears.
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Action                | `Button` · `IconButton` · `TextLink` · `Tooltip` · `Menu` · `ContextMenu` · `Popover`                                                                                                                                                                                                                                                           |
 | Choice                | `Chip` · `ChipGroup` · `SegmentedControl` · `Select` · `Combobox` · `TreeSelect` · `Checkbox` · `Switch` · `Radio` · `RadioCard` · `RangeSlider` · `RatingInput` · `QuantityStepper` · `TableCheckbox`                                                                                                                                          |
-| Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput`                                                                                                                                   |
+| Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput` · `SignaturePad` (3.21)                                                                                                           |
 | Surface               | `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `HeroSlider` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs` |
 | Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `LogoPlate` (3.16) · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`           |
 | Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                   |
@@ -1264,6 +1264,52 @@ import LogoPlate from '@handijitcom/ui/logo-plate';
 - No image, no plate: what stands without `src` (a name, a dash) is the app's.
 - Server-safe (no `'use client'`). An app that imports per-component CSS adds
   `components/LogoPlate/style.css`.
+
+### Signature pad (3.21)
+
+`SignaturePad` (`@handijitcom/ui/signature-pad`) takes a signature with a
+mouse, a pen or a finger (Pointer Events on a `<canvas>`, no library) and
+hands it on as a PNG at a set size: a delivery or a work order signed on a
+tablet or a phone.
+
+```tsx
+const pad = useRef<SignaturePadHandle>(null);
+
+<SignaturePad
+  ref={pad}
+  width={600}
+  height={200}
+  labels={{
+    label: 'Signature',
+    hint: 'Sign with a mouse, a pen or a finger.',
+    clear: 'Clear',
+    undo: 'Undo',
+  }}
+  onChange={setStrokes}
+/>;
+
+const png = await pad.current?.toBlob(); // Blob | null (empty pad)
+const url = pad.current?.toDataURL({ background: '#fff' }); // string | null
+```
+
+- **Strokes in the exported pixels.** `value` / `defaultValue` / `onChange`
+  carry `SignatureStroke[]` (points in `width` × `height` pixels), so the pad
+  scales with its box (CSS, `aspect-ratio`) and the export does not depend on
+  the screen. A tap is a dot.
+- **Buttons:** undo takes the last stroke back, clear wipes the pad;
+  both are native buttons (Tab, Enter, Space) and are off while the pad is
+  empty. The ref has `toBlob`, `toDataURL`, `isEmpty`, `clear`, `undo`.
+- **Ink:** the screen follows the theme (`text`, read through
+  `useUiTokens`); the export draws `exportInk` (default the light theme's
+  `text`) on a transparent ground, or on `background`.
+- **States:** `isDisabled` keeps the buttons, switched off; `isReadOnly`
+  shows the signature without buttons; nothing draws in either. `id`,
+  `aria-invalid`, `aria-describedby` land on the group (`Field`'s contract).
+- **Accessibility:** a `group` and an `img`, both named by `labels.label`; an empty
+  pad is described by the hint. A signature cannot be drawn with keys: the
+  buttons are the keyboard's part.
+- **Texts:** `labels` is required (`label`, `hint`, `clear`, `undo`): the
+  library writes no text of its own.
 
 ### Totals (3.3.0)
 

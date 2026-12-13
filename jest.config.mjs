@@ -129,5 +129,7 @@ export default {
     './src/helpers/carousel.helper.ts': FULL,
     './src/helpers/sticky-bar.helper.ts': FULL,
     './src/hooks/useRemovalFocus.ts': FULL,
+    /* 3.21: the signature pad. */
+    './src/components/SignaturePad/': FULL,
   },
 };

@@ -97,6 +97,12 @@ const RESTING_BOUNDARIES: ReadonlyArray<{
     declaration: /border:\s*1px solid \$border-control;/,
   },
   {
+    control: 'SignaturePad (pad)',
+    file: 'src/components/SignaturePad/index.module.scss',
+    selector: '&__pad',
+    declaration: /border:\s*1px solid \$border-control;/,
+  },
+  {
     control: 'PromptInput (box)',
     file: 'src/chat/PromptInput/index.module.scss',
     selector: '.prompt__box',

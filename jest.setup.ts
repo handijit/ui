@@ -51,3 +51,10 @@ if (hasDom && !window.matchMedia)
       dispatchEvent: () => false,
     }),
   });
+
+/*
+ * jsdom has no canvas: `getContext` logs "not implemented" and answers null. A component that
+ * draws (`SignaturePad`) checks for null; the stub keeps the log out of every test. A test that
+ * looks at the drawing spies on `getContext` with a recording context.
+ */
+if (hasDom) HTMLCanvasElement.prototype.getContext = (() => null) as never;

@@ -610,6 +610,22 @@ className={styles.x}>` in `src` and fails on a one-class `.x` with another value
   panel inside a dropdown would need a second level of positioning. An open category that moves
   into "More" on a resize has no panel left; the offset effect returns on a missing panel.
 
+### `SignaturePad` (3.21)
+
+- **Strokes live in the exported image's pixels**, not the screen's: the canvas's backing store
+  is `width` × `height` and CSS scales it (`aspect-ratio`), so a pointer maps by the drawn box and
+  the export redraws the same points on an offscreen canvas. No `ResizeObserver`, no DPR maths.
+- **Two inks.** The screen reads `text` through `useUiTokens` (a canvas cannot read `var()`); the
+  export draws `exportInk`, the light theme's `text`, because a dark-theme signature exported in
+  light ink vanishes on paper. It is read from a `data-theme="light"` probe at export time, not
+  imported from `themes`: the import pulled the whole palette into the main entry (+2.9 kB gz).
+- **Texts: `labels` is a required prop** (`label`, `hint`, `clear`, `undo`), no default and no
+  provider key: "Metin kütüphaneden gelmez" holds.
+- **The keyboard cannot sign**; its part is the two native buttons. The canvas is `role="img"`
+  (no tab stop): a focusable canvas with nothing to do on a key would be an empty stop.
+- jsdom has no canvas: `jest.setup.ts` stubs `getContext` to null; the pad's test spies on it
+  with a recording context (held at 100%).
+
 ## Erişilebilirlik
 
 ### Kontrast eşikleri

@@ -74,8 +74,10 @@ export default [
      * (5.11 kB alone with `Button` and the focus stack), measured below.
      * ⚠ 90.3 → 91 kB (2026-12-05, 3.19.0). Measured 90.62 kB: `MegaMenu.hasOverflowMenu` (the
      * measuring copy, the "More" item and its list), measured below; room for the CI gap.
+     * ⚠ 91 → 92.5 kB (2026-12-13, 3.21.0). Measured 92.05 kB: `SignaturePad` (with `Button` and
+     * `useUiTokens`, measured below); room for the CI gap.
      */
-    limit: '91 kB',
+    limit: '92.5 kB',
     gzip: true,
   },
   {
@@ -97,7 +99,8 @@ export default [
     /* ⚠ 41.7 → 43.9 kB (2026-12-05, 3.14.0). Measured 43.63 kB: the top layout's rules in the AppShell sheet (+0.59), the `Ticker` (0.76) and `HeroSlider` (1.1) sheets, `ExportActions`' row. */
     /* ⚠ 43.9 → 44.3 kB (2026-12-05, 3.15.0). Measured 43.98 kB: the `UtilityBar` sheet (contained column, tones, wrapping, items) replaces the shell's strip rules. */
     /* ⚠ 44.3 → 44.9 kB (2026-12-05, 3.17.0). Measured 44.63 kB: the `Tour` sheet (0.99 kB alone). */
-    limit: '44.9 kB',
+    /* ⚠ 44.9 → 45.3 kB (2026-12-13, 3.21.0). Measured 45.03 kB: the `SignaturePad` sheet (pad, hint, buttons, states). */
+    limit: '45.3 kB',
     gzip: true,
   },
   {
@@ -615,6 +618,14 @@ export default [
     import: '{ ProductCarousel }',
     /* First measurement: 3.79 kB. */
     limit: '4.3 kB',
+    gzip: true,
+  },
+  {
+    name: 'only SignaturePad (3.21: Button, useUiTokens)',
+    path: 'build/index.js',
+    import: '{ SignaturePad }',
+    /* First measurement: 3.34 kB, most of it `Button` (1.33) and `useUiTokens`. */
+    limit: '3.6 kB',
     gzip: true,
   },
   {

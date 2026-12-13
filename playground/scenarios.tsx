@@ -105,6 +105,7 @@ import {
   RateInput,
   RatingInput,
   ScaledInput,
+  SignaturePad,
   ScrollArea,
   SectionHeader,
   SegmentedControl,
@@ -216,6 +217,13 @@ import { SOLO_ONLY } from './solo';
 /** GALERİ DEFTERİ — görsel dilin tek görüldüğü yer. */
 
 /* 3.10: a vehicle silhouette for the tiles (a transparent picture, as the portal's PNGs are). */
+const SIGNATURE_LABELS = {
+  label: 'İmza',
+  hint: 'Fare, kalem ya da parmakla imzalayın.',
+  clear: 'Temizle',
+  undo: 'Geri al',
+};
+
 const VEHICLE_IMAGE = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><path fill="#263044" d="M8 40V18h52v22zm54 0V26h22l14 10v4zM20 52a6 6 0 1 1 0-1zm64 0a6 6 0 1 1 0-1z"/></svg>',
 )}`;
@@ -964,6 +972,50 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     empty: <RatingInput value={null} onChange={noop} label="Ürün puanı" />,
     disabled: <RatingInput value={3} onChange={noop} label="Ürün puanı" isDisabled />,
     readOnly: <RatingInput value={4} onChange={noop} label="Ürün puanı" isReadOnly />,
+  },
+  SignaturePad: {
+    empty: <SignaturePad labels={SIGNATURE_LABELS} />,
+    signed: (
+      <SignaturePad
+        labels={SIGNATURE_LABELS}
+        defaultValue={[
+          [
+            { x: 40, y: 120 },
+            { x: 120, y: 60 },
+            { x: 200, y: 140 },
+            { x: 320, y: 70 },
+          ],
+        ]}
+      />
+    ),
+    disabled: (
+      <SignaturePad
+        labels={SIGNATURE_LABELS}
+        isDisabled
+        defaultValue={[
+          [
+            { x: 40, y: 120 },
+            { x: 120, y: 60 },
+            { x: 200, y: 140 },
+            { x: 320, y: 70 },
+          ],
+        ]}
+      />
+    ),
+    readOnly: (
+      <SignaturePad
+        labels={SIGNATURE_LABELS}
+        isReadOnly
+        defaultValue={[
+          [
+            { x: 40, y: 120 },
+            { x: 120, y: 60 },
+            { x: 200, y: 140 },
+            { x: 320, y: 70 },
+          ],
+        ]}
+      />
+    ),
   },
   QuantityStepper: {
     default: <QuantityStepper value={2} onChange={noop} />,

@@ -57,6 +57,7 @@ const ComboboxBase = <T extends string>(
     onChange,
     onBlur,
     labels,
+    label,
     isSearchHidden,
     onSearch,
     isLoading,
@@ -469,11 +470,12 @@ const ComboboxBase = <T extends string>(
         aria-expanded={isOpen}
         aria-controls={listboxId}
         /*
-         * Yerine `aria-labelledby`: once kontrolun ADI (gorunmez span), sonra DEGERI.
+         * Yerine `aria-labelledby`: kontrolun ADI (tetikleyicinin disindaki gizli span). Tetikleyicinin
+         * metni combobox'in DEGERI olarak okunur (3.23; adi ad + deger yapmak U01 hatasiydi).
          * ⚠ `aria-label` KULLANILMAZ — SECILI DEGERI MASKELIYORDU. `aria-label` elemanin ICERIGININ
          * yerine gecer
          */
-        aria-labelledby={displayLabel ? `${baseId}-name ${baseId}-value` : `${baseId}-name`}
+        aria-labelledby={`${baseId}-name`}
         aria-describedby={describedBy}
         aria-invalid={isInvalid || undefined}
         /* Tetikleyici bir `<button>`; yerel `required` yok, karsiligi bu. */
@@ -488,16 +490,7 @@ const ComboboxBase = <T extends string>(
           </span>
         )}
 
-        {/* Kontrolün adı — yalnızca erişilebilirlik ağacında. */}
-        <span id={`${baseId}-name`} className={styles.combobox__srName}>
-          {labels.placeholder}
-        </span>
-
-        <span
-          id={`${baseId}-value`}
-          className={styles.combobox__value}
-          title={displayLabel ?? labels.placeholder}
-        >
+        <span className={styles.combobox__value} title={displayLabel ?? labels.placeholder}>
           {displayLabel ?? labels.placeholder}
         </span>
 
@@ -568,7 +561,7 @@ const ComboboxBase = <T extends string>(
       */}
       {openMode === 'sheet' && (
         <BottomSheet
-          title={labels.placeholder}
+          title={label ?? labels.placeholder}
           closeLabel={labels.closeLabel ?? config?.close}
           onClose={close}
           toolbar={search ?? undefined}
@@ -576,6 +569,10 @@ const ComboboxBase = <T extends string>(
           {renderList(true)}
         </BottomSheet>
       )}
+      {/* The control's name, outside the trigger: the reason is `Select`'s (U01, 3.23). */}
+      <span id={`${baseId}-name`} hidden>
+        {label ?? labels.placeholder}
+      </span>
     </div>
   );
 };

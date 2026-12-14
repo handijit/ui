@@ -36,6 +36,12 @@ export type ComboboxProps<T extends string> = {
   onBlur?: (event: FocusEvent<HTMLElement>) => void;
   labels: ComboboxLabels;
   /**
+   * The control's accessible name (3.23): its field's label ("Hesap"). A `Field` cannot name the
+   * trigger through its `<label for>`, the trigger names itself. Left out, the name is
+   * `labels.placeholder`, which then has to say what is chosen ("Hesap seçin").
+   */
+  label?: string;
+  /**
    * Verilirse arama sunucuda yapılır: bileşen listeyi kendisi filtrelemez, yazılanı 300 ms bekleyip
    * buraya bildirir.
    */

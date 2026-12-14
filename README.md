@@ -499,7 +499,7 @@ given; pass one where the wording depends on the context
 Text that belongs to **one element** never goes on the provider, because it
 differs at every call site: `Modal.title`, `ConfirmDialog.confirmLabel` ("Sil":
 it must repeat the action; "OK" does not say what is being confirmed),
-`IconButton.label`, `Select.label`, `Combobox.labels.placeholder`,
+`IconButton.label`, `Select.label`, `Combobox.label`, `Combobox.labels.placeholder`,
 `TableCheckbox.label`, `ChipGroup.label`, `RatingInput.label`.
 
 TypeScript cannot see what the provider carries at run time, so the props are

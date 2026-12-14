@@ -318,8 +318,8 @@ const SelectBase = <T extends string>(
         aria-activedescendant={
           openMode === 'popover' && options[activeIndex] ? optionId(activeIndex) : undefined
         }
-        /* ⚠ `aria-label` KULLANILMAZ — SECILI DEGERI MASKELIYORDU. */
-        aria-labelledby={selectedOption ? `${baseId}-name ${baseId}-value` : `${baseId}-name`}
+        /* ⚠ `aria-label` KULLANILMAZ — SECILI DEGERI MASKELIYORDU. The name is the label alone. */
+        aria-labelledby={`${baseId}-name`}
         aria-describedby={describedBy}
         aria-invalid={isInvalid}
         /* Tetikleyici bir `<button>`; yerel `required` yok, karsiligi bu. */
@@ -334,16 +334,7 @@ const SelectBase = <T extends string>(
           </span>
         )}
 
-        {/* Kontrolün adı — yalnızca erişilebilirlik ağacında. */}
-        <span id={`${baseId}-name`} className={styles.trigger__srName}>
-          {label}
-        </span>
-
-        <span
-          id={`${baseId}-value`}
-          className={styles.trigger__value}
-          title={selectedOption?.label ?? emptyText}
-        >
+        <span className={styles.trigger__value} title={selectedOption?.label ?? emptyText}>
           {selectedOption?.label ?? emptyText}
         </span>
 
@@ -389,6 +380,16 @@ const SelectBase = <T extends string>(
           {renderList(true)}
         </BottomSheet>
       )}
+      {/*
+       * The control's name, outside the trigger (U01, 3.23): `aria-labelledby` points at the
+       * label alone, so the name is the label and the trigger's own text (the chosen option or the
+       * placeholder) is the combobox's VALUE. Inside the trigger the label was part of the value,
+       * and naming both made the name "label value". `hidden` keeps it out of the page and out of
+       * browse mode; a referenced hidden element still names (accname 1.2, step 2B).
+       */}
+      <span id={`${baseId}-name`} hidden>
+        {label}
+      </span>
     </span>
   );
 };

@@ -478,7 +478,8 @@ const TreeSelect = (props: TreeSelectProps) => {
               canClear && styles['trigger--clearable'],
             )}
             disabled={isDisabled}
-            aria-labelledby={valueText ? `${baseId}-name ${baseId}-value` : `${baseId}-name`}
+            /* The name is the label alone; the trigger's text is the value (`Select`, U01). */
+            aria-labelledby={`${baseId}-name`}
             aria-describedby={describedBy}
             aria-invalid={isInvalid || undefined}
             aria-required={required || undefined}
@@ -493,14 +494,7 @@ const TreeSelect = (props: TreeSelectProps) => {
                 {icon}
               </span>
             )}
-            <span id={`${baseId}-name`} className={styles.trigger__name}>
-              {label}
-            </span>
-            <span
-              id={`${baseId}-value`}
-              className={styles.trigger__value}
-              title={valueText ?? undefined}
-            >
+            <span className={styles.trigger__value} title={valueText ?? undefined}>
               {valueText ??
                 resolveLabel('TreeSelect.placeholder', placeholder, config?.selectPlaceholder)}
             </span>
@@ -534,6 +528,10 @@ const TreeSelect = (props: TreeSelectProps) => {
           <XLg aria-hidden />
         </button>
       )}
+      {/* The control's name, outside the trigger: the reason is `Select`'s (U01, 3.23). */}
+      <span id={`${baseId}-name`} hidden>
+        {label}
+      </span>
     </span>
   );
 };

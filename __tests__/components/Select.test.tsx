@@ -28,14 +28,17 @@ describe('Select', () => {
     expect(screen.getByRole('combobox')).toHaveAccessibleName('Ülke');
   });
 
-  it('seçim YAPILINCA ad SEÇİLİ DEĞERİ de taşır', async () => {
+  it('seçim YAPILINCA ad yine ETİKETTİR, seçili seçenek DEĞERDİR (U01)', async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
     await user.click(screen.getByRole('combobox'));
     await user.click(screen.getByRole('option', { name: 'Almanya' }));
 
-    expect(screen.getByRole('combobox')).toHaveAccessibleName('Ülke Almanya');
+    const trigger = screen.getByRole('combobox');
+    expect(trigger).toHaveAccessibleName('Ülke');
+    /* The trigger's text is the combobox's value: the option alone, not the label with it. */
+    expect(trigger).toHaveTextContent(/^Almanya$/);
   });
 
   it('seçenek listesi `listbox` → `option` SAHİPLİK zincirini korur', async () => {

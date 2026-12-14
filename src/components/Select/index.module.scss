@@ -54,10 +54,6 @@
     font-size: $icon-md;
   }
 
-  &__srName {
-    @include visually-hidden;
-  }
-
   &__value {
     @include truncate;
 

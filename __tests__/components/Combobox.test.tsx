@@ -79,15 +79,29 @@ describe('Combobox sunucu araması', () => {
 describe('Combobox seçim', () => {
   beforeEach(useDesktopViewport);
 
-  it('seçilen değer tetikleyicide görünür VE erişilebilir adda duyurulur', () => {
+  it('seçilen değer tetikleyicinin DEĞERİDİR, adı yine etikettir (U01)', () => {
     render(<Combobox options={OPTIONS} value="sisli" onChange={jest.fn()} labels={LABELS} />);
 
-    const trigger = screen.getByRole('combobox', { name: /Şişli/ });
+    const trigger = screen.getByRole('combobox');
 
-    expect(trigger).toHaveTextContent('Şişli');
+    expect(trigger).toHaveAccessibleName(LABELS.placeholder);
+    expect(trigger).toHaveTextContent(/^Şişli$/);
+  });
 
-    expect(trigger).toHaveAccessibleName(expect.stringContaining('Şişli'));
-    expect(trigger).toHaveAccessibleName(expect.stringContaining(LABELS.placeholder));
+  it('`label` verilince ad ALANIN ETİKETİDİR, yer tutucu değil (U01)', () => {
+    render(
+      <Combobox
+        options={OPTIONS}
+        value="sisli"
+        onChange={jest.fn()}
+        labels={LABELS}
+        label="İlçe"
+      />,
+    );
+
+    const trigger = screen.getByRole('combobox');
+    expect(trigger).toHaveAccessibleName('İlçe');
+    expect(trigger).toHaveTextContent(/^Şişli$/);
   });
 
   it('seçim yokken erişilebilir ad YALNIZCA etikettir', () => {

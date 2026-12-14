@@ -8,6 +8,24 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.23.0] - 2026-12-14
+
+**The name of a select is its label.** Additive; a 3.22 caller changes nothing, a `Combobox` in a
+form passes its field's label.
+
+### Added
+
+- **`Combobox.label`**: the control's accessible name, its field's label. A `Field`'s
+  `<label for>` cannot name the trigger (the trigger names itself), so a combobox in a form was
+  named by its placeholder ("Seçin"). Left out, the name stays `labels.placeholder`.
+
+### Fixed
+
+- **`Select`, `Combobox`, `TreeSelect`**: the trigger's accessible name was its label AND the chosen
+  value (`aria-labelledby` named both, "Durum Tümü"), and the value a screen reader reads from the
+  trigger's text carried the label too. The name is now the label alone and the trigger's text is
+  the value alone: the label moved out of the trigger into a hidden element that only names it.
+
 ## [3.22.0] - 2026-12-14
 
 **The page baseline.** Additive; a 3.21 caller changes nothing.

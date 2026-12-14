@@ -190,10 +190,6 @@ $clear-size: 24px;
     font-size: $icon-md;
   }
 
-  &__name {
-    @include visually-hidden;
-  }
-
   &__value {
     @include truncate;
 

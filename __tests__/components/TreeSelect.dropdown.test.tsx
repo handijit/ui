@@ -98,10 +98,11 @@ describe('TreeSelect dropdown — the trigger', () => {
     expect(screen.queryByRole('tree')).not.toBeInTheDocument();
   });
 
-  it('shows the selected node’s path and names it with the label', () => {
+  it('shows the selected node’s path as the value and names it with the label alone (U01)', () => {
     render(<Single initial="balata" placeholder="Kategori yok" />);
 
-    expect(trigger()).toHaveAccessibleName('Kategori Fren sistemi › Balata');
+    expect(trigger()).toHaveAccessibleName('Kategori');
+    expect(trigger()).toHaveTextContent(/^Fren sistemi › Balata$/);
     expect(trigger().className).not.toContain('trigger--empty');
   });
 

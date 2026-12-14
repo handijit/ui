@@ -631,7 +631,7 @@ className={styles.x}>` in `src` and fails on a one-class `.x` with another value
 ### The design standard's parts (3.25)
 
 - **One source per rule.** `FormGrid` owns the form layout, `FormDialog` the dialog width (from the
-  count of `[data-ui-form-cell]` cells with a control), `StatusBadge` the five state roles,
+  count of the innermost `[data-ui-form-cell]` cells with a control, 3.27; else `[data-ui-form-field]`), `StatusBadge` the five state roles,
   `NextStepBar` the one primary of a record, `format.helper.ts` every display format. A product
   never re-derives them; app-kit's page templates are built from them.
 - **The grid reads its own width** (container query), never the window's: the same form fills a

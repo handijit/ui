@@ -80,8 +80,10 @@ export default [
      * `FormDialog` (with `Modal`, `ConfirmDialog`), `NextStepBar` (with `Menu`), `StatusTabs`,
      * `RecordHeader`, `FormGrid`, `ReadOnlyValue`, `StatusBadge`, the formatters and the reasoned
      * `Button`; each on its own subpath. Room for the CI gap.
+     * ⚠ 95.4 → 95.9 kB (2026-12-15, 3.27.0). Linux measured 95.41 kB: `MoneyText`, the money
+     * column and the QA markers (3.26), `FormDialog`'s field count (3.27).
      */
-    limit: '95.4 kB',
+    limit: '95.9 kB',
     gzip: true,
   },
   {

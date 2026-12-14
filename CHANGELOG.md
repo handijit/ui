@@ -8,6 +8,21 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.27.0] - 2026-12-15
+
+**`FormDialog` counts its fields as a person does** (the template pilot's finding). Additive.
+
+### Added
+
+- **`Field`** writes `data-ui-form-field` on its root: the field `FormDialog` counts without a grid.
+
+### Fixed
+
+- **`FormDialog`'s width**: only the innermost grid cells that hold a control count (a cell around
+  a nested grid is not a field, a `ReadOnlyValue` cell never was); without a grid the `Field`s
+  holding a control, else the controls with an input that is its own combobox counted once and a
+  radio group once. A dialog of two controls and a read-only value is 480px.
+
 ## [3.26.0] - 2026-12-15
 
 **Markers for the design standard's check and the template pilot's findings.** Additive; a 3.25

@@ -274,6 +274,71 @@ describe('Modal sizes and the backdrop (3.25)', () => {
   });
 });
 
+describe('FormDialog field count (3.27, the template pilot)', () => {
+  it('"Tahsil et": two controls and a read-only value is the 480px width', () => {
+    render(
+      <UiProvider labels={LABELS}>
+        <FormDialog
+          isOpen
+          onClose={jest.fn()}
+          title="Tahsil et"
+          submitLabel="Tahsil et"
+          onSubmit={jest.fn()}
+          testId="d"
+        >
+          <FormGrid>
+            <FormGridItem span={12}>
+              <ReadOnlyValue label="Kalan borç" value="1.068,00 TL" />
+            </FormGridItem>
+            <FormGridItem span={6}>
+              <Field label="Tutar">{props => <Input {...props} />}</Field>
+            </FormGridItem>
+            <FormGridItem span={6}>
+              <Field label="Yöntem">{props => <Input {...props} role="combobox" />}</Field>
+            </FormGridItem>
+          </FormGrid>
+        </FormDialog>
+      </UiProvider>,
+    );
+
+    expect(screen.getByTestId('d').className).toContain('modal--compact');
+  });
+
+  it('counts the innermost cells of a nested grid and Fields without a grid', () => {
+    const nested = document.createElement('form');
+    nested.innerHTML =
+      '<div data-ui-form-cell><div data-ui-form-cell><input /></div><div data-ui-form-cell><input /></div></div>';
+    const fieldsOnly = document.createElement('form');
+    fieldsOnly.innerHTML =
+      '<div data-ui-form-field><input /></div><div data-ui-form-field><span>salt</span></div>';
+
+    expect(countFormFields(nested)).toBe(2);
+    expect(countFormFields(fieldsOnly)).toBe(1);
+  });
+
+  it('measures again when a field appears after opening', () => {
+    const Dialog = ({ count }: { count: number }) => (
+      <UiProvider labels={LABELS}>
+        <FormDialog
+          isOpen
+          onClose={jest.fn()}
+          title="T"
+          submitLabel="Kaydet"
+          onSubmit={jest.fn()}
+          testId="d"
+        >
+          {fields(count)}
+        </FormDialog>
+      </UiProvider>
+    );
+    const { rerender } = render(<Dialog count={2} />);
+
+    expect(screen.getByTestId('d').className).toContain('modal--compact');
+    rerender(<Dialog count={6} />);
+    expect(screen.getByTestId('d').className).toContain('modal--standard');
+  });
+});
+
 describe('FormDialog', () => {
   const renderDialog = (props: Partial<Parameters<typeof FormDialog>[0]> = {}, count = 3) =>
     render(
@@ -421,9 +486,10 @@ describe('countFormFields', () => {
   it('counts controls when there is no grid, and skips read-only ones', () => {
     const form = document.createElement('form');
     form.innerHTML =
-      '<input /><input type="hidden" /><input readonly /><select></select><textarea></textarea>';
+      '<input /><input type="hidden" /><input readonly /><select></select><textarea></textarea>' +
+      '<input type="radio" name="a" /><input type="radio" name="a" /><input role="combobox" />';
 
-    expect(countFormFields(form)).toBe(3);
+    expect(countFormFields(form)).toBe(5);
     expect(formDialogSize(4)).toBe('compact');
     expect(formDialogSize(5)).toBe('standard');
   });

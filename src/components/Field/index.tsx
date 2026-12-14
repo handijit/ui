@@ -65,7 +65,7 @@ const Field: FC<Props> = ({
   const hintId = `${id}-hint`;
 
   return (
-    <div className={cx(styles.field, className)}>
+    <div className={cx(styles.field, className)} data-ui-form-field="">
       <label
         htmlFor={id}
         className={cx(styles.field__label, isLabelHidden && styles['field__label--hidden'])}

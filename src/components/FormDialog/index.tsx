@@ -28,14 +28,36 @@ export type FormDialogSize = 'compact' | 'standard';
 /** A form of more fields than this belongs on a page or in a wizard (TASARIM §4). */
 export const FORM_DIALOG_MAX_FIELDS = 7;
 
-/** A field is a form grid cell holding a control a person types into or chooses in. */
-const CONTROL = 'input:not([type="hidden"]):not([readonly]), select, textarea, [role="combobox"]';
+/**
+ * A control a person types into or chooses in. An input that is itself the combobox is one
+ * control, not two (3.27); a read-only or hidden input is none.
+ */
+const CONTROL =
+  'input:not([type="hidden"]):not([readonly]), select, textarea, [role="combobox"]:not(input)';
 
-/** The fields of a form: its grid cells with a control, or (no grid) its controls. */
+/** The innermost of the matches: a cell that holds another cell (a nested grid) is not a field. */
+const innermost = (elements: Element[]): Element[] =>
+  elements.filter(element => !elements.some(other => other !== element && element.contains(other)));
+
+/**
+ * The fields of a form (3.27): the innermost form grid cells holding a control (a `ReadOnlyValue`
+ * cell is no field); without a grid, the `Field`s holding a control; without those, the controls,
+ * a radio group counted once.
+ */
 export const countFormFields = (form: HTMLElement): number => {
-  const cells = [...form.querySelectorAll('[data-ui-form-cell]')];
-  if (cells.length > 0) return cells.filter(cell => cell.querySelector(CONTROL) !== null).length;
-  return form.querySelectorAll(CONTROL).length;
+  const holding = (selector: string) =>
+    innermost([...form.querySelectorAll(selector)]).filter(
+      element => element.querySelector(CONTROL) !== null,
+    ).length;
+  const cells = holding('[data-ui-form-cell]');
+  if (cells > 0) return cells;
+  const fields = holding('[data-ui-form-field]');
+  if (fields > 0) return fields;
+  const controls = [...form.querySelectorAll<HTMLInputElement>(CONTROL)];
+  const radioGroups = new Set(
+    controls.filter(control => control.type === 'radio').map(control => control.name),
+  );
+  return controls.filter(control => control.type !== 'radio').length + radioGroups.size;
 };
 
 /** The width for a number of fields. */

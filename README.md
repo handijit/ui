@@ -108,6 +108,28 @@ The sub-entries have their own stylesheets, imported **after** `styles.css`:
 
 ---
 
+## Migrating to 4.0
+
+| 3.x                                                                        | 4.0                                                    |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `Badge tone="ink"`                                                         | `tone="warning"` (amber); new `tone="success"` (green) |
+| `StatusDot tone="ink"`                                                     | `tone="warning"`; new `success`                        |
+| `StatusCell` flag `tone: 'ink'` (also its default)                         | `'warning'`                                            |
+| `Progress tone="ink"`                                                      | `tone="warning"`; new `tone="success"`                 |
+| `Calendar` event / resource `tone: 'ink'`                                  | `'warning'`; new `'success'`                           |
+| `Alert` / `Toast` / `Modal` `tone="success"` drawn cobalt                  | drawn green (no code change)                           |
+| `Alert` / `Toast` / `Modal` `tone="warning"` drawn ink                     | drawn amber (no code change)                           |
+| `Text tone="success"` cobalt                                               | green                                                  |
+| `StockStatus` available cobalt, limited ink                                | green, amber                                           |
+| `DataTable` `isWarning` row grey with an ink rule                          | amber tint with an amber rule                          |
+| light `bg-page` `#eef2f9`, `bg-raised` `#f4f6fb`                           | `#f4f6fb`, `#fafbfe` (the canvas)                      |
+| `radius-lg` 20                                                             | 16                                                     |
+| `title-1` – `title-3` Archivo 600                                          | Archivo 700                                            |
+| `title-4`, `title-5` Archivo 600                                           | Inter 600                                              |
+| `AppShell` 232px sidebar, 36px rows, bar on the current item, 52px top bar | 260px, 44px rows at 15px, soft fill only, 72px top bar |
+
+A program that wrote no `ink` tone needs no code change; it looks as the approved canvas.
+
 ## Theme
 
 ### The choice rides on `<html data-theme>`

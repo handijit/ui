@@ -21,7 +21,8 @@ type Props = {
 };
 
 /**
- * The state of a record (3.25): its name on the tint of its role, with a dot of the role's colour.
+ * The state of a record (3.25): its name on the tint of its role (4.0: no dot, as the approved
+ * canvas draws it).
  * Used in a list's status column, a record header and a home page list. `Badge` stays for a label
  * that is not a state (a count, "Yeni").
  * @example <StatusBadge tone="warning">Parça bekliyor</StatusBadge>
@@ -32,7 +33,6 @@ const StatusBadge: FC<Props> = ({ children, tone, className, testId }) => (
     data-tone={tone}
     data-testid={testId}
   >
-    <span className={styles.status__dot} aria-hidden />
     {children}
   </span>
 );

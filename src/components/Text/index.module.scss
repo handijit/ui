@@ -70,9 +70,9 @@
     color: $text-3;
   }
 
-  // 3.0: a success is cobalt; the words carry the meaning.
+  // 4.0: a success is green (TASARIM §7); the words still carry the meaning.
   &--tone-success {
-    color: $info-fg;
+    color: $success-fg;
   }
 
   &--tone-danger {

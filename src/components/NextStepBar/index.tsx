@@ -2,15 +2,12 @@
 
 import { type FC, memo } from 'react';
 
-import { ThreeDots } from 'react-bootstrap-icons';
-
 import UISize from '../../enums/ui-size.enum';
 import UIVariant from '../../enums/ui-variant.enum';
 import { cx } from '../../helpers/class-name.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 import Button from '../Button';
-import IconButton from '../IconButton';
 import Menu, { type MenuItem } from '../Menu';
 
 import styles from './index.module.scss';
@@ -29,6 +26,8 @@ export type NextStep = {
 };
 
 type Props = {
+  /** One sentence under the buttons: what the step does ("Müşteriye onay kodu SMS ile gider."). */
+  hint?: string;
   /** The record's next step; none when the record is finished. */
   step?: NextStep;
   /**
@@ -42,13 +41,17 @@ type Props = {
   testId?: string;
 };
 
-/** The ⋯ button and its menu. */
+/** "Diğer işlemler": the other actions behind a named button (4.0, the approved canvas). */
 const MoreMenu = ({ label, items }: { label: string; items: MenuItem[] }) => (
   <Menu
     label={label}
     align="end"
     items={items}
-    trigger={<IconButton icon={<ThreeDots aria-hidden />} label={label} variant="secondary" />}
+    trigger={
+      <Button variant={UIVariant.SECONDARY} size={UISize.MEDIUM} className={styles.bar__more}>
+        {label}
+      </Button>
+    }
   />
 );
 
@@ -57,7 +60,7 @@ const MoreMenu = ({ label, items }: { label: string; items: MenuItem[] }) => (
  * state (Onaya gönder → İşe başla → Tamamla → Fatura kes → Teslim et) and the ⋯ menu of the rest,
  * delete last. It is the screen's one primary action; `RecordHeader` holds it at its right end.
  */
-const NextStepBar: FC<Props> = ({ step, actions = [], moreLabel, className, testId }) => {
+const NextStepBar: FC<Props> = ({ step, actions = [], moreLabel, hint, className, testId }) => {
   const { labels } = useUi();
   const ordered = [
     ...actions.filter(item => !item.isDanger),
@@ -66,25 +69,29 @@ const NextStepBar: FC<Props> = ({ step, actions = [], moreLabel, className, test
 
   return (
     <div className={cx(styles.bar, className)} data-testid={testId}>
-      {ordered.length > 0 && (
-        <MoreMenu
-          label={resolveLabel('NextStepBar.moreLabel', moreLabel, labels?.moreActions)}
-          items={ordered}
-        />
-      )}
-      {step && (
-        <Button
-          variant={UIVariant.PRIMARY}
-          size={UISize.MEDIUM}
-          isLoading={step.isLoading}
-          disabled={step.isDisabled}
-          disabledReason={step.disabledReason}
-          onClick={step.onClick}
-          testId={step.testId}
-        >
-          {step.label}
-        </Button>
-      )}
+      <div className={styles.bar__buttons}>
+        {ordered.length > 0 && (
+          <MoreMenu
+            label={resolveLabel('NextStepBar.moreLabel', moreLabel, labels?.moreActions)}
+            items={ordered}
+          />
+        )}
+        {step && (
+          <Button
+            variant={UIVariant.PRIMARY}
+            size={UISize.MEDIUM}
+            className={styles.bar__step}
+            isLoading={step.isLoading}
+            disabled={step.isDisabled}
+            disabledReason={step.disabledReason}
+            onClick={step.onClick}
+            testId={step.testId}
+          >
+            {step.label}
+          </Button>
+        )}
+      </div>
+      {hint !== undefined && <p className={styles.bar__hint}>{hint}</p>}
     </div>
   );
 };

@@ -1,9 +1,28 @@
 @use '../../styles/variables' as *;
 
-// The ⋯ menu first, the primary step at the right end (TASARIM §8: the primary is rightmost).
+// 4.0, the approved canvas: "Diğer işlemler" and the step, both 44px, the step at the right end;
+// one sentence under them, at the right.
 .bar {
   display: flex;
+  flex-direction: column;
   flex-shrink: 0;
-  align-items: center;
+  align-items: flex-end;
   gap: $space-2;
+
+  &__buttons {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__more.bar__more,
+  &__step.bar__step {
+    min-height: 44px;
+  }
+
+  &__hint {
+    margin: 0;
+    color: $text-2;
+    font-size: $font-size-small;
+  }
 }

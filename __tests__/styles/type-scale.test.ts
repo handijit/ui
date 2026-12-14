@@ -31,6 +31,8 @@ const RELATIVE = new Set(['inherit', '1em', 'max(16px, var(--hd-type-body-size))
 
 /** `component|declaration` → why it is intentional. */
 const ALLOWED: Record<string, string> = {
+  'Modal|font-size: calc(var(--hd-type-h4-size) + 0.125rem)':
+    "4.0, the approved canvas: a dialog's title is the display face at 20px, between the top bar's 22 and a section's 18",
   'CodeText|font-size: 0.9375em':
     'mono optical step: IBM Plex Mono reads larger than Inter at the same size, so an inline code sits a step below the text around it',
   'Prose|font-size: 0.88em': 'the same optical step for inline code in running chat prose',

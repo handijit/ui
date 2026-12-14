@@ -4,13 +4,12 @@ import { cx } from '../../helpers/class-name.helper';
 
 import styles from './index.module.scss';
 
-export type BadgeTone =
-  | 'neutral'
-  /** Ink, the emphatic neutral: a label that needs a look (a low stock, a pending state). */
-  | 'ink'
-  | 'danger'
-  /** Cobalt: information, a counter, a navigation label, a "New" mark, a good state. */
-  | 'info';
+/**
+ * 4.0: the status roles of TASARIM §7 — `info` (cobalt: in progress, a counter, "Yeni"),
+ * `warning` (amber: waiting, needs a look; was `ink`), `success` (green: done), `danger` (red: a
+ * problem), `neutral` (grey: passive, closed). A record's state is a `StatusBadge`.
+ */
+export type BadgeTone = 'neutral' | 'info' | 'warning' | 'success' | 'danger';
 
 /** `soft` is the tint, `solid` the filled pair (a counter, a discount), `outline` line and text. */
 export type BadgeVariant = 'soft' | 'solid' | 'outline';

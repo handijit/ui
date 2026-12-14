@@ -5,11 +5,14 @@ import type { Typography } from '../types';
  * the display family, slightly wide (`stretch` above 100) and tight.
  *
  * `title-1` … `title-5` (3.7) are the headings of an interface — a portal, a panel, a product
- * page: the display family at its normal width and one weight, 600, from 32 down to 15px. The
- * wide 650–700 roles above read as a poster next to 13–15px data and stay for marketing pages.
+ * page. 4.0 follows the owner-approved application canvas (TASARIM): the page, top-bar and count
+ * titles (`title-1` … `title-3`) are the display family at 700; a section or card heading
+ * (`title-4`, `title-5`) is the body family at 600. The wide roles above stay for marketing pages.
  */
 const title = (size: number, lineHeight: number, letterSpacing: number) =>
-  ({ font: 'display', size, lineHeight, weight: 600, letterSpacing, stretch: 100 }) as const;
+  ({ font: 'display', size, lineHeight, weight: 700, letterSpacing, stretch: 100 }) as const;
+const section = (size: number, lineHeight: number) =>
+  ({ font: 'body', size, lineHeight, weight: 600, letterSpacing: 0, stretch: 100 }) as const;
 
 const typography: Typography = {
   display: {
@@ -55,8 +58,8 @@ const typography: Typography = {
   'title-1': title(32, 1.2, -0.015),
   'title-2': title(28, 1.25, -0.012),
   'title-3': title(22, 1.3, -0.008),
-  'title-4': title(18, 1.35, -0.004),
-  'title-5': title(15, 1.4, 0),
+  'title-4': section(18, 1.35),
+  'title-5': section(15, 1.4),
   lead: {
     font: 'body',
     size: 17,

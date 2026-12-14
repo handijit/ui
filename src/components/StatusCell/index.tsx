@@ -6,8 +6,8 @@ import Tooltip from '../Tooltip';
 
 import styles from './index.module.scss';
 
-/** `danger` a fault (limit exceeded) · `info` cobalt · `ink` the emphatic neutral (a warning). */
-export type StatusFlagTone = 'danger' | 'info' | 'ink';
+/** `danger` a fault (limit exceeded) · `info` cobalt · `warning` amber (4.0: was `ink`). */
+export type StatusFlagTone = 'danger' | 'info' | 'warning';
 
 /** A secondary state of a row: an icon with its words in a tooltip and for a screen reader. */
 export type StatusFlag = {
@@ -41,7 +41,7 @@ const StatusCell = ({ status, flags = [], className, testId }: Props) => (
         <span
           role="img"
           aria-label={flag.label}
-          className={cx(styles.flag, styles[`flag--${flag.tone ?? 'ink'}`])}
+          className={cx(styles.flag, styles[`flag--${flag.tone ?? 'warning'}`])}
         >
           {flag.icon}
         </span>

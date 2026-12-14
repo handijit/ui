@@ -45,10 +45,13 @@
   background-color: $primary;
   transition: inline-size $duration-base $ease-standard;
 
-  // 3.0: the palette has no green or amber. A finished or good bar stays cobalt; one that needs
-  // a look is ink.
-  &--ink {
-    background-color: $text;
+  // 4.0: a finished bar is green, one that waits amber (TASARIM §7); `ink` became `warning`.
+  &--success {
+    background-color: $success-solid;
+  }
+
+  &--warning {
+    background-color: $warning-solid;
   }
 
   &--danger {
@@ -91,8 +94,12 @@
     stroke-linecap: round;
     transition: stroke-dashoffset $duration-base $ease-standard;
 
-    &--ink {
-      stroke: $text;
+    &--success {
+      stroke: $success-solid;
+    }
+
+    &--warning {
+      stroke: $warning-solid;
     }
 
     &--danger {

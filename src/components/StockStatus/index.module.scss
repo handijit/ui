@@ -26,12 +26,13 @@
   }
 
   // 3.0: a good state is cobalt; the words say which.
+  // 4.0: in stock green, few amber, none red (TASARIM §7).
   &--available {
-    color: $info-fg;
+    color: $success-fg;
   }
 
   &--limited {
-    color: $text;
+    color: $warning-fg;
 
     .stock__dot {
       background-color: transparent;

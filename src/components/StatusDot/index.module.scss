@@ -23,8 +23,13 @@
     color: $info-fg;
   }
 
-  &--ink {
-    color: $text;
+  // 4.0: the five status roles (TASARIM §7); `ink` became `warning`.
+  &--success {
+    color: $success-fg;
+  }
+
+  &--warning {
+    color: $warning-fg;
   }
 
   &--danger {

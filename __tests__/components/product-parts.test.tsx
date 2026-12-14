@@ -394,7 +394,7 @@ describe('StatusCell (3.8)', () => {
 
     expect(screen.getByTestId('c')).toHaveClass('cell', 'x');
     expect(screen.getByRole('img', { name: 'Limit aşımı' })).toHaveClass('flag--danger');
-    expect(screen.getByRole('img', { name: 'Not var' })).toHaveClass('flag--ink');
+    expect(screen.getByRole('img', { name: 'Not var' })).toHaveClass('flag--warning');
     await userEvent.tab();
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Limit aşımı');
   });

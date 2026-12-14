@@ -1,12 +1,16 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
+// 4.0, the approved canvas: the head of a record is a card — identity, state and facts at the
+// left, the next step at the right, the stages under them.
 .header {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
-  padding-block: $space-4;
-  background-color: $bg-page;
+  gap: calc(#{$space-4} + 2px);
+  padding: calc(#{$space-5} + 2px) $space-6;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background-color: $bg-surface;
 
   &--sticky {
     position: sticky;
@@ -17,7 +21,7 @@
   &__row {
     display: flex;
     align-items: flex-start;
-    gap: $space-4;
+    gap: $space-6;
   }
 
   &__back {
@@ -28,7 +32,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: $space-1;
+    gap: $space-2;
     min-width: 0;
   }
 
@@ -52,8 +56,8 @@
     @include text-truncate;
 
     margin: 0;
-    color: $text-2;
-    font-size: $font-size-body;
+    color: $neutral-fg;
+    font-size: var(--hd-type-title-5-size);
   }
 
   &__actions {
@@ -61,42 +65,59 @@
   }
 }
 
-// The stages: one segment each, done and current filled cobalt, the current one's name in text
-// colour and bold, the rest secondary. The state is also `aria-current`, never colour alone.
+// The stages (4.0, canvas): a 6px rounded bar each, done cobalt, the current one amber (it waits
+// for someone), the rest the inset grey; the name under it. The state is `aria-current` too.
 .stages {
-  display: flex;
-  gap: $space-1;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: $space-2;
   margin: 0;
   padding: 0;
   list-style: none;
 
   &__stage {
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: calc(#{$space-1} + 2px);
     min-width: 0;
-    padding-top: $space-2;
-    border-top: 4px solid $border-strong;
-    color: $text-2;
+    color: $text-3;
     font-size: $font-size-small;
-    font-weight: $weight-medium;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    &::before {
+      content: '';
+      display: block;
+      height: 6px;
+      border-radius: $radius-pill;
+      background-color: $bg-inset;
+    }
   }
 
   &__stage--done {
-    border-top-color: $primary;
+    color: $primary-text;
+
+    &::before {
+      background-color: $primary;
+    }
   }
 
   &__stage--current {
-    border-top-color: $primary;
     color: $text;
     font-weight: $weight-semibold;
+
+    // The canvas's bright amber bar (a graphic; the bold name carries the state).
+    &::before {
+      background-color: var(--hd-warning-400);
+    }
   }
 }
 
 @media (forced-colors: active) {
-  .stages__stage--done,
-  .stages__stage--current {
-    border-top-color: Highlight;
+  .stages__stage--done::before,
+  .stages__stage--current::before {
+    background-color: Highlight;
   }
 }

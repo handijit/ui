@@ -649,6 +649,16 @@ className={styles.x}>` in `src` and fails on a one-class `.x` with another value
   `Price`, `DataTable` `isMoney` cells), `data-qa-native` (`FileUpload`, the print button of
   `ExportActions`). Guard: `__tests__/components/qa-markers.test.tsx`.
 
+### 4.0 — the status roles and the approved canvas
+
+- Every status-bearing component draws the five roles by meaning (TASARIM §7): `info` cobalt,
+  `warning` amber, `success` green, `danger` red, `neutral` grey. `ink` as a status tone is gone.
+  The `status` family of `colour-footprint.test.ts` lists each component with its reason.
+- The owner-approved canvas (`hdsablon/project/*.dc.html`) is binding where it differs from an
+  earlier rule here: the light page `#f4f6fb` (the page/surface gate holds 2 ΔE in light), the dialog
+  radius 16, Archivo 700 titles and Inter 600 section headings, the 260px sidebar without the side
+  bar mark, the segmented status tabs, 6px from a label to its control.
+
 ## Erişilebilirlik
 
 ### Kontrast eşikleri

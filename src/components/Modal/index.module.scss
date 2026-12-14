@@ -89,11 +89,11 @@
     }
   }
 
+  // 4.0 (the approved canvas): the title and its line stand over the fields with no rule.
   &__header {
     @include row($space-3, flex-start);
 
-    padding: $space-4 $space-5;
-    border-bottom: 1px solid $border;
+    padding: calc(#{$space-5} + 2px) $space-6 $space-4;
     flex-shrink: 0;
 
     @include for-mobile {
@@ -121,13 +121,13 @@
       @include tint(danger);
     }
 
-    // 3.0: a warning is ink and a success cobalt; the icon tells them from neutral and info.
+    // 4.0: every status has its role (TASARIM §7).
     &--warning {
-      @include tint(ink);
+      @include tint(warning);
     }
 
     &--success {
-      @include tint(info);
+      @include tint(success);
     }
 
     &--info {
@@ -143,10 +143,12 @@
     padding-top: 2px;
   }
 
+  // 4.0 (canvas): Archivo 20/700 — the display role of a page title at the dialog's size.
   &__title {
-    @include heading(title-4);
+    @include heading(title-3);
 
     margin: 0;
+    font-size: calc(#{$font-size-h4} + 0.125rem);
     text-wrap: balance;
   }
 
@@ -163,7 +165,7 @@
   }
 
   &__body {
-    padding: $space-5;
+    padding: $space-1 $space-6 calc(#{$space-5} + 2px);
     // Kapsayıcı blok: içindeki gizli metin (`visually-hidden`) kabın dışına taşmaz.
     position: relative;
     overflow-y: auto;
@@ -186,7 +188,7 @@
     @include wrap-row($space-2);
 
     justify-content: flex-end;
-    padding: $space-4 $space-5;
+    padding: $space-4 $space-6;
     border-top: 1px solid $border;
     background-color: $bg-raised;
     flex-shrink: 0;

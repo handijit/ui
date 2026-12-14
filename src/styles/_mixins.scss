@@ -863,11 +863,13 @@ $header-offset: var(--ui-header-height, 0px);
   padding: $space-3;
 }
 
+// 4.0, the approved canvas: cells at the body size, a 13px medium head on the raised ground,
+// 20px at the row's ends.
 @mixin data-table {
   width: 100%;
   border-collapse: collapse;
   font-family: $font-body;
-  font-size: $font-size-small;
+  font-size: $font-size-body;
 
   th,
   td {
@@ -877,9 +879,20 @@ $header-offset: var(--ui-header-height, 0px);
     vertical-align: middle;
   }
 
+  th:first-child,
+  td:first-child {
+    padding-inline-start: $space-5;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-inline-end: $space-5;
+  }
+
   thead th {
     background-color: $bg-raised;
-    font-weight: $weight-semibold;
+    font-size: $font-size-small;
+    font-weight: $weight-medium;
     color: $text-2;
     white-space: nowrap;
   }

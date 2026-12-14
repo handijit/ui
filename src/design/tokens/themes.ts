@@ -58,13 +58,6 @@ const accent = {
 const lightBorderControl = neutral(0.63, 0.029);
 
 /**
- * The light page (3.7): a cool grey-blue the white surface stands out of. Until 3.6 the page was
- * ink 25, 1.25 ΔE from the white card: cards did not separate from the page and borders were
- * drawn to make up for it, often twice. 4.1 ΔE is the target the layers keep (≥ 4).
- */
-const lightPage = neutral(0.96, 0.01);
-
-/**
  * Light tertiary text (3.7): one step darker than ink 500 so it keeps 4.5:1 on the darker page
  * (4.71:1) and now also in the well (4.62:1); ink 500 would be 4.43:1 on the page.
  */
@@ -140,9 +133,11 @@ const statusTokens = (theme: 'light' | 'dark') =>
   }) as const;
 
 const light: Theme = {
-  'bg-page': lightPage,
+  // 4.0: the approved canvas's grounds — the page is ink 50 (#f4f6fb), a raised fill (a table
+  // head, a dialog's footer) ink 25.
+  'bg-page': ink[50],
   'bg-surface': ink[0],
-  'bg-raised': ink[50],
+  'bg-raised': ink[25],
   'bg-inset': ink[100],
   'bg-overlay': ink[0],
   'bg-disabled': ink[100],
@@ -166,10 +161,11 @@ const light: Theme = {
   'accent-text': coral[700],
   focus: cobalt[500],
   'selection-bg': cobalt[200],
-  'danger-bg': danger[50],
-  'danger-fg': danger[700],
+  // 4.0: the approved canvas's light red (its badge, its error text and its delete button).
+  'danger-bg': '#fde8e8',
+  'danger-fg': '#a1211b',
   'danger-line': danger[200],
-  'danger-solid': danger[600],
+  'danger-solid': '#c2362e',
   'danger-on-solid': WHITE,
   'info-bg': cobalt[50],
   'info-fg': cobalt[700],

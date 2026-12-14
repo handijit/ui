@@ -37,9 +37,9 @@ type Props = {
 
 const DOT_TONE = {
   running: 'neutral',
-  ok: 'info',
+  ok: 'success',
   error: 'danger',
-  aborted: 'ink',
+  aborted: 'warning',
   interrupted: 'danger',
 } as const;
 

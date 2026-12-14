@@ -1,27 +1,32 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
+// 4.0, the approved canvas: a segmented strip — the tabs on an inset track, the chosen one a
+// raised surface with its count on the cobalt tint.
 .tabs {
   @include hide-scrollbar;
 
   position: relative;
-  display: flex;
-  gap: $space-1;
+  display: inline-flex;
+  max-width: 100%;
+  gap: calc(#{$space-1} + 2px);
+  padding: $space-1;
   overflow-x: auto;
-  border-bottom: 1px solid $border;
+  border-radius: $radius-md;
+  background-color: $bg-inset;
 
   &__tab {
     @include focus-ring;
-    @include nav-indicator(bottom);
 
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     gap: $space-2;
-    min-height: 40px;
-    padding: 0 $space-3;
+    min-height: 34px;
+    padding: 0 calc(#{$space-3} + 2px);
     border: 0;
+    border-radius: $radius-sm;
     background: none;
     color: $text-2;
     font-family: $font-body;
@@ -35,21 +40,22 @@
   }
 
   &__tab--active {
-    @include nav-indicator-active;
-
+    background-color: $bg-surface;
+    box-shadow: $shadow-1;
     color: $text;
+    font-weight: $weight-semibold;
   }
 
-  // The count as `Tabs` draws it: the label's scale, a quiet fill, cobalt on the chosen tab.
+  // The count beside the label: a quiet chip, cobalt on the chosen tab.
   &__count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 20px;
     height: 20px;
-    padding-inline: $space-2;
+    padding-inline: calc(#{$space-1} + 2px);
     border-radius: $radius-pill;
-    background-color: $bg-inset;
+    background-color: $border;
     color: $text-2;
     font-size: $font-size-caption;
     font-weight: $weight-medium;
@@ -60,5 +66,11 @@
   &__tab--active &__count {
     background-color: $primary-soft;
     color: $primary-text;
+  }
+
+  @media (forced-colors: active) {
+    &__tab--active {
+      border: 1px solid Highlight;
+    }
   }
 }

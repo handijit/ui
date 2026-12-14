@@ -573,7 +573,7 @@ const LESSONS: CalendarEvent[] = [
     start: '2026-11-11T09:30',
     end: '2026-11-11T11:00',
     resourceId: 'r2',
-    tone: 'ink',
+    tone: 'warning',
   },
   {
     id: 'l5',
@@ -620,7 +620,7 @@ const DUES: CalendarEvent[] = [
     title: 'Çek 0042',
     start: '2026-11-12T00:00',
     end: '2026-11-12T00:00',
-    tone: 'ink',
+    tone: 'warning',
   },
   {
     id: 'd3',
@@ -1481,12 +1481,12 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     soft: <Badge>Yeni</Badge>,
     solid: <Badge variant="solid">Kampanya</Badge>,
     outline: <Badge variant="outline">Muadil</Badge>,
-    ink: <Badge tone="ink">Son 2 adet</Badge>,
+    ink: <Badge tone="warning">Son 2 adet</Badge>,
     danger: <Badge tone="danger">Tükendi</Badge>,
     info: <Badge tone="info">Yeni</Badge>,
     solidTones: (
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Badge tone="ink" variant="solid">
+        <Badge tone="warning" variant="solid">
           Bekliyor
         </Badge>
         <Badge tone="danger" variant="solid">
@@ -1499,7 +1499,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
     outlineTones: (
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Badge tone="ink" variant="outline">
+        <Badge tone="warning" variant="outline">
           Bekliyor
         </Badge>
         <Badge tone="danger" variant="outline">
@@ -1631,7 +1631,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     neutral: <StatusDot label="Hazır" />,
     pulsing: <StatusDot label="Çalışıyor" isPulsing />,
     info: <StatusDot tone="info" label="Bağlı" />,
-    ink: <StatusDot tone="ink" label="Yeniden bağlanıyor" isPulsing />,
+    ink: <StatusDot tone="warning" label="Yeniden bağlanıyor" isPulsing />,
     danger: <StatusDot tone="danger" label="Bağlantı yok" />,
   },
   Kbd: {
@@ -1857,7 +1857,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
       <Progress value={60} max={100} label="Yükleme" valueText="3 / 5 dosya" isValueVisible />
     ),
     indeterminate: <Progress label="Yükleme" />,
-    ink: <Progress value={92} label="Kota" tone="ink" isValueVisible />,
+    ink: <Progress value={92} label="Kota" tone="warning" isValueVisible />,
     danger: <Progress value={35} label="Yükleme" tone="danger" isValueVisible />,
     xsmall: <Progress value={72} label="Bağlam doluluğu" size="xs" />,
   },
@@ -2983,7 +2983,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         label="Gün planı — teknisyenler"
         days={WEEK_DAYS.slice(0, 1)}
         resources={[
-          { id: 'r1', label: 'Ali Yılmaz', detail: '7 / 8 iş · %88', tone: 'ink' },
+          { id: 'r1', label: 'Ali Yılmaz', detail: '7 / 8 iş · %88', tone: 'warning' },
           { id: 'r2', label: 'Ayşe Kaya', detail: '3 / 8 iş · %38' },
         ]}
         bands={[

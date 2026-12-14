@@ -58,11 +58,13 @@ describe('one active-navigation mark (3.7)', () => {
     expect(rule(menu, '.top--active::after')).toMatch(/background-color: var\(--hd-primary\)/);
   });
 
-  it('marks the side navigation with a bar at the start', () => {
-    expect(rule(shell, '.nav__item::after')).toMatch(/width: 2px/);
-    expect(rule(shell, '.nav__item::after')).toMatch(/inset-inline-start: 0/);
-    expect(rule(shell, '.nav__item--active::after')).toMatch(
-      /background-color: var\(--hd-primary\)/,
+  // 4.0, the approved canvas: the side navigation's current item is the soft cobalt fill with
+  // cobalt semibold text, and no bar (a tab keeps its line).
+  it('marks the side navigation with the soft cobalt fill, no bar', () => {
+    expect(rule(shell, '.nav__item--active')).toMatch(/background-color: var\(--hd-primary-soft\)/);
+    expect(rule(shell, '.nav__item--active')).toMatch(/color: var\(--hd-primary-text\)/);
+    expect([...shell.keys()].some(selector => selector.includes('.nav__item--active::after'))).toBe(
+      false,
     );
   });
 

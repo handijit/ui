@@ -107,7 +107,8 @@ export default [
     /* ⚠ 44.3 → 44.9 kB (2026-12-05, 3.17.0). Measured 44.63 kB: the `Tour` sheet (0.99 kB alone). */
     /* ⚠ 44.9 → 45.3 kB (2026-12-13, 3.21.0). Measured 45.03 kB: the `SignaturePad` sheet (pad, hint, buttons, states). */
     /* ⚠ 45.3 → 46.4 kB (2026-12-15, 3.25.0). Measured 46.14 kB: the seven sheets of the design standard's parts, the density rules, the reasoned button's bubble, the status tints. */
-    limit: '46.4 kB',
+    /* ⚠ 46.4 → 46.9 kB (2026-12-15, 4.0.0). Measured 46.51 kB: the canvas's status roles in every status component, the segmented status tabs, the sidebar and dialog changes. */
+    limit: '46.9 kB',
     gzip: true,
   },
   {
@@ -123,7 +124,7 @@ export default [
   {
     name: 'yalnızca Button CSS (components/Button/style.css)',
     path: 'build/components/Button/style.css',
-    limit: '1.6 kB',
+    /* 4.0: the medium weight of the quieter variants (1.61 kB). */ limit: '1.7 kB',
     gzip: true,
   },
   /* ASIL koruma: tuketici bunlari cekiyor. */

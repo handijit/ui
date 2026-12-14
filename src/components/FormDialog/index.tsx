@@ -86,6 +86,11 @@ type Props = {
   /** The primary cannot run now; say why (TASARIM §8). */
   isSubmitDisabled?: boolean;
   submitDisabledReason?: string;
+  /**
+   * A line at the footer's start, before Vazgeç (4.0, the approved canvas): what the form adds up
+   * to ("Satır tutarı: 11.600,00 TL").
+   */
+  footerNote?: ReactNode;
   /** An error of the whole form (a lost connection), shown above the footer; a field's error stays under the field. */
   error?: ReactNode;
   /**
@@ -119,6 +124,7 @@ const FormDialog: FC<Props> = ({
   isSubmitDisabled = false,
   submitDisabledReason,
   error,
+  footerNote,
   size,
   className,
   testId,
@@ -169,6 +175,7 @@ const FormDialog: FC<Props> = ({
         testId={testId}
         footer={
           <>
+            {footerNote !== undefined && <span className={styles.dialog__note}>{footerNote}</span>}
             <Button
               variant={UIVariant.SECONDARY}
               size={UISize.MEDIUM}

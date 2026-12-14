@@ -1,12 +1,13 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// Compact panel metrics (3.2): the desktop program's 232px sidebar and a 52px top bar, sized for
-// data-heavy screens. The rail keeps a 40px row with the 18px icon centred.
-$sidebar-expanded: 232px;
-$sidebar-collapsed: 56px;
-$topbar-height: 52px;
-$row-height: 36px;
+// 4.0, the approved application canvas (TASARIM): a 260px sidebar of 44px rows at 15px, a 72px
+// top bar. The rail keeps the 20px icon centred.
+$sidebar-expanded: 260px;
+$sidebar-collapsed: 64px;
+$topbar-height: 72px;
+$row-height: 44px;
+$item-font-size: var(--hd-type-title-5-size);
 
 // The sidebar's width, published for what lives outside the shell: `ToastPortal` is portalled to
 // `<body>`, so `inset={{ inlineStart: 'var(--app-sidebar-width)' }}` reads it from `<html>`.
@@ -129,9 +130,9 @@ $row-height: 36px;
     gap: $space-2;
     flex-shrink: 0;
     min-height: $topbar-height;
-    padding-inline: $space-4;
+    // 4.0 (canvas): the brand stands in the column, no band under it.
+    padding-inline: $space-6;
     overflow: hidden;
-    border-block-end: 1px solid $border;
 
     @include block-title;
     @include brand-link;
@@ -153,8 +154,8 @@ $row-height: 36px;
 
     flex-shrink: 0;
     justify-content: flex-end;
-    padding: $space-2;
-    border-block-start: 1px solid $border;
+    // 4.0 (canvas): Settings, Help and the trial notice continue the column; no rule above.
+    padding: $space-3;
   }
 
   &--collapsed &__footer {
@@ -194,7 +195,7 @@ $row-height: 36px;
     inset-block-start: 0;
     z-index: $z-sticky;
     min-height: $topbar-height;
-    padding-inline: $space-4;
+    padding-inline: $space-8;
     border-block-end: 1px solid $border;
     background-color: $bg-surface;
 
@@ -240,7 +241,8 @@ $row-height: 36px;
   &__content {
     flex: 1;
     min-width: 0;
-    padding: $space-6;
+    // 4.0 (canvas): a 32px page edge.
+    padding: $space-8;
 
     // Focused by the skip link (`tabindex="-1"`): the content itself needs no ring.
     &:focus {
@@ -291,7 +293,7 @@ $row-height: 36px;
   }
 
   &__item {
-    @include row($space-2);
+    @include row($space-3);
     @include interactive-surface;
     @include focus-ring($focus, -2px);
 
@@ -301,9 +303,9 @@ $row-height: 36px;
     padding: 0 $space-3;
     border: 0;
     border-radius: $radius-sm;
-    color: $text-2;
+    color: $text;
     font-family: $font-body;
-    font-size: $font-size-small;
+    font-size: $item-font-size;
     font-weight: $weight-medium;
     line-height: $leading-snug;
     text-align: start;
@@ -318,13 +320,9 @@ $row-height: 36px;
       min-height: $tap-target-size;
     }
 
-    // 3.7: the side navigation's active mark is a 2px bar at the start (`nav-indicator`), with the
-    // soft fill — the same mark as the line under a tab, turned on its side.
-    @include nav-indicator(start);
-
+    // 4.0 (the approved canvas): the current item is the soft cobalt fill with cobalt semibold
+    // text; no bar.
     &--active {
-      @include nav-indicator-active;
-
       background-color: $primary-soft;
       color: $primary-text;
       font-weight: $weight-semibold;
@@ -350,7 +348,7 @@ $row-height: 36px;
   &__icon {
     display: inline-flex;
     flex-shrink: 0;
-    font-size: $icon-md;
+    font-size: $icon-lg;
   }
 
   &__label {
@@ -362,15 +360,16 @@ $row-height: 36px;
 
   &__badge {
     flex-shrink: 0;
-    min-width: 18px;
-    height: 18px;
-    padding-inline: $space-1;
+    min-width: 22px;
+    height: 22px;
+    padding-inline: $space-2;
     border-radius: $radius-pill;
-    background-color: $primary;
-    color: $on-primary;
+    // 4.0: a count of waiting work is the amber tint (TASARIM §7).
+    background-color: $warning-bg;
+    color: $warning-fg;
     font-size: $font-size-caption;
     font-weight: $weight-semibold;
-    line-height: 18px;
+    line-height: 22px;
     text-align: center;
     font-variant-numeric: tabular-nums;
     box-sizing: border-box;

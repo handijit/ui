@@ -194,6 +194,14 @@
     }
   }
 
+  // 4.0 (canvas): the quieter actions are medium; only the filled ones are semibold.
+  &--secondary,
+  &--ghost,
+  &--outline,
+  &--soft {
+    font-weight: var(--ui-button-weight, #{$weight-medium});
+  }
+
   &--secondary {
     background-color: $bg-surface;
     border-color: $border-strong;

@@ -112,8 +112,12 @@
     @include tint(neutral);
   }
 
-  &--ink {
-    @include tint(ink);
+  &--warning {
+    @include tint(warning);
+  }
+
+  &--success {
+    @include tint(success);
   }
 
   &--danger {
@@ -125,7 +129,8 @@
   }
 
   &--neutral,
-  &--ink,
+  &--warning,
+  &--success,
   &--danger,
   &--info {
     font-weight: $weight-semibold;
@@ -236,8 +241,12 @@
     @include tint(neutral);
   }
 
-  &--ink {
-    @include tint(ink);
+  &--warning {
+    @include tint(warning);
+  }
+
+  &--success {
+    @include tint(success);
   }
 
   &--danger {

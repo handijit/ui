@@ -149,10 +149,12 @@ describe('NextStepBar', () => {
     expect(remove).toHaveBeenCalledTimes(1);
   });
 
-  it('draws nothing but the frame without a step or actions', () => {
-    render(<NextStepBar testId="bar" />);
+  it('draws only its frame without a step or actions, and its hint under the buttons', () => {
+    const { rerender } = render(<NextStepBar testId="bar" />);
 
-    expect(screen.getByTestId('bar')).toBeEmptyDOMElement();
+    expect(screen.getByTestId('bar').textContent).toBe('');
+    rerender(<NextStepBar testId="bar" hint="Müşteriye onay kodu SMS ile gider." />);
+    expect(screen.getByText('Müşteriye onay kodu SMS ile gider.')).toBeInTheDocument();
   });
 });
 
@@ -455,6 +457,12 @@ describe('FormDialog', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Vazgeç' })[0] as HTMLElement);
     await userEvent.click(screen.getByRole('button', { name: 'Kaydetmeden kapat' }));
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a line at the footer start (4.0)', () => {
+    renderDialog({ footerNote: 'Satır tutarı: 11.600,00 TL' });
+
+    expect(screen.getByText('Satır tutarı: 11.600,00 TL')).toBeInTheDocument();
   });
 
   it('shows a form-wide error as an alert', () => {

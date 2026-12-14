@@ -4,23 +4,15 @@
 .status {
   display: inline-flex;
   align-items: center;
-  gap: $space-2;
   max-width: 100%;
-  padding: $space-1 $space-2;
+  // 4.0 (canvas): 4px by 10px.
+  padding: $space-1 calc(#{$space-2} + 2px);
   border-radius: $radius-pill;
   font-family: $font-body;
   font-size: $font-size-small;
   font-weight: $weight-medium;
   line-height: $leading-snug;
   white-space: nowrap;
-
-  &__dot {
-    flex-shrink: 0;
-    width: 6px;
-    height: 6px;
-    border-radius: $radius-pill;
-    background-color: currentcolor;
-  }
 }
 
 .status--info {
@@ -47,4 +39,9 @@
   .status {
     border: 1px solid CanvasText;
   }
+}
+
+// 4.0 (canvas): the tint alone, no hairline.
+.status[data-tone] {
+  border-color: transparent;
 }

@@ -94,12 +94,12 @@ describe('template pilot findings', () => {
     expect(screen.getByRole('heading', { level: 2, name: '34 ABC 123' })).toBeInTheDocument();
   });
 
-  it('a read-only value sits at a field label-to-control distance, without a control height', () => {
+  it('a read-only value sits as the canvas draws it: 6px under its label, on a 40px line', () => {
     const { readFileSync } = jest.requireActual<typeof import('node:fs')>('node:fs');
     const sheet = readFileSync('src/components/ReadOnlyValue/index.module.scss', 'utf8');
 
     render(<ReadOnlyValue label="Kayıt" value="14.12.2026" />);
-    expect(sheet).toMatch(/gap: \$space-2;/);
-    expect(sheet).not.toMatch(/min-height/);
+    expect(sheet).toMatch(/gap: calc\(#\{\$space-1\} \+ 2px\);/);
+    expect(sheet).toMatch(/min-height: 40px;/);
   });
 });

@@ -75,14 +75,13 @@ $alert-text-min: 16rem;
     @include tint(info);
   }
 
-  // 3.0: one status hue, red. A success is cobalt with its check icon; a warning is ink, the
-  // emphatic neutral, with its triangle. The icon and the text carry the difference.
+  // 4.0: every status has its role (TASARIM §7): green for done, amber for waiting.
   &--success {
-    @include tint(info);
+    @include tint(success);
   }
 
   &--warning {
-    @include tint(ink);
+    @include tint(warning);
   }
 
   &--danger {

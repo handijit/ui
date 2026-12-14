@@ -154,7 +154,7 @@ describe('spacing', () => {
 
 describe('radii', () => {
   test('should hold the four corner sizes and the pill', () => {
-    expect(radii).toEqual({ xs: 6, sm: 10, md: 14, lg: 20, pill: 999 });
+    expect(radii).toEqual({ xs: 6, sm: 10, md: 14, lg: 16, pill: 999 });
   });
 });
 
@@ -180,6 +180,8 @@ describe('typography', () => {
     expect(ascending([...sizes].reverse())).toBe(true);
   });
 
+  // 4.0 (the approved canvas): page, top-bar and count titles in the display family at 700;
+  // section and card headings in the body family at 600.
   test('should set the interface titles in one weight at the normal width, smallest last', () => {
     const titles = [
       typography['title-1'],
@@ -190,8 +192,11 @@ describe('typography', () => {
     ];
 
     expect(titles.map(({ size }) => size)).toEqual([32, 28, 22, 18, 15]);
-    for (const title of titles) {
-      expect(title).toMatchObject({ font: 'display', weight: 600, stretch: 100 });
+    for (const title of titles.slice(0, 3)) {
+      expect(title).toMatchObject({ font: 'display', weight: 700, stretch: 100 });
+    }
+    for (const title of titles.slice(3)) {
+      expect(title).toMatchObject({ font: 'body', weight: 600, stretch: 100 });
     }
   });
 

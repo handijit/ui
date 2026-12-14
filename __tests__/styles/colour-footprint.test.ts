@@ -9,8 +9,8 @@ import { readdirSync, readFileSync } from 'node:fs';
  *
  * 3.0: the palette is cobalt, coral, ink (the neutrals) and danger red. Turquoise (2.0.0) and the
  * navy band (3.0) are gone; the last test below keeps their names from coming back. 3.25 brought
- * green and amber back as STATUS colours (TASARIM §7): they are reached only through `tint()`
- * (`StatusBadge`), so a component writing `$success-*` / `$warning-*` itself enters `status` below.
+ * green and amber back as STATUS colours (TASARIM §7); 4.0 moved every status-bearing component to
+ * them. A component writing `$success-*` / `$warning-*` itself enters `status` below with its reason.
  *
  * ⚠ No single declaration is ever wrong on its own: a coral chip here, a coral progress bar there,
  * and coral stops meaning "this is the button that converts". This list turns that drift into a
@@ -44,7 +44,16 @@ const ALLOWED: Record<Family, Record<string, string>> = {
   favorite: {
     FavoriteToggle: 'the filled mark of a favourited product (3.10) — the one gold of the palette',
   },
-  status: {},
+  status: {
+    AppShell: 'a count of waiting work beside a menu item is the amber tint (4.0, canvas)',
+    DataTable: 'the warning row (4.0): its tint and its amber rule',
+    Progress: 'a finished (green) or waiting (amber) bar (4.0)',
+    StatusCell: 'a warning flag icon (4.0, was ink)',
+    StatusDot: 'the success and warning dots (4.0)',
+    StockStatus: 'in stock green, few amber (4.0)',
+    Text: 'the success text tone (4.0)',
+    Toast: 'the success and warning rule and icon (4.0)',
+  },
 };
 
 /* The main entry AND the sub-entries. */

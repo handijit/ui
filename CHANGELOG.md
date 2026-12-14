@@ -8,6 +8,35 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-15
+
+**The status roles and the approved application canvas.** BREAKING: every status-bearing component
+draws the five roles of TASARIM §7, and the look follows the owner-approved canvas. The migration
+table is in `README.md` ("Migrating to 4.0").
+
+### Breaking
+
+- **Status roles.** `Badge` and `StatusDot` tones are `neutral | info | success | warning | danger`;
+  `ink` is gone (use `warning`). `StatusCell` flag tone `ink` → `warning`. `Progress` tone `ink` →
+  `warning`, new `success`. `Calendar` event tone `ink` → `warning`, new `success`.
+- **Status colours by meaning.** `Alert`, `Toast`, `Modal`/`ConfirmDialog` medallions: `success` is
+  green and `warning` amber (they were cobalt and ink); `Text tone="success"` green; `StockStatus`
+  in stock green, few amber; a `DataTable` warning row amber; `ToolCall` done green, stopped amber.
+- **Canvas tokens.** The light page is `#f4f6fb` (ink 50) and `bg-raised` `#fafbfe` (ink 25);
+  `radius-lg` is 16 (the dialog); `title-1` – `title-3` are Archivo 700, `title-4` and `title-5`
+  Inter 600.
+- **Canvas components.** `AppShell`: 260px sidebar, 44px rows at 15px, the current item the soft
+  cobalt fill without a bar, an amber count, a 72px top bar, no rule under the brand or above the
+  foot. `StatusTabs`: a segmented strip. `StatusBadge`: no dot, 4×10 padding. `Modal`: Archivo
+  20/700 title, no rule under the header, 24px sides. `Field` and `ReadOnlyValue`: 6px from the
+  label (a read-only value on a 40px line again). Secondary, ghost, outline and soft buttons are
+  medium weight. `DataTable`: 14px frame, body-size cells, a 13px medium head, 20px row ends, 52px
+  rows in the application density. `RecordHeader` is a card with 6px stage bars (the current
+  stage amber). `NextStepBar`'s other actions are a named "Diğer işlemler" button (was ⋯), both
+  buttons 44px, and a new `hint` under them. `FormDialog.footerNote`: a line at the footer's start.
+  The light red is the canvas's (`danger-bg` `#fde8e8`, `-fg` `#a1211b`, `-solid` `#c2362e`). The
+  application frame's page edge is 32px.
+
 ## [3.27.0] - 2026-12-15
 
 **`FormDialog` counts its fields as a person does** (the template pilot's finding). Additive.

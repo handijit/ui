@@ -244,9 +244,9 @@ cyan or navy, and a test fails on any. Green and amber are status colours only
 
 | Custom property           | Light     | Dark      | Use                                                                       |
 | ------------------------- | --------- | --------- | ------------------------------------------------------------------------- |
-| `--hd-bg-page`            | `#eef2f9` | `#080e1b` | Page background; 4.1 ΔE under the surface in both themes (3.7)            |
+| `--hd-bg-page`            | `#f4f6fb` | `#080e1b` | Page background; 4.0: the approved canvas's light page (ink 50)           |
 | `--hd-bg-surface`         | `#ffffff` | `#0f1727` | Cards, panels, inputs                                                     |
-| `--hd-bg-raised`          | `#f4f6fb` | `#172032` | Hovered rows and fills one step above a surface                           |
+| `--hd-bg-raised`          | `#fafbfe` | `#172032` | A table head, a dialog's footer, hovered rows (4.0: ink 25 in light)      |
 | `--hd-bg-inset`           | `#ecf0f6` | `#040813` | Wells, code blocks, table headers                                         |
 | `--hd-bg-overlay`         | `#ffffff` | `#202a3e` | Menus, popovers, dialogs                                                  |
 | `--hd-bg-disabled`        | `#ecf0f6` | `#172032` | Fill of a disabled control                                                |
@@ -273,10 +273,10 @@ cyan or navy, and a test fails on any. Green and amber are status colours only
 | `--hd-accent-text`        | `#b72e11` | `#f9bdb0` | Accent-coloured text                                                      |
 | `--hd-focus`              | `#5487fa` | `#82a8f7` | Focus ring                                                                |
 | `--hd-selection-bg`       | `#cfddf9` | `#24418d` | `::selection` background, under `text`                                    |
-| `--hd-danger-bg`          | `#fdf4f5` | `#3e141a` | Danger message background                                                 |
-| `--hd-danger-fg`          | `#a9143c` | `#f8afb5` | Text and icons on `danger-bg`                                             |
+| `--hd-danger-bg`          | `#fde8e8` | `#3e141a` | Danger message background                                                 |
+| `--hd-danger-fg`          | `#a1211b` | `#f8afb5` | Text and icons on `danger-bg`                                             |
 | `--hd-danger-line`        | `#f9d1d3` | `#742633` | Border of a danger message                                                |
-| `--hd-danger-solid`       | `#d2154c` | `#d2154c` | Solid danger fill: buttons, badges, icons on a surface                    |
+| `--hd-danger-solid`       | `#c2362e` | `#d2154c` | Solid danger fill: buttons, badges, icons on a surface                    |
 | `--hd-danger-on-solid`    | `#ffffff` | `#ffffff` | Text on `danger-solid`                                                    |
 | `--hd-info-bg`            | `#f4f7fd` | `#11234f` | Info message background (cobalt)                                          |
 | `--hd-info-fg`            | `#053dea` | `#adc6f7` | Text and icons on `info-bg`                                               |
@@ -476,11 +476,11 @@ table row's 52px.
 | `h2`      | display | 30px (1.875rem)  | 1.15        | 700    | -0.02em        | 110%    |
 | `h3`      | display | 22px (1.375rem)  | 1.2         | 650    | -0.015em       | 108%    |
 | `h4`      | display | 18px (1.125rem)  | 1.3         | 650    | -0.01em        | 108%    |
-| `title-1` | display | 32px (2rem)      | 1.2         | 600    | -0.015em       | 100%    |
-| `title-2` | display | 28px (1.75rem)   | 1.25        | 600    | -0.012em       | 100%    |
-| `title-3` | display | 22px (1.375rem)  | 1.3         | 600    | -0.008em       | 100%    |
-| `title-4` | display | 18px (1.125rem)  | 1.35        | 600    | -0.004em       | 100%    |
-| `title-5` | display | 15px (0.9375rem) | 1.4         | 600    | 0em            | 100%    |
+| `title-1` | display | 32px (2rem)      | 1.2         | 700    | -0.015em       | 100%    |
+| `title-2` | display | 28px (1.75rem)   | 1.25        | 700    | -0.012em       | 100%    |
+| `title-3` | display | 22px (1.375rem)  | 1.3         | 700    | -0.008em       | 100%    |
+| `title-4` | body    | 18px (1.125rem)  | 1.35        | 600    | 0em            | 100%    |
+| `title-5` | body    | 15px (0.9375rem) | 1.4         | 600    | 0em            | 100%    |
 | `lead`    | body    | 17px (1.0625rem) | 1.55        | 400    | 0em            | 100%    |
 | `body`    | body    | 15px (0.9375rem) | 1.55        | 400    | 0em            | 100%    |
 | `small`   | body    | 13px (0.8125rem) | 1.5         | 400    | 0em            | 100%    |
@@ -510,7 +510,7 @@ In TypeScript, `typography.h1` holds the same values as numbers
 | Group     | Custom properties                                                                                        | Values                                                                                 |
 | --------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Spacing   | `--hd-space-0`, `-1`, `-2`, `-3`, `-4`, `-5`, `-6`, `-8`, `-10`, `-12`, `-16`, `-20`, `-24`              | The step times 4px, in `rem`: `--hd-space-4` is `1rem` (16px)                          |
-| Radii     | `--hd-radius-xs`, `-sm`, `-md`, `-lg`, `-pill`                                                           | `6px`, `10px`, `14px`, `20px`, `999px`                                                 |
+| Radii     | `--hd-radius-xs`, `-sm`, `-md`, `-lg`, `-pill`                                                           | `6px`, `10px`, `14px`, `16px`, `999px`                                                 |
 | Durations | `--hd-duration-fast`, `-base`, `-slow`                                                                   | `120ms`, `200ms`, `320ms`; all `0.01ms` under `prefers-reduced-motion: reduce`         |
 | Easings   | `--hd-ease-standard`, `-enter`, `-exit`                                                                  | `cubic-bezier(0.2, 0, 0, 1)`, `cubic-bezier(0, 0, 0, 1)`, `cubic-bezier(0.3, 0, 1, 1)` |
 | Layers    | `--hd-z-base`, `-raised`, `-sticky`, `-dropdown`, `-overlay`, `-modal`, `-popover`, `-toast`, `-tooltip` | `0`, `1`, `100`, `1000`, `1100`, `1200`, `1300`, `1400`, `1500`                        |

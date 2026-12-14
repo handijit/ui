@@ -56,7 +56,7 @@ describe('tokens.json', () => {
     const themes = parsed.themes as Record<string, Record<string, string>>;
 
     expect(themes.dark?.['bg-page']).toBe('#080e1b');
-    expect(themes.light?.['bg-page']).toBe('#eef2f9');
+    expect(themes.light?.['bg-page']).toBe('#f4f6fb');
   });
 
   test('should give an Electron main process the flat surface (3.10)', () => {

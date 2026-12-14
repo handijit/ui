@@ -6,7 +6,7 @@ import { named } from '../../helpers/component.helper';
 import styles from './index.module.scss';
 
 /** `info` (cobalt) for a good or live state, `ink` for one that needs a look, `danger` for a fault. */
-export type StatusDotTone = 'neutral' | 'info' | 'ink' | 'danger';
+export type StatusDotTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 type Props = {
   tone?: StatusDotTone;

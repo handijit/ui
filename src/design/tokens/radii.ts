@@ -5,7 +5,8 @@ const radii: Radii = {
   xs: 6,
   sm: 10,
   md: 14,
-  lg: 20,
+  // 4.0: the dialog's 16px of the approved canvas (was 20).
+  lg: 16,
   pill: 999,
 };
 

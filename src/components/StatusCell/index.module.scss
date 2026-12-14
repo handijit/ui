@@ -27,7 +27,8 @@
     color: $info-fg;
   }
 
-  &--ink {
-    color: $text-2;
+  // 4.0: `ink` became `warning`, amber (TASARIM §7).
+  &--warning {
+    color: $warning-fg;
   }
 }

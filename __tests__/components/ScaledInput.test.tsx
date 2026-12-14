@@ -77,6 +77,18 @@ describe('ScaledInput', () => {
     expect(field().selectionEnd).toBe(7);
   });
 
+  it('writes a number that is no quantity as it is when isGrouped is false (a year)', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={2019} scaleDigits={0} isGrouped={false} />);
+
+    expect(field()).toHaveValue('2019');
+
+    await user.click(field());
+    await user.tab();
+
+    expect(field()).toHaveValue('2019');
+  });
+
   it('gives the scaled integer on every keystroke, never a float', async () => {
     const user = userEvent.setup();
     const onValue = jest.fn();

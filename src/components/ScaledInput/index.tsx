@@ -55,6 +55,11 @@ export type ScaledInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, Owned
   /** Decimal places always shown at rest ("12,50"). Defaults to 0. */
   minFractionDigits?: number;
   /**
+   * The whole part grouped by three at rest ("1.234"); true by default. False for a number that
+   * is no quantity, a year or a number written as it is ("2019", never "2.019").
+   */
+  isGrouped?: boolean;
+  /**
    * The smallest scaled value; 0 by default, so a minus sign is refused. A value under a positive
    * `min` is raised to it when the field is left.
    */
@@ -82,7 +87,7 @@ type Draft = { text: string; value: number | null };
  * pointer. Here the text is read digit by digit (`helpers/scaled-number.helper.ts`) and nothing
  * goes through a float.
  *
- * At rest the number is grouped ("1.234,50"); while focused it is plain ("1234,50") and selected,
+ * At rest the number is grouped ("1.234,50", unless `isGrouped` is false); while focused it is plain ("1234,50") and selected,
  * so typing replaces it. A keystroke no number starts with — or one decimal too many, or past
  * `max` — is refused and the text stays as it was.
  */
@@ -94,6 +99,7 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
       scaleDigits,
       maxFractionDigits = scaleDigits,
       minFractionDigits = 0,
+      isGrouped = true,
       min = 0,
       max = Number.MAX_SAFE_INTEGER,
       className,
@@ -134,7 +140,7 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
      * outside (a form reset, a computed total) replaces it without an effect.
      */
     const isDraftCurrent = draft !== null && draft.value === value;
-    const text = isDraftCurrent ? draft.text : format(value, !isFocused);
+    const text = isDraftCurrent ? draft.text : format(value, isGrouped && !isFocused);
     /* A number still being typed that is not one, left behind: say so, keep the text. */
     const isUnreadable = !isFocused && isDraftCurrent && draft.value === null && draft.text !== '';
 

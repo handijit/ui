@@ -8,6 +8,15 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-15
+
+**A number written as it is.** Additive; a 3.23 caller changes nothing.
+
+### Added
+
+- **`ScaledInput.isGrouped`** (default true): false leaves the whole part ungrouped at rest, for a
+  number that is no quantity (a model year reads "2019", never "2.019"; audit N06).
+
 ## [3.23.0] - 2026-12-14
 
 **The name of a select is its label.** Additive; a 3.22 caller changes nothing, a `Combobox` in a

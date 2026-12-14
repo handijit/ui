@@ -567,22 +567,24 @@ and changes when an announcement strip appears.
 
 ## Component catalogue
 
-| Group                 | Components                                                                                                                                                                                                                                                                                                                                      |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Action                | `Button` · `IconButton` · `TextLink` · `Tooltip` · `Menu` · `ContextMenu` · `Popover`                                                                                                                                                                                                                                                           |
-| Choice                | `Chip` · `ChipGroup` · `SegmentedControl` · `Select` · `Combobox` · `TreeSelect` · `Checkbox` · `Switch` · `Radio` · `RadioCard` · `RangeSlider` · `RatingInput` · `QuantityStepper` · `TableCheckbox`                                                                                                                                          |
-| Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput` · `SignaturePad` (3.21)                                                                                                           |
-| Surface               | `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `HeroSlider` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs` |
-| Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `LogoPlate` (3.16) · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`           |
-| Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                   |
-| Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"` 3.14) · `UserMenu` · `Ticker` · `UtilityBar` (+ `UtilityBarItem`, 3.15)                                                                                                                                                                                      |
-| Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette` · `Tour` (3.17)                                                                                                                                                                                                                                        |
-| Data                  | `Table` (+ `TableScroller`) · `DataTable` (+ `DataTableRow`, `DataTableColumnMenu`) · `ExportActions` · `FilterBar` (+ `FilterBarField`) · `Pagination` · `Timeline`                                                                                                                                                                            |
-| Commerce (3.4)        | `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `SortableList` · `CodeText` · `BrandLockup` · `StickyActionBar` · `CompareTray` · `ProductCarousel` · `MegaMenu`                                                                                                                                                         |
-| Theme and hooks       | `UiProvider` · `UiThemeScript` · `useUi` · `useUiTheme` · `useUiTokens` · `useAnnounce` · `useStickToBottom` · `usePositioning` · `useVirtualList` · `useListboxNavigation` · `hasOpenSurface`                                                                                                                                                  |
-| Chat, `/chat`         | `ChatThread` · `ChatMessage` · `PromptInput` · `PromptSuggestions` · `Prose` · `CodeBlock` · `ReasoningBlock` (+ `ReasoningText`) · `ToolCall` (+ `ToolCallSection`) · `TerminalOutput` · `SourceList` · `Citation` · `MessageActions` · `AppBar` · `ActionList` (+ `ActionListItem`) · `SegmentBar` · `Legend` · `DescriptionList`             |
-| Charts, `/charts`     | `LineChart` · `AreaChart` · `BarChart` · `ComposedChart` · `PieChart` · `ScatterPlot` · `Heatmap` · `BoxPlot` · `Histogram` · `RadarChart`                                                                                                                                                                                                      |
-| Calendar, `/calendar` | `Calendar`                                                                                                                                                                                                                                                                                                                                      |
+| Group                 | Components                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Action                | `Button` · `IconButton` · `TextLink` · `Tooltip` · `Menu` · `ContextMenu` · `Popover`                                                                                                                                                                                                                                                                                                                                                   |
+| Choice                | `Chip` · `ChipGroup` · `SegmentedControl` · `Select` · `Combobox` · `TreeSelect` · `Checkbox` · `Switch` · `Radio` · `RadioCard` · `RangeSlider` · `RatingInput` · `QuantityStepper` · `TableCheckbox`                                                                                                                                                                                                                                  |
+| Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput` · `SignaturePad` (3.21)                                                                                                                                                                                                   |
+| Surface               | `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `HeroSlider` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs`                                                                                         |
+| Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `LogoPlate` (3.16) · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`                                                                                                   |
+| Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                                                                                                           |
+| Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"` 3.14) · `UserMenu` · `Ticker` · `UtilityBar` (+ `UtilityBarItem`, 3.15)                                                                                                                                                                                                                                                                              |
+| Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette` · `Tour` (3.17)                                                                                                                                                                                                                                                                                                                                |
+| Data                  | `Table` (+ `TableScroller`) · `DataTable` (+ `DataTableRow`, `DataTableColumnMenu`) · `ExportActions` · `FilterBar` (+ `FilterBarField`) · `Pagination` · `Timeline`                                                                                                                                                                                                                                                                    |
+| Commerce (3.4)        | `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `SortableList` · `CodeText` · `BrandLockup` · `StickyActionBar` · `CompareTray` · `ProductCarousel` · `MegaMenu`                                                                                                                                                                                                                                                 |
+| Theme and hooks       | `UiProvider` · `UiThemeScript` · `useUi` · `useUiTheme` · `useUiTokens` · `useAnnounce` · `useStickToBottom` · `usePositioning` · `useVirtualList` · `useListboxNavigation` · `hasOpenSurface`                                                                                                                                                                                                                                          |
+| Chat, `/chat`         | `ChatThread` · `ChatMessage` · `PromptInput` · `PromptSuggestions` · `Prose` · `CodeBlock` · `ReasoningBlock` (+ `ReasoningText`) · `ToolCall` (+ `ToolCallSection`) · `TerminalOutput` · `SourceList` · `Citation` · `MessageActions` · `AppBar` · `ActionList` (+ `ActionListItem`) · `SegmentBar` · `Legend` · `DescriptionList`                                                                                                     |
+| Charts, `/charts`     | `LineChart` · `AreaChart` · `BarChart` · `ComposedChart` · `PieChart` · `ScatterPlot` · `Heatmap` · `BoxPlot` · `Histogram` · `RadarChart`                                                                                                                                                                                                                                                                                              |
+| Calendar, `/calendar` | `Calendar`                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Application (3.25)    | `FormGrid` (+ `FormGridItem`) · `FormDialog` · `ReadOnlyValue` · `StatusBadge` · `StatusTabs` · `RecordHeader` · `NextStepBar` · formatters (`formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`, `formatPhone`, `formatPlate`, `formatIban`)                                                                                                                                                                |
+| Commerce, `/commerce` | the storefront parts re-exported (3.25): `ProductCard` · `ProductRow` · `productColumns` · `AddToCart` · `DealerPrice` · `StockStatus` · `VehicleTypeList` · `VehicleTypeTile` · `PartNumberList` · `SpecTable` · `InstallmentTable` · `FavoriteToggle` · `SearchField` · `LogoPlate` · `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `CompareTray` · `ProductCarousel` · `MegaMenu` · `HeroSlider` · `Ticker` |
 
 **Overflow on a narrow screen (3.2.1).** `Tabs` that do not fit fade out at
 the edge they continue past, with a round scroll button there under a mouse
@@ -1271,6 +1273,76 @@ import LogoPlate from '@handijitcom/ui/logo-plate';
 - No image, no plate: what stands without `src` (a name, a dash) is the app's.
 - Server-safe (no `'use client'`). An app that imports per-component CSS adds
   `components/LogoPlate/style.css`.
+
+### Application parts of the design standard (3.25)
+
+The parts every Han Dijit program and panel builds its screens from (the design standard,
+TASARIM §3–§9; the page templates around them are `@handijitcom/app-kit`'s). Additive: nothing
+existing changes unless it is asked for.
+
+| Part                                             | What it is                                                                  | Rule it carries                                                                                                                                                                                                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FormGrid` + `FormGridItem span={3\|4\|6\|12}`   | the form grid: 12 columns, 16px gaps, label above and error below (`Field`) | reads its own width (container query): under 520px every field is a row, under 1100px a field takes at least half, wider the spans hold. No width limit (`PanelForm` keeps its 68ch column; a new form is a `FormGrid`)                                       |
+| `FormDialog`                                     | a form in a dialog                                                          | width from the fields it holds (cells with a control: ≤ 4 → 480px, else 640px; > 7 warns in development), sticky title and footer, `[Vazgeç] [primary]`, Escape closes, a backdrop click does not, unsaved changes ask first (`isDirty`, `labels.formDialog`) |
+| `ReadOnlyValue`                                  | label + value as plain text                                                 | never a box or a disabled field; empty reads "–"; not counted as a field                                                                                                                                                                                      |
+| `StatusBadge tone`                               | the state of a record                                                       | five roles: `info` · `warning` · `success` · `danger` · `neutral`; the name is always written                                                                                                                                                                 |
+| `StatusTabs`                                     | a list's counted status tabs                                                | every tab shows its count; arrows move and select                                                                                                                                                                                                             |
+| `RecordHeader`                                   | a record page's head                                                        | human identity, status, one line of facts, the stage bar (`stages`, `currentStageId`), actions; sticky                                                                                                                                                        |
+| `NextStepBar`                                    | the record's one next step                                                  | one primary whose label follows the state + the ⋯ menu (`labels.moreActions`), destructive items last                                                                                                                                                         |
+| `Button disabledReason`                          | a passive button that says why                                              | stays focusable (`aria-disabled`), the reason is its description and its hover/focus bubble; never clicks, never submits                                                                                                                                      |
+| `Modal size` `compact` · `standard` · `document` | 480 · 640 · 1040px                                                          | the design standard's dialog set; `sm`/`md`/`lg`/`xl` keep their widths. `isBackdropDismissable={false}` keeps a form open on a stray click                                                                                                                   |
+
+```tsx
+<FormDialog
+  isOpen={open}
+  onClose={close}
+  title="Müşteri ekle"
+  submitLabel="Kaydet"
+  onSubmit={save}
+  isDirty={dirty}
+>
+  <FormGrid>
+    <FormGridItem span={6}>
+      <Field label="Ad soyad" isRequired>
+        {p => <Input {...p} />}
+      </Field>
+    </FormGridItem>
+    <FormGridItem span={4}>
+      <Field label="Telefon">{p => <Input {...p} />}</Field>
+    </FormGridItem>
+    <FormGridItem span={12}>
+      <Field label="Not">{p => <Textarea {...p} />}</Field>
+    </FormGridItem>
+  </FormGrid>
+</FormDialog>
+```
+
+**Density.** `<html data-density="app">` (desktop programs and panels): body, table cells and field
+text 14px (design's `tokens.css`), the medium primary button 44px, a `Table` row 52px. Controls
+keep 40px. Without the attribute nothing changes.
+
+**Formats** (one source for the screen, documents and exports):
+
+| Function                               | In                                       | Out                                           |
+| -------------------------------------- | ---------------------------------------- | --------------------------------------------- |
+| `formatMoney(kurus, currency = 'TL')`  | integer kuruş (`number`/`bigint`)        | `1.234,56 TL`                                 |
+| `formatNumber(value, maxDecimals = 2)` | number                                   | `1.234` · `12,5`                              |
+| `formatPercent(value)`                 | number                                   | `%18`                                         |
+| `formatDate(value)`                    | `YYYY-MM-DD`, ISO time, `Date`, epoch ms | `14.12.2026` (instants on their Istanbul day) |
+| `formatDateTime(value)`                | ISO time, `Date`, epoch ms               | `14.12.2026 09:30`                            |
+| `formatPhone(value)`                   | any Turkish writing                      | `0532 900 00 00`                              |
+| `formatPlate(value)`                   | any writing                              | `34 ABC 123`                                  |
+| `formatIban(value)`                    | IBAN                                     | `TR12 0006 4000 0011 2345 6789 01`            |
+
+An empty value reads `EMPTY_VALUE` ("–"); a value that does not parse is shown as given.
+
+**Status colours (design 3.25).** `success-*` and `warning-*` families and the `neutral-bg/-fg`
+role join `danger` and `info` (contrast-gated in both themes). `@include tint(success | warning |
+status-neutral)` in SCSS.
+
+**`@handijitcom/ui/commerce`.** The storefront and parts-catalogue components, re-exported by the
+package name (no second copy, no stylesheet of its own). They stay exported from the root until 4.0;
+a program or a panel does not import them.
 
 ### Signature pad (3.21)
 

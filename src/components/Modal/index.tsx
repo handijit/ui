@@ -29,6 +29,8 @@ import styles from './index.module.scss';
 
 export type ModalTone = 'neutral' | 'danger' | 'warning' | 'success' | 'info';
 
+export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'compact' | 'standard' | 'document';
+
 type Props = {
   isOpen: boolean;
   onClose: () => void;
@@ -44,10 +46,21 @@ type Props = {
   icon?: ReactNode;
   /** İkon madalyonunun tonu. */
   tone?: ModalTone;
-  /** `xl` (≈1040 px) sekmeli, tablolu panolar için; dar ekranda diğerleri gibi tam genişlik. */
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  /**
+   * `xl` (≈1040 px) sekmeli, tablolu panolar için; dar ekranda diğerleri gibi tam genişlik.
+   * 3.25, the design standard's set (TASARIM §4): `compact` 480 px (a confirmation, one question,
+   * 1–4 fields), `standard` 640 px (5–7 fields in two columns), `document` 1040 px (a document
+   * preview, a comparison). `sm`/`md`/`lg`/`xl` keep their widths.
+   */
+  size?: ModalSize;
   /** `false` iken arka plana tıklama, Escape ve kapatma düğmesi kapatmaz. */
   isDismissable?: boolean;
+  /**
+   * A click on the backdrop closes the dialog (default: `isDismissable`). A form dialog passes
+   * `false`: a stray click outside must not throw away what was typed; Escape and the close button
+   * still close (3.25).
+   */
+  isBackdropDismissable?: boolean;
   /**
    * Açılınca odaklanacak öğe (pencerenin içinde). Verilmezse `data-ui-autofocus` taşıyan öğe, o da
    * yoksa kapatma düğmesinden sonraki ilk odaklanabilir öğe. ⚠ İçerikteki React `autoFocus`u
@@ -71,6 +84,7 @@ const Modal = ({
   tone = 'neutral',
   size = 'md',
   isDismissable = true,
+  isBackdropDismissable = isDismissable,
   initialFocus,
   className,
   testId,
@@ -155,11 +169,11 @@ const Modal = ({
 
   const handleBackdropClick = useCallback(
     (event: MouseEvent<HTMLDialogElement>) => {
-      if (!isDismissable) return;
+      if (!isDismissable || !isBackdropDismissable) return;
       // Hedef dialog'un KENDISI ise arka plana tiklanmistir; panel degil.
       if (event.target === dialogRef.current) onClose();
     },
-    [isDismissable, onClose],
+    [isDismissable, isBackdropDismissable, onClose],
   );
 
   return (

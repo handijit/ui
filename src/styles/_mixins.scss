@@ -346,6 +346,19 @@ $header-offset: var(--ui-header-height, 0px);
     background-color: $info-bg;
     border: 1px solid $info-line;
     color: $info-fg;
+  } @else if $tone == success {
+    background-color: $success-bg;
+    border: 1px solid $success-line;
+    color: $success-fg;
+  } @else if $tone == warning {
+    background-color: $warning-bg;
+    border: 1px solid $warning-line;
+    color: $warning-fg;
+  } @else if $tone == status-neutral {
+    // The neutral status role (3.25): a passive state's tint; a hairline of the same family.
+    background-color: $neutral-bg;
+    border: 1px solid $border;
+    color: $neutral-fg;
   } @else if $tone == ink {
     background-color: $bg-raised;
     border: 1px solid $border-strong;
@@ -355,7 +368,7 @@ $header-offset: var(--ui-header-height, 0px);
     border: 1px solid $border;
     color: $text-2;
   } @else {
-    @error 'tint(): unknown tone `#{$tone}`. Valid: danger, info, ink, neutral.';
+    @error 'tint(): unknown tone `#{$tone}`. Valid: danger, info, success, warning, status-neutral, ink, neutral.';
   }
 }
 

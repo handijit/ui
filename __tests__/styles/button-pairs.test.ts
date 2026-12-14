@@ -67,7 +67,10 @@ describe.each(['secondary', 'outline'])(
       },
       {
         state: 'hover',
-        button: [`.button--${variant}`, `.button--${variant}:hover:not(:disabled)`],
+        button: [
+          `.button--${variant}`,
+          `.button--${variant}:hover:not(:disabled):not([data-ui-disabled])`,
+        ],
         iconButton: [
           '.iconButton',
           `.iconButton--${variant}`,
@@ -78,8 +81,8 @@ describe.each(['secondary', 'outline'])(
         state: 'pressed',
         button: [
           `.button--${variant}`,
-          `.button--${variant}:hover:not(:disabled)`,
-          `.button--${variant}:active:not(:disabled)`,
+          `.button--${variant}:hover:not(:disabled):not([data-ui-disabled])`,
+          `.button--${variant}:active:not(:disabled):not([data-ui-disabled])`,
         ],
         iconButton: [
           '.iconButton',

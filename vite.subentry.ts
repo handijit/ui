@@ -16,7 +16,10 @@ import { defineConfig, type UserConfig } from 'vite';
  * (`build/types/<giriş>`): `vite-plugin-dts`in toplama adımı girişi `<outDir>/index.d.ts` diye
  * hesaplıyor ve ANA girişin tiplerini topluyordu.
  */
-export const defineSubEntry = (name: 'chat' | 'charts' | 'calendar'): UserConfig =>
+export const defineSubEntry = (
+  name: 'chat' | 'charts' | 'calendar' | 'commerce',
+  { isClientEntry = true }: { isClientEntry?: boolean } = {},
+): UserConfig =>
   defineConfig({
     resolve: {
       alias: { '@': resolve(__dirname, 'src') },
@@ -48,7 +51,11 @@ export const defineSubEntry = (name: 'chat' | 'charts' | 'calendar'): UserConfig
           'react-bootstrap-icons',
         ],
         output: {
-          banner: "'use client';",
+          /*
+           * 3.25: `commerce` only re-exports the main entry's components by the package name; it adds
+           * no directive, so a server-safe component stays server-safe through it.
+           */
+          ...(isClientEntry ? { banner: "'use client';" } : {}),
           assetFileNames: `${name}.css`,
         },
         onwarn(warning, warn) {

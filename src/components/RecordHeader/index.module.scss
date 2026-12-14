@@ -1,0 +1,102 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  padding-block: $space-4;
+  background-color: $bg-page;
+
+  &--sticky {
+    position: sticky;
+    top: 0;
+    z-index: $z-sticky;
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-4;
+  }
+
+  &__back {
+    flex-shrink: 0;
+  }
+
+  &__identity {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: $space-1;
+    min-width: 0;
+  }
+
+  &__titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+    min-width: 0;
+  }
+
+  &__title {
+    @include heading(title-2);
+    @include line-clamp(2);
+
+    margin: 0;
+    min-width: 0;
+  }
+
+  &__meta {
+    @include text-truncate;
+
+    margin: 0;
+    color: $text-2;
+    font-size: $font-size-body;
+  }
+
+  &__actions {
+    flex-shrink: 0;
+  }
+}
+
+// The stages: one segment each, done and current filled cobalt, the current one's name in text
+// colour and bold, the rest secondary. The state is also `aria-current`, never colour alone.
+.stages {
+  display: flex;
+  gap: $space-1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__stage {
+    flex: 1;
+    min-width: 0;
+    padding-top: $space-2;
+    border-top: 4px solid $border-strong;
+    color: $text-2;
+    font-size: $font-size-small;
+    font-weight: $weight-medium;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__stage--done {
+    border-top-color: $primary;
+  }
+
+  &__stage--current {
+    border-top-color: $primary;
+    color: $text;
+    font-weight: $weight-semibold;
+  }
+}
+
+@media (forced-colors: active) {
+  .stages__stage--done,
+  .stages__stage--current {
+    border-top-color: Highlight;
+  }
+}

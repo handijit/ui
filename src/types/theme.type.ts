@@ -524,6 +524,19 @@ export type UiLabels = Partial<{
     /** Beş puanın anlamı. */
     scale: Record<1 | 2 | 3 | 4 | 5, string>;
   }>;
+
+  /** `FormDialog` (3.25): the question asked when closing with unsaved changes. */
+  formDialog: Partial<{
+    /** "Değişiklikler kaydedilmesin mi?" */
+    discardTitle: string;
+    /** "Girdiğiniz bilgiler kaybolur." */
+    discardDescription: string;
+    /** The button that closes without saving ("Kaydetmeden kapat"). */
+    discardConfirm: string;
+  }>;
+
+  /** `NextStepBar` (3.25): the name of the ⋯ button that opens the other actions ("Diğer işlemler"). */
+  moreActions: string;
 }>;
 
 export type UiThemeState = {

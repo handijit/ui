@@ -65,6 +65,8 @@ const scales: Scales = {
   cobalt: buildScale('cobalt'),
   coral: buildScale('coral'),
   danger: buildScale('danger'),
+  success: buildScale('success'),
+  warning: buildScale('warning'),
   ink,
 };
 

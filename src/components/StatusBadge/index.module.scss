@@ -1,0 +1,50 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  max-width: 100%;
+  padding: $space-1 $space-2;
+  border-radius: $radius-pill;
+  font-family: $font-body;
+  font-size: $font-size-small;
+  font-weight: $weight-medium;
+  line-height: $leading-snug;
+  white-space: nowrap;
+
+  &__dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: $radius-pill;
+    background-color: currentcolor;
+  }
+}
+
+.status--info {
+  @include tint(info);
+}
+
+.status--warning {
+  @include tint(warning);
+}
+
+.status--success {
+  @include tint(success);
+}
+
+.status--danger {
+  @include tint(danger);
+}
+
+.status--neutral {
+  @include tint(status-neutral);
+}
+
+@media (forced-colors: active) {
+  .status {
+    border: 1px solid CanvasText;
+  }
+}

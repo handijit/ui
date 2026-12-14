@@ -197,9 +197,10 @@ not change its fill. Not valid for a row, a menu item or a button.
 ## Colour roles (2.0)
 
 **One sentence: cobalt is the interface and the brand surface, coral is the button that converts,
-ink is every neutral.** Red is the one status colour (danger). There is no other hue (3.0): no
-green, amber, violet, magenta, cyan or navy; a design test fails on any hue outside cobalt, coral
-and danger red. The palette, both themes and every value live in `@handijitcom/ui/design`; this library
+ink is every neutral.** The status colours are red (danger) and, since 3.25, green (success) and
+amber (warning): states only, never a fill of the interface (TASARIM §7). There is no other hue: no
+violet, magenta, cyan or navy; a design test fails on any hue outside cobalt, coral and the three
+status hues. The palette, both themes and every value live in `@handijitcom/ui/design`; this library
 loads none of it (`styles.css` and `base.css` declare no token) and the application imports
 `@handijitcom/ui/tokens.css` once.
 
@@ -354,9 +355,10 @@ recipe numbers.
 
 ### Status tints
 
-`@include tint($tone)` — `danger`, `info`, `ink`, `neutral` (2.0.0 removed `highlight`; 3.0
-removed `success` and `warning`: a success is `info`, a warning `ink`, the emphatic neutral:
-`bg-raised` + `border-strong` + `text`). An unknown
+`@include tint($tone)` — `danger`, `info`, `success`, `warning`, `status-neutral` (3.25), `ink`,
+`neutral` (2.0.0 removed `highlight`; 3.0 removed `success` and `warning`, 3.25 brought them back as
+the status roles of `StatusBadge`; `Alert`, `Toast`, `Modal`, `Badge` keep their 3.0 drawing until
+the owner decides otherwise). An unknown
 tone is a **compile error** (in 1.x it fell back to neutral and a typo shipped as a grey label).
 
 - The shop tones are gone: `oem`, `alt`, `sale`, `off`, `action`, `link`. A domain tone is the
@@ -625,6 +627,24 @@ className={styles.x}>` in `src` and fails on a one-class `.x` with another value
   (no tab stop): a focusable canvas with nothing to do on a key would be an empty stop.
 - jsdom has no canvas: `jest.setup.ts` stubs `getContext` to null; the pad's test spies on it
   with a recording context (held at 100%).
+
+### The design standard's parts (3.25)
+
+- **One source per rule.** `FormGrid` owns the form layout, `FormDialog` the dialog width (from the
+  count of `[data-ui-form-cell]` cells with a control), `StatusBadge` the five state roles,
+  `NextStepBar` the one primary of a record, `format.helper.ts` every display format. A product
+  never re-derives them; app-kit's page templates are built from them.
+- **The grid reads its own width** (container query), never the window's: the same form fills a
+  480px dialog, a 640px one and a page. Thresholds: 520px (one field a row), 1100px (at least half).
+- **Density is a token mode plus one selector.** `tokens.css` sets the body size under
+  `[data-density="app"]`; a component that changes a height reads `$density-app` (`:where(…)`, no
+  specificity). No stylesheet of this library declares a custom property for it (design contract).
+- **`Button.disabledReason` stays server-drawable:** no handler is passed, `type="button"` and the
+  dropped `onClick` make the click a no-op; the bubble is `::before` (the tap target is `::after`).
+- **`/commerce` re-exports by the package name** like the other sub-entries (no second copy), with
+  no `'use client'` banner, so server-safe storefront parts stay server-safe.
+- **Texts:** no defaults (the library writes no text); `labels.formDialog`, `labels.moreActions`,
+  `labels.cancel`. app-kit supplies the Turkish ones.
 
 ## Erişilebilirlik
 

@@ -60,6 +60,9 @@ describe('type surface', () => {
     expectTypeOf<'shadow-2'>().toExtend<TokenName>();
     expectTypeOf<'brand-surface-glow-alpha'>().toExtend<TokenName>();
     expectTypeOf<'brand-surface-deep'>().toExtend<ColorToken>();
+    expectTypeOf<'success-bg'>().toExtend<ColorToken>();
+    expectTypeOf<'warning-on-solid'>().toExtend<ColorToken>();
+    expectTypeOf<'neutral-fg'>().toExtend<ColorToken>();
     expectTypeOf<'type-h1-line-height'>().toExtend<TokenName>();
     expectTypeOf<'space-24'>().toExtend<TokenName>();
     expectTypeOf<'z-modal'>().toExtend<TokenName>();
@@ -70,7 +73,7 @@ describe('type surface', () => {
     expectTypeOf<'chart-7'>().not.toExtend<TokenName>();
     expectTypeOf<'highlight'>().not.toExtend<TokenName>();
     expectTypeOf<'turquoise-500'>().not.toExtend<TokenName>();
-    expectTypeOf<'success-bg'>().not.toExtend<TokenName>();
+    expectTypeOf<'success-teal'>().not.toExtend<TokenName>();
     expectTypeOf<'band-bg'>().not.toExtend<TokenName>();
     expectTypeOf<'slate-500'>().not.toExtend<TokenName>();
     expectTypeOf<'space-7'>().not.toExtend<TokenName>();

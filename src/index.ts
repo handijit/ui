@@ -60,6 +60,18 @@ export {
 
 // --- Yardımcılar ------------------------------------------------------
 export { matchesSearch, normalizeSearchTerm } from './helpers/text.helper';
+/* 3.25: the one set of display formats (TASARIM §9). */
+export {
+  EMPTY_VALUE,
+  formatDate,
+  formatDateTime,
+  formatIban,
+  formatMoney,
+  formatNumber,
+  formatPercent,
+  formatPhone,
+  formatPlate,
+} from './helpers/format.helper';
 /*
  * ⚠ `preventAutoKeyboard` / `isKeyboardOpeningElement` PUBLIC DEGIL: uc kip yuzeyinin (`Modal`,
  * `Drawer`, `BottomSheet`) ic ayrintisi.
@@ -158,7 +170,15 @@ export {
 } from './components/Directory';
 export { default as EmptyState } from './components/EmptyState';
 export { default as PageHeader } from './components/PageHeader';
+/* `PanelForm` keeps its 68ch column; a new form is a `FormGrid` (3.25). */
 export { default as Panel, PanelForm, PanelRow } from './components/Panel';
+/* 3.25: the application parts of the design standard (TASARIM §3, §5, §7). */
+export { default as FormGrid, FormGridItem, type FormGridSpan } from './components/FormGrid';
+export { default as ReadOnlyValue } from './components/ReadOnlyValue';
+export { default as StatusBadge, type StatusTone } from './components/StatusBadge';
+export { default as StatusTabs, type StatusTabItem } from './components/StatusTabs';
+export { default as RecordHeader, type RecordStage } from './components/RecordHeader';
+export { default as NextStepBar, type NextStep } from './components/NextStepBar';
 export { default as Price, type PriceCurrencyPosition } from './components/Price';
 export { default as Rating } from './components/Rating';
 export { default as SectionHeader } from './components/SectionHeader';
@@ -208,6 +228,9 @@ export {
 
 // --- B2B product parts (3.8; 3.10 price, instalments, favourite, vehicle tiles) ----
 /*
+ * @deprecated here (3.25): the storefront parts are also `@handijitcom/ui/commerce`; import them
+ * from there. 4.0 removes them from the root entry (STANDART_PLANI S7).
+ *
  * A parts catalogue's product in a grid (`ProductCard`), in a list (`ProductRow`) and in a table
  * (`productColumns` for `DataTable`), from the same parts: `StockStatus`, `VehicleTypeList`,
  * `AddToCart`. A product page's details: `SpecTable`, `PartNumberList`. A table's status rule:
@@ -286,7 +309,15 @@ export {
 
 // --- Kipsel -----------------------------------------------------------
 export { default as BottomSheet } from './components/BottomSheet';
-export { default as Modal, type ModalTone } from './components/Modal';
+export { default as Modal, type ModalSize, type ModalTone } from './components/Modal';
+/* 3.25: the form dialog of the design standard (TASARIM §4). */
+export {
+  countFormFields,
+  default as FormDialog,
+  FORM_DIALOG_MAX_FIELDS,
+  type FormDialogSize,
+  formDialogSize,
+} from './components/FormDialog';
 export { default as CommandPalette, type CommandItem } from './components/CommandPalette';
 export { default as ConfirmDialog, type ConfirmKind } from './components/ConfirmDialog';
 export { default as Drawer } from './components/Drawer';
@@ -391,6 +422,8 @@ export { default as Pagination } from './components/Pagination';
 
 // --- Commerce (3.4) ---------------------------------------------------
 /*
+ * @deprecated here (3.25): import from `@handijitcom/ui/commerce`; 4.0 removes them from the root.
+ *
  * A storefront's catalogue and header, each on its own subpath (`/facet-sidebar`, `/mega-menu`…):
  * filters (column, sections, applied chips, toolbar), reordering, codes, the brand mark, the
  * sticky action bar, the comparison tray and the showcase rail.

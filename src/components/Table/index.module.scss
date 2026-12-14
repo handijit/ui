@@ -29,6 +29,12 @@
   border-collapse: collapse;
   font-size: $font-size-small;
 
+  // 3.25: the application density's 52px row and body-size cell text (TASARIM §6).
+  #{$density-app} & td {
+    height: 52px;
+    font-size: $font-size-body;
+  }
+
   th,
   td {
     text-align: start;

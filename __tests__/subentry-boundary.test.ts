@@ -25,7 +25,7 @@ const ALLOWED_RELATIVE = [
   /^\.\/[\w-]+$/,
 ];
 
-const ENTRIES = ['src/chat', 'src/charts', 'src/calendar'];
+const ENTRIES = ['src/chat', 'src/charts', 'src/calendar', 'src/commerce'];
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap(entry => {

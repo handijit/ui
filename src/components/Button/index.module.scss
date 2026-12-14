@@ -28,11 +28,12 @@
 
   @include focus-ring;
 
-  &:active:not(:disabled) {
+  &:active:not(:disabled):not([data-ui-disabled]) {
     transform: translateY(1px);
   }
 
-  &:disabled {
+  &:disabled,
+  &[data-ui-disabled] {
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
@@ -41,7 +42,7 @@
   @include reduced-motion {
     transition: none;
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([data-ui-disabled]) {
       transform: none;
     }
   }
@@ -72,6 +73,38 @@
 
   &--full {
     width: 100%;
+  }
+
+  // 3.25: the reason of a passive button, a bubble above it on hover and keyboard focus (the
+  // `Tooltip` look). The button's `::after` is its tap target, so the bubble is `::before`.
+  &--reasoned::before {
+    content: attr(data-reason);
+    position: absolute;
+    bottom: calc(100% + #{$space-2});
+    left: 50%;
+    z-index: $z-tooltip;
+    width: max-content;
+    max-width: min(280px, calc(100vw - #{$space-6}));
+    padding: $space-2 $space-3;
+    border: 1px solid $border;
+    border-radius: $radius-xs;
+    background-color: $bg-overlay;
+    box-shadow: $shadow-2;
+    color: $text;
+    font-size: $font-size-caption;
+    font-weight: $weight-regular;
+    line-height: $leading-normal;
+    white-space: normal;
+    text-align: start;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: opacity $duration-fast $ease-standard;
+  }
+
+  &--reasoned:hover::before,
+  &--reasoned:focus-visible::before {
+    opacity: 1;
   }
 
   &--loading {
@@ -121,18 +154,23 @@
     }
   }
 
+  // 3.25: the application density raises the screen's one primary action to 44px (TASARIM §6).
+  #{$density-app} &--primary.button--medium {
+    min-height: 44px;
+  }
+
   // Cobalt: the one expected action of the screen.
   &--primary {
     background-color: $primary;
     border-color: $primary;
     color: $on-primary;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([data-ui-disabled]) {
       background-color: $primary-hover;
       border-color: $primary-hover;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([data-ui-disabled]) {
       background-color: $primary-active;
       border-color: $primary-active;
     }
@@ -145,12 +183,12 @@
     border-color: $accent;
     color: $on-accent;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([data-ui-disabled]) {
       background-color: $accent-hover;
       border-color: $accent-hover;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([data-ui-disabled]) {
       background-color: $accent-active;
       border-color: $accent-active;
     }
@@ -161,12 +199,12 @@
     border-color: $border-strong;
     color: $text;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([data-ui-disabled]) {
       border-color: $text-3;
       background-color: $bg-raised;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([data-ui-disabled]) {
       background-color: $bg-inset;
     }
   }
@@ -177,11 +215,11 @@
     border-color: $primary;
     color: $primary-text;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([data-ui-disabled]) {
       background-color: $primary-soft;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([data-ui-disabled]) {
       background-color: $primary-soft-hover;
     }
   }
@@ -191,11 +229,11 @@
     background-color: $bg-raised;
     color: $text;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([data-ui-disabled]) {
       background-color: $bg-inset;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([data-ui-disabled]) {
       background-color: $bg-inset;
       border-color: $border-strong;
     }
@@ -205,11 +243,11 @@
     background-color: transparent;
     color: $primary-text;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([data-ui-disabled]) {
       background-color: $primary-soft;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([data-ui-disabled]) {
       background-color: $primary-soft-hover;
     }
   }
@@ -220,12 +258,12 @@
     color: $danger-on-solid;
 
     // The design has one danger fill; the pressed-in states are mixed from it.
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([data-ui-disabled]) {
       background-color: color-mix(in oklab, #{$danger-solid} 88%, black);
       border-color: color-mix(in oklab, #{$danger-solid} 88%, black);
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([data-ui-disabled]) {
       background-color: color-mix(in oklab, #{$danger-solid} 78%, black);
       border-color: color-mix(in oklab, #{$danger-solid} 78%, black);
     }
@@ -239,12 +277,13 @@
     border-color: $on-primary;
     color: $on-primary;
 
-    &:hover:not(:disabled),
-    &:active:not(:disabled) {
+    &:hover:not(:disabled):not([data-ui-disabled]),
+    &:active:not(:disabled):not([data-ui-disabled]) {
       background-color: $brand-surface-deep;
     }
 
-    &:disabled {
+    &:disabled,
+    &[data-ui-disabled] {
       background-color: transparent;
       border-color: $brand-surface-line;
       color: $on-primary;
@@ -253,7 +292,8 @@
     // On paper the brand surface prints without its cobalt fill: an ink frame and an ink label.
     @media print {
       &,
-      &:disabled {
+      &:disabled,
+      &[data-ui-disabled] {
         border-color: $border-strong;
         color: $text;
       }
@@ -262,18 +302,22 @@
 
   // One passive look for every variant on a theme surface: the fill withdraws, the text stays
   // readable enough to recognise the action (`text-disabled` on `bg-disabled`).
-  &:disabled:not(.button--on-brand) {
+  &:disabled:not(.button--on-brand),
+  &[data-ui-disabled]:not(.button--on-brand) {
     background-color: $bg-disabled;
     border-color: transparent;
     color: $text-disabled;
   }
 
   &--outline:disabled:not(.button--on-brand),
-  &--ghost:disabled:not(.button--on-brand) {
+  &--outline[data-ui-disabled]:not(.button--on-brand),
+  &--ghost:disabled:not(.button--on-brand),
+  &--ghost[data-ui-disabled]:not(.button--on-brand) {
     background-color: transparent;
   }
 
-  &--outline:disabled:not(.button--on-brand) {
+  &--outline:disabled:not(.button--on-brand),
+  &--outline[data-ui-disabled]:not(.button--on-brand) {
     border-color: $border;
   }
 }
@@ -282,7 +326,7 @@
 // conversion button is the surface's one action, coral with its ink label (6.15:1), and glows
 // softly there. Coral on cobalt is 1.64:1, so the label, not the fill's edge, identifies it.
 // Everywhere else every button is flat.
-:where([data-ui-brand-surface]) .button--accent:not(:disabled) {
+:where([data-ui-brand-surface]) .button--accent:not(:disabled):not([data-ui-disabled]) {
   box-shadow: $brand-surface-accent-glow;
 }
 

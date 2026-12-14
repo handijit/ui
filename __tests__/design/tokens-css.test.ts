@@ -57,12 +57,14 @@ const FLAT_PRINT_SELECTOR =
   ':root[data-surface="flat"]:not([data-theme="light"]), :root[data-surface="flat"] [data-theme="dark"]';
 
 describe('tokens.css', () => {
-  test('should consist of exactly the eight documented rules', () => {
+  test('should consist of exactly the nine documented rules', () => {
     expect(
       rules.map(({ selector, media }) => (media === null ? selector : `${media} { ${selector} }`)),
     ).toEqual([
       ':root',
       ':root, [data-theme="light"]',
+      // 3.25: the application density, body text at 14px.
+      '[data-density="app"]',
       FLAT_SELECTOR,
       '@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }',
       ':root[data-theme="dark"], [data-theme="dark"]',
@@ -76,7 +78,7 @@ describe('tokens.css', () => {
     const root = declarations(find(':root').body);
 
     expect(Object.keys(root)).toEqual(STATIC_NAMES);
-    expect(STATIC_NAMES).toHaveLength(161);
+    expect(STATIC_NAMES).toHaveLength(183);
     expect(root['--hd-cobalt-600']).toBe('#2661fa');
     expect(root['--hd-ink-0']).toBe('#ffffff');
     expect(root['--hd-space-4']).toBe('1rem');
@@ -208,6 +210,12 @@ describe('tokens.css', () => {
     });
   });
 
+  test('should set the body size to 14px under the application density (3.25)', () => {
+    expect(declarations(find('[data-density="app"]').body)).toEqual({
+      '--hd-type-body-size': '0.875rem',
+    });
+  });
+
   test('should not emit breakpoints, which var() cannot feed to a media query', () => {
     expect(css).not.toMatch(/--hd-breakpoint/);
   });
@@ -217,7 +225,7 @@ describe('tokens.css', () => {
       ([, property]) => property as string,
     );
 
-    expect(properties).toHaveLength(161 + 4 * 63 + 2 * 13 + 3);
+    expect(properties).toHaveLength(183 + 4 * 75 + 2 * 13 + 3 + 1);
     expect(properties.every(property => property.startsWith('--hd-'))).toBe(true);
   });
 

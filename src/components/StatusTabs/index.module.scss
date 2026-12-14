@@ -1,0 +1,64 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.tabs {
+  @include hide-scrollbar;
+
+  position: relative;
+  display: flex;
+  gap: $space-1;
+  overflow-x: auto;
+  border-bottom: 1px solid $border;
+
+  &__tab {
+    @include focus-ring;
+    @include nav-indicator(bottom);
+
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: $space-2;
+    min-height: 40px;
+    padding: 0 $space-3;
+    border: 0;
+    background: none;
+    color: $text-2;
+    font-family: $font-body;
+    font-size: $font-size-body;
+    font-weight: $weight-medium;
+    cursor: pointer;
+
+    &:hover {
+      color: $text;
+    }
+  }
+
+  &__tab--active {
+    @include nav-indicator-active;
+
+    color: $text;
+  }
+
+  // The count as `Tabs` draws it: the label's scale, a quiet fill, cobalt on the chosen tab.
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: $space-2;
+    border-radius: $radius-pill;
+    background-color: $bg-inset;
+    color: $text-2;
+    font-size: $font-size-caption;
+    font-weight: $weight-medium;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__tab--active &__count {
+    background-color: $primary-soft;
+    color: $primary-text;
+  }
+}

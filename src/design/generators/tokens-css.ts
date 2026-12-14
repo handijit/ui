@@ -27,6 +27,15 @@ const renderTheme = (theme: ThemeName, indent: string): string =>
 
 const FLAT_ROOT = `:root[${SURFACE_ATTRIBUTE}="flat"]`;
 
+/*
+ * The application density (3.25, TASARIM §6): a desktop program or a panel sets
+ * `data-density="app"` on its root (or a region). Body text, table cells and field text become
+ * 14px; no new type role, only the body size. The components read the same attribute for what is
+ * not a token: the primary button's 44px, the table row's 52px.
+ */
+const DENSITY_SELECTOR = '[data-density="app"]';
+const APP_BODY_SIZE = `${14 / 16}rem`;
+
 const renderFlat = (indent: string): string =>
   renderGroups(
     [
@@ -71,6 +80,8 @@ const renderTokensCss = (): string =>
     '/* @handijitcom/ui/design — generated from the TypeScript tokens. Do not edit. */',
     `:root {\n${renderGroups(staticGroups(), '  ')}\n}`,
     `:root,\n${themeSelector('light')} {\n${renderTheme('light', '  ')}\n}`,
+    '/* Application density: <html data-density="app">, desktop programs and panels. */',
+    `${DENSITY_SELECTOR} {\n  ${cssVarName('type-body-size')}: ${APP_BODY_SIZE};\n}`,
     '/* Flat surface: <html data-surface="flat">, light theme only. */',
     `${FLAT_SELECTORS.join(',\n')} {\n${renderFlat('  ')}\n}`,
     '/* System mode: no explicit choice on the root element. */',

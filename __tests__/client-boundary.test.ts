@@ -64,6 +64,8 @@ const SERVER_SAFE = [
   'Divider',
   'EmptyState',
   'Eyebrow',
+  /* 3.25: the design standard's static parts; `RecordHeader` draws the stages and a `StatusBadge`. */
+  'FormGrid',
   /* 3.7: the typography components carry no state. */
   'Heading',
   'IconButton',
@@ -84,6 +86,8 @@ const SERVER_SAFE = [
   'Progress',
   'QuantityInput',
   'RateInput',
+  'ReadOnlyValue',
+  'RecordHeader',
   'SectionHeader',
   'Skeleton',
   'SpecTable',
@@ -91,6 +95,7 @@ const SERVER_SAFE = [
   'Stat',
   'StatCard',
   'StatStrip',
+  'StatusBadge',
   'StatusCell',
   'StatusDot',
   'StockStatus',

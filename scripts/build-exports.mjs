@@ -56,6 +56,8 @@ const exportsMap = {
   './charts.css': './build/charts.css',
   './calendar': conditions('types/calendar/index', 'calendar'),
   './calendar.css': './build/calendar.css',
+  /* 3.25: the storefront components, re-exported from the main entry; no stylesheet of its own. */
+  './commerce': conditions('types/commerce/index', 'commerce'),
   /* Design tokens (`src/design`, built by `scripts/design`): JavaScript API and generated assets. */
   './design': {
     import: { types: './build/design/index.d.mts', default: './build/design/index.mjs' },

@@ -4,7 +4,7 @@ import type { Theme, Themes } from '../types';
 import hues from './hues';
 import scales from './scales';
 
-const { cobalt, coral, danger, ink } = scales;
+const { cobalt, coral, danger, ink, success, warning } = scales;
 
 const WHITE = '#ffffff';
 
@@ -82,6 +82,63 @@ const favorite = {
   dark: oklchToHex({ l: 0.83, c: 0.16, h: FAVORITE_HUE + 12 }),
 };
 
+/**
+ * The success (green) and warning (amber) families (3.25, TASARIM §7). The light tint and its text
+ * are the design kit's badge colours as drawn; the hairline, the solid fill and the dark theme are
+ * built on the family's hue. Every pair is gated like `danger` and `info` (text 4.5:1 on its tint
+ * and on every surface, white on the solid fill).
+ */
+type SolidPair = { solid: string; onSolid: string };
+
+const statusFamily = (
+  h: number,
+  tint: { bg: string; fg: string },
+  solid: { light: SolidPair; dark: SolidPair },
+) => ({
+  light: { bg: tint.bg, fg: tint.fg, line: oklchToHex({ l: 0.86, c: 0.07, h }), ...solid.light },
+  dark: {
+    bg: oklchToHex({ l: 0.26, c: 0.05, h }),
+    fg: oklchToHex({ l: 0.84, c: 0.11, h }),
+    line: oklchToHex({ l: 0.4, c: 0.08, h }),
+    ...solid.dark,
+  },
+});
+
+/*
+ * Dark success fill: green 700 is 2.84:1 on the dark surface (a fill must be 3:1 there), and white
+ * on the lighter green 500 is 3.10:1, so the dark fill is green 500 with ink on it (6.08:1).
+ */
+const successFamily = statusFamily(
+  hues.success,
+  { bg: '#e6f6ec', fg: '#11623a' },
+  {
+    light: { solid: success[700], onSolid: WHITE },
+    dark: { solid: success[500], onSolid: ink[950] },
+  },
+);
+const warningFamily = statusFamily(
+  hues.warning,
+  { bg: '#fff3e0', fg: '#8a4b00' },
+  {
+    light: { solid: warning[600], onSolid: WHITE },
+    dark: { solid: warning[600], onSolid: WHITE },
+  },
+);
+
+const statusTokens = (theme: 'light' | 'dark') =>
+  ({
+    'success-bg': successFamily[theme].bg,
+    'success-fg': successFamily[theme].fg,
+    'success-line': successFamily[theme].line,
+    'success-solid': successFamily[theme].solid,
+    'success-on-solid': successFamily[theme].onSolid,
+    'warning-bg': warningFamily[theme].bg,
+    'warning-fg': warningFamily[theme].fg,
+    'warning-line': warningFamily[theme].line,
+    'warning-solid': warningFamily[theme].solid,
+    'warning-on-solid': warningFamily[theme].onSolid,
+  }) as const;
+
 const light: Theme = {
   'bg-page': lightPage,
   'bg-surface': ink[0],
@@ -119,6 +176,10 @@ const light: Theme = {
   'info-line': cobalt[200],
   'info-solid': cobalt[600],
   'info-on-solid': WHITE,
+  ...statusTokens('light'),
+  // The neutral status role (3.25): passive, closed, draft. The ink tint and its text.
+  'neutral-bg': ink[100],
+  'neutral-fg': ink[700],
   // Series are tints of the three brand colours only (cobalt, coral, ink): the six steps at
   // least 3:1 on every light ground that lie furthest apart (17.9 ΔE at the closest pair).
   'chart-1': cobalt[600],
@@ -168,6 +229,9 @@ const dark: Theme = {
   'info-line': cobaltNight.line,
   'info-solid': cobalt[600],
   'info-on-solid': WHITE,
+  ...statusTokens('dark'),
+  'neutral-bg': night.raised,
+  'neutral-fg': night.textTwo,
   // The same search on the dark grounds: 20.2 ΔE at the closest pair, every step 3.24:1 or more.
   'chart-1': cobalt[400],
   'chart-2': coral[400],

@@ -232,13 +232,15 @@ already computed above it. Give an island its own paint:
 
 ### Colour tokens
 
-47 per theme. Every value is a six-digit hex colour. In TypeScript the names are
+59 per theme. Every value is a six-digit hex colour. In TypeScript the names are
 the `ColorToken` union and the values are `themes.light` and `themes.dark`.
 
-The palette is **cobalt, coral and ink**, plus red for danger: cobalt is the
-interface and the brand surface, coral the conversion action, ink (`#091122`,
-the text colour) and its lightness steps every neutral. There is no other hue
-(3.0): no green, amber, violet, magenta, cyan or navy, and a test fails on any.
+The palette is **cobalt, coral and ink**, plus the status hues: red for danger,
+green for success and amber for warning (3.25). Cobalt is the interface and the
+brand surface, coral the conversion action, ink (`#091122`, the text colour) and
+its lightness steps every neutral. There is no other hue: no violet, magenta,
+cyan or navy, and a test fails on any. Green and amber are status colours only
+(a badge, a message, a field's state), never a fill of the interface.
 
 | Custom property           | Light     | Dark      | Use                                                                       |
 | ------------------------- | --------- | --------- | ------------------------------------------------------------------------- |
@@ -281,6 +283,18 @@ the text colour) and its lightness steps every neutral. There is no other hue
 | `--hd-info-line`          | `#cfddf9` | `#24418d` | Border of an info message                                                 |
 | `--hd-info-solid`         | `#2661fa` | `#2661fa` | Solid info fill: buttons, badges, icons on a surface                      |
 | `--hd-info-on-solid`      | `#ffffff` | `#ffffff` | Text on `info-solid`                                                      |
+| `--hd-success-bg`         | `#e6f6ec` | `#0b2b1a` | Success message and badge background (3.25)                               |
+| `--hd-success-fg`         | `#11623a` | `#8ce0ac` | Text and icons on `success-bg`                                            |
+| `--hd-success-line`       | `#acdfbe` | `#1b5435` | Border of a success message                                               |
+| `--hd-success-solid`      | `#126e41` | `#1ea766` | Solid success fill                                                        |
+| `--hd-success-on-solid`   | `#ffffff` | `#091122` | Text on `success-solid` (ink in dark)                                     |
+| `--hd-warning-bg`         | `#fff3e0` | `#351e07` | Warning message and badge background (3.25)                               |
+| `--hd-warning-fg`         | `#8a4b00` | `#feba7e` | Text and icons on `warning-bg`                                            |
+| `--hd-warning-line`       | `#f3c7a2` | `#663d12` | Border of a warning message                                               |
+| `--hd-warning-solid`      | `#a5600f` | `#a5600f` | Solid warning fill                                                        |
+| `--hd-warning-on-solid`   | `#ffffff` | `#ffffff` | Text on `warning-solid`                                                   |
+| `--hd-neutral-bg`         | `#ecf0f6` | `#172032` | Passive status (draft, closed) background (3.25)                          |
+| `--hd-neutral-fg`         | `#3f495d` | `#bac1d0` | Text on `neutral-bg`                                                      |
 | `--hd-chart-1`            | `#2661fa` | `#82a8f7` | Chart series 1 (cobalt)                                                   |
 | `--hd-chart-2`            | `#e03611` | `#f99884` | Chart series 2 (coral)                                                    |
 | `--hd-chart-3`            | `#677083` | `#ffffff` | Chart series 3 (ink)                                                      |
@@ -290,10 +304,14 @@ the text colour) and its lightness steps every neutral. There is no other hue
 | `--hd-brand-surface-deep` | `#0631b2` | `#0631b2` | The brand surface's deeper cobalt step; the same in both themes           |
 | `--hd-favorite`           | `#b57700` | `#f7be2b` | The favourite mark (3.10): the one gold, a graphic at 3:1 on every ground |
 
-The status families are `danger` and `info`. `info` is the cobalt family, so an
-informational message and a primary action share a hue. There is no success or
-warning family (3.0): a success is drawn in cobalt and a warning in ink, each
-with its icon and its text, which carry the meaning (WCAG 1.4.1).
+The status families are `info` (in progress, open), `warning` (waiting, needs a
+look), `success` (done, paid), `danger` (a problem, overdue, irreversible) and
+the `neutral` role (passive, draft, closed; ink 100 and 700 by name). `info` is
+the cobalt family, so an informational message and a primary action share a
+hue. The meanings and the badge colours are TASARIM §7 of the Han Dijit design
+standard; a status still writes its name, the colour never carries it alone
+(WCAG 1.4.1). Dark success fills with green 500 and ink text: white on it is
+3.10:1 and green 700 is 2.84:1 on the dark surface.
 
 The chart series are tints of the three brand colours (3.0). Measured with
 `deltaE` and `contrast` over every step of cobalt, coral and ink at 3:1 or more
@@ -410,19 +428,21 @@ Outside CSS, read the same values as hex and numbers from
 
 ### Colour scales
 
-46 custom properties, `--hd-<scale>-<step>`, identical in both themes. Three
-chromatic scales of 11 steps (cobalt, coral, danger) and the neutral scale of
-13, `ink`. In TypeScript: `scales.cobalt[600]`, `scales.ink[950]`.
+68 custom properties, `--hd-<scale>-<step>`, identical in both themes. Five
+chromatic scales of 11 steps (cobalt, coral, danger, success, warning) and the
+neutral scale of 13, `ink`. In TypeScript: `scales.cobalt[600]`, `scales.ink[950]`.
 
-| Scale    | 0         | 25        | 50        | 100       | 200       | 300       | 400       | 500       | 600       | 700       | 800       | 900       | 950       |
-| -------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
-| `cobalt` |           |           | `#f4f7fd` | `#e6edfb` | `#cfddf9` | `#adc6f7` | `#82a8f7` | `#5487fa` | `#2661fa` | `#053dea` | `#0631b2` | `#05247e` | `#031650` |
-| `coral`  |           |           | `#fdf5f2` | `#fbe8e3` | `#fad7cf` | `#f9bdb0` | `#f99884` | `#fb6041` | `#e03611` | `#b72e11` | `#87230f` | `#5d190c` | `#380e06` |
-| `danger` |           |           | `#fdf4f5` | `#fbe7e8` | `#f9d1d3` | `#f8afb5` | `#f87e8d` | `#fa2f61` | `#d2154c` | `#a9143c` | `#81142e` | `#5c1020` | `#3a0913` |
-| `ink`    | `#ffffff` | `#fafbfe` | `#f4f6fb` | `#ecf0f6` | `#dee3ed` | `#cbd1de` | `#a1a9ba` | `#677083` | `#515b6e` | `#3f495d` | `#263044` | `#141e31` | `#091122` |
+| Scale     | 0         | 25        | 50        | 100       | 200       | 300       | 400       | 500       | 600       | 700       | 800       | 900       | 950       |
+| --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
+| `cobalt`  |           |           | `#f4f7fd` | `#e6edfb` | `#cfddf9` | `#adc6f7` | `#82a8f7` | `#5487fa` | `#2661fa` | `#053dea` | `#0631b2` | `#05247e` | `#031650` |
+| `coral`   |           |           | `#fdf5f2` | `#fbe8e3` | `#fad7cf` | `#f9bdb0` | `#f99884` | `#fb6041` | `#e03611` | `#b72e11` | `#87230f` | `#5d190c` | `#380e06` |
+| `danger`  |           |           | `#fdf4f5` | `#fbe7e8` | `#f9d1d3` | `#f8afb5` | `#f87e8d` | `#fa2f61` | `#d2154c` | `#a9143c` | `#81142e` | `#5c1020` | `#3a0913` |
+| `success` |           |           | `#e7fdee` | `#c8fcda` | `#81f9b3` | `#4de695` | `#37c67d` | `#1ea766` | `#138952` | `#126e41` | `#125432` | `#0e3b23` | `#082415` |
+| `warning` |           |           | `#fdf5ee` | `#fbe9da` | `#f9d5b6` | `#f8b67c` | `#ec902f` | `#c97719` | `#a5600f` | `#844d0e` | `#653b0e` | `#482a0b` | `#2c1906` |
+| `ink`     | `#ffffff` | `#fafbfe` | `#f4f6fb` | `#ecf0f6` | `#dee3ed` | `#cbd1de` | `#a1a9ba` | `#677083` | `#515b6e` | `#3f495d` | `#263044` | `#141e31` | `#091122` |
 
 Each chromatic scale is derived in OKLCH from one hue angle (`hues`): cobalt
-264°, coral 33°, danger 14°. `ink` is the text colour (`ink-950`, `#091122`) and
+264°, coral 33°, danger 14°, success 156°, warning 62°. `ink` is the text colour (`ink-950`, `#091122`) and
 its lightness steps; it leans to ink's own hue, the cobalt angle, at a chroma
 low enough to read as neutral. 3.0 renamed it from `slate`.
 
@@ -441,6 +461,13 @@ low enough to read as neutral. 3.0 renamed it from `slate`.
 Fifteen type roles, five custom properties each: `--hd-type-<role>-size`,
 `-line-height`, `-weight`, `-letter-spacing` and `-stretch`. Sizes are in `rem`
 at a 16px root, so they follow the reader's font size setting.
+
+**Application density (3.25).** `tokens.css` holds one more rule,
+`[data-density="app"] { --hd-type-body-size: 0.875rem; }`: a desktop program or
+a panel sets the attribute on its root and its body text, table cells and field
+text are 14px (TASARIM §6). No role is added; only the body size changes.
+`@handijitcom/ui` reads the same attribute for the primary button's 44px and the
+table row's 52px.
 
 | Role      | Font    | Size             | Line height | Weight | Letter spacing | Stretch |
 | --------- | ------- | ---------------- | ----------- | ------ | -------------- | ------- |

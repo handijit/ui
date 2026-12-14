@@ -34,8 +34,8 @@ const GRAPHIC_SURFACES = ['bg-page', 'bg-surface', 'bg-raised', 'bg-overlay'];
 /** The surfaces a caption (`text-3`) is allowed on — NOT the well (`bg-inset`), see below. */
 const CAPTION_SURFACES = ['bg-page', 'bg-surface', 'bg-raised', 'bg-overlay'];
 
-/** 3.0: one status hue, red; `info` is cobalt. Success and warning are cobalt and ink + an icon. */
-const STATUSES = ['danger', 'info'];
+/** 3.25: four status families (TASARIM §7); `info` is cobalt. `neutral` is gated below. */
+const STATUSES = ['danger', 'info', 'success', 'warning'];
 
 /** The fixed dark surface (`$inverse-*`): terminal output and the code badge, same in both themes. */
 const INVERSE = {
@@ -78,6 +78,10 @@ const buildPairs = () => {
     add(`${status}-fg`, `${status}-bg`);
     for (const surface of SURFACES) add(`${status}-fg`, surface);
   }
+
+  // --- The neutral status role (3.25): a passive badge's text on its tint and on every surface ---
+  add('neutral-fg', 'neutral-bg');
+  for (const surface of SURFACES) add('neutral-fg', surface);
 
   // --- Coral text: strings and literals of `CodeBlock`, in its well and on the surfaces ---
   for (const surface of SURFACES) add('accent-text', surface);

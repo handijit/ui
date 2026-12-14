@@ -7,9 +7,10 @@ import { readdirSync, readFileSync } from 'node:fs';
  *   coral (`$accent*`)              the CONVERSION button (download, try, subscribe) and nothing else
  *   brand surface (`$brand-surface-*`) the cobalt brand surface and what sits on it
  *
- * 3.0: the palette is cobalt, coral, ink (the neutrals) and danger red. Turquoise (2.0.0), the
- * success and warning families and the navy band (3.0) are gone; the last test below keeps their
- * names from coming back.
+ * 3.0: the palette is cobalt, coral, ink (the neutrals) and danger red. Turquoise (2.0.0) and the
+ * navy band (3.0) are gone; the last test below keeps their names from coming back. 3.25 brought
+ * green and amber back as STATUS colours (TASARIM §7): they are reached only through `tint()`
+ * (`StatusBadge`), so a component writing `$success-*` / `$warning-*` itself enters `status` below.
  *
  * ⚠ No single declaration is ever wrong on its own: a coral chip here, a coral progress bar there,
  * and coral stops meaning "this is the button that converts". This list turns that drift into a
@@ -20,6 +21,7 @@ const FAMILIES = {
   accent: /\$(?:accent(?:-[a-z]+)?|on-accent)(?![\w-])/g,
   brandSurface: /\$brand-surface-[a-z0-9-]+(?![\w-])/g,
   favorite: /\$favorite(?![\w-])/g,
+  status: /\$(?:success|warning)-[a-z-]+(?![\w-])/g,
 } as const;
 
 type Family = keyof typeof FAMILIES;
@@ -42,6 +44,7 @@ const ALLOWED: Record<Family, Record<string, string>> = {
   favorite: {
     FavoriteToggle: 'the filled mark of a favourited product (3.10) — the one gold of the palette',
   },
+  status: {},
 };
 
 /* The main entry AND the sub-entries. */
@@ -105,11 +108,10 @@ describe('colour footprint', () => {
     expect(offenders).toEqual([]);
   });
 
-  /* Removed roles coming back mean a copy from an older consumer: turquoise (2.0.0), the success
-   * and warning families and the navy band (3.0). */
+  /* Removed roles coming back mean a copy from an older consumer: turquoise (2.0.0) and the navy
+   * band (3.0). */
   it('the removed roles do not come back', () => {
-    const turquoise =
-      /\$(?:highlight|on-highlight|turquoise|success|warning|band|slate)(?:-[a-z0-9]+)*(?![\w-])/;
+    const turquoise = /\$(?:highlight|on-highlight|turquoise|band|slate)(?:-[a-z0-9]+)*(?![\w-])/;
 
     const offenders = componentDirs()
       .filter(([, dir]) =>

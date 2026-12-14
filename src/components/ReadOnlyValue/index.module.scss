@@ -1,0 +1,23 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// Laid out like a field: the label where a field's label is, the value on the control's line.
+.readOnly {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  min-width: 0;
+
+  &__label {
+    @include label;
+  }
+
+  &__value {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: $font-size-body;
+    color: $text;
+    overflow-wrap: anywhere;
+  }
+}

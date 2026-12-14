@@ -1,0 +1,9 @@
+@use '../../styles/variables' as *;
+
+// The ⋯ menu first, the primary step at the right end (TASARIM §8: the primary is rightmost).
+.bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: $space-2;
+}

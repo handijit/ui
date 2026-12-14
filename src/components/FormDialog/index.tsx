@@ -1,0 +1,203 @@
+'use client';
+
+import {
+  type FC,
+  type FormEvent,
+  memo,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import UISize from '../../enums/ui-size.enum';
+import UIVariant from '../../enums/ui-variant.enum';
+import { cx } from '../../helpers/class-name.helper';
+import { resolveLabel } from '../../helpers/label.helper';
+import { useUi } from '../../theme/context';
+import Button from '../Button';
+import ConfirmDialog from '../ConfirmDialog';
+import Modal from '../Modal';
+
+import styles from './index.module.scss';
+
+/** The two form widths of TASARIM §4: 480px for 1–4 fields, 640px for 5–7. */
+export type FormDialogSize = 'compact' | 'standard';
+
+/** A form of more fields than this belongs on a page or in a wizard (TASARIM §4). */
+export const FORM_DIALOG_MAX_FIELDS = 7;
+
+/** A field is a form grid cell holding a control a person types into or chooses in. */
+const CONTROL = 'input:not([type="hidden"]):not([readonly]), select, textarea, [role="combobox"]';
+
+/** The fields of a form: its grid cells with a control, or (no grid) its controls. */
+export const countFormFields = (form: HTMLElement): number => {
+  const cells = [...form.querySelectorAll('[data-ui-form-cell]')];
+  if (cells.length > 0) return cells.filter(cell => cell.querySelector(CONTROL) !== null).length;
+  return form.querySelectorAll(CONTROL).length;
+};
+
+/** The width for a number of fields. */
+export const formDialogSize = (fields: number): FormDialogSize =>
+  fields <= 4 ? 'compact' : 'standard';
+
+type Props = {
+  isOpen: boolean;
+  /** Closes the dialog (after the discard question when `isDirty`). */
+  onClose: () => void;
+  /** The form's title: what it makes or changes ("Müşteri ekle"). */
+  title: string;
+  description?: ReactNode;
+  /** The fields: a `FormGrid` of `FormGridItem`s. */
+  children: ReactNode;
+  /** Runs on the primary button and on Enter in a one-line field. */
+  onSubmit: () => void | Promise<void>;
+  /** The primary button: the verb and its result ("Kaydet", "Müşteriyi ekle"). */
+  submitLabel: string;
+  /** Default `labels.cancel` ("Vazgeç"). */
+  cancelLabel?: string;
+  /** The form is being saved: the primary waits, the dialog does not close. */
+  isSubmitting?: boolean;
+  /** Something was typed: closing asks "Değişiklikler kaydedilmesin mi?" first. */
+  isDirty?: boolean;
+  /** The primary cannot run now; say why (TASARIM §8). */
+  isSubmitDisabled?: boolean;
+  submitDisabledReason?: string;
+  /** An error of the whole form (a lost connection), shown above the footer; a field's error stays under the field. */
+  error?: ReactNode;
+  /**
+   * The width, chosen from the number of fields when left out (≤ 4 → 480px, else 640px). Pass it
+   * only with a reason written beside it (TASARIM §4).
+   */
+  size?: FormDialogSize;
+  className?: string;
+  testId?: string;
+};
+
+/**
+ * The form dialog (3.25, TASARIM §4): it chooses its width from its fields, fills it (no empty
+ * strip), keeps the title and the footer in place while the fields scroll, and closes on Escape
+ * and "Vazgeç" but not on a click outside. With unsaved changes it asks before closing. The footer
+ * is `[Vazgeç] [Primary]`, the primary at the right. More than seven fields warn in development:
+ * such a form is a page or a wizard.
+ * @example <FormDialog isOpen={open} onClose={close} title="Müşteri ekle" submitLabel="Kaydet" onSubmit={save} isDirty={dirty}><FormGrid>…</FormGrid></FormDialog>
+ */
+const FormDialog: FC<Props> = ({
+  isOpen,
+  onClose,
+  title,
+  description,
+  children,
+  onSubmit,
+  submitLabel,
+  cancelLabel,
+  isSubmitting = false,
+  isDirty = false,
+  isSubmitDisabled = false,
+  submitDisabledReason,
+  error,
+  size,
+  className,
+  testId,
+}) => {
+  const { labels } = useUi();
+  const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [measured, setMeasured] = useState<FormDialogSize>('compact');
+  const [isAsking, setIsAsking] = useState(false);
+
+  /* Measured before the browser paints, so the dialog never opens at one width and jumps. */
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    if (!isOpen || !form) return;
+    const fields = countFormFields(form);
+    setMeasured(formDialogSize(fields));
+    if (process.env.NODE_ENV !== 'production' && fields > FORM_DIALOG_MAX_FIELDS)
+      console.warn(
+        `[@handijitcom/ui] FormDialog "${title}": ${fields} fields. A form of more than ` +
+          `${FORM_DIALOG_MAX_FIELDS} fields belongs on a page or in a wizard (TASARIM §4).`,
+      );
+  }, [isOpen, title, children]);
+
+  const requestClose = () => {
+    if (isSubmitting) return;
+    if (isDirty) setIsAsking(true);
+    else onClose();
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting || isSubmitDisabled) return;
+    void onSubmit();
+  };
+
+  const words = labels?.formDialog;
+
+  return (
+    <>
+      <Modal
+        isOpen={isOpen}
+        onClose={requestClose}
+        title={title}
+        description={description}
+        size={size ?? measured}
+        isBackdropDismissable={false}
+        className={cx(styles.dialog, className)}
+        testId={testId}
+        footer={
+          <>
+            <Button
+              variant={UIVariant.SECONDARY}
+              size={UISize.MEDIUM}
+              onClick={requestClose}
+              disabled={isSubmitting}
+            >
+              {resolveLabel('FormDialog.cancelLabel', cancelLabel, labels?.cancel)}
+            </Button>
+            <Button
+              variant={UIVariant.PRIMARY}
+              size={UISize.MEDIUM}
+              type="submit"
+              form={formId}
+              isLoading={isSubmitting}
+              disabled={isSubmitDisabled}
+              disabledReason={submitDisabledReason}
+            >
+              {submitLabel}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id={formId}
+          ref={formRef}
+          className={styles.dialog__form}
+          onSubmit={submit}
+          noValidate
+        >
+          {children}
+          {error && (
+            <div className={styles.dialog__error} role="alert">
+              {error}
+            </div>
+          )}
+        </form>
+      </Modal>
+      <ConfirmDialog
+        isOpen={isAsking}
+        onClose={() => setIsAsking(false)}
+        onConfirm={() => {
+          setIsAsking(false);
+          onClose();
+        }}
+        variant="warning"
+        title={resolveLabel('FormDialog.discardTitle', words?.discardTitle)}
+        description={resolveLabel('FormDialog.discardDescription', words?.discardDescription)}
+        confirmLabel={resolveLabel('FormDialog.discardConfirm', words?.discardConfirm)}
+      />
+    </>
+  );
+};
+
+export default /*#__PURE__*/ memo(FormDialog) as typeof FormDialog;

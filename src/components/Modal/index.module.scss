@@ -22,6 +22,19 @@
     max-width: min(94vw, 1040px);
   }
 
+  // 3.25: the design standard's set (TASARIM §4).
+  &--compact {
+    max-width: min(92vw, 480px);
+  }
+
+  &--standard {
+    max-width: min(92vw, 640px);
+  }
+
+  &--document {
+    max-width: min(94vw, 1040px);
+  }
+
   @include surface-transition;
   @include backdrop-transition;
 

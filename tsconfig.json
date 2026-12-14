@@ -43,6 +43,7 @@
     "vite.chat.config.ts",
     "vite.charts.config.ts",
     "vite.calendar.config.ts",
+    "vite.commerce.config.ts",
     "playwright.config.ts"
   ],
   "exclude": ["node_modules", "build", "scripts/node-consumer"]

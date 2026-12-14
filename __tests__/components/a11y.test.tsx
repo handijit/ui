@@ -102,6 +102,14 @@ const {
   Kbd,
   Menu,
   Modal,
+  FormGrid,
+  FormGridItem,
+  FormDialog,
+  ReadOnlyValue,
+  StatusBadge,
+  StatusTabs,
+  RecordHeader,
+  NextStepBar,
   MoneyInput,
   PageHeader,
   Pagination,
@@ -1826,6 +1834,94 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
           { id: 'kampanya', label: 'Kampanyalar', href: '#kampanya' },
         ]}
       />
+    ),
+  },
+  FormGrid: {
+    default: (
+      <FormGrid>
+        <FormGridItem span={6}>
+          <Field label="Ad">{props => <Input {...props} />}</Field>
+        </FormGridItem>
+        <FormGridItem span={6}>
+          <ReadOnlyValue label="Kayıt tarihi" value="14.12.2026" />
+        </FormGridItem>
+      </FormGrid>
+    ),
+  },
+  FormGridItem: {
+    default: (
+      <FormGrid>
+        <FormGridItem span={12}>
+          <Field label="Not">{props => <Textarea {...props} />}</Field>
+        </FormGridItem>
+      </FormGrid>
+    ),
+  },
+  ReadOnlyValue: {
+    default: <ReadOnlyValue label="Kayıt tarihi" value="14.12.2026" />,
+    empty: <ReadOnlyValue label="Teslim" value={null} />,
+  },
+  StatusBadge: {
+    tones: (
+      <p>
+        <StatusBadge tone="info">İşlemde</StatusBadge>
+        <StatusBadge tone="warning">Bekliyor</StatusBadge>
+        <StatusBadge tone="success">Hazır</StatusBadge>
+        <StatusBadge tone="danger">Gecikti</StatusBadge>
+        <StatusBadge tone="neutral">Taslak</StatusBadge>
+      </p>
+    ),
+  },
+  StatusTabs: {
+    default: (
+      <StatusTabs
+        ariaLabel="Durum"
+        activeId="open"
+        onChange={noop}
+        items={[
+          { id: 'open', label: 'Açık', count: 3 },
+          { id: 'all', label: 'Tümü', count: 9 },
+        ]}
+      />
+    ),
+  },
+  NextStepBar: {
+    default: (
+      <NextStepBar
+        step={{ label: 'Onaya gönder', onClick: noop }}
+        actions={[{ id: 'delete', label: 'Sil', onSelect: noop, isDanger: true }]}
+      />
+    ),
+    reasoned: (
+      <NextStepBar
+        step={{ label: 'Fatura kes', onClick: noop, isDisabled: true, disabledReason: 'Önce onay' }}
+      />
+    ),
+  },
+  RecordHeader: {
+    default: (
+      <RecordHeader
+        title="34 ABC 123 · Ahmet Yılmaz"
+        status={{ label: 'Onay bekliyor', tone: 'warning' }}
+        meta="Kabul 14.12.2026"
+        stages={[
+          { id: 'a', label: 'Kabul' },
+          { id: 'b', label: 'Onay' },
+          { id: 'c', label: 'Teslim' },
+        ]}
+        currentStageId="b"
+      />
+    ),
+  },
+  FormDialog: {
+    default: (
+      <FormDialog isOpen onClose={noop} title="Müşteri ekle" submitLabel="Kaydet" onSubmit={noop}>
+        <FormGrid>
+          <FormGridItem span={12}>
+            <Field label="Ad">{props => <Input {...props} />}</Field>
+          </FormGridItem>
+        </FormGrid>
+      </FormDialog>
     ),
   },
   Pagination: {

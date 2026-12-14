@@ -8,6 +8,38 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.25.0] - 2026-12-15
+
+**The parts of the Han Dijit design standard** (TASARIM §3–§9, STANDART_PLANI S2). Additive; a 3.24
+caller changes nothing.
+
+### Added
+
+- **Status colours:** `success-*` and `warning-*` token families (bg, fg, line, solid, on-solid) and
+  the `neutral-bg` / `neutral-fg` role in both themes, the `success` and `warning` scales (green 156°,
+  amber 62°); every pair contrast-gated. SCSS `$success-*`, `$warning-*`, `$neutral-*`,
+  `tint(success | warning | status-neutral)`.
+- **Application density:** `data-density="app"` sets body text to 14px (`tokens.css`), the medium
+  primary button to 44px and a `Table` row to 52px with body-size cells.
+- **`FormGrid`** + **`FormGridItem`** (12 columns, spans 3/4/6/12, container-query collapse),
+  **`FormDialog`** (width from its field count, sticky footer, Escape yes / backdrop no, unsaved-change
+  question; `countFormFields`, `formDialogSize`, `FORM_DIALOG_MAX_FIELDS`), **`ReadOnlyValue`**,
+  **`StatusBadge`** (`StatusTone`), **`StatusTabs`**, **`RecordHeader`** (`RecordStage`, stage bar),
+  **`NextStepBar`** (`NextStep`).
+- **`Button.disabledReason`**: a passive button that stays focusable and says why.
+- **`Modal.size`** `compact` (480), `standard` (640), `document` (1040) and
+  **`Modal.isBackdropDismissable`**; `ModalSize` type.
+- **Formatters:** `formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`,
+  `formatPhone`, `formatPlate`, `formatIban`, `EMPTY_VALUE`.
+- **`UiLabels.formDialog`** and **`UiLabels.moreActions`**.
+- **`@handijitcom/ui/commerce`**: the storefront components re-exported from their own entry.
+
+### Deprecated
+
+- Importing the storefront components (product parts, facets, mega menu, hero slider, ticker…) from
+  the root entry: use `@handijitcom/ui/commerce`. 4.0 removes them from the root.
+- `PanelForm` for a new form: use `FormGrid` (no 68ch limit).
+
 ## [3.24.0] - 2026-12-15
 
 **A number written as it is.** Additive; a 3.23 caller changes nothing.

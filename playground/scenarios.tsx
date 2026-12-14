@@ -89,6 +89,14 @@ import {
   Panel,
   PanelForm,
   PanelRow,
+  FormGrid,
+  FormGridItem,
+  FormDialog,
+  ReadOnlyValue,
+  StatusBadge,
+  StatusTabs,
+  RecordHeader,
+  NextStepBar,
   PasswordInput,
   PercentInput,
   Popover,
@@ -395,7 +403,57 @@ export const LABELS: UiLabels = {
     starCount: star => `${star} yıldız`,
     scale: { 1: 'Çok kötü', 2: 'Kötü', 3: 'Orta', 4: 'İyi', 5: 'Çok iyi' },
   },
+  formDialog: {
+    discardTitle: 'Değişiklikler kaydedilmesin mi?',
+    discardDescription: 'Girdiğiniz bilgiler kaybolur.',
+    discardConfirm: 'Kaydetmeden kapat',
+  },
+  moreActions: 'Diğer işlemler',
 };
+
+const StatusTabsDemo = () => {
+  const [tab, setTab] = useState('open');
+  return (
+    <StatusTabs
+      ariaLabel="İş emri durumları"
+      activeId={tab}
+      onChange={setTab}
+      items={[
+        { id: 'open', label: 'Açık', count: 8 },
+        { id: 'waiting', label: 'Onay bekliyor', count: 3 },
+        { id: 'ready', label: 'Hazır', count: 2 },
+        { id: 'all', label: 'Tümü', count: 41 },
+      ]}
+    />
+  );
+};
+
+const CUSTOMER_FORM = (
+  <FormGrid>
+    <FormGridItem span={6}>
+      <Field label="Ad soyad" isRequired>
+        {props => <Input {...props} defaultValue="Ahmet Yılmaz" />}
+      </Field>
+    </FormGridItem>
+    <FormGridItem span={4}>
+      <Field label="Telefon">{props => <Input {...props} defaultValue="0532 900 00 00" />}</Field>
+    </FormGridItem>
+    <FormGridItem span={4}>
+      <Field label="Plaka">{props => <Input {...props} defaultValue="34 ABC 123" />}</Field>
+    </FormGridItem>
+    <FormGridItem span={3}>
+      <Field label="Model yılı">{props => <Input {...props} defaultValue="2019" />}</Field>
+    </FormGridItem>
+    <FormGridItem span={4}>
+      <ReadOnlyValue label="Kayıt tarihi" value="14.12.2026" />
+    </FormGridItem>
+    <FormGridItem span={12}>
+      <Field label="Not" hint="Ustanın göreceği kısa not.">
+        {props => <Textarea {...props} rows={2} />}
+      </Field>
+    </FormGridItem>
+  </FormGrid>
+);
 
 const OPTIONS = [
   { value: 'a', label: 'Birinci seçenek' },
@@ -3807,6 +3865,71 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
               : undefined,
         }))}
       />
+    ),
+  },
+  FormGrid: { customer: CUSTOMER_FORM },
+  FormGridItem: { inGrid: CUSTOMER_FORM },
+  ReadOnlyValue: {
+    default: <ReadOnlyValue label="Kayıt tarihi" value="14.12.2026" />,
+    empty: <ReadOnlyValue label="Teslim tarihi" value={null} />,
+  },
+  StatusBadge: {
+    tones: (
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <StatusBadge tone="info">İşlemde</StatusBadge>
+        <StatusBadge tone="warning">Parça bekliyor</StatusBadge>
+        <StatusBadge tone="success">Teslim edildi</StatusBadge>
+        <StatusBadge tone="danger">Gecikti</StatusBadge>
+        <StatusBadge tone="neutral">Taslak</StatusBadge>
+      </div>
+    ),
+  },
+  StatusTabs: { default: <StatusTabsDemo /> },
+  NextStepBar: {
+    default: (
+      <NextStepBar
+        step={{ label: 'Onaya gönder', onClick: noop }}
+        actions={[
+          { id: 'delete', label: 'Sil', onSelect: noop, isDanger: true },
+          { id: 'print', label: 'Yazdır', onSelect: noop },
+        ]}
+      />
+    ),
+    reasoned: (
+      <NextStepBar
+        step={{
+          label: 'Fatura kes',
+          onClick: noop,
+          isDisabled: true,
+          disabledReason: 'Önce müşteri onayı gerekir',
+        }}
+      />
+    ),
+  },
+  RecordHeader: {
+    default: (
+      <RecordHeader
+        isSticky={false}
+        title="34 ABC 123 · Ahmet Yılmaz"
+        status={{ label: 'Onay bekliyor', tone: 'warning' }}
+        meta="Kabul 14.12.2026 09:30 · 0532 900 00 00"
+        stages={[
+          { id: 'intake', label: 'Kabul' },
+          { id: 'approval', label: 'Onay' },
+          { id: 'work', label: 'İşlemde' },
+          { id: 'ready', label: 'Hazır' },
+          { id: 'delivered', label: 'Teslim' },
+        ]}
+        currentStageId="approval"
+        actions={<NextStepBar step={{ label: 'İşe başla', onClick: noop }} />}
+      />
+    ),
+  },
+  FormDialog: {
+    default: (
+      <FormDialog isOpen onClose={noop} title="Müşteri ekle" submitLabel="Kaydet" onSubmit={noop}>
+        {CUSTOMER_FORM}
+      </FormDialog>
     ),
   },
   Pagination: {

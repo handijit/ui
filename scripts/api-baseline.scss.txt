@@ -49,6 +49,7 @@ $danger-halo
 $danger-line
 $danger-on-solid
 $danger-solid
+$density-app
 $desktop-padding
 $duration-base
 $duration-fast
@@ -103,6 +104,8 @@ $measure
 $measure-narrow
 $media-white
 $mobile-padding
+$neutral-bg
+$neutral-fg
 $on-accent
 $on-primary
 $primary
@@ -142,6 +145,11 @@ $space-6
 $space-8
 $state-hover
 $state-pressed
+$success-bg
+$success-fg
+$success-line
+$success-on-solid
+$success-solid
 $tablet-padding
 $tap-target-size
 $text
@@ -152,6 +160,11 @@ $tracking-snug
 $tracking-tight
 $tracking-wide
 $type-roles
+$warning-bg
+$warning-fg
+$warning-line
+$warning-on-solid
+$warning-solid
 $weight-bold
 $weight-medium
 $weight-regular

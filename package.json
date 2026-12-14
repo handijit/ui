@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/ui",
-  "version": "3.24.0",
+  "version": "3.25.0",
   "description": "Accessible React component library on SCSS Modules, themed by its own design tokens (@handijitcom/ui/design): light and dark from one set of --hd-* tokens, a CSP-ready theme boot script, and Bootstrap Icons for iconography.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -456,6 +456,26 @@
         "default": "./build/components/FilterToolbar/index.cjs"
       }
     },
+    "./form-dialog": {
+      "import": {
+        "types": "./build/components/FormDialog/index.d.ts",
+        "default": "./build/components/FormDialog/index.js"
+      },
+      "require": {
+        "types": "./build/components/FormDialog/index.d.cts",
+        "default": "./build/components/FormDialog/index.cjs"
+      }
+    },
+    "./form-grid": {
+      "import": {
+        "types": "./build/components/FormGrid/index.d.ts",
+        "default": "./build/components/FormGrid/index.js"
+      },
+      "require": {
+        "types": "./build/components/FormGrid/index.d.cts",
+        "default": "./build/components/FormGrid/index.cjs"
+      }
+    },
     "./gallery": {
       "import": {
         "types": "./build/components/Gallery/index.d.ts",
@@ -574,6 +594,16 @@
       "require": {
         "types": "./build/components/MoneyInput/index.d.cts",
         "default": "./build/components/MoneyInput/index.cjs"
+      }
+    },
+    "./next-step-bar": {
+      "import": {
+        "types": "./build/components/NextStepBar/index.d.ts",
+        "default": "./build/components/NextStepBar/index.js"
+      },
+      "require": {
+        "types": "./build/components/NextStepBar/index.d.cts",
+        "default": "./build/components/NextStepBar/index.cjs"
       }
     },
     "./notification-center": {
@@ -816,6 +846,26 @@
         "default": "./build/components/RatingInput/index.cjs"
       }
     },
+    "./read-only-value": {
+      "import": {
+        "types": "./build/components/ReadOnlyValue/index.d.ts",
+        "default": "./build/components/ReadOnlyValue/index.js"
+      },
+      "require": {
+        "types": "./build/components/ReadOnlyValue/index.d.cts",
+        "default": "./build/components/ReadOnlyValue/index.cjs"
+      }
+    },
+    "./record-header": {
+      "import": {
+        "types": "./build/components/RecordHeader/index.d.ts",
+        "default": "./build/components/RecordHeader/index.js"
+      },
+      "require": {
+        "types": "./build/components/RecordHeader/index.d.cts",
+        "default": "./build/components/RecordHeader/index.cjs"
+      }
+    },
     "./scaled-input": {
       "import": {
         "types": "./build/components/ScaledInput/index.d.ts",
@@ -956,6 +1006,16 @@
         "default": "./build/components/StatStrip/index.cjs"
       }
     },
+    "./status-badge": {
+      "import": {
+        "types": "./build/components/StatusBadge/index.d.ts",
+        "default": "./build/components/StatusBadge/index.js"
+      },
+      "require": {
+        "types": "./build/components/StatusBadge/index.d.cts",
+        "default": "./build/components/StatusBadge/index.cjs"
+      }
+    },
     "./status-cell": {
       "import": {
         "types": "./build/components/StatusCell/index.d.ts",
@@ -974,6 +1034,16 @@
       "require": {
         "types": "./build/components/StatusDot/index.d.cts",
         "default": "./build/components/StatusDot/index.cjs"
+      }
+    },
+    "./status-tabs": {
+      "import": {
+        "types": "./build/components/StatusTabs/index.d.ts",
+        "default": "./build/components/StatusTabs/index.js"
+      },
+      "require": {
+        "types": "./build/components/StatusTabs/index.d.cts",
+        "default": "./build/components/StatusTabs/index.cjs"
       }
     },
     "./steps": {
@@ -1259,6 +1329,16 @@
       }
     },
     "./calendar.css": "./build/calendar.css",
+    "./commerce": {
+      "import": {
+        "types": "./build/types/commerce/index.d.ts",
+        "default": "./build/commerce.js"
+      },
+      "require": {
+        "types": "./build/types/commerce/index.d.cts",
+        "default": "./build/commerce.cjs"
+      }
+    },
     "./design": {
       "import": {
         "types": "./build/design/index.d.mts",
@@ -1320,7 +1400,7 @@
   ],
   "scripts": {
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
-    "build": "node -e \"require('node:fs').rmSync('build',{recursive:true,force:true})\" && npm run build:design && vite build && vite build --config vite.chat.config.ts && vite build --config vite.charts.config.ts && vite build --config vite.calendar.config.ts && tsc -p tsconfig.subentries.json && node scripts/build-declarations.mjs && node scripts/build-scss.mjs && node scripts/build-exports.mjs --check",
+    "build": "node -e \"require('node:fs').rmSync('build',{recursive:true,force:true})\" && npm run build:design && vite build && vite build --config vite.chat.config.ts && vite build --config vite.charts.config.ts && vite build --config vite.calendar.config.ts && vite build --config vite.commerce.config.ts && tsc -p tsconfig.subentries.json && node scripts/build-declarations.mjs && node scripts/build-scss.mjs && node scripts/build-exports.mjs --check",
     "dev": "vite build --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src __tests__ scripts --max-warnings 0 && stylelint \"src/**/*.scss\"",

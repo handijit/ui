@@ -131,5 +131,14 @@ export default {
     './src/hooks/useRemovalFocus.ts': FULL,
     /* 3.21: the signature pad. */
     './src/components/SignaturePad/': FULL,
+    /* 3.25: the parts of the Han Dijit design standard and the one set of display formats. */
+    './src/components/FormGrid/': FULL,
+    './src/components/FormDialog/': FULL,
+    './src/components/ReadOnlyValue/': FULL,
+    './src/components/StatusBadge/': FULL,
+    './src/components/StatusTabs/': FULL,
+    './src/components/RecordHeader/': FULL,
+    './src/components/NextStepBar/': FULL,
+    './src/helpers/format.helper.ts': FULL,
   },
 };

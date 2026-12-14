@@ -64,6 +64,7 @@ export default defineConfig({
         'src/chat/**',
         'src/charts/**',
         'src/calendar/**',
+        'src/commerce/**',
         'src/design/**',
       ],
       tsconfigPath: resolve(__dirname, 'tsconfig.build.json'),

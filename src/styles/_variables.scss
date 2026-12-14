@@ -59,6 +59,19 @@ $info-fg: var(--hd-info-fg);
 $info-line: var(--hd-info-line);
 $info-solid: var(--hd-info-solid);
 $info-on-solid: var(--hd-info-on-solid);
+// 3.25: the success and warning families and the neutral status role (TASARIM §7).
+$success-bg: var(--hd-success-bg);
+$success-fg: var(--hd-success-fg);
+$success-line: var(--hd-success-line);
+$success-solid: var(--hd-success-solid);
+$success-on-solid: var(--hd-success-on-solid);
+$warning-bg: var(--hd-warning-bg);
+$warning-fg: var(--hd-warning-fg);
+$warning-line: var(--hd-warning-line);
+$warning-solid: var(--hd-warning-solid);
+$warning-on-solid: var(--hd-warning-on-solid);
+$neutral-bg: var(--hd-neutral-bg);
+$neutral-fg: var(--hd-neutral-fg);
 
 // --- Data series ---
 $chart-1: var(--hd-chart-1);
@@ -211,6 +224,10 @@ $breakpoint-sm: 640px;
 $breakpoint-md: 768px;
 $breakpoint-lg: 1024px;
 $breakpoint-xl: 1280px;
+
+// 3.25: the application density (`data-density="app"`, TASARIM §6). Design's `tokens.css` sets the
+// body size to 14px under it; a component that changes more than a size reads this selector.
+$density-app: ':where([data-density="app"])';
 
 // --- Library metrics (not theme values) ---
 $icon-xs: 14px;

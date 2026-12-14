@@ -13,8 +13,11 @@ type ThemeName = 'light' | 'dark';
 /** What the user picked; `system` follows the operating system. */
 type ThemePreference = ThemeName | 'system';
 
-/** The brand's cobalt and coral, and red, the one status colour (danger). */
-type ChromaticScaleName = 'cobalt' | 'coral' | 'danger';
+/**
+ * The brand's cobalt and coral, and the status hues: red (danger), green (success) and amber
+ * (warning, 3.25).
+ */
+type ChromaticScaleName = 'cobalt' | 'coral' | 'danger' | 'success' | 'warning';
 
 type ScaleName = ChromaticScaleName | 'ink';
 
@@ -32,7 +35,7 @@ type Scales = Readonly<Record<ChromaticScaleName, ChromaticScale>> & {
 
 type HueName = ChromaticScaleName;
 
-type StatusName = 'danger' | 'info';
+type StatusName = 'danger' | 'info' | 'success' | 'warning';
 
 type ChartIndex = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -68,6 +71,8 @@ type ColorToken =
   | 'focus'
   | 'selection-bg'
   | `${StatusName}-${'bg' | 'fg' | 'line' | 'solid' | 'on-solid'}`
+  | 'neutral-bg'
+  | 'neutral-fg'
   | `chart-${ChartIndex}`
   | 'brand-surface-deep'
   | 'favorite';

@@ -76,8 +76,12 @@ export default [
      * measuring copy, the "More" item and its list), measured below; room for the CI gap.
      * ⚠ 91 → 92.5 kB (2026-12-13, 3.21.0). Measured 92.05 kB: `SignaturePad` (with `Button` and
      * `useUiTokens`, measured below); room for the CI gap.
+     * ⚠ 92.5 → 95.4 kB (2026-12-15, 3.25.0). Measured 94.94 kB: the design standard's parts —
+     * `FormDialog` (with `Modal`, `ConfirmDialog`), `NextStepBar` (with `Menu`), `StatusTabs`,
+     * `RecordHeader`, `FormGrid`, `ReadOnlyValue`, `StatusBadge`, the formatters and the reasoned
+     * `Button`; each on its own subpath. Room for the CI gap.
      */
-    limit: '92.5 kB',
+    limit: '95.4 kB',
     gzip: true,
   },
   {
@@ -100,7 +104,8 @@ export default [
     /* ⚠ 43.9 → 44.3 kB (2026-12-05, 3.15.0). Measured 43.98 kB: the `UtilityBar` sheet (contained column, tones, wrapping, items) replaces the shell's strip rules. */
     /* ⚠ 44.3 → 44.9 kB (2026-12-05, 3.17.0). Measured 44.63 kB: the `Tour` sheet (0.99 kB alone). */
     /* ⚠ 44.9 → 45.3 kB (2026-12-13, 3.21.0). Measured 45.03 kB: the `SignaturePad` sheet (pad, hint, buttons, states). */
-    limit: '45.3 kB',
+    /* ⚠ 45.3 → 46.4 kB (2026-12-15, 3.25.0). Measured 46.14 kB: the seven sheets of the design standard's parts, the density rules, the reasoned button's bubble, the status tints. */
+    limit: '46.4 kB',
     gzip: true,
   },
   {

@@ -1,0 +1,23 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The height follows the content up to 85% of the window; the title and the footer stay, the body
+// scrolls (Modal's body is the scroll box).
+.dialog.dialog {
+  max-height: 85dvh;
+}
+
+.dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+// A form-wide error (no field owns it): the danger tint above the footer.
+.dialog__error {
+  @include tint(danger);
+
+  padding: $space-3 $space-4;
+  border-radius: $radius-sm;
+  font-size: $font-size-small;
+}

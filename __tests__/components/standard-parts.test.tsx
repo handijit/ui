@@ -1,0 +1,430 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+
+import Button from '@/components/Button';
+import Field from '@/components/Field';
+import FormDialog, { countFormFields, formDialogSize } from '@/components/FormDialog';
+import FormGrid, { FormGridItem } from '@/components/FormGrid';
+import Input from '@/components/Input';
+import Modal from '@/components/Modal';
+import NextStepBar from '@/components/NextStepBar';
+import ReadOnlyValue from '@/components/ReadOnlyValue';
+import RecordHeader from '@/components/RecordHeader';
+import StatusBadge from '@/components/StatusBadge';
+import StatusTabs from '@/components/StatusTabs';
+import { resetModalStack } from '@/helpers/focus.helper';
+import UiProvider from '@/theme/UiProvider';
+import { LABELS } from '@tests/fixtures/labels';
+
+/* 3.25: the parts of the Han Dijit design standard (TASARIM §3–§8). */
+
+beforeEach(() => {
+  resetModalStack();
+  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+});
+
+afterEach(() => jest.restoreAllMocks());
+
+const fields = (count: number, span: 3 | 4 | 6 | 12 = 6) => (
+  <FormGrid testId="grid">
+    {Array.from({ length: count }, (_, index) => (
+      <FormGridItem key={index} span={span}>
+        <Field label={`Alan ${index + 1}`}>{props => <Input {...props} />}</Field>
+      </FormGridItem>
+    ))}
+    <FormGridItem>
+      <ReadOnlyValue label="Kayıt" value="14.12.2026" />
+    </FormGridItem>
+  </FormGrid>
+);
+
+describe('FormGrid', () => {
+  it('draws a twelve-column grid whose cells carry their span and default to six', () => {
+    render(fields(2, 4));
+    const cells = screen.getByTestId('grid').querySelectorAll('[data-ui-form-cell]');
+
+    expect(cells).toHaveLength(3);
+    expect(cells[0]?.className).toContain('formGrid__item--4');
+    expect(cells[2]?.className).toContain('formGrid__item--6');
+  });
+});
+
+describe('ReadOnlyValue', () => {
+  it('writes the value as plain text and "–" when there is none', () => {
+    const { rerender } = render(<ReadOnlyValue label="Teslim" value="Bugün" testId="v" />);
+
+    expect(screen.getByTestId('v')).toHaveTextContent('TeslimBugün');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    rerender(<ReadOnlyValue label="Teslim" value="" testId="v" />);
+    expect(screen.getByTestId('v')).toHaveTextContent('Teslim–');
+    rerender(<ReadOnlyValue label="Teslim" value={undefined} testId="v" />);
+    expect(screen.getByTestId('v')).toHaveTextContent('Teslim–');
+  });
+});
+
+describe('StatusBadge', () => {
+  it.each(['info', 'warning', 'success', 'danger', 'neutral'] as const)(
+    'writes the state name on the %s tint',
+    tone => {
+      render(
+        <StatusBadge tone={tone} testId="s">
+          Durum
+        </StatusBadge>,
+      );
+
+      expect(screen.getByTestId('s')).toHaveTextContent('Durum');
+      expect(screen.getByTestId('s')).toHaveAttribute('data-tone', tone);
+    },
+  );
+});
+
+describe('StatusTabs', () => {
+  const Tabs = () => {
+    const [tab, setTab] = useState('open');
+    return (
+      <StatusTabs
+        ariaLabel="Durum"
+        activeId={tab}
+        onChange={setTab}
+        controls="list"
+        items={[
+          { id: 'open', label: 'Açık', count: 3 },
+          { id: 'ready', label: 'Hazır', count: 0 },
+          { id: 'all', label: 'Tümü', count: 9 },
+        ]}
+      />
+    );
+  };
+
+  it('shows every count and selects by click', async () => {
+    render(<Tabs />);
+
+    expect(screen.getByRole('tab', { name: 'Hazır 0' })).toHaveAttribute('aria-controls', 'list');
+    await userEvent.click(screen.getByRole('tab', { name: 'Tümü 9' }));
+    expect(screen.getByRole('tab', { name: 'Tümü 9' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('moves and selects with the arrows, Home and End, and ignores other keys', () => {
+    render(<Tabs />);
+    const list = screen.getByRole('tablist');
+    const selected = () => screen.getByRole('tab', { selected: true }).textContent;
+
+    fireEvent.keyDown(list, { key: 'ArrowLeft' });
+    expect(selected()).toBe('Tümü9');
+    expect(document.activeElement).toBe(screen.getByRole('tab', { selected: true }));
+    fireEvent.keyDown(list, { key: 'ArrowRight' });
+    expect(selected()).toBe('Açık3');
+    fireEvent.keyDown(list, { key: 'End' });
+    expect(selected()).toBe('Tümü9');
+    fireEvent.keyDown(list, { key: 'Home' });
+    expect(selected()).toBe('Açık3');
+    fireEvent.keyDown(list, { key: 'a' });
+    expect(selected()).toBe('Açık3');
+  });
+});
+
+describe('NextStepBar', () => {
+  it('draws the step as the primary and puts delete last in the ⋯ menu', async () => {
+    const step = jest.fn();
+    const remove = jest.fn();
+    render(
+      <UiProvider labels={LABELS}>
+        <NextStepBar
+          step={{ label: 'Onaya gönder', onClick: step }}
+          actions={[
+            { id: 'delete', label: 'Sil', onSelect: remove, isDanger: true },
+            { id: 'print', label: 'Yazdır', onSelect: jest.fn() },
+          ]}
+        />
+      </UiProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Onaya gönder' }));
+    expect(step).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Diğer işlemler' }));
+    const items = within(screen.getByRole('menu')).getAllByRole('menuitem');
+    expect(items.map(item => item.textContent)).toEqual(['Yazdır', 'Sil']);
+    await userEvent.click(items[1] as HTMLElement);
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws nothing but the frame without a step or actions', () => {
+    render(<NextStepBar testId="bar" />);
+
+    expect(screen.getByTestId('bar')).toBeEmptyDOMElement();
+  });
+});
+
+describe('RecordHeader', () => {
+  it('names the record, its state, its facts and marks the current stage', () => {
+    render(
+      <RecordHeader
+        testId="head"
+        title="34 ABC 123 · Ahmet Yılmaz"
+        status={{ label: 'Onay bekliyor', tone: 'warning' }}
+        meta="Kabul 14.12.2026"
+        back={<a href="#liste">İş emirleri</a>}
+        actions={<span>eylem</span>}
+        stages={[
+          { id: 'a', label: 'Kabul' },
+          { id: 'b', label: 'Onay' },
+          { id: 'c', label: 'Teslim' },
+        ]}
+        currentStageId="b"
+      />,
+    );
+    const stages = screen.getAllByRole('listitem');
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      '34 ABC 123 · Ahmet Yılmaz',
+    );
+    expect(screen.getByText('Onay bekliyor')).toBeInTheDocument();
+    expect(screen.getByText('Kabul 14.12.2026')).toBeInTheDocument();
+    expect(stages[0]?.className).toContain('stages__stage--done');
+    expect(stages[1]).toHaveAttribute('aria-current', 'step');
+    expect(stages[2]?.className).toContain('stages__stage--next');
+    expect(screen.getByTestId('head').className).toContain('header--sticky');
+  });
+
+  it('draws the title alone, not sticky, with no stage marked when none is current', () => {
+    const { rerender } = render(<RecordHeader title="Kayıt" isSticky={false} testId="head" />);
+
+    expect(screen.getByTestId('head').className).not.toContain('header--sticky');
+    expect(screen.queryByRole('list')).toBeNull();
+    rerender(<RecordHeader title="Kayıt" stages={[]} testId="head" />);
+    expect(screen.queryByRole('list')).toBeNull();
+    rerender(<RecordHeader title="Kayıt" stages={[{ id: 'a', label: 'Kabul' }]} testId="head" />);
+    expect(screen.getByRole('listitem')).not.toHaveAttribute('aria-current');
+  });
+});
+
+describe('Button disabledReason', () => {
+  it('stays focusable, says why, never runs and never submits', async () => {
+    const click = jest.fn();
+    const submit = jest.fn((event: Event) => event.preventDefault());
+    render(
+      <form onSubmit={submit as never}>
+        <Button type="submit" disabled disabledReason="Önce müşteri onayı gerekir" onClick={click}>
+          Fatura kes
+        </Button>
+      </form>,
+    );
+    const button = screen.getByRole('button', { name: 'Fatura kes' });
+
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveAccessibleDescription('Önce müşteri onayı gerekir');
+    await userEvent.click(button);
+    expect(click).not.toHaveBeenCalled();
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('is a plain disabled button while loading, enabled or a link', () => {
+    render(
+      <>
+        <Button disabled isLoading disabledReason="Bekleyin">
+          Yükleniyor
+        </Button>
+        <Button disabledReason="Gerekmez">Etkin</Button>
+        <Button disabled href="/x" disabledReason="Bağlantı">
+          Bağlantı
+        </Button>
+      </>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Yükleniyor' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Etkin' })).not.toHaveAttribute('data-reason');
+    expect(screen.getByText('Bağlantı').closest('a')).not.toHaveAttribute('data-reason');
+  });
+});
+
+describe('Modal sizes and the backdrop (3.25)', () => {
+  it.each(['compact', 'standard', 'document'] as const)('draws the %s width', size => {
+    render(
+      <Modal
+        isOpen
+        onClose={jest.fn()}
+        title="Pencere"
+        size={size}
+        testId="m"
+        closeLabel="Kapat"
+      />,
+    );
+
+    expect(screen.getByTestId('m').className).toContain(`modal--${size}`);
+  });
+
+  it('keeps a form open on a backdrop click when told so', () => {
+    const close = jest.fn();
+    render(
+      <Modal
+        isOpen
+        onClose={close}
+        title="Pencere"
+        testId="m"
+        closeLabel="Kapat"
+        isBackdropDismissable={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('m'));
+    expect(close).not.toHaveBeenCalled();
+  });
+});
+
+describe('FormDialog', () => {
+  const renderDialog = (props: Partial<Parameters<typeof FormDialog>[0]> = {}, count = 3) =>
+    render(
+      <UiProvider labels={LABELS}>
+        <FormDialog
+          isOpen
+          onClose={jest.fn()}
+          title="Müşteri ekle"
+          submitLabel="Kaydet"
+          onSubmit={jest.fn()}
+          testId="dialog"
+          {...props}
+        >
+          {fields(count)}
+        </FormDialog>
+      </UiProvider>,
+    );
+
+  it('counts the cells with a control: up to four fields is the 480px width', () => {
+    renderDialog({}, 4);
+
+    expect(screen.getByTestId('dialog').className).toContain('modal--compact');
+  });
+
+  it('takes the 640px width from five fields and warns past seven', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    renderDialog({}, 8);
+
+    expect(screen.getByTestId('dialog').className).toContain('modal--standard');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('8 fields'));
+  });
+
+  it('keeps a size it is given', () => {
+    renderDialog({ size: 'standard' }, 1);
+
+    expect(screen.getByTestId('dialog').className).toContain('modal--standard');
+  });
+
+  it('submits from the primary and from Enter in a field', async () => {
+    const submit = jest.fn();
+    renderDialog({ onSubmit: submit });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+    // Enter in a one-line field is the browser's implicit submission of the same form.
+    fireEvent.submit(screen.getByTestId('dialog').querySelector('form') as HTMLFormElement);
+    expect(submit).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not submit while saving or when the primary cannot run', () => {
+    const submit = jest.fn();
+    const { rerender } = renderDialog({ onSubmit: submit, isSubmitting: true });
+    const form = screen.getByTestId('dialog').querySelector('form') as HTMLFormElement;
+
+    fireEvent.submit(form);
+    rerender(
+      <UiProvider labels={LABELS}>
+        <FormDialog
+          isOpen
+          onClose={jest.fn()}
+          title="Müşteri ekle"
+          submitLabel="Kaydet"
+          onSubmit={submit}
+          isSubmitDisabled
+          submitDisabledReason="Önce adı yazın"
+          testId="dialog"
+        >
+          {fields(1)}
+        </FormDialog>
+      </UiProvider>,
+    );
+    fireEvent.submit(form);
+    expect(submit).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Kaydet' })).toHaveAccessibleDescription(
+      'Önce adı yazın',
+    );
+  });
+
+  it('closes from "Vazgeç" at once when nothing was typed, and not while saving', async () => {
+    const close = jest.fn();
+    const { rerender } = renderDialog({ onClose: close });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+    expect(close).toHaveBeenCalledTimes(1);
+    rerender(
+      <UiProvider labels={LABELS}>
+        <FormDialog
+          isOpen
+          onClose={close}
+          title="T"
+          submitLabel="Kaydet"
+          onSubmit={jest.fn()}
+          isSubmitting
+        >
+          {fields(1)}
+        </FormDialog>
+      </UiProvider>,
+    );
+    fireEvent(screen.getByRole('dialog', { name: 'T' }), new Event('cancel', { cancelable: true }));
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks before throwing away typed changes, and keeps editing on "Vazgeç"', async () => {
+    const close = jest.fn();
+    renderDialog({ onClose: close, isDirty: true });
+
+    fireEvent(
+      screen.getByRole('dialog', { name: 'Müşteri ekle' }),
+      new Event('cancel', { cancelable: true }),
+    );
+    const ask = screen.getByRole('dialog', { name: 'Değişiklikler kaydedilmesin mi?' });
+    await userEvent.click(within(ask).getByRole('button', { name: 'Vazgeç' }));
+    expect(close).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Vazgeç' })[0] as HTMLElement);
+    await userEvent.click(screen.getByRole('button', { name: 'Kaydetmeden kapat' }));
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a form-wide error as an alert', () => {
+    renderDialog({ error: 'Bağlantı yok. Yeniden deneyin.' });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Bağlantı yok. Yeniden deneyin.');
+  });
+
+  it('does not measure while closed', () => {
+    const { container } = render(
+      <UiProvider labels={LABELS}>
+        <FormDialog
+          isOpen={false}
+          onClose={jest.fn()}
+          title="T"
+          submitLabel="Kaydet"
+          onSubmit={jest.fn()}
+        >
+          {fields(6)}
+        </FormDialog>
+      </UiProvider>,
+    );
+
+    expect(container.ownerDocument.querySelector('dialog')?.className).toContain('modal--compact');
+  });
+});
+
+describe('countFormFields', () => {
+  it('counts controls when there is no grid, and skips read-only ones', () => {
+    const form = document.createElement('form');
+    form.innerHTML =
+      '<input /><input type="hidden" /><input readonly /><select></select><textarea></textarea>';
+
+    expect(countFormFields(form)).toBe(3);
+    expect(formDialogSize(4)).toBe('compact');
+    expect(formDialogSize(5)).toBe('standard');
+  });
+});

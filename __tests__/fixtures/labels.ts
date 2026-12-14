@@ -244,4 +244,10 @@ export const LABELS: ui.UiLabels = {
     codeCopy: language => `${language} kodunu kopyala`,
     codeCopied: 'Kod kopyalandı',
   },
+  formDialog: {
+    discardTitle: 'Değişiklikler kaydedilmesin mi?',
+    discardDescription: 'Girdiğiniz bilgiler kaybolur.',
+    discardConfirm: 'Kaydetmeden kapat',
+  },
+  moreActions: 'Diğer işlemler',
 };

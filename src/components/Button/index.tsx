@@ -5,6 +5,7 @@ import {
   memo,
   type MouseEventHandler,
   type ReactNode,
+  useId,
 } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
@@ -40,6 +41,13 @@ type Props = BaseProps &
     isExternal?: boolean;
     /** Yönlendiriciye geçirilecek ek props (`{ scroll: false }`, `{ replace: true }`). */
     linkProps?: UiLinkExtraProps;
+    /**
+     * Why the action cannot run now ("Önce müşteri onayı gerekir"), 3.25 (TASARIM §8: a passive
+     * button always says why). With `disabled` the button stays focusable (`aria-disabled`, no
+     * click, never submits), reads the reason as its description and shows it on hover and focus.
+     * Ignored while the button is enabled.
+     */
+    disabledReason?: string;
   };
 
 /**
@@ -62,12 +70,15 @@ const Button = /*#__PURE__*/ forwardRef<HTMLButtonElement, Props>(
       href,
       isExternal,
       linkProps,
+      disabledReason,
       testId,
       ...rest
     },
     ref,
   ) => {
+    const reasonId = useId();
     const isInert = Boolean(disabled) || Boolean(isLoading);
+    const reason = disabled && !isLoading && !href ? disabledReason : undefined;
 
     const classNames = cx(
       styles.button,
@@ -136,6 +147,33 @@ const Button = /*#__PURE__*/ forwardRef<HTMLButtonElement, Props>(
         >
           {content}
         </UiLink>
+      );
+
+    /*
+     * 3.25: a passive button with a reason stays in the tab order so the reason can be read and
+     * seen. It is drawn as a disabled one (`data-ui-disabled`); the caller's `onClick` is dropped and
+     * `type="button"` keeps it from submitting a form, so a click does nothing (no handler is passed:
+     * the button stays server-drawable). The reason is its description and its hover/focus bubble.
+     */
+    if (reason)
+      return (
+        <button
+          ref={ref}
+          {...rest}
+          type="button"
+          className={cx(classNames, styles['button--reasoned'])}
+          aria-disabled
+          aria-describedby={reasonId}
+          data-ui-disabled=""
+          data-reason={reason}
+          data-testid={testId}
+          onClick={undefined}
+        >
+          {content}
+          <span id={reasonId} hidden>
+            {reason}
+          </span>
+        </button>
       );
 
     return (

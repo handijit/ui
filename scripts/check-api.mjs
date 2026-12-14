@@ -84,6 +84,12 @@ const ENTRIES = [
     read: reexportedNames,
   },
   {
+    name: '@handijitcom/ui/commerce',
+    declarationFile: join(ROOT, 'build', 'types', 'commerce', 'index.d.ts'),
+    baselineFile: join(ROOT, 'scripts', 'api-baseline.commerce.txt'),
+    read: reexportedNames,
+  },
+  {
     name: '@handijitcom/ui/scss',
     declarationFile: join(ROOT, 'build', 'scss', '_index.scss'),
     baselineFile: join(ROOT, 'scripts', 'api-baseline.scss.txt'),

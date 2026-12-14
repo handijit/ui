@@ -40,7 +40,7 @@ describe('README', () => {
         ),
     );
 
-    expect(keysOf(api.themes.light)).toHaveLength(47);
+    expect(keysOf(api.themes.light)).toHaveLength(59);
     expect(missing).toEqual([]);
   });
 

@@ -53,6 +53,9 @@ const ALLOWED_HUES: readonly (readonly [name: string, from: number, to: number])
   ['coral', 25, 45],
   ['danger', 0, 25],
   ['cobalt', 250, 275],
+  // 3.25: the success (green) and warning (amber) status families, TASARIM §7.
+  ['success', 140, 170],
+  ['warning', 50, 85],
 ];
 // Below this chroma a colour reads as a neutral (ink) whatever its hue angle.
 const NEUTRAL_CHROMA = 0.045;
@@ -89,7 +92,7 @@ describe('palette', () => {
       })
       .map(([name]) => name);
 
-    expect(Object.keys(hues).sort()).toEqual(['cobalt', 'coral', 'danger']);
+    expect(Object.keys(hues).sort()).toEqual(['cobalt', 'coral', 'danger', 'success', 'warning']);
     expect(Object.values(hues).filter(hue => !isAllowedHue(hue))).toEqual([]);
     expect(offHue).toEqual([]);
   });

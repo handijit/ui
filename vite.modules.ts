@@ -191,7 +191,8 @@ const readClassMap = async (chunk: Chunk, isEsm: boolean): Promise<string> => {
 const inlineClassMap = (importer: Chunk, target: string, map: string, isEsm: boolean): void => {
   const specifier = relativeImport(importer.fileName, target);
   const pattern = isEsm
-    ? new RegExp(`^import (\\w+) from ['"]${escape(specifier)}['"];?[ \\t]*$`, 'gm')
+    ? // An identifier may be `$` (Rollup named the map `$` in ExportActions, 3.26): `[\w$]`, not `\w`.
+      new RegExp(`^import ([\\w$]+) from ['"]${escape(specifier)}['"];?[ \\t]*$`, 'gm')
     : new RegExp(`require\\(['"]${escape(specifier)}['"]\\)`, 'g');
   const matches = [...importer.code.matchAll(pattern)];
   if (matches.length !== 1)

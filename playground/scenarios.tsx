@@ -93,6 +93,7 @@ import {
   FormGridItem,
   FormDialog,
   ReadOnlyValue,
+  MoneyText,
   StatusBadge,
   StatusTabs,
   RecordHeader,
@@ -3885,6 +3886,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   StatusTabs: { default: <StatusTabsDemo /> },
+  MoneyText: { default: <MoneyText kurus={123456} />, empty: <MoneyText kurus={null} /> },
   NextStepBar: {
     default: (
       <NextStepBar

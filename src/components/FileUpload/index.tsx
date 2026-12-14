@@ -156,6 +156,9 @@ const FileUpload = ({
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
+        // 3.26: it opens the operating system's file picker: the design standard's "button
+        // without effect" check (`@handijitcom/qa`) skips it.
+        data-qa-native=""
       >
         <CloudArrowUpFill aria-hidden className={styles.upload__icon} />
 
@@ -171,6 +174,7 @@ const FileUpload = ({
           ref={inputRef}
           id={inputId}
           type="file"
+          data-qa-native=""
           className={styles.upload__input}
           accept={accept}
           multiple={isMultiple}

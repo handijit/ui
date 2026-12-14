@@ -28,6 +28,11 @@ type Props = {
   actions?: ReactNode;
   /** The header sticks to the top of its scroll box while the record scrolls. Default `true`. */
   isSticky?: boolean;
+  /**
+   * The title's heading level (3.26). Default 1; inside an application frame whose top bar is the
+   * page's `h1` (app-kit's `AppShell`) the record's title is a 2, as every page title there.
+   */
+  headingLevel?: 1 | 2;
   className?: string;
   testId?: string;
 };
@@ -46,10 +51,12 @@ const RecordHeader: FC<Props> = ({
   back,
   actions,
   isSticky = true,
+  headingLevel = 1,
   className,
   testId,
 }) => {
   const current = stages?.findIndex(stage => stage.id === currentStageId) ?? -1;
+  const Title = headingLevel === 2 ? 'h2' : 'h1';
 
   return (
     <header
@@ -60,7 +67,7 @@ const RecordHeader: FC<Props> = ({
         {back && <div className={styles.header__back}>{back}</div>}
         <div className={styles.header__identity}>
           <div className={styles.header__titleRow}>
-            <h1 className={styles.header__title}>{title}</h1>
+            <Title className={styles.header__title}>{title}</Title>
             {status && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
           </div>
           {meta && <p className={styles.header__meta}>{meta}</p>}

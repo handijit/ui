@@ -175,6 +175,8 @@ export { default as Panel, PanelForm, PanelRow } from './components/Panel';
 /* 3.25: the application parts of the design standard (TASARIM §3, §5, §7). */
 export { default as FormGrid, FormGridItem, type FormGridSpan } from './components/FormGrid';
 export { default as ReadOnlyValue } from './components/ReadOnlyValue';
+/* 3.26: an amount as text, marked for the design standard's check. */
+export { default as MoneyText } from './components/MoneyText';
 export { default as StatusBadge, type StatusTone } from './components/StatusBadge';
 export { default as StatusTabs, type StatusTabItem } from './components/StatusTabs';
 export { default as RecordHeader, type RecordStage } from './components/RecordHeader';

@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.26.0] - 2026-12-15
+
+**Markers for the design standard's check and the template pilot's findings.** Additive; a 3.25
+caller changes nothing it did not ask for, apart from the read-only value's spacing below.
+
+### Added
+
+- **`MoneyText`**: an amount as text, `formatMoney`'s "1.234,56 TL", marked `data-qa-kind="money"`.
+- **`DataTableColumn.isMoney`**: a numeric column whose cells carry `data-qa-kind="money"`.
+- **`data-qa-kind="money"`** on `Price`; **`data-qa-native`** on `FileUpload` (the file picker) and on
+  `ExportActions`' print button: controls that open an operating-system dialog, which
+  `@handijitcom/qa`'s "button without effect" rule skips.
+- **`RecordHeader.headingLevel`** (1 or 2): a record's title inside an application frame whose top
+  bar is the `h1`.
+
+### Fixed
+
+- **`ReadOnlyValue`**: the value sits at a field's label-to-control distance (8px); it took a
+  control's 40px height and stood ~30px under its label.
+
 ## [3.25.0] - 2026-12-15
 
 **The parts of the Han Dijit design standard** (TASARIM §3–§9, STANDART_PLANI S2). Additive; a 3.24

@@ -106,6 +106,7 @@ const {
   FormGridItem,
   FormDialog,
   ReadOnlyValue,
+  MoneyText,
   StatusBadge,
   StatusTabs,
   RecordHeader,
@@ -1861,6 +1862,7 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     default: <ReadOnlyValue label="Kayıt tarihi" value="14.12.2026" />,
     empty: <ReadOnlyValue label="Teslim" value={null} />,
   },
+  MoneyText: { default: <MoneyText kurus={123456} /> },
   StatusBadge: {
     tones: (
       <p>

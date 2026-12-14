@@ -1,11 +1,12 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// Laid out like a field: the label where a field's label is, the value on the control's line.
+// Laid out like a field: the label, then the value at a field's label-to-control distance
+// (`Field`'s 8px, 3.26: the value no longer takes a control's 40px height).
 .readOnly {
   display: flex;
   flex-direction: column;
-  gap: $space-1;
+  gap: $space-2;
   min-width: 0;
 
   &__label {
@@ -13,10 +14,8 @@
   }
 
   &__value {
-    display: flex;
-    align-items: center;
-    min-height: 40px;
     font-size: $font-size-body;
+    line-height: $leading-normal;
     color: $text;
     overflow-wrap: anywhere;
   }

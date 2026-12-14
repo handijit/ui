@@ -644,7 +644,10 @@ className={styles.x}>` in `src` and fails on a one-class `.x` with another value
 - **`/commerce` re-exports by the package name** like the other sub-entries (no second copy), with
   no `'use client'` banner, so server-safe storefront parts stay server-safe.
 - **Texts:** no defaults (the library writes no text); `labels.formDialog`, `labels.moreActions`,
-  `labels.cancel`. app-kit supplies the Turkish ones.
+  `labels.cancel`. app-kit supplies the Turkish ones (`AppKitProvider`, `APP_KIT_UI_LABELS`).
+- **QA markers (3.26) are contracts** of `@handijitcom/qa`: `data-qa-kind="money"` (`MoneyText`,
+  `Price`, `DataTable` `isMoney` cells), `data-qa-native` (`FileUpload`, the print button of
+  `ExportActions`). Guard: `__tests__/components/qa-markers.test.tsx`.
 
 ## Erişilebilirlik
 

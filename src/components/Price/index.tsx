@@ -114,7 +114,12 @@ const Price: FC<Props> = ({
   };
 
   return (
-    <span className={cx(styles.price, styles[`price--${size}`], className)} data-testid={testId}>
+    // 3.26: marked as an amount for the design standard's check (an amount without its currency).
+    <span
+      className={cx(styles.price, styles[`price--${size}`], className)}
+      data-testid={testId}
+      data-qa-kind="money"
+    >
       <span className={styles.price__current}>{amount(value)}</span>
 
       {listValue && <s className={styles.price__list}>{amount(listValue)}</s>}

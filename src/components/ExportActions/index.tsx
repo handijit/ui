@@ -125,6 +125,11 @@ const ExportActions = ({
       {actions.map(([kind, handler]) => {
         const name = resolveLabel(`ExportActions.labels.${kind}`, text[kind]);
         const isPending = pending[kind] === true;
+        /*
+         * 3.26: printing opens the operating system's print dialog, which a page cannot observe:
+         * the design standard's "button without effect" check (`@handijitcom/qa`) skips it.
+         */
+        const native = kind === 'print' ? { 'data-qa-native': '' } : {};
 
         return isIconOnly ? (
           <IconButton
@@ -136,6 +141,7 @@ const ExportActions = ({
             disabled={isDisabled || isPending}
             aria-busy={isPending || undefined}
             onClick={() => run(kind, handler)}
+            {...native}
           />
         ) : (
           <Button
@@ -146,6 +152,7 @@ const ExportActions = ({
             isLoading={isPending}
             disabled={isDisabled}
             onClick={() => run(kind, handler)}
+            {...native}
           >
             {name}
           </Button>

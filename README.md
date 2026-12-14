@@ -583,7 +583,7 @@ and changes when an announcement strip appears.
 | Chat, `/chat`         | `ChatThread` · `ChatMessage` · `PromptInput` · `PromptSuggestions` · `Prose` · `CodeBlock` · `ReasoningBlock` (+ `ReasoningText`) · `ToolCall` (+ `ToolCallSection`) · `TerminalOutput` · `SourceList` · `Citation` · `MessageActions` · `AppBar` · `ActionList` (+ `ActionListItem`) · `SegmentBar` · `Legend` · `DescriptionList`                                                                                                     |
 | Charts, `/charts`     | `LineChart` · `AreaChart` · `BarChart` · `ComposedChart` · `PieChart` · `ScatterPlot` · `Heatmap` · `BoxPlot` · `Histogram` · `RadarChart`                                                                                                                                                                                                                                                                                              |
 | Calendar, `/calendar` | `Calendar`                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Application (3.25)    | `FormGrid` (+ `FormGridItem`) · `FormDialog` · `ReadOnlyValue` · `StatusBadge` · `StatusTabs` · `RecordHeader` · `NextStepBar` · formatters (`formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`, `formatPhone`, `formatPlate`, `formatIban`)                                                                                                                                                                |
+| Application (3.25)    | `FormGrid` (+ `FormGridItem`) · `FormDialog` · `ReadOnlyValue` · `MoneyText` (3.26) · `StatusBadge` · `StatusTabs` · `RecordHeader` · `NextStepBar` · formatters (`formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`, `formatPhone`, `formatPlate`, `formatIban`)                                                                                                                                           |
 | Commerce, `/commerce` | the storefront parts re-exported (3.25): `ProductCard` · `ProductRow` · `productColumns` · `AddToCart` · `DealerPrice` · `StockStatus` · `VehicleTypeList` · `VehicleTypeTile` · `PartNumberList` · `SpecTable` · `InstallmentTable` · `FavoriteToggle` · `SearchField` · `LogoPlate` · `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `CompareTray` · `ProductCarousel` · `MegaMenu` · `HeroSlider` · `Ticker` |
 
 **Overflow on a narrow screen (3.2.1).** `Tabs` that do not fit fade out at
@@ -1320,6 +1320,10 @@ existing changes unless it is asked for.
 **Density.** `<html data-density="app">` (desktop programs and panels): body, table cells and field
 text 14px (design's `tokens.css`), the medium primary button 44px, a `Table` row 52px. Controls
 keep 40px. Without the attribute nothing changes.
+
+**QA markers (3.26).** `data-qa-kind="money"` marks an amount (`MoneyText`, `Price`, an `isMoney` cell)
+and `data-qa-native` a control that opens an operating-system dialog (the file picker, print), for
+`@handijitcom/qa`.
 
 **Formats** (one source for the screen, documents and exports):
 

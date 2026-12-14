@@ -167,6 +167,7 @@ Modal
 ModalSize
 ModalTone
 MoneyInput
+MoneyText
 NextStep
 NextStepBar
 NotificationCenter

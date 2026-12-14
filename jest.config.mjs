@@ -140,5 +140,6 @@ export default {
     './src/components/RecordHeader/': FULL,
     './src/components/NextStepBar/': FULL,
     './src/helpers/format.helper.ts': FULL,
+    './src/components/MoneyText/': FULL,
   },
 };

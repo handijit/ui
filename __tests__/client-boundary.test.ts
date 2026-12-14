@@ -74,6 +74,8 @@ const SERVER_SAFE = [
   'LogoPlate',
   /* 2.4: the four fixed-scale fields only fix props of `ScaledInput`, the client module. */
   'MoneyInput',
+  /* 3.26: an amount as text. */
+  'MoneyText',
   /* 3.10: the page's width and section spacing; `useId` names a section on the server too. */
   'PageContainer',
   'PageHeader',

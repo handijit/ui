@@ -70,6 +70,12 @@ export type DataTableColumn<T = unknown> = {
    */
   isNumeric?: boolean;
   /**
+   * A column of amounts (3.26): numeric, and every cell carries `data-qa-kind="money"`, so the
+   * design standard's check (`@handijitcom/qa`) can flag an amount shown without its currency. The
+   * cell's text comes from `render`: write it with `formatMoney` ("1.234,56 TL").
+   */
+  isMoney?: boolean;
+  /**
    * The column stays off paper (3.18): a row's action buttons, a detail link, a selection box —
    * screen controls that mean nothing on a printed list.
    */
@@ -102,8 +108,8 @@ const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<strin
     side && styles.sticky,
     side === 'end' && styles['sticky--end'],
     side && edgeKeys.has(column.key) && styles['sticky--edge'],
-    styles[`cell--${column.align ?? (column.isNumeric ? 'end' : 'start')}`],
-    column.isNumeric && styles['cell--numeric'],
+    styles[`cell--${column.align ?? (column.isNumeric || column.isMoney ? 'end' : 'start')}`],
+    (column.isNumeric || column.isMoney) && styles['cell--numeric'],
     column.isPrintHidden && styles['cell--print-hidden'],
   );
 };
@@ -592,6 +598,7 @@ const DataTable = <T,>({
                 key={column.key}
                 className={cellClass(column)}
                 style={stickyStyle(column, sticky)}
+                data-qa-kind={column.isMoney ? 'money' : undefined}
               >
                 {column.render?.(item, index)}
               </td>

@@ -1,6 +1,7 @@
 import fontFaces, { FONT_SUBSETS } from '../tokens/font-faces';
 import logos from '../tokens/logos';
 import type { LogoName } from '../types';
+import renderDocumentCss from './document-css';
 import type { UnicodeRanges } from './fonts-css';
 import renderFontsCss, { fontFileName } from './fonts-css';
 import renderLogoSvg from './logo-svg';
@@ -26,6 +27,8 @@ const renderAssets = (unicodeRanges: UnicodeRanges): Record<string, string> => (
   'tokens.json': renderTokensJson(),
   'fonts.css': renderFontsCss(unicodeRanges),
   'fonts.d.css.ts': STYLE_DECLARATION,
+  'document.css': renderDocumentCss(),
+  'document.d.css.ts': STYLE_DECLARATION,
   ...Object.fromEntries(
     (Object.keys(logos) as LogoName[]).map(name => [`logos/${name}.svg`, renderLogoSvg(name)]),
   ),

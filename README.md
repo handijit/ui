@@ -40,8 +40,15 @@ properties.
 // Once, at the root of the application. The order matters.
 import '@handijitcom/ui/tokens.css'; // the --hd-* custom properties, both themes
 import '@handijitcom/ui/fonts.css'; // optional: Archivo, Inter, IBM Plex Mono
+import '@handijitcom/ui/document.css'; // optional: the page baseline (see below)
 import '@handijitcom/ui/styles.css';
 ```
+
+`document.css` gives the page itself the `body` role (Inter, 15px), the text colour and the page
+ground, so text outside a component's own role (a table cell, a note) never falls back to the
+browser's serif. Its selectors are `:where(html)` and `:where(body)` (zero specificity), and it
+declares no token. An application that owns the whole document without its own global stylesheet
+(a desktop program's renderer) imports it; a site with its own `body` rules may leave it out.
 
 ```tsx
 import { Button, Field, Input, UIVariant } from '@handijitcom/ui';
@@ -2128,7 +2135,8 @@ the server did not write; the warning is silenced for that element only.
 
 ## Electron
 
-The same three stylesheet imports in the renderer entry, and the boot script in
+The same stylesheet imports in the renderer entry, `document.css` included (the
+renderer has no global stylesheet of its own), and the boot script in
 the HTML shell. With the usual strict policy of a packaged program, allow the
 script by hash (`THEME_BOOT_SCRIPT_HASH`), and keep `style-src-attr
 'unsafe-inline'` for the positioned components (and for `ToastPortal`'s

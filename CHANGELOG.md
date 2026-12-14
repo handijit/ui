@@ -8,6 +8,20 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [3.22.0] - 2026-12-14
+
+**The page baseline.** Additive; a 3.21 caller changes nothing.
+
+### Added
+
+- **`@handijitcom/ui/document.css`**: the page baseline of an application that owns the whole
+  document (a desktop program's renderer): `:where(html)` takes the `body` role (family, size,
+  weight, stretch, line height, letter spacing), the text colour and the page ground, and
+  `:where(body)` drops the browser's margin. Zero specificity, no token declared; generated from
+  the design tokens beside `tokens.css` and `fonts.css`. Without it, text outside a component's
+  own role (a table cell, a note, a trial counter) fell back to the browser's serif in an
+  Electron renderer.
+
 ## [3.21.0] - 2026-12-13
 
 **A signature pad.** Additive; a 3.20 caller changes nothing.

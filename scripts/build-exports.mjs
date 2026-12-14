@@ -63,6 +63,7 @@ const exportsMap = {
   },
   './tokens.css': './build/design/tokens.css',
   './fonts.css': './build/design/fonts.css',
+  './document.css': './build/design/document.css',
   './tokens.scss': './build/design/tokens.scss',
   './tokens.json': './build/design/tokens.json',
   './fonts/*': './build/design/fonts/*',

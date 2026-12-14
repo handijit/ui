@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+import renderDocumentCss from '@/design/generators/document-css';
 import renderFontsCss from '@/design/generators/fonts-css';
 import { fontFiles, fontSources, renderAssets } from '@/design/generators/index';
 import renderLogoSvg from '@/design/generators/logo-svg';
@@ -25,6 +26,8 @@ describe('renderAssets', () => {
       'tokens.json': renderTokensJson(),
       'fonts.css': renderFontsCss(RANGES),
       'fonts.d.css.ts': 'export {};\n',
+      'document.css': renderDocumentCss(),
+      'document.d.css.ts': 'export {};\n',
       'logos/mark.svg': renderLogoSvg('mark'),
       'logos/horizontal.svg': renderLogoSvg('horizontal'),
     });

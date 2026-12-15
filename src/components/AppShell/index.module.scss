@@ -322,15 +322,21 @@ $item-font-size: var(--hd-type-title-5-size);
 
     // 4.0 (the approved canvas): the current item is the soft cobalt fill with cobalt semibold
     // text; no bar.
+    // The selected item looks the same in every state (4.3.1): the pointer resting on it after
+    // the click, a press, the keyboard's focus. The interactive surface's hover and pressed fills
+    // (`:hover:not(:disabled):not([aria-disabled='true'])`) outranked the selection.
     &--active {
       background-color: $primary-soft;
       color: $primary-text;
       font-weight: $weight-semibold;
+    }
 
-      &:hover:not(:disabled) {
-        background-color: $primary-soft-hover;
-        color: $primary-text;
-      }
+    &--active:hover:not(:disabled):not([aria-disabled='true']),
+    &--active:active:not(:disabled):not([aria-disabled='true']),
+    &--active:focus-visible {
+      background-color: $primary-soft;
+      color: $primary-text;
+      translate: none;
     }
 
     &--disabled {

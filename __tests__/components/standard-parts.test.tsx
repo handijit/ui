@@ -105,6 +105,23 @@ describe('StatusTabs', () => {
     expect(screen.getByRole('tab', { name: 'Tümü 9' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('draws no count while it is not known, never a false 0 (4.2)', () => {
+    render(
+      <StatusTabs
+        ariaLabel="Durum"
+        activeId="open"
+        onChange={() => {}}
+        items={[
+          { id: 'open', label: 'Açık', count: null },
+          { id: 'all', label: 'Tümü' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('tab', { name: 'Açık' }).textContent).toBe('Açık');
+    expect(screen.getByRole('tab', { name: 'Tümü' }).textContent).toBe('Tümü');
+  });
+
   it('moves and selects with the arrows, Home and End, and ignores other keys', () => {
     render(<Tabs />);
     const list = screen.getByRole('tablist');

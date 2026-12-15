@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-15
+
+### Added
+
+- `StatusTabItem.count` is `number | null` and optional: while a list is loading or has failed the
+  count is not known, and the tab draws none instead of a false "0".
+
 ## [4.1.0] - 2026-12-15
 
 The approved canvas wins (owner, 15 December): the dark cobalt, the record tabs, a 12px radius and

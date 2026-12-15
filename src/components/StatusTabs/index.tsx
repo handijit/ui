@@ -10,8 +10,11 @@ export type StatusTabItem = {
   id: string;
   /** The state, in the user's words ("Onay bekliyor"); the last tab is "Tümü". */
   label: string;
-  /** How many records the tab holds; always shown, 0 included. */
-  count: number;
+  /**
+   * How many records the tab holds; shown, 0 included. `null` (or left out) while it is not known
+   * (4.2: the list is loading or failed): no count is drawn, never a false "0".
+   */
+  count?: number | null;
 };
 
 type Props = {
@@ -88,7 +91,9 @@ const StatusTabs: FC<Props> = ({
             onClick={() => onChange(item.id)}
           >
             <span className={styles.tabs__label}>{item.label}</span>
-            <span className={styles.tabs__count}>{item.count}</span>
+            {item.count !== undefined && item.count !== null && (
+              <span className={styles.tabs__count}>{item.count}</span>
+            )}
           </button>
         );
       })}

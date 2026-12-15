@@ -45,6 +45,22 @@ describe('the side shell is exactly the window (4.3.2)', () => {
     });
   });
 
+  // No menu limit (owner, 15 Dec 2026): a long menu scrolls inside the sidebar while the foot
+  // (Ayarlar, Yardım, the trial box) stays pinned under it, and the window never scrolls.
+  test('a long menu scrolls inside the sidebar; its foot stays pinned', () => {
+    expect(declarationsOf(SHELL, '.shell__sidebar-inner')).toMatchObject({
+      display: 'flex',
+      'flex-direction': 'column',
+      height: '100dvh',
+    });
+    expect(declarationsOf(SHELL, '.shell__navigation')).toMatchObject({
+      flex: '1',
+      'min-height': '0',
+      'overflow-y': 'auto',
+    });
+    expect(declarationsOf(SHELL, '.shell__footer')).toMatchObject({ 'flex-shrink': '0' });
+  });
+
   test("a web page's top-menu frame keeps the document's scroll", () => {
     expect(declarationsOf(SHELL, '.shell--top')).toMatchObject({
       height: 'auto',

@@ -82,8 +82,10 @@ export default [
      * `Button`; each on its own subpath. Room for the CI gap.
      * ⚠ 95.4 → 95.9 kB (2026-12-15, 3.27.0). Linux measured 95.41 kB: `MoneyText`, the money
      * column and the QA markers (3.26), `FormDialog`'s field count (3.27).
+     * ⚠ 95.9 → 96.4 kB (2026-12-15, 4.5): Linux measured 95.95 kB: `NextStepBar`'s visible print
+     * (4.4), `RecordLink` and `ReadOnlyValue onOpen` (4.5).
      */
-    limit: '95.9 kB',
+    limit: '96.4 kB',
     gzip: true,
   },
   {

@@ -10,6 +10,8 @@ README of the 1.0.0 tarball.
 
 ## [4.5.1] - 2026-12-15
 
+The first published 4.5 (4.5.0 stopped at the size check on Linux; its notes below apply).
+
 ### Fixed
 
 - **One content width (R1).** With classic scrollbars (Windows, a CI runner) a page that scrolled

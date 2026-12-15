@@ -254,7 +254,9 @@ in a consumer.
 - **One `PRIMARY` per screen.** `ACCENT` is the conversion action (download, try, subscribe)
   and only that: not a second primary, not a decoration.
 - **The price stays in the text colour** (`Price`): the current price inherits the text colour,
-  the struck-through old price is `$text-3`, the discount is a small solid badge.
+  the struck-through old price is `$text-3`, the discount is a small solid badge in
+  `discountTone`, **green (`success`) by default** (4.6; red was a TASARIM §7 breach: red is a
+  problem). `DealerPrice`'s discount badges follow it.
 - **Selection is cobalt** (see "State layers"), **status is a tint with an icon or a text**
   (1.4.1), **a link is text**: the three never look alike, so they are told apart by shape and not
   by hue.
@@ -341,7 +343,11 @@ recipe numbers.
 
 ### Link and focus
 
-- A link is `primary-text`. Inside running text (`Prose`, `Alert`, `Toast`, `SourceList`) it is
+- A link is the **`link` role** (4.6: `$link`, hovered `$link-hover`; `--hd-link`,
+  `--hd-link-hover`), which defaults to `primary-text` in each theme. A brand whose links are not its
+  primary colour overrides only those two (Hayrat Dolap: green links, orange primary). A new
+  link-like component writes `$link` / `$link-hover`, never `$primary-text`; the guard is
+  `__tests__/styles/link-role.test.ts`. Inside running text (`Prose`, `Alert`, `Toast`, `SourceList`) it is
   underlined: colour alone does not carry a link (1.4.1). `TextLink` stands alone with its arrow,
   so its underline appears on hover.
 - **The focus ring is `focus` (cobalt), 2px, offset 2px, on `:focus-visible`** — `focus-ring()`.
@@ -535,6 +541,9 @@ to `action`, so it works before hydration — and a combobox second: the input o
 suggestions are `role="option"` links driven by `aria-activedescendant` (pressing one does not move
 the focus; Enter clicks the active link, so the app's router link navigates). Escape closes, a second
 Escape clears. The matched part is marked by weight, not a fill (no marker colour in the palette).
+`variant="filled"` (4.6): `bg-inset`, a transparent border (same size, and forced colours show it);
+on focus the field turns to `bg-surface` with the `focus` border and halo, because `focus` is
+2.95:1 on `bg-inset` in light.
 The component does not fetch or debounce a request itself beyond `debounceMs` on `onQueryChange`.
 
 ### Top layout, `Ticker`, `HeroSlider`, `ExportActions` (3.14)

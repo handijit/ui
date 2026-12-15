@@ -120,18 +120,19 @@
 }
 
 // The discount: the percent is the one small solid badge (as in `Price`); the amount beside it is
-// a tint, so two badges never shout together.
+// a tint, so two badges never shout together. 4.6: green, as `Price`'s default — a discount is not
+// a problem, and red is for one only (TASARIM §7).
 .badge {
   padding: 2px $space-1;
   border-radius: $radius-xs;
-  background-color: $danger-solid;
-  color: $danger-on-solid;
+  background-color: $success-solid;
+  color: $success-on-solid;
   font-size: $font-size-caption;
   font-weight: $weight-semibold;
   line-height: $leading-none;
 
   &--amount {
-    @include tint(danger);
+    @include tint(success);
   }
 }
 

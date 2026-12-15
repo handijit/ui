@@ -45,6 +45,14 @@ const brandSurface = {
   'brand-surface-deep': cobalt[800],
 } as const;
 
+/**
+ * The link colour (4.6): its own role so a brand can draw links in another colour than its primary
+ * (`--hd-link`, `--hd-link-hover` in the application's stylesheet). By default it is `primary-text`
+ * at rest and on hover, so nothing changes until a brand overrides it; the hover keeps the
+ * underline as its signal.
+ */
+const link = (text: string) => ({ link: text, 'link-hover': text }) as const;
+
 /** The conversion colour and its ink are identical in both themes. */
 const accent = {
   accent: coral[500],
@@ -159,6 +167,7 @@ const light: Theme = {
   'primary-soft-hover': cobalt[100],
   'primary-line': cobalt[200],
   'primary-text': cobalt[700],
+  ...link(cobalt[700]),
   ...accent,
   'accent-soft': coral[50],
   'accent-text': coral[700],
@@ -216,6 +225,7 @@ const dark: Theme = {
   'primary-soft-hover': cobaltNight.softHover,
   'primary-line': cobaltNight.line,
   'primary-text': cobalt[300],
+  ...link(cobalt[300]),
   ...accent,
   'accent-soft': oklchToHex({ l: 0.27, c: 0.06, h: hues.coral }),
   'accent-text': coral[300],

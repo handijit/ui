@@ -56,12 +56,12 @@
 
   // Bağlantı yeşil kalır (yeşilin üç evinden biri) ve ALT ÇİZGİLİ: gövde metnine yalnızca 3,04:1.
   a {
-    color: $primary-text;
+    color: $link;
     text-decoration: underline;
     text-underline-offset: 2px;
 
     &:hover {
-      color: $primary-text;
+      color: $link-hover;
     }
 
     @include focus-ring;

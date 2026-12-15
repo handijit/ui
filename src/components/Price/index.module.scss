@@ -30,14 +30,26 @@
     text-decoration-thickness: 1px;
   }
 
+  // The one small solid badge, in `discountTone` (4.6: `success` by default; it was danger red,
+  // which TASARIM §7 keeps for a problem). The neutral solid is the inverse of the page, as `Badge`'s.
   &__discount {
     font-size: $font-size-caption;
     font-weight: $weight-semibold;
-    color: $danger-on-solid;
-    background-color: $danger-solid;
     border-radius: $radius-xs;
     padding: 2px $space-1;
     line-height: $leading-none;
+
+    @each $tone in (success, danger, info, warning) {
+      &--#{$tone} {
+        color: var(--hd-#{$tone}-on-solid);
+        background-color: var(--hd-#{$tone}-solid);
+      }
+    }
+
+    &--neutral {
+      color: $bg-surface;
+      background-color: $text;
+    }
   }
 
   // 3.9.1: every size on the type scale — 15 · 18 · 22 · 28 (lg and xl were both 30px).

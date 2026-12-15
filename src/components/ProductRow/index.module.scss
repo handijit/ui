@@ -141,7 +141,7 @@
     border-radius: $radius-xs;
 
     &:hover {
-      color: $primary-text;
+      color: $link-hover;
       text-decoration: underline;
       text-underline-offset: 2px;
     }

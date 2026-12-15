@@ -5,6 +5,7 @@ import { type FC, memo, type ReactNode } from 'react';
 import { cx } from '../../helpers/class-name.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
+import type { BadgeTone } from '../Badge';
 
 import styles from './index.module.scss';
 
@@ -30,6 +31,11 @@ type Props = {
   discountPercent?: number;
   /** İndirim rozetinin metnini üretir ("%20", "-20%"). */
   formatDiscount?: (percent: number) => string;
+  /**
+   * The discount badge's tone (4.6), default `success`: a discount is good news, and red is for a
+   * problem only (TASARIM §7). The same option as `@handijitcom/ui-native`'s `Price`.
+   */
+  discountTone?: BadgeTone;
   /**
    * `inherit` (3.7) takes the size of the surrounding text: a price inside a `StatCard` value, a
    * `TotalsList` row or a table cell follows that slot instead of bringing its own size.
@@ -59,6 +65,7 @@ const Price: FC<Props> = ({
   listValue,
   discountPercent,
   formatDiscount = percent => `%${percent}`,
+  discountTone = 'success',
   isFormatted,
   size = 'md',
   className,
@@ -127,7 +134,9 @@ const Price: FC<Props> = ({
       {/* `isDefined` DEGIL acik karsilastirma: handy-utils'in koruyucusu
         `Exclude<any, …>` donuyor ve TypeScript'te daraltma uretmiyor. */}
       {discountPercent !== undefined && discountPercent > 0 && (
-        <span className={styles.price__discount}>{formatDiscount(discountPercent)}</span>
+        <span className={cx(styles.price__discount, styles[`price__discount--${discountTone}`])}>
+          {formatDiscount(discountPercent)}
+        </span>
       )}
     </span>
   );

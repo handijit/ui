@@ -47,6 +47,8 @@ const ALLOWED: Record<Family, Record<string, string>> = {
   status: {
     AppShell: 'a count of waiting work beside a menu item is the amber tint (4.0, canvas)',
     DataTable: 'the warning row (4.0): its tint and its amber rule',
+    DealerPrice:
+      'the discount badges are green (4.6, as `Price`): a discount is good news, red is a problem',
     Progress: 'a finished (green) or waiting (amber) bar (4.0)',
     StatusCell: 'a warning flag icon (4.0, was ink)',
     StatusDot: 'the success and warning dots (4.0)',
@@ -101,10 +103,13 @@ describe('colour footprint', () => {
     expect(unused).toEqual([]);
   });
 
-  /* The shop-era roles of 1.x. A name coming back means a copy-paste from an old consumer. */
+  /*
+   * The shop-era roles of 1.x. A name coming back means a copy-paste from an old consumer. `link`
+   * left the list in 4.6: it is a role of the design package again (`$link`, `$link-hover`).
+   */
   it('the 1.x role names do not come back', () => {
     const legacy =
-      /\$(?:cart|on-cart|oem|alt|off|sale|action|on-action|link|selected|shell|nav|surface|page)(?:-[a-z0-9]+)*(?![\w-])/;
+      /\$(?:cart|on-cart|oem|alt|off|sale|action|on-action|selected|shell|nav|surface|page)(?:-[a-z0-9]+)*(?![\w-])/;
 
     const offenders = componentDirs()
       .filter(([, dir]) =>

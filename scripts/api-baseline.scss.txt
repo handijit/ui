@@ -101,6 +101,8 @@ $leading-none
 $leading-normal
 $leading-snug
 $leading-tight
+$link
+$link-hover
 $measure
 $measure-narrow
 $media-white

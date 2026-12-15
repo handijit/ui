@@ -7,13 +7,14 @@
   padding: 0;
   border: 0;
   background: none;
-  color: $primary-text;
+  color: $link;
   font: inherit;
   text-align: start;
   text-decoration: none;
   cursor: pointer;
 
   &:hover {
+    color: $link-hover;
     text-decoration: underline;
   }
 

@@ -64,6 +64,11 @@ const addedPairs = (): Pair[] => [
   ['text-2', 'bg-inset', TEXT],
   ['text', 'selection-bg', PRIMARY_TEXT],
   ['on-primary', 'primary-active', TEXT],
+  // The link role (4.6): read as text on every ground, at rest and hovered.
+  ...SURFACES.flatMap((surface): Pair[] => [
+    ['link', surface, TEXT],
+    ['link-hover', surface, TEXT],
+  ]),
   // The brand surface: white text, the white focus ring and white outlines on cobalt and on its
   // deeper step. Secondary text there is white too: white at 92% is already 4.50:1.
   ['on-brand-surface', 'brand-surface', TEXT],

@@ -65,7 +65,7 @@
   @include focus-ring;
 
   &:hover {
-    color: $primary-text;
+    color: $link-hover;
     text-decoration: underline;
   }
 }

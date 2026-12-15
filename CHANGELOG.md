@@ -8,6 +8,33 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-15
+
+What the Hayrat Dolap web app found missing.
+
+### Added
+
+- **The link colour role: `link` and `link-hover`** (`--hd-link`, `--hd-link-hover`, `$link`,
+  `$link-hover`, and in `tokens.json` under `themes.light` / `themes.dark`). A brand can draw links
+  in another colour than its primary (`:root { --hd-link: …; }`). Both default to `primary-text`
+  in each theme, so nothing looks different until a brand sets them; both are contrast-gated as
+  text on every surface. `TextLink`, `RecordLink`, `Prose` and `SourceList` links and `Citation`
+  draw with it, and the text that turns into a link on hover (`Breadcrumb`, `ProductCard`,
+  `ProductRow`, `Directory`, `Ticker`) takes `link-hover`.
+- **`SearchField` `variant`**: `outline` (default, unchanged) or `filled`, a borderless field on the
+  well's grey (`bg-inset`). On focus it turns to the surface with the focus border and halo, so
+  the focus stays as visible as the outline field's (`focus` alone is 2.95:1 on `bg-inset`).
+- **`Price` `discountTone`** (`BadgeTone`, default `success`), the option `@handijitcom/ui-native`'s
+  `Price` has.
+
+### Fixed
+
+- **A discount is no longer red (TASARIM §7: red is for a problem only).** `Price`'s discount badge
+  is green (`success-solid`) by default, and so are `DealerPrice`'s percent badge and amount tint.
+  `discountTone="danger"` brings the red back where an app wants it. The look changes, the API
+  does not: the code is brought in line with the design standard, which ranks above the package's
+  own notes (AGENT_GUIDE §1), so it is a fix and not a breaking change.
+
 ## [4.5.2] - 2026-12-15
 
 ### Fixed

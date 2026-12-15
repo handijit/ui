@@ -69,6 +69,11 @@ const buildPairs = () => {
   // --- Cobalt text: links, ghost and outline buttons, the selected option ---
   for (const surface of [...SURFACES, 'primary-soft', 'primary-soft-hover'])
     add('primary-text', surface);
+  // The link role (4.6): primary-text by default, its own token so a brand can recolour links.
+  for (const surface of SURFACES) {
+    add('link', surface);
+    add('link-hover', surface);
+  }
   add('text', 'primary-soft');
   add('text', 'primary-soft-hover');
   add('text', 'selection-bg');

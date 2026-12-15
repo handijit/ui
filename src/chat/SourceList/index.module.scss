@@ -40,7 +40,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: $primary-text;
+  color: $link;
   font: inherit;
   text-align: start;
   text-decoration: underline;
@@ -49,7 +49,7 @@
   cursor: pointer;
 
   &:hover {
-    color: $primary-text;
+    color: $link-hover;
   }
 
   @include focus-ring;

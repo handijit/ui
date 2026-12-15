@@ -53,6 +53,33 @@
     min-height: 48px;
     font-size: $font-size-control;
   }
+
+  // 4.6: the filled field — the well's grey, no visible edge (the border stays, transparent, so both
+  // variants keep one size). The magnifier and the placeholder name it; at rest it needs no frame.
+  // On focus it turns to the surface with the focus border and halo: `focus` alone is 2.95:1 on
+  // `bg-inset` in the light theme, so the field leaves the well instead of the ring changing colour.
+  &--filled &__input {
+    background-color: $bg-inset;
+
+    &:not([aria-invalid='true']) {
+      border-color: transparent;
+    }
+
+    &:hover:not(:disabled):not(:focus):not([aria-invalid='true']) {
+      border-color: transparent;
+      background-color: color-mix(in oklab, #{$bg-inset}, #{$text} 5%);
+    }
+
+    &:focus {
+      background-color: $bg-surface;
+    }
+
+    &:focus:not([aria-invalid='true']) {
+      border-color: $focus;
+    }
+
+    // Forced colours paint every border in the system colour: the edge comes back by itself.
+  }
 }
 
 .panel {

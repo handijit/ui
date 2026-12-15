@@ -62,6 +62,8 @@ type ColorToken =
   | 'primary-soft-hover'
   | 'primary-line'
   | 'primary-text'
+  | 'link'
+  | 'link-hover'
   | 'accent'
   | 'accent-hover'
   | 'accent-active'

@@ -54,11 +54,12 @@
     font-size: $font-size-small;
   }
 
+  // 4.6: the link role, `primary-text` unless the brand sets `--hd-link`.
   &--brand {
-    color: $primary-text;
+    color: $link;
 
     &:hover {
-      color: $primary-text;
+      color: $link-hover;
     }
   }
 

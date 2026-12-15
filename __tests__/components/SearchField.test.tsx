@@ -264,6 +264,15 @@ describe('SearchField (3.9)', () => {
     expect(screen.getByRole('search')).toHaveClass('search--lg');
   });
 
+  it('draws the bordered field by default and the filled one on request (4.6)', () => {
+    const { unmount } = renderField();
+    expect(screen.getByRole('search')).not.toHaveClass('search--filled');
+    unmount();
+
+    renderField({ variant: 'filled' });
+    expect(screen.getByRole('search')).toHaveClass('search--filled');
+  });
+
   it('focuses with "/" outside another field and with Ctrl/⌘ K, showing the hint while empty', () => {
     renderField({ hasShortcut: true, id: 'site-search' });
     expect(field()).toHaveAttribute('id', 'site-search');

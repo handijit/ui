@@ -37,7 +37,7 @@ $jump-height: 49px;
     transition: color $duration-fast $ease-standard;
 
     &:hover {
-      color: $primary-text;
+      color: $link-hover;
       text-decoration: underline;
       text-underline-offset: 3px;
     }

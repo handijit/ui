@@ -94,6 +94,12 @@ type Props = {
   hasShortcut?: boolean;
   /** `md` 40px (default), `lg` 48px for a storefront header. */
   size?: 'md' | 'lg';
+  /**
+   * `outline` (default): the bordered field. `filled` (4.6): a borderless field on the well's grey
+   * (`bg-inset`), as a storefront header draws it; on focus it turns to the surface with the
+   * focus border and halo, so the focus stays as visible as the outline's.
+   */
+  variant?: 'outline' | 'filled';
   labels?: Partial<SearchFieldLabels>;
   id?: string;
   className?: string;
@@ -149,6 +155,7 @@ const SearchField = ({
   onSubmit,
   hasShortcut = false,
   size = 'md',
+  variant = 'outline',
   labels: labelProps,
   id,
   className,
@@ -275,7 +282,12 @@ const SearchField = ({
       role="search"
       method="get"
       action={action}
-      className={cx(styles.search, styles[`search--${size}`], className)}
+      className={cx(
+        styles.search,
+        styles[`search--${size}`],
+        variant === 'filled' && styles['search--filled'],
+        className,
+      )}
       data-testid={testId}
       onSubmit={event => onSubmit?.(value, event)}
       onBlur={handleBlur}

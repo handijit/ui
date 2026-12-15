@@ -110,7 +110,8 @@ export default [
     /* ⚠ 44.9 → 45.3 kB (2026-12-13, 3.21.0). Measured 45.03 kB: the `SignaturePad` sheet (pad, hint, buttons, states). */
     /* ⚠ 45.3 → 46.4 kB (2026-12-15, 3.25.0). Measured 46.14 kB: the seven sheets of the design standard's parts, the density rules, the reasoned button's bubble, the status tints. */
     /* ⚠ 46.4 → 46.9 kB (2026-12-15, 4.0.0). Measured 46.51 kB: the canvas's status roles in every status component, the segmented status tabs, the sidebar and dialog changes. */
-    limit: '46.9 kB',
+    /* ⚠ 46.9 → 47.2 kB (2026-12-15, 4.6.0). Measured 46.91 kB: the filled `SearchField`, `Price`'s five discount tones, the link role in the link-like sheets; room for the CI gap. */
+    limit: '47.2 kB',
     gzip: true,
   },
   {

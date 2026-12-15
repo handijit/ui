@@ -62,4 +62,17 @@ describe('Price — currency placement', () => {
     expect(text('prefix')).toBe('€10,00');
     expect(screen.getByText('€')).toHaveClass('price__currency--prefix');
   });
+
+  it('draws the discount in success by default and in the tone it is given (4.6, TASARIM §7)', () => {
+    render(
+      <>
+        <Price value="85,00" listValue="100,00" discountPercent={15} />
+        <Price value="85,00" listValue="100,00" discountPercent={20} discountTone="danger" />
+      </>,
+    );
+
+    expect(screen.getByText('%15')).toHaveClass('price__discount', 'price__discount--success');
+    expect(screen.getByText('%20')).toHaveClass('price__discount--danger');
+    expect(screen.getByText('%20')).not.toHaveClass('price__discount--success');
+  });
 });

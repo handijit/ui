@@ -33,6 +33,9 @@ $primary-soft: var(--hd-primary-soft);
 $primary-soft-hover: var(--hd-primary-soft-hover);
 $primary-line: var(--hd-primary-line);
 $primary-text: var(--hd-primary-text);
+// A link (4.6): `primary-text` by default; a brand overrides `--hd-link` / `--hd-link-hover`.
+$link: var(--hd-link);
+$link-hover: var(--hd-link-hover);
 // `--ui-ring-color` is set by a surface that needs its own ring (`BrandSurface`: `on-primary`); every
 // descendant's ring follows it.
 $focus: var(--ui-ring-color, var(--hd-focus));

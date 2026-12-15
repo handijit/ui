@@ -264,7 +264,9 @@ cyan or navy, and a test fails on any. Green and amber are status colours only
 | `--hd-primary-soft`       | `#f4f7fd` | `#11234f` | Tinted background of a selected item                                      |
 | `--hd-primary-soft-hover` | `#e6edfb` | `#172c62` | Tinted background, hovered                                                |
 | `--hd-primary-line`       | `#cfddf9` | `#24418d` | Border of a tinted primary area                                           |
-| `--hd-primary-text`       | `#053dea` | `#adc6f7` | Links and primary-coloured text                                           |
+| `--hd-primary-text`       | `#053dea` | `#adc6f7` | Primary-coloured text: selected states, ghost and outline buttons         |
+| `--hd-link`               | `#053dea` | `#adc6f7` | A link (4.6): `primary-text` by default; a brand may override it          |
+| `--hd-link-hover`         | `#053dea` | `#adc6f7` | A hovered link (4.6): `primary-text` by default                           |
 | `--hd-accent`             | `#fb6041` | `#fb6041` | Conversion button fill                                                    |
 | `--hd-accent-hover`       | `#f99884` | `#f99884` | Accent fill, hovered                                                      |
 | `--hd-accent-active`      | `#f05133` | `#f05133` | Accent fill, pressed                                                      |
@@ -1101,6 +1103,7 @@ stylesheet finds the fonts by relative URL.
 | `text-2` on `bg-page`, `bg-surface`, `bg-raised`, `bg-overlay`, `bg-inset`                        | 4.5:1                   |
 | `text-3` on `bg-page`, `bg-surface`, `bg-raised`, `bg-overlay`                                    | 4.5:1                   |
 | `primary-text`, `accent-text` on `bg-page`, `bg-surface`, `bg-raised` and on their own `-soft`    | 4.5:1                   |
+| `link`, `link-hover` on `bg-page`, `bg-surface`, `bg-raised` (4.6)                                | 4.5:1                   |
 | `on-primary` on `primary`, `primary-hover`, `primary-active`                                      | 4.5:1                   |
 | `on-accent` on `accent`, `accent-hover`, `accent-active`                                          | 4.5:1                   |
 | `<status>-fg` on `<status>-bg`; `<status>-on-solid` on `<status>-solid`                           | 4.5:1                   |

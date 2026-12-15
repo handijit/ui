@@ -247,6 +247,26 @@ property, in the application's own stylesheet:
 Change the tokens of `@handijitcom/ui/design` sparingly: the contrast of every text
 and focus pair is measured against the published values.
 
+**Links have their own colour (4.6).** `--hd-link` and `--hd-link-hover` default to
+`primary-text`, so a brand whose links are not its primary colour sets only them:
+
+```css
+:root {
+  --hd-link: #1f7a3d;
+  --hd-link-hover: #17602f;
+}
+
+:root[data-theme='dark'] {
+  --hd-link: #7fd19b;
+  --hd-link-hover: #a3e0b7;
+}
+```
+
+`TextLink`, `RecordLink`, links in `Prose` and `SourceList`, and the text that turns into a link on
+hover (`Breadcrumb`, `ProductCard`, `ProductRow`, `Directory`, `Ticker`) follow it; a component's own
+SCSS writes `$link` / `$link-hover`. In `tokens.json` the role is `themes.<theme>.link` and
+`themes.<theme>["link-hover"]`. Keep 4.5:1 on `bg-page`, `bg-surface` and `bg-raised`.
+
 ### Overriding our CSS: `@layer ui`
 
 All of the library's CSS is inside `@layer ui`. A layered rule **always loses**
@@ -605,7 +625,7 @@ and changes when an announcement strip appears.
 | Chat, `/chat`         | `ChatThread` · `ChatMessage` · `PromptInput` · `PromptSuggestions` · `Prose` · `CodeBlock` · `ReasoningBlock` (+ `ReasoningText`) · `ToolCall` (+ `ToolCallSection`) · `TerminalOutput` · `SourceList` · `Citation` · `MessageActions` · `AppBar` · `ActionList` (+ `ActionListItem`) · `SegmentBar` · `Legend` · `DescriptionList`                                                                                                     |
 | Charts, `/charts`     | `LineChart` · `AreaChart` · `BarChart` · `ComposedChart` · `PieChart` · `ScatterPlot` · `Heatmap` · `BoxPlot` · `Histogram` · `RadarChart`                                                                                                                                                                                                                                                                                              |
 | Calendar, `/calendar` | `Calendar`                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Application (3.25)    | `FormGrid` (+ `FormGridItem`) · `FormDialog` · `ReadOnlyValue` · `RecordLink` (4.5) · `MoneyText` (3.26) · `StatusBadge` · `StatusTabs` · `RecordHeader` · `NextStepBar` · formatters (`formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`, `formatPhone`, `formatPlate`, `formatIban`)                                                                                                                                           |
+| Application (3.25)    | `FormGrid` (+ `FormGridItem`) · `FormDialog` · `ReadOnlyValue` · `RecordLink` (4.5) · `MoneyText` (3.26) · `StatusBadge` · `StatusTabs` · `RecordHeader` · `NextStepBar` · formatters (`formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`, `formatPhone`, `formatPlate`, `formatIban`)                                                                                                                      |
 | Commerce, `/commerce` | the storefront parts re-exported (3.25): `ProductCard` · `ProductRow` · `productColumns` · `AddToCart` · `DealerPrice` · `StockStatus` · `VehicleTypeList` · `VehicleTypeTile` · `PartNumberList` · `SpecTable` · `InstallmentTable` · `FavoriteToggle` · `SearchField` · `LogoPlate` · `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `CompareTray` · `ProductCarousel` · `MegaMenu` · `HeroSlider` · `Ticker` |
 
 **Overflow on a narrow screen (3.2.1).** `Tabs` that do not fit fade out at
@@ -809,6 +829,9 @@ data contract. `123450` with two decimal places is "1.234,50".
   "₺2.649,57", a negative "-₺0,05", no space. Any other symbol or code stays
   after the amount ("2.649,57 TL" style). `currencyPosition="prefix" | "suffix"`
   overrides the default either way.
+- **`Price`'s discount badge is green** (4.6): `discountTone` (a `BadgeTone`, default
+  `success`), as in `@handijitcom/ui-native`. Red is for a problem only (TASARIM §7);
+  `discountTone="danger"` is the old look. `DealerPrice`'s discount badges are green too.
 
 ### Parts portal components (3.1)
 
@@ -1310,8 +1333,8 @@ existing changes unless it is asked for.
 | `StatusBadge tone`                               | the state of a record                                                       | five roles: `info` · `warning` · `success` · `danger` · `neutral`; the name is always written                                                                                                                                                                 |
 | `StatusTabs`                                     | a list's counted status tabs                                                | every tab shows its count; arrows move and select                                                                                                                                                                                                             |
 | `RecordHeader`                                   | a record page's head                                                        | human identity, status, one line of facts, the stage bar (`stages`, `currentStageId`), actions; sticky                                                                                                                                                        |
-| `RecordLink` (4.5)                               | a reference to another record (R5)                                          | looks like a link, opens that record's page (`onOpen`); `ReadOnlyValue onOpen` draws its value as one                                                                                                                                                        |
-| `NextStepBar`                                    | the record's one next step                                                  | one primary whose label follows the state + the ⋯ menu (`labels.moreActions`), destructive items last; print (and `secondary`, two at most) visible beside the step (4.4)                                                                                                                                                         |
+| `RecordLink` (4.5)                               | a reference to another record (R5)                                          | looks like a link, opens that record's page (`onOpen`); `ReadOnlyValue onOpen` draws its value as one                                                                                                                                                         |
+| `NextStepBar`                                    | the record's one next step                                                  | one primary whose label follows the state + the ⋯ menu (`labels.moreActions`), destructive items last; print (and `secondary`, two at most) visible beside the step (4.4)                                                                                     |
 | `Button disabledReason`                          | a passive button that says why                                              | stays focusable (`aria-disabled`), the reason is its description and its hover/focus bubble; never clicks, never submits                                                                                                                                      |
 | `Modal size` `compact` · `standard` · `document` | 480 · 640 · 1040px                                                          | the design standard's dialog set; `sm`/`md`/`lg`/`xl` keep their widths. `isBackdropDismissable={false}` keeps a form open on a stray click                                                                                                                   |
 
@@ -1568,6 +1591,11 @@ query, Escape closes the panel and then clears the field, a press outside or lea
 Group labels use the label text style; the matched part of each label is set in semibold
 (`highlight`, the typed query by default; Turkish case rules). The component does not fetch: the
 app answers `onQueryChange` (debounced by `debounceMs`) with `groups` and `isLoading`.
+
+`variant="filled"` (4.6) draws a borderless field on the well's grey (`bg-inset`) instead of the
+bordered one (`outline`, the default). On focus it turns to the surface with the focus border and
+halo, so the focus is as visible as on the bordered field; the magnifier and the placeholder name
+it at rest.
 
 ```tsx
 <SearchField

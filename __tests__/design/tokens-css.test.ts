@@ -225,7 +225,7 @@ describe('tokens.css', () => {
       ([, property]) => property as string,
     );
 
-    expect(properties).toHaveLength(184 + 4 * 77 + 2 * 13 + 3 + 1);
+    expect(properties).toHaveLength(184 + 4 * 79 + 2 * 13 + 3 + 1);
     expect(properties.every(property => property.startsWith('--hd-'))).toBe(true);
   });
 

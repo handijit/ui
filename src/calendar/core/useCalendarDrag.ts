@@ -39,6 +39,23 @@ const useCalendarDrag = ({
   const latest = useRef({ bounds, onDrop });
   latest.current = { bounds, onDrop };
 
+  /*
+   * 4.5.2: the column under the pointer by the columns' own boxes. A grid wider than its box (a
+   * week of many ustas, scrolled sideways) has columns outside it; a share of the box's width put
+   * the drop in the last visible column. Without a column box (none drawn yet) the share stands.
+   */
+  const columnAt = (x: number, box: DOMRect): number => {
+    const { bounds: current } = latest.current;
+    const columns = [...(bodyRef.current as HTMLElement).children].filter(
+      column => column.getAttribute('role') === 'group',
+    );
+    const hit = columns.findIndex(column => {
+      const own = column.getBoundingClientRect();
+      return x >= own.left && x < own.right;
+    });
+    return hit >= 0 ? hit : Math.floor(((x - box.left) / box.width) * current.columnCount);
+  };
+
   const targetAt = (event: PointerEvent, origin: Origin): CalendarTarget | undefined => {
     const box = bodyRef.current?.getBoundingClientRect();
     const { bounds: current } = latest.current;
@@ -48,9 +65,7 @@ const useCalendarDrag = ({
       const minutesPerPixel = (current.rangeEnd - current.rangeStart) / box.height;
       const minutes = (event.clientY - origin.y) * minutesPerPixel;
       const delta = Math.round(minutes / current.slotMinutes) * current.slotMinutes;
-      const column = Math.floor(((event.clientX - box.left) / box.width) * current.columnCount);
-
-      return targetOf(origin.item, origin.isResize, delta, column, current);
+      return targetOf(origin.item, origin.isResize, delta, columnAt(event.clientX, box), current);
     }
 
     const rows = Math.ceil(current.columnCount / WEEK);

@@ -8,6 +8,15 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.5.2] - 2026-12-15
+
+### Fixed
+
+- **A dragged event dropped into the wrong column of a wide grid.** The drop column was a share of
+  the grid's box; a week of many resources is wider than its box and scrolls sideways, so the
+  drop stuck to the last visible column. The column is now the one under the pointer, by the
+  columns' own boxes.
+
 ## [4.5.1] - 2026-12-15
 
 The first published 4.5 (4.5.0 stopped at the size check on Linux; its notes below apply).

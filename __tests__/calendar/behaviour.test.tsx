@@ -332,6 +332,31 @@ describe('Calendar — time grid', () => {
     expect(onEventOpen).toHaveBeenCalledWith('a');
   });
 
+  // 4.5.2, from the engine's week of many ustas: the grid wider than its box, scrolled sideways.
+  it('drops into the column under the pointer when the grid is wider than its box and scrolled', async () => {
+    jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.classList.contains('columns')) return box(0, 0, 300, 720);
+      if (this.classList.contains('column')) {
+        const index = [...(this.parentElement?.children ?? [])].indexOf(this);
+        return box(index * 200 - 150, 0, 200, 720);
+      }
+      return box(0, 0, 0, 0);
+    });
+    const onChange = jest.fn();
+    wrap(<Controlled onChange={onChange} />);
+
+    fireEvent.pointerDown(eventButton(/İngilizce/), { button: 0, clientX: 10, clientY: 60 });
+    /* Beside every column (off the grid's start): the share of the box stands. */
+    await pointer('pointermove', -500, 60);
+    await pointer('pointermove', 240, 60);
+    await pointer('pointerup', 240, 60);
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'a', start: '2026-11-10T09:00' }),
+    );
+  });
+
   it('the bottom handle stretches the event; a release outside the grid snaps to its edge', async () => {
     mockLayout();
     const onChange = jest.fn();

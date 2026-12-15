@@ -8,7 +8,11 @@ import FormDialog, { countFormFields, formDialogSize } from '@/components/FormDi
 import FormGrid, { FormGridItem } from '@/components/FormGrid';
 import Input from '@/components/Input';
 import Modal from '@/components/Modal';
-import NextStepBar from '@/components/NextStepBar';
+import NextStepBar, {
+  isPrintAction,
+  splitActions,
+  VISIBLE_SECONDARY_MAX,
+} from '@/components/NextStepBar';
 import ReadOnlyValue from '@/components/ReadOnlyValue';
 import RecordHeader from '@/components/RecordHeader';
 import StatusBadge from '@/components/StatusBadge';
@@ -161,9 +165,75 @@ describe('NextStepBar', () => {
     expect(step).toHaveBeenCalledTimes(1);
     await userEvent.click(screen.getByRole('button', { name: 'Diğer işlemler' }));
     const items = within(screen.getByRole('menu')).getAllByRole('menuitem');
-    expect(items.map(item => item.textContent)).toEqual(['Yazdır', 'Sil']);
-    await userEvent.click(items[1] as HTMLElement);
+    expect(items.map(item => item.textContent)).toEqual(['Sil']);
+    await userEvent.click(items[0] as HTMLElement);
     expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  // R4 (owner, 15 Dec 2026): print is never only in "Diğer işlemler".
+  it('draws a print action as a visible button beside the step, never only in the menu', async () => {
+    const print = jest.fn();
+    render(
+      <UiProvider labels={LABELS}>
+        <NextStepBar
+          step={{ label: 'Tahsil et', onClick: jest.fn() }}
+          actions={[
+            { id: 'order', label: 'İş emrini aç', onSelect: jest.fn() },
+            { id: 'slip', label: 'Teslim fişi yazdır', onSelect: print },
+          ]}
+        />
+      </UiProvider>,
+    );
+
+    const buttons = screen.getAllByRole('button').map(button => button.textContent);
+    expect(buttons).toEqual(['Diğer işlemler', 'Teslim fişi yazdır', 'Tahsil et']);
+    await userEvent.click(screen.getByRole('button', { name: 'Teslim fişi yazdır' }));
+    expect(print).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Diğer işlemler' }));
+    expect(
+      within(screen.getByRole('menu'))
+        .getAllByRole('menuitem')
+        .map(item => item.textContent),
+    ).toEqual(['İş emrini aç']);
+  });
+
+  it('shows two secondary actions at most, print first, and keeps the rest in the menu', async () => {
+    render(
+      <UiProvider labels={LABELS}>
+        <NextStepBar
+          actions={[
+            { id: 'print', label: 'Yazdır', onSelect: jest.fn() },
+            { id: 'pdf', label: 'PDF kaydet', onSelect: jest.fn(), isDisabled: true },
+          ]}
+          secondary={[{ id: 'call', label: 'Ara', onSelect: jest.fn() }]}
+        />
+      </UiProvider>,
+    );
+
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
+      'Diğer işlemler',
+      'Yazdır',
+      'PDF kaydet',
+    ]);
+    expect(screen.getByRole('button', { name: 'PDF kaydet' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Diğer işlemler' }));
+    expect(
+      within(screen.getByRole('menu'))
+        .getAllByRole('menuitem')
+        .map(item => item.textContent),
+    ).toEqual(['Ara']);
+  });
+
+  it('names a print action by its id or its words, and splits in the given order', () => {
+    expect(isPrintAction({ id: 'print', label: 'Belge' })).toBe(true);
+    expect(isPrintAction({ id: 'x', label: 'Dökümü yazdır' })).toBe(true);
+    expect(isPrintAction({ id: 'x', label: 'PDF olarak kaydet' })).toBe(true);
+    expect(isPrintAction({ id: 'x', label: 'Sil' })).toBe(false);
+    const more = { id: 'more', label: 'Kopyala', onSelect: jest.fn() };
+    const call = { id: 'call', label: 'Ara', onSelect: jest.fn() };
+    expect(splitActions([more], [call])).toEqual({ visible: [call], menu: [more] });
+    expect(splitActions([more])).toEqual({ visible: [], menu: [more] });
+    expect(VISIBLE_SECONDARY_MAX).toBe(2);
   });
 
   it('draws only its frame without a step or actions, and its hint under the buttons', () => {

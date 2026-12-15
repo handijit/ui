@@ -565,6 +565,14 @@ in names, props, label keys, docs or examples. Measured decisions:
   types, `AppShellLayout`, `AppShellUtilityBar`, `AppShellNavItemLayout`, `CarouselAspectRatio`)
   and `$anim-marquee` were added on purpose with `check-api.mjs --update`.
 
+### `NextStepBar` shows print (4.4)
+
+- The owner's R4 (TASARIM, 15 Dec 2026): print is never only in "Diğer işlemler". `NextStepBar`
+  draws `isPrintAction` items and its `secondary` prop as visible buttons, two at most
+  (`VISIBLE_SECONDARY_MAX`), print first. **API baseline:** `isPrintAction`, `splitActions` and
+  `VISIBLE_SECONDARY_MAX` were added on purpose with `check-api.mjs --update` (app-kit's list
+  toolbar applies the same split).
+
 ### `UtilityBar` and the menu-button fix (3.15)
 
 - **`UtilityBar` is the one strip.** `AppShell layout="top"` renders it (`ref` for the

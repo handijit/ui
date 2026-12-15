@@ -8,6 +8,20 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-15
+
+The owner's UI order rules (TASARIM R4, 15 Dec 2026): the user finds what they look for on screen.
+
+### Added
+
+- **`NextStepBar` shows print beside the step.** An action of `actions` that prints or saves the
+  record's document (`id: "print"`, a label with "Yazdır" or "PDF") is drawn as a visible
+  secondary button between "Diğer işlemler" and the step, never only in the menu. The new
+  `secondary` prop names the one or two actions used most often after the step; together with
+  print at most two (`VISIBLE_SECONDARY_MAX`) are visible, print first, the rest stay in the menu.
+- `isPrintAction(item)` and `splitActions(actions, secondary)`: the same rule for other action
+  areas (app-kit's list toolbar).
+
 ## [4.3.2] - 2026-12-15
 
 From the oto-servis pilot (the owner's report).

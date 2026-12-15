@@ -336,6 +336,7 @@ UtilityBar
 UtilityBarBreakpoint
 UtilityBarItem
 UtilityBarTone
+VISIBLE_SECONDARY_MAX
 VehicleTypeList
 VehicleTypeListItem
 VehicleTypeTile
@@ -353,10 +354,12 @@ formatPercent
 formatPhone
 formatPlate
 hasOpenSurface
+isPrintAction
 matchesSearch
 normalizeSearchTerm
 parseBulkPaste
 productColumns
+splitActions
 toast
 useAnnounce
 useListboxNavigation

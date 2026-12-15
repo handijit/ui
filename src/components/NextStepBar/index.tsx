@@ -35,10 +35,46 @@ type Props = {
    * always goes last, whatever its place in the list.
    */
   actions?: readonly MenuItem[];
+  /**
+   * The one or two actions used most often after the step, drawn as visible secondary buttons
+   * beside it (R4, owner 15 Dec 2026). A print action of `actions` takes a place first; together
+   * at most two are visible, the rest go in the menu.
+   */
+  secondary?: readonly MenuItem[];
   /** The accessible name of the ⋯ button (default `labels.moreActions`). */
   moreLabel?: string;
   className?: string;
   testId?: string;
+};
+
+/** At most this many secondary actions are visible beside the step (R4). */
+export const VISIBLE_SECONDARY_MAX = 2;
+
+/**
+ * A print action: printing or saving the record's document (`id` "print", a label with "Yazdır"
+ * or "PDF"). R4 (owner, 15 Dec 2026): it is never only inside "Diğer işlemler".
+ */
+export const isPrintAction = (item: Pick<MenuItem, 'id' | 'label'>): boolean =>
+  item.id === 'print' || /yazdır|\bpdf\b/iu.test(item.label);
+
+/**
+ * Splits actions into the visible secondary buttons (print first, then `secondary`; two at most)
+ * and the rest for the menu, each in its given order.
+ */
+export const splitActions = (
+  actions: readonly MenuItem[],
+  secondary: readonly MenuItem[] = [],
+): { visible: MenuItem[]; menu: MenuItem[] } => {
+  const candidates = [
+    ...actions.filter(item => isPrintAction(item) && !item.isDanger),
+    ...secondary,
+  ];
+  const visible = candidates.slice(0, VISIBLE_SECONDARY_MAX);
+  const menu = [...actions, ...secondary].filter(item => !visible.includes(item));
+  return {
+    visible: [...secondary, ...actions].filter(item => visible.includes(item)),
+    menu,
+  };
 };
 
 /** "Diğer işlemler": the other actions behind a named button (4.0, the approved canvas). */
@@ -59,13 +95,21 @@ const MoreMenu = ({ label, items }: { label: string; items: MenuItem[] }) => (
  * The next step of a record (3.25, TASARIM §3): one primary button whose label follows the record's
  * state (Onaya gönder → İşe başla → Tamamla → Fatura kes → Teslim et) and the ⋯ menu of the rest,
  * delete last. It is the screen's one primary action; `RecordHeader` holds it at its right end.
+ * 4.4 (R4): a print action and the `secondary` ones stand as visible buttons beside the step (two
+ * at most), never only in the menu.
  */
-const NextStepBar: FC<Props> = ({ step, actions = [], moreLabel, hint, className, testId }) => {
+const NextStepBar: FC<Props> = ({
+  step,
+  actions = [],
+  secondary,
+  moreLabel,
+  hint,
+  className,
+  testId,
+}) => {
   const { labels } = useUi();
-  const ordered = [
-    ...actions.filter(item => !item.isDanger),
-    ...actions.filter(item => item.isDanger),
-  ];
+  const { visible, menu } = splitActions(actions, secondary);
+  const ordered = [...menu.filter(item => !item.isDanger), ...menu.filter(item => item.isDanger)];
 
   return (
     <div className={cx(styles.bar, className)} data-testid={testId}>
@@ -76,6 +120,19 @@ const NextStepBar: FC<Props> = ({ step, actions = [], moreLabel, hint, className
             items={ordered}
           />
         )}
+        {visible.map(item => (
+          <Button
+            key={item.id}
+            variant={UIVariant.SECONDARY}
+            size={UISize.MEDIUM}
+            className={styles.bar__more}
+            disabled={item.isDisabled}
+            startIcon={item.icon}
+            onClick={item.onSelect}
+          >
+            {item.label}
+          </Button>
+        ))}
         {step && (
           <Button
             variant={UIVariant.PRIMARY}

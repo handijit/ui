@@ -180,7 +180,13 @@ export { default as MoneyText } from './components/MoneyText';
 export { default as StatusBadge, type StatusTone } from './components/StatusBadge';
 export { default as StatusTabs, type StatusTabItem } from './components/StatusTabs';
 export { default as RecordHeader, type RecordStage } from './components/RecordHeader';
-export { default as NextStepBar, type NextStep } from './components/NextStepBar';
+export {
+  default as NextStepBar,
+  isPrintAction,
+  type NextStep,
+  splitActions,
+  VISIBLE_SECONDARY_MAX,
+} from './components/NextStepBar';
 export { default as Price, type PriceCurrencyPosition } from './components/Price';
 export { default as Rating } from './components/Rating';
 export { default as SectionHeader } from './components/SectionHeader';

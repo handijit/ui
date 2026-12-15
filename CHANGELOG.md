@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.5.1] - 2026-12-15
+
+### Fixed
+
+- **One content width (R1).** With classic scrollbars (Windows, a CI runner) a page that scrolled
+  was 15px narrower than one that did not. `AppShell`'s content pane keeps the scrollbar's room
+  on every page (`scrollbar-gutter: stable`).
+
 ## [4.5.0] - 2026-12-15
 
 The owner's R5 (TASARIM, 15 Dec 2026): every reference is a link.

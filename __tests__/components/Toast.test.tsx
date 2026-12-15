@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 
-import { UiProvider, ToastPortal, toast } from '../../src';
+import { FormDialog, UiProvider, ToastPortal, toast } from '../../src';
 import { LABELS } from '../fixtures/labels';
 
 const renderPortal = () =>
@@ -168,6 +168,36 @@ describe('ToastHub — placement and inset (2.3)', () => {
     renderHub({ placement });
 
     expect(region()).toHaveClass(edge, ...(align ? [align] : []));
+  });
+
+  it("moves off an open dialog's footer at 1280×800 and comes back when it closes (4.3)", () => {
+    Object.assign(window, { innerWidth: 1280, innerHeight: 800 });
+    const dialog = (isOpen: boolean) => (
+      <UiProvider labels={LABELS}>
+        <ToastPortal regionLabel="Bildirimler" />
+        <FormDialog
+          isOpen={isOpen}
+          onClose={() => {}}
+          title="Parça ekle"
+          submitLabel="Ekle"
+          onSubmit={() => {}}
+        >
+          <p>alanlar</p>
+        </FormDialog>
+      </UiProvider>
+    );
+    const { rerender } = render(dialog(false));
+    act(() => {
+      toast.error('Kaydedilemedi');
+    });
+    expect(region()).toHaveClass('hub--bottom');
+
+    rerender(dialog(true));
+    expect(region()).toHaveClass('hub--top');
+    expect(region()).not.toHaveClass('hub--bottom');
+
+    rerender(dialog(false));
+    expect(region()).toHaveClass('hub--bottom');
   });
 
   it('`inset` writes CSS lengths to the stack box (a sidebar stays clear)', () => {

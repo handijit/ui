@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-15
+
+### Fixed
+
+- A toast never covers an open dialog's footer: while a `Modal`, `FormDialog`, `Drawer` or another
+  surface that owns the keyboard is open, a bottom stack moves to the top edge, and back when it
+  closes (at 1280×800 it covered "Ekle"; oto-servis pilot).
+
+### Added
+
+- `subscribeModalStack(listener)` in the focus helpers (internal): the toast hub follows the open
+  surfaces.
+
 ## [4.2.0] - 2026-12-15
 
 ### Added

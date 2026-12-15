@@ -189,6 +189,20 @@ type StackEntry = { token: symbol; isTransient: boolean };
 
 const modalStack: StackEntry[] = [];
 
+/** 4.3: who follows the stack (the toast hub moves off a dialog's footer while one is open). */
+const stackListeners = new Set<() => void>();
+const notifyStack = (): void => {
+  for (const listener of stackListeners) listener();
+};
+
+/** Yığın her değiştiğinde çağrılır; dönen fonksiyon aboneliği bırakır (`useSyncExternalStore`). */
+export const subscribeModalStack = (listener: () => void): (() => void) => {
+  stackListeners.add(listener);
+  return () => {
+    stackListeners.delete(listener);
+  };
+};
+
 /** Yığına katılma seçenekleri. */
 export type SurfaceOptions = {
   /** Klavyeyi sahiplenmeyen yüzey (bildirim, araç ipucu): `Escape` sırasında var, `hasOpenSurface()`ta yok. */
@@ -202,12 +216,16 @@ export const pushModal = ({ isTransient = false }: SurfaceOptions = {}): {
 } => {
   const token = Symbol('ui-modal');
   modalStack.push({ token, isTransient });
+  notifyStack();
 
   return {
     token,
     pop: () => {
       const index = modalStack.findIndex(entry => entry.token === token);
-      if (index >= 0) modalStack.splice(index, 1);
+      if (index >= 0) {
+        modalStack.splice(index, 1);
+        notifyStack();
+      }
     },
   };
 };

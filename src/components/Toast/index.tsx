@@ -8,6 +8,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -21,6 +22,7 @@ import {
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { hasOpenSurface, subscribeModalStack } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import useDismissOnEscape from '../../hooks/useDismissOnEscape';
 import { useUi } from '../../theme/context';
@@ -280,6 +282,12 @@ const ToastHub = ({
    */
   useDismissOnEscape(toasts.length > 0, dismissLatest, { isTransient: true });
 
+  const isSurfaceOpen = useSyncExternalStore(
+    subscribeModalStack,
+    () => hasOpenSurface(),
+    () => false,
+  );
+
   /* HIDRASYON: `isClient()` RENDER İÇİNDE OKUNAMAZ */
   const [isMounted, setIsMounted] = useState(false);
 
@@ -287,7 +295,15 @@ const ToastHub = ({
 
   if (!isMounted) return null;
 
-  const [edge, align] = placement.split('-') as ['top' | 'bottom', 'start' | 'center' | 'end'];
+  const [placedEdge, align] = placement.split('-') as [
+    'top' | 'bottom',
+    'start' | 'center' | 'end',
+  ];
+  /*
+   * 4.3: while a dialog (or another surface that owns the keyboard) is open, a bottom stack moves
+   * to the top: at 1280×800 it covered the dialog's footer buttons (oto-servis pilot).
+   */
+  const edge = isSurfaceOpen ? 'top' : placedEdge;
 
   return createPortal(
     /*

@@ -92,7 +92,8 @@ const buildPairs = () => {
    * glow, so there is no secondary text colour on the brand surface. The coral CTA's label
    * (`on-accent` on `accent`) is measured above.
    */
-  add('on-primary', 'brand-surface-deep');
+  add('on-brand-surface', 'brand-surface');
+  add('on-brand-surface', 'brand-surface-deep');
 
   // --- Fixed dark surface ---
   for (const fill of ['inverse-bg', 'inverse-bg-2']) {
@@ -133,7 +134,8 @@ const buildPairs = () => {
    * Inside `BrandSurface` every ring is white (`on-primary` through `--ui-ring-color`), and the
    * `ON_BRAND` button is framed in white: both on cobalt and on its deeper step.
    */
-  for (const fill of ['primary', 'brand-surface-deep']) add('on-primary', fill, 'graphic');
+  for (const fill of ['brand-surface', 'brand-surface-deep'])
+    add('on-brand-surface', fill, 'graphic');
 
   /* 3.10: the best plan of `InstallmentTable` — figures and the total on the info tint. */
   add('text', 'info-bg');

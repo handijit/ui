@@ -39,6 +39,9 @@ const cobaltNight = {
  * the light theme's pressed primary, 10.05:1 under white.
  */
 const brandSurface = {
+  // 4.1: its own pair, cobalt with white in both themes, since the dark theme's primary is lighter.
+  'brand-surface': cobalt[600],
+  'on-brand-surface': WHITE,
   'brand-surface-deep': cobalt[800],
 } as const;
 
@@ -202,10 +205,13 @@ const dark: Theme = {
   'text-2': night.textTwo,
   'text-3': night.textThree,
   'text-disabled': night.textDisabled,
-  primary: cobalt[600],
-  'primary-hover': oklchToHex({ l: 0.575, c: 0.23, h: hues.cobalt }),
-  'primary-active': cobalt[700],
-  'on-primary': WHITE,
+  // 4.1 (the approved canvas, Koyu): the dark theme's cobalt is #4d7dff. White on it is 3.7:1,
+  // below AA, so the text on it is the night's deepest ground (5.1:1); hover and press lighten,
+  // keeping that pair above 4.5:1.
+  primary: '#4d7dff',
+  'primary-hover': '#6690ff',
+  'primary-active': '#7fa2ff',
+  'on-primary': night.inset,
   'primary-soft': cobaltNight.soft,
   'primary-soft-hover': cobaltNight.softHover,
   'primary-line': cobaltNight.line,

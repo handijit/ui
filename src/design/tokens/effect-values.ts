@@ -58,12 +58,12 @@ const layers = (theme: ThemeName, level: ShadowLevel): ShadowLayer[] =>
 /** The brand surface's imagery: the recipe's numbers on the theme's cobalt, white and coral roles. */
 const brandSurfaceValues = (theme: ThemeName): BrandSurfaceEffectValues => {
   const colours = themes[theme];
-  const white = colours['on-primary'];
+  const white = colours['on-brand-surface'];
 
   return {
     gradient: [
-      { offset: 0, color: colours.primary },
-      { offset: brandSurface.gradientHold, color: colours.primary },
+      { offset: 0, color: colours['brand-surface'] },
+      { offset: brandSurface.gradientHold, color: colours['brand-surface'] },
       { offset: 1, color: colours['brand-surface-deep'] },
     ],
     line: { color: white, alpha: brandSurface.lineAlpha },

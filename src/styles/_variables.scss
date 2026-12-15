@@ -83,6 +83,8 @@ $chart-6: var(--hd-chart-6);
 
 // --- Brand surface: cobalt `primary` with white on it, the same in both themes ---
 // Its one deeper step (the gradient's foot, the strip of facts), from the cobalt scale.
+$brand-surface: var(--hd-brand-surface);
+$on-brand-surface: var(--hd-on-brand-surface);
 $brand-surface-deep: var(--hd-brand-surface-deep);
 // White at low opacity: hairlines, dividers and the rules of an eyebrow on the surface.
 $brand-surface-line: var(--hd-brand-surface-line);
@@ -188,6 +190,7 @@ $space-24: var(--hd-space-24);
 // --- Radii ---
 $radius-xs: var(--hd-radius-xs);
 $radius-sm: var(--hd-radius-sm);
+$radius-box: var(--hd-radius-box);
 $radius-md: var(--hd-radius-md);
 $radius-lg: var(--hd-radius-lg);
 $radius-pill: var(--hd-radius-pill);

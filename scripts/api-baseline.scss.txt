@@ -22,6 +22,7 @@ $bg-surface
 $border
 $border-control
 $border-strong
+$brand-surface
 $brand-surface-accent-glow
 $brand-surface-blueprint-fill-alpha
 $brand-surface-blueprint-stroke-alpha
@@ -107,6 +108,7 @@ $mobile-padding
 $neutral-bg
 $neutral-fg
 $on-accent
+$on-brand-surface
 $on-primary
 $primary
 $primary-active
@@ -115,6 +117,7 @@ $primary-line
 $primary-soft
 $primary-soft-hover
 $primary-text
+$radius-box
 $radius-lg
 $radius-md
 $radius-pill

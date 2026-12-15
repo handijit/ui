@@ -153,8 +153,8 @@ describe('spacing', () => {
 });
 
 describe('radii', () => {
-  test('should hold the four corner sizes and the pill', () => {
-    expect(radii).toEqual({ xs: 6, sm: 10, md: 14, lg: 16, pill: 999 });
+  test('should hold the five corner sizes and the pill', () => {
+    expect(radii).toEqual({ xs: 6, sm: 10, box: 12, md: 14, lg: 16, pill: 999 });
   });
 });
 

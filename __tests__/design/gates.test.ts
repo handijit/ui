@@ -49,7 +49,7 @@ const recipePairs = (): Pair[] => [
   ['on-accent', 'accent', TEXT],
   ['on-accent', 'accent-hover', TEXT],
   ['on-accent', 'accent-active', TEXT],
-  ['on-primary', 'danger-solid', TEXT],
+  ['danger-on-solid', 'danger-solid', TEXT],
   ['primary-text', 'primary-soft', TEXT],
   ['accent-text', 'accent-soft', TEXT],
   ['danger-fg', 'danger-bg', TEXT],
@@ -66,7 +66,9 @@ const addedPairs = (): Pair[] => [
   ['on-primary', 'primary-active', TEXT],
   // The brand surface: white text, the white focus ring and white outlines on cobalt and on its
   // deeper step. Secondary text there is white too: white at 92% is already 4.50:1.
-  ['on-primary', 'brand-surface-deep', PRIMARY_TEXT],
+  ['on-brand-surface', 'brand-surface', TEXT],
+  ['on-brand-surface', 'brand-surface-deep', PRIMARY_TEXT],
+  ['on-brand-surface', 'brand-surface', GRAPHIC],
   ['on-primary', 'primary', GRAPHIC],
   ['on-accent', 'accent', TEXT],
   ...STATUSES.flatMap((status): Pair[] => [
@@ -191,7 +193,9 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
   });
 
   test('should keep the brand surface cobalt and identical in both themes', () => {
-    expect(themes[theme].primary).toBe(themes.light.primary);
+    // 4.1: its own pair; the dark theme's primary is the canvas's lighter #4d7dff.
+    expect(themes[theme]['brand-surface']).toBe(themes.light['brand-surface']);
+    expect(themes[theme]['on-brand-surface']).toBe(themes.light['on-brand-surface']);
     expect(themes[theme]['brand-surface-deep']).toBe(themes.light['brand-surface-deep']);
   });
 

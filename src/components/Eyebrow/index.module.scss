@@ -44,7 +44,7 @@
 // On the brand surface the label is white (5.03:1 on cobalt; white at reduced opacity would drop
 // under 4.5:1) and the rules are the surface's white hairline.
 :where([data-ui-brand-surface]) .eyebrow {
-  color: $on-primary;
+  color: $on-brand-surface;
 
   &::before,
   &::after {

@@ -282,8 +282,8 @@
   // under 4.5:1, so hover and press go one cobalt step deeper (10.05:1).
   &--on-brand {
     background-color: transparent;
-    border-color: $on-primary;
-    color: $on-primary;
+    border-color: $on-brand-surface;
+    color: $on-brand-surface;
 
     &:hover:not(:disabled):not([data-ui-disabled]),
     &:active:not(:disabled):not([data-ui-disabled]) {
@@ -294,7 +294,7 @@
     &[data-ui-disabled] {
       background-color: transparent;
       border-color: $brand-surface-line;
-      color: $on-primary;
+      color: $on-brand-surface;
     }
 
     // On paper the brand surface prints without its cobalt fill: an ink frame and an ink label.

@@ -78,7 +78,7 @@ describe('tokens.css', () => {
     const root = declarations(find(':root').body);
 
     expect(Object.keys(root)).toEqual(STATIC_NAMES);
-    expect(STATIC_NAMES).toHaveLength(183);
+    expect(STATIC_NAMES).toHaveLength(184);
     expect(root['--hd-cobalt-600']).toBe('#2661fa');
     expect(root['--hd-ink-0']).toBe('#ffffff');
     expect(root['--hd-space-4']).toBe('1rem');
@@ -225,7 +225,7 @@ describe('tokens.css', () => {
       ([, property]) => property as string,
     );
 
-    expect(properties).toHaveLength(183 + 4 * 75 + 2 * 13 + 3 + 1);
+    expect(properties).toHaveLength(184 + 4 * 77 + 2 * 13 + 3 + 1);
     expect(properties.every(property => property.startsWith('--hd-'))).toBe(true);
   });
 

@@ -155,8 +155,9 @@
     color: $primary-text;
   }
 
+  // 4.1: 44px, the approved canvas's record tabs (was 48).
   &--lg &__tab {
-    min-height: 48px;
+    min-height: 44px;
     padding-inline: $space-4;
     font-size: $font-size-body;
   }

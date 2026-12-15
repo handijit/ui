@@ -74,12 +74,12 @@ describe.each(THEME_NAMES)('effect values: %s theme', theme => {
     const { gradient, line, glow, dots, blueprint, accentGlow } = values.brandSurface;
 
     expect(gradient.map(stop => stop.color)).toEqual([
-      colours.primary,
-      colours.primary,
+      colours['brand-surface'],
+      colours['brand-surface'],
       colours['brand-surface-deep'],
     ]);
     expect(new Set([line.color, glow.color, dots.color, blueprint.color])).toEqual(
-      new Set([colours['on-primary']]),
+      new Set([colours['on-brand-surface']]),
     );
     expect([blueprint.dot, accentGlow.color]).toEqual([colours.accent, colours.accent]);
   });

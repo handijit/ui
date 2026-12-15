@@ -257,10 +257,10 @@ cyan or navy, and a test fails on any. Green and amber are status colours only
 | `--hd-text-2`             | `#515b6e` | `#bac1d0` | Secondary text                                                            |
 | `--hd-text-3`             | `#626c7f` | `#8f99ab` | Tertiary text and placeholders                                            |
 | `--hd-text-disabled`      | `#a1a9ba` | `#4e586d` | Disabled text; deliberately below 4.5:1                                   |
-| `--hd-primary`            | `#2661fa` | `#2661fa` | Primary action fill; the brand surface                                    |
-| `--hd-primary-hover`      | `#053dea` | `#2e69fe` | Primary fill, hovered                                                     |
-| `--hd-primary-active`     | `#0631b2` | `#053dea` | Primary fill, pressed                                                     |
-| `--hd-on-primary`         | `#ffffff` | `#ffffff` | Text and icons on the primary fill and on the brand surface               |
+| `--hd-primary`            | `#2661fa` | `#4d7dff` | Primary action fill (4.1: the canvas's lighter cobalt in dark)            |
+| `--hd-primary-hover`      | `#053dea` | `#6690ff` | Primary fill, hovered                                                     |
+| `--hd-primary-active`     | `#0631b2` | `#7fa2ff` | Primary fill, pressed                                                     |
+| `--hd-on-primary`         | `#ffffff` | `#040813` | Text and icons on the primary fill (dark: night ink, 5.1:1 on #4d7dff)    |
 | `--hd-primary-soft`       | `#f4f7fd` | `#11234f` | Tinted background of a selected item                                      |
 | `--hd-primary-soft-hover` | `#e6edfb` | `#172c62` | Tinted background, hovered                                                |
 | `--hd-primary-line`       | `#cfddf9` | `#24418d` | Border of a tinted primary area                                           |
@@ -301,6 +301,8 @@ cyan or navy, and a test fails on any. Green and amber are status colours only
 | `--hd-chart-4`            | `#05247e` | `#2661fa` | Chart series 4 (deep cobalt / cobalt)                                     |
 | `--hd-chart-5`            | `#87230f` | `#e03611` | Chart series 5 (deep coral / coral)                                       |
 | `--hd-chart-6`            | `#091122` | `#677083` | Chart series 6 (ink)                                                      |
+| `--hd-brand-surface`      | `#2661fa` | `#2661fa` | The brand surface's cobalt (4.1); the same in both themes                 |
+| `--hd-on-brand-surface`   | `#ffffff` | `#ffffff` | Text, rings and outlines on the brand surface (4.1)                       |
 | `--hd-brand-surface-deep` | `#0631b2` | `#0631b2` | The brand surface's deeper cobalt step; the same in both themes           |
 | `--hd-favorite`           | `#b57700` | `#f7be2b` | The favourite mark (3.10): the one gold, a graphic at 3:1 on every ground |
 
@@ -409,7 +411,7 @@ the logo; no new colour:
 | Background      | `primary` held to `brand-surface-hold`, then `brand-surface-deep`                                                                                        | a vertical gradient of two cobalt steps                                                       |
 | Glow            | `on-primary` at `brand-surface-glow-alpha` (0.06), fading to 0                                                                                           | a white sheen; white text over its centre is still 4.58:1 (gated). At 0.08 it would be 4.40:1 |
 | Hairline        | `brand-surface-line` (white at 0.24)                                                                                                                     | dividers, the rules of an eyebrow, the top of the strip of facts                              |
-| Dot grid        | `on-primary` dots of `brand-surface-dot-radius` every `brand-surface-dot-cell`, at most `brand-surface-dot-alpha`                                        | a pattern of white dots, masked so it fades towards the content                               |
+| Dot grid        | `on-brand-surface` dots of `brand-surface-dot-radius` every `brand-surface-dot-cell`, at most `brand-surface-dot-alpha`                                  | a pattern of white dots, masked so it fades towards the content                               |
 | Blueprint       | white fill at `brand-surface-blueprint-fill-alpha` fading out by `brand-surface-blueprint-hold`, white outline at `brand-surface-blueprint-stroke-alpha` | a supergraphic (the mark); its dot is the solid `accent` of the logo                          |
 | Conversion glow | `brand-surface-accent-glow`                                                                                                                              | the `box-shadow` of the one coral button on the surface                                       |
 
@@ -510,7 +512,7 @@ In TypeScript, `typography.h1` holds the same values as numbers
 | Group     | Custom properties                                                                                        | Values                                                                                 |
 | --------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Spacing   | `--hd-space-0`, `-1`, `-2`, `-3`, `-4`, `-5`, `-6`, `-8`, `-10`, `-12`, `-16`, `-20`, `-24`              | The step times 4px, in `rem`: `--hd-space-4` is `1rem` (16px)                          |
-| Radii     | `--hd-radius-xs`, `-sm`, `-md`, `-lg`, `-pill`                                                           | `6px`, `10px`, `14px`, `16px`, `999px`                                                 |
+| Radii     | `--hd-radius-xs`, `-sm`, `-box` (4.1), `-md`, `-lg`, `-pill`                                             | `6px`, `10px`, `12px`, `14px`, `16px`, `999px`                                         |
 | Durations | `--hd-duration-fast`, `-base`, `-slow`                                                                   | `120ms`, `200ms`, `320ms`; all `0.01ms` under `prefers-reduced-motion: reduce`         |
 | Easings   | `--hd-ease-standard`, `-enter`, `-exit`                                                                  | `cubic-bezier(0.2, 0, 0, 1)`, `cubic-bezier(0, 0, 0, 1)`, `cubic-bezier(0.3, 0, 1, 1)` |
 | Layers    | `--hd-z-base`, `-raised`, `-sticky`, `-dropdown`, `-overlay`, `-modal`, `-popover`, `-toast`, `-tooltip` | `0`, `1`, `100`, `1000`, `1100`, `1200`, `1300`, `1400`, `1500`                        |

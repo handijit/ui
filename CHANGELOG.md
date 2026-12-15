@@ -8,6 +8,28 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-15
+
+The approved canvas wins (owner, 15 December): the dark cobalt, the record tabs, a 12px radius and
+a sidebar without its collapse toggle.
+
+### Added
+
+- `--hd-radius-box` (`radii.box`, `$radius-box`) 12px: a box inside a card or the sidebar (the
+  trial box, the tip card), as the canvas draws it.
+- `--hd-brand-surface` and `--hd-on-brand-surface` (`$brand-surface`, `$on-brand-surface`): the
+  brand surface's own cobalt and white, the same in both themes. `BrandSurface`, its `StatStrip`,
+  `Eyebrow`, `Heading`, `EmptyState` and the `ON_BRAND` button use them.
+- `AppShell.isCollapsible` (default true): false draws the full sidebar without its collapse
+  toggle, as the canvas does; the drawer below the tablet width stays.
+
+### Changed
+
+- Dark theme: `primary` is the canvas's `#4d7dff` (hover `#6690ff`, pressed `#7fa2ff`). White on it
+  is 3.7:1, under AA, so `on-primary` in dark is the night's ink `#040813` (5.1:1 and more on every
+  primary fill). Light is unchanged.
+- `Tabs` `size="lg"`: 44px (was 48), the canvas's record tabs.
+
 ## [4.0.0] - 2026-12-15
 
 **The status roles and the approved application canvas.** BREAKING: every status-bearing component

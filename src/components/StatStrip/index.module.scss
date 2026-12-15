@@ -97,8 +97,8 @@
   // hairline; value and label both white (10.05:1).
   &--brand {
     --ui-strip-line: #{$brand-surface-line};
-    --ui-strip-value: #{$on-primary};
-    --ui-strip-label: #{$on-primary};
+    --ui-strip-value: #{$on-brand-surface};
+    --ui-strip-label: #{$on-brand-surface};
 
     padding-block: $space-4;
     border-top: 1px solid $brand-surface-line;

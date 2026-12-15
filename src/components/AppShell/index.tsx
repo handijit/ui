@@ -85,6 +85,12 @@ type Props = {
   navItemLayout?: AppShellNavItemLayout;
   /** The page. */
   children: ReactNode;
+  /**
+   * Whether the sidebar offers its collapse toggle (4.1). Default true. False draws the full
+   * sidebar always, as the approved canvas does (a 1280px window fits it); the drawer below the
+   * tablet width stays.
+   */
+  isCollapsible?: boolean;
   /** The sidebar shows icons only. Controlled; uncontrolled when omitted. Persist it yourself. */
   isCollapsed?: boolean;
   /** The first state of an uncontrolled sidebar. */
@@ -118,6 +124,7 @@ const AppShell = ({
   isCollapsed,
   isDefaultCollapsed = false,
   onCollapsedChange,
+  isCollapsible = true,
   labels: labelProps,
   className,
   testId,
@@ -133,7 +140,7 @@ const AppShell = ({
   const menubarRef = useRef<HTMLDivElement>(null);
 
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(isDefaultCollapsed);
-  const collapsed = isCollapsed ?? uncontrolledCollapsed;
+  const collapsed = isCollapsible && (isCollapsed ?? uncontrolledCollapsed);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const setCollapsed = useCallback(
@@ -341,13 +348,15 @@ const AppShell = ({
           </AppShellContext.Provider>
           <div className={styles.shell__footer}>
             {sidebarFooter}
-            <IconButton
-              icon={<ChevronDoubleLeft aria-hidden className={styles.shell__toggle} />}
-              label={toggleLabel}
-              size="sm"
-              className={styles['shell__toggle-button']}
-              onClick={() => setCollapsed(!collapsed)}
-            />
+            {isCollapsible && (
+              <IconButton
+                icon={<ChevronDoubleLeft aria-hidden className={styles.shell__toggle} />}
+                label={toggleLabel}
+                size="sm"
+                className={styles['shell__toggle-button']}
+                onClick={() => setCollapsed(!collapsed)}
+              />
+            )}
           </div>
         </div>
       </aside>

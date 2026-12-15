@@ -74,6 +74,8 @@ type ColorToken =
   | 'neutral-bg'
   | 'neutral-fg'
   | `chart-${ChartIndex}`
+  | 'brand-surface'
+  | 'on-brand-surface'
   | 'brand-surface-deep'
   | 'favorite';
 
@@ -151,7 +153,7 @@ type SpaceStep = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
 
 type Spacing = Readonly<Record<SpaceStep, number>>;
 
-type RadiusName = 'xs' | 'sm' | 'md' | 'lg' | 'pill';
+type RadiusName = 'xs' | 'sm' | 'box' | 'md' | 'lg' | 'pill';
 
 type Radii = Readonly<Record<RadiusName, number>>;
 

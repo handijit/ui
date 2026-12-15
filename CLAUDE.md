@@ -659,6 +659,14 @@ className={styles.x}>` in `src` and fails on a one-class `.x` with another value
   radius 16, Archivo 700 titles and Inter 600 section headings, the 260px sidebar without the side
   bar mark, the segmented status tabs, 6px from a label to its control.
 
+### 4.1 — the canvas wins
+
+- Dark `primary` is the canvas's `#4d7dff`; white on it fails AA, so dark `on-primary` is the night
+  ink. The brand surface no longer borrows `primary`: `brand-surface` / `on-brand-surface` (cobalt and
+  white in both themes) are new API (`$brand-surface`, `$on-brand-surface`), as is `$radius-box`
+  (12px, the canvas's inner boxes). `AppShell.isCollapsible` lets a product drop the collapse toggle.
+- A deliberate deviation stays: the off switch's track is darker than the canvas, for 3:1.
+
 ## Erişilebilirlik
 
 ### Kontrast eşikleri

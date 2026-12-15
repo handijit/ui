@@ -197,6 +197,14 @@ describe('AppShell', () => {
     expect(screen.getByRole('button', { name: /Depo/ })).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('draws the full sidebar without a toggle when it is not collapsible (4.1, the canvas)', () => {
+    const { container } = renderShell({ isCollapsible: false, isCollapsed: true });
+
+    expect(screen.queryByRole('button', { name: 'Kenar çubuğunu daralt' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Kenar çubuğunu genişlet' })).toBeNull();
+    expect(container.firstElementChild).not.toHaveClass('shell--collapsed');
+  });
+
   it('collapses to icons, uncontrolled', async () => {
     const onCollapsedChange = jest.fn();
     const { container } = renderShell({ onCollapsedChange });

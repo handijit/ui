@@ -1,0 +1,25 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// 4.5 (R5): a reference reads as a link: the link colour, underlined on hover and focus.
+.link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $primary-text;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  @include focus-ring;
+
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}

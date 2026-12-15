@@ -215,6 +215,7 @@ RatingInput
 RatingLabels
 ReadOnlyValue
 RecordHeader
+RecordLink
 RecordStage
 SHEET_MEDIA_QUERY
 ScaledInput

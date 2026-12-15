@@ -14,6 +14,7 @@ import NextStepBar, {
   VISIBLE_SECONDARY_MAX,
 } from '@/components/NextStepBar';
 import ReadOnlyValue from '@/components/ReadOnlyValue';
+import RecordLink from '@/components/RecordLink';
 import RecordHeader from '@/components/RecordHeader';
 import StatusBadge from '@/components/StatusBadge';
 import StatusTabs from '@/components/StatusTabs';
@@ -51,6 +52,34 @@ describe('FormGrid', () => {
     expect(cells).toHaveLength(3);
     expect(cells[0]?.className).toContain('formGrid__item--4');
     expect(cells[2]?.className).toContain('formGrid__item--6');
+  });
+});
+
+describe('RecordLink and a referring ReadOnlyValue (4.5, R5)', () => {
+  it('opens the other record from a value that looks like a link, and not its row', async () => {
+    const open = jest.fn();
+    const row = jest.fn();
+    render(
+      <div>
+        <ReadOnlyValue label="Müşteri" value="Ahmet Kara" onOpen={open} testId="customer" />
+        <ReadOnlyValue label="Araç" value="" onOpen={open} testId="empty" />
+        <div onClick={row} onKeyDown={row}>
+          <RecordLink onOpen={open} label="Müşteriyi aç: Ayşe">
+            Ayşe
+          </RecordLink>
+        </div>
+      </div>,
+    );
+
+    const link = screen.getByRole('button', { name: 'Ahmet Kara' });
+    expect(link).toHaveAttribute('data-ui-record-link');
+    expect(screen.getByTestId('customer')).toHaveAttribute('data-ui-read-only');
+    expect(screen.getByTestId('empty').textContent).toBe('Araç–');
+    await userEvent.click(link);
+    await userEvent.click(screen.getByRole('button', { name: 'Müşteriyi aç: Ayşe' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Müşteriyi aç: Ayşe' }), { key: 'Enter' });
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(row).not.toHaveBeenCalled();
   });
 });
 

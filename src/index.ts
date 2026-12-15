@@ -188,6 +188,7 @@ export {
   VISIBLE_SECONDARY_MAX,
 } from './components/NextStepBar';
 export { default as Price, type PriceCurrencyPosition } from './components/Price';
+export { default as RecordLink } from './components/RecordLink';
 export { default as Rating } from './components/Rating';
 export { default as SectionHeader } from './components/SectionHeader';
 /* 3.10: the page's content width and section spacing, one rule for every screen. */

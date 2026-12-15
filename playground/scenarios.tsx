@@ -93,6 +93,7 @@ import {
   FormGridItem,
   FormDialog,
   ReadOnlyValue,
+  RecordLink,
   MoneyText,
   StatusBadge,
   StatusTabs,
@@ -3873,6 +3874,10 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   ReadOnlyValue: {
     default: <ReadOnlyValue label="Kayıt tarihi" value="14.12.2026" />,
     empty: <ReadOnlyValue label="Teslim tarihi" value={null} />,
+    reference: <ReadOnlyValue label="Müşteri" value="Ahmet Kara" onOpen={() => undefined} />,
+  },
+  RecordLink: {
+    default: <RecordLink onOpen={() => undefined}>34 ABC 123</RecordLink>,
   },
   StatusBadge: {
     tones: (

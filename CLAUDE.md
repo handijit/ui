@@ -565,6 +565,11 @@ in names, props, label keys, docs or examples. Measured decisions:
   types, `AppShellLayout`, `AppShellUtilityBar`, `AppShellNavItemLayout`, `CarouselAspectRatio`)
   and `$anim-marquee` were added on purpose with `check-api.mjs --update`.
 
+### `RecordLink` (4.5)
+
+- The owner's R5 (TASARIM, 15 Dec 2026): every reference is a link. `RecordLink` and
+  `ReadOnlyValue onOpen`; added to the API baseline on purpose with `check-api.mjs --update`.
+
 ### `NextStepBar` shows print (4.4)
 
 - The owner's R4 (TASARIM, 15 Dec 2026): print is never only in "Diğer işlemler". `NextStepBar`

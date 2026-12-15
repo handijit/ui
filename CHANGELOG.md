@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-15
+
+The owner's R5 (TASARIM, 15 Dec 2026): every reference is a link.
+
+### Added
+
+- **`RecordLink`**: a reference to another record (a customer, a plate, a document number, a staff
+  name) that opens that record's page. It looks like a link and is a button; inside a table row
+  that opens on click it opens only its own record.
+- **`ReadOnlyValue` `onOpen`**: the value is drawn as a `RecordLink`. The root carries
+  `data-ui-read-only` and its label `data-ui-read-only-label`, so `@handijitcom/qa` can find a
+  reference that is not a link.
+
 ## [4.4.0] - 2026-12-15
 
 The owner's UI order rules (TASARIM R4, 15 Dec 2026): the user finds what they look for on screen.

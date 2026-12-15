@@ -51,10 +51,16 @@ $item-font-size: var(--hd-type-title-5-size);
   @include visually-hidden;
 }
 
+// 4.3.2: the shell is exactly the window and only its content pane scrolls. A document one pixel
+// taller than the window (the top bar's border) or a hidden control placed against the page
+// (no positioned ancestor) scrolled the whole program and left an empty strip at the bottom. The
+// shell and the pane are positioned, so every absolute child stays inside the pane.
 .shell {
+  position: relative;
   display: grid;
   grid-template-columns: $sidebar-expanded minmax(0, 1fr);
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   background-color: $bg-page;
   color: $text;
   transition: grid-template-columns $duration-base $ease-standard;
@@ -186,6 +192,7 @@ $item-font-size: var(--hd-type-title-5-size);
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
   }
 
   &__topbar {
@@ -239,8 +246,11 @@ $item-font-size: var(--hd-type-title-5-size);
   }
 
   &__content {
+    position: relative;
     flex: 1;
     min-width: 0;
+    min-height: 0;
+    overflow: auto;
     // 4.0 (canvas): a 32px page edge.
     padding: $space-8;
 
@@ -407,12 +417,18 @@ $item-font-size: var(--hd-type-title-5-size);
 $header-row-height: 64px;
 $menu-row-height: 56px;
 
+// A web page's frame (the top menu) keeps the document's own scroll: its masthead scrolls away.
 .shell--top {
   display: flex;
   flex-direction: column;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
 
   .shell__content {
     width: 100%;
+    min-height: auto;
+    overflow: visible;
   }
 }
 

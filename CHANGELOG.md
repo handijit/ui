@@ -8,6 +8,21 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.3.2] - 2026-12-15
+
+From the oto-servis pilot (the owner's report).
+
+### Fixed
+
+- **A program scrolled as a whole and showed an empty strip at the bottom.** The side
+  `AppShell` is now exactly the window (`height: 100dvh`, clipped, positioned) and only its
+  content pane scrolls (`min-height: 0`, `overflow: auto`, positioned): the document was one
+  pixel taller than the window (the top bar's border), and a visually hidden control (a
+  `Switch`'s input, an sr-only label) had no positioned ancestor and stretched the page to its
+  place far down a long settings page. The top-menu frame of a web page keeps the document's
+  scroll.
+- `Switch` is positioned, so its hidden input stays inside it anywhere.
+
 ## [4.3.1] - 2026-12-15
 
 ### Fixed

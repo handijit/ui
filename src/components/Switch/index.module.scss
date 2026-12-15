@@ -1,7 +1,9 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
+// 4.3.2: positioned, so its visually hidden input stays inside the switch, never against the page.
 .switch {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: $space-3;

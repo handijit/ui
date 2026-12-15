@@ -15,7 +15,7 @@ README of the 1.0.0 tarball.
 - **`AppShell`'s selected item looked different by page**: the pointer that clicked it (or a
   press) gave it the interactive surface's grey, whose selector outranked the selection; it
   now keeps the soft primary fill and primary text under the pointer, pressed and focused.
-  Tested on the compiled rules and in a browser (`nav-selected.spec.ts`).
+  Tested on the compiled rules.
 
 ## [4.3.0] - 2026-12-15
 

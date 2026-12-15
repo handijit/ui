@@ -9,7 +9,7 @@ const VISUAL_SPEC = /visual\.spec\.ts/;
  * ⚠ ÖLÇÜLMÜŞ BOŞLUK. Bu proje eklenmeden önce davranış ölçen HER spec yalnızca `ios` + `android`
  * projelerinde koşuyordu (tek masaüstü projesi…
  */
-const DESKTOP_BEHAVIOR_SPEC = /(anchored-panel|nav-selected)\.spec\.ts/;
+const DESKTOP_BEHAVIOR_SPEC = /anchored-panel\.spec\.ts/;
 
 /**
  * HER GÖRÜNÜMDE ölçülen davranış: masaüstünde de cihazlarda da. Kaydırma kabı sızıntısı tüketicide

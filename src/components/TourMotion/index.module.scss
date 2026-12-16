@@ -1,0 +1,171 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// 4.6: the shared loops of a tour step (TASARIM §11). One loop is `--ui-tour-motion-duration`
+// (2–6 s, set by the component); every part moves on that clock. Reduced motion: no animation,
+// each part at rest shows the action done.
+
+.motion {
+  flex-shrink: 0;
+  overflow: visible;
+  color: $primary;
+}
+
+.surface {
+  fill: $bg-surface;
+  stroke: $border-strong;
+  stroke-width: 1.5;
+}
+
+.lane {
+  fill: $bg-raised;
+  stroke: $border;
+}
+
+.line,
+.typed {
+  fill: $text-3;
+}
+
+.paper {
+  fill: $bg-surface;
+  stroke: $border-strong;
+}
+
+.caret {
+  fill: currentcolor;
+}
+
+.pointer {
+  fill: $text;
+  stroke: $bg-surface;
+  stroke-width: 1;
+}
+
+.ripple {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  opacity: 0;
+}
+
+@keyframes tour-press {
+  0%,
+  40% {
+    transform: translate(30px, 20px);
+  }
+
+  60%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes tour-ripple {
+  0%,
+  60% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes tour-drag {
+  0%,
+  20% {
+    transform: translate(0, 0);
+  }
+
+  70%,
+  100% {
+    transform: translate(58px, 14px);
+  }
+}
+
+@keyframes tour-type {
+  0% {
+    transform: scaleX(0);
+  }
+
+  70%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes tour-caret {
+  0% {
+    transform: translateX(-56px);
+  }
+
+  70%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes tour-print {
+  0%,
+  20% {
+    transform: translateY(-24px);
+  }
+
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.motion--click .pointer {
+  animation: tour-press var(--ui-tour-motion-duration) $ease-standard infinite;
+}
+
+.motion--click .ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tour-ripple var(--ui-tour-motion-duration) $ease-standard infinite;
+}
+
+.motion--drag .card,
+.motion--drag .pointer {
+  animation: tour-drag var(--ui-tour-motion-duration) $ease-standard infinite;
+}
+
+.motion--type .typed {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: tour-type var(--ui-tour-motion-duration) steps(8, end) infinite;
+}
+
+.motion--type .caret {
+  animation: tour-caret var(--ui-tour-motion-duration) steps(8, end) infinite;
+}
+
+.motion--print .paper {
+  animation: tour-print var(--ui-tour-motion-duration) $ease-standard infinite;
+}
+
+// Still: the action done (the card in its new column, the text typed, the page out).
+.motion--still *,
+.motion--still .ripple {
+  animation: none;
+}
+
+.motion--drag.motion--still .card,
+.motion--drag.motion--still .pointer {
+  transform: translate(58px, 14px);
+}
+
+@include reduced-motion {
+  .motion * {
+    animation: none;
+  }
+}

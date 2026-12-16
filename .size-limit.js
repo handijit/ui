@@ -84,8 +84,10 @@ export default [
      * column and the QA markers (3.26), `FormDialog`'s field count (3.27).
      * ⚠ 95.9 → 96.4 kB (2026-12-15, 4.5): Linux measured 95.95 kB: `NextStepBar`'s visible print
      * (4.4), `RecordLink` and `ReadOnlyValue onOpen` (4.5).
+     * ⚠ 96.4 → 97.8 kB (2026-12-16, 4.7): measured 97.09 kB: `TourMotion`'s four loops and the
+     * tour's screens (`onEnter`, the wait, the marks qa reads); room for the Linux gap.
      */
-    limit: '96.4 kB',
+    limit: '97.8 kB',
     gzip: true,
   },
   {
@@ -111,7 +113,8 @@ export default [
     /* ⚠ 45.3 → 46.4 kB (2026-12-15, 3.25.0). Measured 46.14 kB: the seven sheets of the design standard's parts, the density rules, the reasoned button's bubble, the status tints. */
     /* ⚠ 46.4 → 46.9 kB (2026-12-15, 4.0.0). Measured 46.51 kB: the canvas's status roles in every status component, the segmented status tabs, the sidebar and dialog changes. */
     /* ⚠ 46.9 → 47.2 kB (2026-12-15, 4.6.0). Measured 46.91 kB: the filled `SearchField`, `Price`'s five discount tones, the link role in the link-like sheets; room for the CI gap. */
-    limit: '47.2 kB',
+    /* ⚠ 47.2 → 48.0 kB (2026-12-16, 4.7.0). Measured 47.47 kB: `TourMotion`'s loops and the tour's motion body. */
+    limit: '48.0 kB',
     gzip: true,
   },
   {

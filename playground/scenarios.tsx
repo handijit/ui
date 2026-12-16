@@ -94,6 +94,7 @@ import {
   FormDialog,
   ReadOnlyValue,
   RecordLink,
+  TourMotion,
   MoneyText,
   StatusBadge,
   StatusTabs,
@@ -3875,6 +3876,12 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     default: <ReadOnlyValue label="Kayıt tarihi" value="14.12.2026" />,
     empty: <ReadOnlyValue label="Teslim tarihi" value={null} />,
     reference: <ReadOnlyValue label="Müşteri" value="Ahmet Kara" onOpen={() => undefined} />,
+  },
+  TourMotion: {
+    default: <TourMotion variant="drag" />,
+    click: <TourMotion variant="click" />,
+    type: <TourMotion variant="type" />,
+    print: <TourMotion variant="print" />,
   },
   RecordLink: {
     default: <RecordLink onOpen={() => undefined}>34 ABC 123</RecordLink>,

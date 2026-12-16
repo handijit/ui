@@ -574,6 +574,13 @@ in names, props, label keys, docs or examples. Measured decisions:
   types, `AppShellLayout`, `AppShellUtilityBar`, `AppShellNavItemLayout`, `CarouselAspectRatio`)
   and `$anim-marquee` were added on purpose with `check-api.mjs --update`.
 
+### Guided tours across screens (4.7)
+
+- TASARIM §11 "Rehber turları": `TourMotion` (click, drag, type, print), `TourStep.animation` and
+  `TourStep.onEnter` (the step's screen, its target waited for), and the `data-tour-*` marks qa
+  reads. `TourMotion`, `TOUR_MOTION_SECONDS`, `TOUR_TARGET_WAIT_MS` added to the API baseline on
+  purpose.
+
 ### `RecordLink` (4.5)
 
 - The owner's R5 (TASARIM, 15 Dec 2026): every reference is a link. `RecordLink` and

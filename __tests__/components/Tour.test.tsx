@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 
 import Tour, { type TourStep } from '@/components/Tour';
+import TourMotion, { TOUR_MOTION_SECONDS } from '@/components/TourMotion';
 import UiProvider from '@/theme/UiProvider';
 import { resetModalStack } from '@/helpers/focus.helper';
 import { mockViewport, PHONE } from '@tests/support/viewport';
@@ -354,5 +355,112 @@ describe('Tour', () => {
     render(<Tour steps={STEPS} isOpen={false} onClose={() => {}} labels={LABELS} />);
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+/* 4.7: tours across the program's screens, their loops, and the marks a check reads. */
+describe('Tour across screens (4.7)', () => {
+  it('brings a step’s screen up, waits for its target, then shows it', () => {
+    jest.useFakeTimers();
+    page(['one']);
+    const later = (): void => {
+      window.setTimeout(() => {
+        const element = document.createElement('div');
+        element.id = 'later';
+        element.getBoundingClientRect = () => box(100, 100, 200, 40);
+        document.body.append(element);
+      }, 500);
+    };
+    const prepareFirst = jest.fn();
+    const steps: TourStep[] = [
+      { id: 'one', target: '#one', title: 'Birinci', content: 'Bir.', onEnter: prepareFirst },
+      { id: 'later', target: '#later', title: 'Sonra', content: 'Başka ekran.', onEnter: later },
+    ];
+    render(<Tour steps={steps} isOpen onClose={() => {}} labels={LABELS} testId="tour" />);
+    expect(prepareFirst).toHaveBeenCalledTimes(1);
+    /* The second step's screen is not up yet: it still counts. */
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'İleri' }));
+    act(() => {
+      jest.advanceTimersByTime(600);
+    });
+    expect(card()).toHaveAccessibleName('Sonra');
+    expect(screen.getByTestId('tour')).toHaveAttribute('data-tour-step', 'later');
+    expect(screen.getByTestId('tour')).toHaveAttribute('data-tour-missing', '');
+    jest.useRealTimers();
+  });
+
+  it('marks a step whose target never comes as missing and goes on', () => {
+    jest.useFakeTimers();
+    page(['one', 'three']);
+    const steps: TourStep[] = [
+      { id: 'one', target: '#one', title: 'Birinci', content: 'Bir.' },
+      { id: 'gone', target: '#gone', title: 'Yok', content: 'Hiç gelmez.', onEnter: () => {} },
+      { id: 'hidden', target: '#hidden', title: 'Gizli', content: 'Yok.' },
+      { id: 'three', target: '#three', title: 'Üçüncü', content: 'Var.' },
+    ];
+    render(<Tour steps={steps} isOpen onClose={() => {}} labels={LABELS} testId="tour" />);
+    fireEvent.click(screen.getByRole('button', { name: 'İleri' }));
+    act(() => {
+      jest.advanceTimersByTime(3100);
+    });
+    expect(card()).toHaveAccessibleName('Üçüncü');
+    expect(screen.getByTestId('tour')).toHaveAttribute('data-tour-missing', 'gone hidden');
+    expect(screen.getByRole('button', { name: 'Bitir' })).toHaveAttribute('data-tour-forward');
+    jest.useRealTimers();
+  });
+
+  it('shows a step’s loop beside its text', () => {
+    page(['one']);
+    render(
+      <Tour
+        steps={[
+          {
+            id: 'one',
+            target: '#one',
+            title: 'Sürükle',
+            content: 'İşi ustaya sürükleyin.',
+            animation: <TourMotion variant="drag" testId="motion" />,
+          },
+        ]}
+        isOpen
+        onClose={() => {}}
+        labels={LABELS}
+      />,
+    );
+    const motion = screen.getByTestId('motion');
+    expect(motion.parentElement?.className).toContain('tour__body--motion');
+    expect(motion).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('TourMotion (4.7)', () => {
+  it.each(['click', 'drag', 'type', 'print'] as const)(
+    'draws %s as a silent loop of 2–6 s',
+    kind => {
+      const { container } = render(<TourMotion variant={kind} seconds={9} />);
+      const svg = container.querySelector('svg') as SVGElement;
+      expect(svg).toHaveAttribute('data-tour-motion', kind);
+      expect(svg.style.getPropertyValue('--ui-tour-motion-duration')).toBe('6s');
+      expect(svg.getAttribute('class')).toContain(`motion--${kind}`);
+    },
+  );
+
+  it('holds still with reduced motion and keeps a short loop to two seconds', () => {
+    jest.spyOn(window, 'matchMedia').mockImplementation(
+      query =>
+        ({
+          matches: query.includes('reduce'),
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+    const { container } = render(<TourMotion variant="click" seconds={1} />);
+    const svg = container.querySelector('svg') as SVGElement;
+    expect(svg.getAttribute('class')).toContain('motion--still');
+    expect(svg.style.getPropertyValue('--ui-tour-motion-duration')).toBe('2s');
+    expect(TOUR_MOTION_SECONDS).toEqual({ min: 2, max: 6 });
   });
 });

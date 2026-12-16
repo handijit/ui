@@ -59,7 +59,19 @@ export type TourStep = {
   isTargetInteractive?: boolean;
   /** This step's forward button text, instead of `labels.next` / `labels.finish`. */
   actionLabel?: string;
+  /**
+   * 4.7: brings the step's screen up when the tour moves to it (a route of the program). Its
+   * target is then waited for (`TOUR_TARGET_WAIT_MS`) before the step counts as missing; until
+   * the tour reaches it, the step counts as present.
+   */
+  onEnter?: () => void;
+  /** 4.7: a short loop beside the text (`TourMotion`): what the user does here. */
+  animation?: ReactNode;
 };
+
+/** How long a prepared step's target is waited for after its screen is asked for (ms). */
+export const TOUR_TARGET_WAIT_MS = 3000;
+const TARGET_POLL_MS = 100;
 
 /** Why the tour closed: the last step's button, the skip button or `Escape`. */
 export type TourCloseReason = 'finish' | 'skip' | 'escape';
@@ -176,9 +188,14 @@ const Tour = ({
   const directionRef = useRef<1 | -1>(1);
   const focusedStepRef = useRef<string | null>(null);
   const frameRef = useRef(0);
+  /* The step whose screen is being waited for, and since when (4.7). */
+  const waitRef = useRef<{ step: number; since: number }>({ step: -1, since: 0 });
+  /* The steps found missing on this run: a check (`@handijitcom/qa`) reads them. */
+  const missingRef = useRef(new Set<string>());
 
   const goTo = useCallback(
     (index: number) => {
+      steps[index].onEnter?.();
       if (!isControlled) setUncontrolledIndex(index);
       onStepChange?.(index, steps[index]);
     },
@@ -191,6 +208,9 @@ const Tour = ({
 
     directionRef.current = 1;
     focusedStepRef.current = null;
+    waitRef.current = { step: -1, since: 0 };
+    missingRef.current = new Set();
+    steps[isControlled ? stepIndex : defaultStepIndex]?.onEnter?.();
     if (!isControlled) setUncontrolledIndex(defaultStepIndex);
     setContainer(document.body);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only an opening resets the tour
@@ -221,14 +241,32 @@ const Tour = ({
       return;
     }
 
+    const from = Math.min(Math.max(requested, 0), steps.length - 1);
     const present = steps.map(step => {
       if (step.target === null) return true;
-      return isTargetPresent(resolveTourTarget(step.target));
+      if (isTargetPresent(resolveTourTarget(step.target))) return true;
+      /* A step that brings its own screen is there until it is reached and waited for. */
+      return step.onEnter !== undefined;
     });
-    const from = Math.min(Math.max(requested, 0), steps.length - 1);
+    const wanted = steps[from];
+    if (wanted.onEnter !== undefined && wanted.target !== null) {
+      if (!isTargetPresent(resolveTourTarget(wanted.target))) {
+        /* Its screen is on its way: look again shortly, until the wait is over. */
+        if (waitRef.current.step !== from) waitRef.current = { step: from, since: Date.now() };
+        if (Date.now() - waitRef.current.since < TOUR_TARGET_WAIT_MS) {
+          const timer = window.setTimeout(() => setRevision(value => value + 1), TARGET_POLL_MS);
+          return () => window.clearTimeout(timer);
+        }
+        present[from] = false;
+      }
+    }
     const direction = directionRef.current;
     let index = findPresentStep(present, from, direction);
     if (index < 0) index = findPresentStep(present, from, -direction as 1 | -1);
+    /* The steps passed over on the way are missing on this run. */
+    for (let at = from; at !== index && at >= 0 && at < steps.length; at += direction) {
+      missingRef.current.add(steps[at].id);
+    }
 
     if (index < 0) {
       setResolution(null);
@@ -394,6 +432,9 @@ const Tour = ({
   return createPortal(
     <div
       className={cx(styles.tour, isReducedMotion && styles['tour--still'], className)}
+      data-ui-tour=""
+      data-tour-step={step.id}
+      data-tour-missing={[...missingRef.current].join(' ')}
       data-testid={testId}
     >
       {hole ? (
@@ -456,8 +497,16 @@ const Tour = ({
         <h2 id={titleId} className={styles.tour__title}>
           {step.title}
         </h2>
-        <div id={contentId} className={styles.tour__content}>
-          {step.content}
+        <div
+          className={cx(
+            styles.tour__body,
+            step.animation !== undefined && styles['tour__body--motion'],
+          )}
+        >
+          {step.animation}
+          <div id={contentId} className={styles.tour__content}>
+            {step.content}
+          </div>
         </div>
         <div className={styles.tour__footer}>
           {previousIndex >= 0 && (
@@ -467,6 +516,7 @@ const Tour = ({
           )}
           <Button
             ref={forwardRef}
+            data-tour-forward=""
             variant={UIVariant.PRIMARY}
             size={UISize.SMALL}
             onClick={goForward}

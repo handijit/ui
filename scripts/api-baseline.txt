@@ -280,6 +280,8 @@ THEME_ATTRIBUTE
 THEME_BOOT_SCRIPT
 THEME_BOOT_SCRIPT_HASH
 THEME_STORAGE_KEY
+TOUR_MOTION_SECONDS
+TOUR_TARGET_WAIT_MS
 TabItem
 Table
 TableCheckbox
@@ -313,6 +315,8 @@ TotalsListItem
 Tour
 TourCloseReason
 TourLabels
+TourMotion
+TourMotionVariant
 TourStep
 TourTarget
 TreeSelect

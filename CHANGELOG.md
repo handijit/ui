@@ -8,6 +8,24 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.7.0] - 2026-12-16
+
+Detailed guided tours (the owner, 16 Dec 2026; TASARIM §11 "Rehber turları").
+
+### Added
+
+- **`TourMotion`**: the shared loops beside a tour step's text: a pointer clicks (`variant="click"`), drags a
+  card to another column (`drag`), types into a field (`type`), a printer gives out a page
+  (`print`). Silent, 2–6 s a loop (`seconds`, `TOUR_MOTION_SECONDS`), from the theme's tokens; a
+  still frame of the action done with reduced motion; hidden from screen readers.
+- **`TourStep.animation`**: a loop beside the step's text.
+- **`TourStep.onEnter`**: brings the step's screen up when the tour moves to it; its target is
+  waited for (`TOUR_TARGET_WAIT_MS`, 3 s) before the step counts as missing, and until the tour
+  reaches it the step counts as present. A tour can walk through a program's screens.
+- The tour's root carries `data-ui-tour`, `data-tour-step` and `data-tour-missing` (the steps
+  passed over on this run) and its forward button `data-tour-forward`: `@handijitcom/qa` runs every
+  tour and reports a step whose target is missing or hidden.
+
 ## [4.6.0] - 2026-12-15
 
 What the Hayrat Dolap web app found missing.

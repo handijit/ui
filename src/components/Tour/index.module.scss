@@ -123,7 +123,15 @@
   color: $text;
 }
 
+// 4.6: a step's loop (`TourMotion`) stands beside its text.
+.tour__body--motion {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+}
+
 .tour__content {
+  min-width: 0;
   color: $text-2;
   font-size: $font-size-body;
   line-height: $leading-normal;

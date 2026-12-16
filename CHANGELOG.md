@@ -8,6 +8,16 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.7.2] - 2026-12-16
+
+### Fixed
+
+- `Tour`: a step ahead counts until the tour reaches it. A step whose target comes with the
+  screen the steps before it open (a record's page) was left out of the count until then, so the
+  count changed on the way ("1 / 3", then "2 / 4"), and a last such step was never shown nor
+  marked missing: the tour finished before it. Now it is shown when its target is there, else it is
+  marked missing (`data-tour-missing`) and the tour goes on.
+
 ## [4.7.1] - 2026-12-16
 
 ### Added

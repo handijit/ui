@@ -273,7 +273,14 @@ const Tour = ({
       return;
     }
 
-    setResolution({ index, element: resolveTourTarget(steps[index].target), present });
+    /*
+     * 4.7.2: a step ahead counts until the tour gets there and finds it missing: its screen may
+     * come with the steps before it. The count stays whole, and the tour does not end before it.
+     */
+    const ahead = present.map((isPresent, at) =>
+      at > index ? !missingRef.current.has(steps[at].id) : isPresent,
+    );
+    setResolution({ index, element: resolveTourTarget(steps[index].target), present: ahead });
     if (index !== requested) goTo(index);
   }, [isOpen, requested, steps, revision, goTo]);
 

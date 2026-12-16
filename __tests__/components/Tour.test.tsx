@@ -411,6 +411,32 @@ describe('Tour across screens (4.7)', () => {
     jest.useRealTimers();
   });
 
+  it('counts a step ahead until it is reached: it shows when its screen came, else is marked', () => {
+    page(['one']);
+    const steps: TourStep[] = [
+      { id: 'one', target: '#one', title: 'Birinci', content: 'Bir.' },
+      { id: 'two', target: '#two', title: 'İkinci', content: 'Önceki adımın ekranında.' },
+      { id: 'three', target: '#three', title: 'Üçüncü', content: 'Hiç gelmez.' },
+    ];
+    render(<Tour steps={steps} isOpen onClose={() => {}} labels={LABELS} testId="tour" />);
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'İleri' })).toHaveAttribute('data-tour-forward');
+
+    const two = document.createElement('div');
+    two.id = 'two';
+    two.getBoundingClientRect = () => box(100, 200, 200, 40);
+    document.body.append(two);
+    fireEvent.click(screen.getByRole('button', { name: 'İleri' }));
+    expect(card()).toHaveAccessibleName('İkinci');
+    expect(screen.getByText('2 / 3')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'İleri' }));
+    expect(card()).toHaveAccessibleName('İkinci');
+    expect(screen.getByTestId('tour')).toHaveAttribute('data-tour-missing', 'three');
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bitir' })).toHaveAttribute('data-tour-forward');
+  });
+
   it('shows a step’s loop beside its text', () => {
     page(['one']);
     render(

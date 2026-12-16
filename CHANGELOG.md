@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.7.1] - 2026-12-16
+
+### Added
+
+- `ConfirmDialog`'s `testId`; `FormDialog`'s "Değişiklikler kaydedilmesin mi?" question carries
+  `FORM_DISCARD_TEST_ID` (`ui-form-discard`), so a check that closes dialogs (`@handijitcom/qa`)
+  answers it by its confirm button. Escape on it still keeps editing, as it should for a person.
+
 ## [4.7.0] - 2026-12-16
 
 Detailed guided tours (the owner, 16 Dec 2026; TASARIM §11 "Rehber turları").

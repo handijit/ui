@@ -4,7 +4,11 @@ import { useState } from 'react';
 
 import Button from '@/components/Button';
 import Field from '@/components/Field';
-import FormDialog, { countFormFields, formDialogSize } from '@/components/FormDialog';
+import FormDialog, {
+  countFormFields,
+  FORM_DISCARD_TEST_ID,
+  formDialogSize,
+} from '@/components/FormDialog';
 import FormGrid, { FormGridItem } from '@/components/FormGrid';
 import Input from '@/components/Input';
 import Modal from '@/components/Modal';
@@ -567,6 +571,8 @@ describe('FormDialog', () => {
       new Event('cancel', { cancelable: true }),
     );
     const ask = screen.getByRole('dialog', { name: 'Değişiklikler kaydedilmesin mi?' });
+    /* 4.7.1: a check that closes dialogs finds the question by its test id. */
+    expect(ask).toHaveAttribute('data-testid', FORM_DISCARD_TEST_ID);
     await userEvent.click(within(ask).getByRole('button', { name: 'Vazgeç' }));
     expect(close).not.toHaveBeenCalled();
 

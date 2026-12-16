@@ -23,6 +23,13 @@ import Modal from '../Modal';
 import styles from './index.module.scss';
 
 /** The two form widths of TASARIM §4: 480px for 1–4 fields, 640px for 5–7. */
+/**
+ * 4.7.1: the test id of the "Değişiklikler silinsin mi?" question a dirty form asks on close. A
+ * check that closes dialogs (`@handijitcom/qa`) answers it by its confirm button; Escape on it
+ * keeps editing, as it should for a person.
+ */
+export const FORM_DISCARD_TEST_ID = 'ui-form-discard';
+
 export type FormDialogSize = 'compact' | 'standard';
 
 /** A form of more fields than this belongs on a page or in a wizard (TASARIM §4). */
@@ -224,6 +231,7 @@ const FormDialog: FC<Props> = ({
         title={resolveLabel('FormDialog.discardTitle', words?.discardTitle)}
         description={resolveLabel('FormDialog.discardDescription', words?.discardDescription)}
         confirmLabel={resolveLabel('FormDialog.discardConfirm', words?.discardConfirm)}
+        testId={FORM_DISCARD_TEST_ID}
       />
     </>
   );

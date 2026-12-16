@@ -56,6 +56,8 @@ type Props = {
   kind?: ConfirmKind;
   /** Ek bağlam: silinecek kaydın özeti, uyarı kutusu. */
   children?: ReactNode;
+  /** 4.7.1: the dialog's test id (a check finds it by this). */
+  testId?: string;
 };
 
 /**
@@ -74,6 +76,7 @@ const ConfirmDialog: FC<Props> = ({
   variant,
   kind,
   children,
+  testId,
 }) => {
   const { labels } = useUi();
   const [isRunning, setIsRunning] = useState(false);
@@ -103,6 +106,7 @@ const ConfirmDialog: FC<Props> = ({
       size="sm"
       // Islem surerken kapanmaz: kapanma, islem iptal edilmis gibi gorunuyordu.
       isDismissable={!isRunning}
+      testId={testId}
       footer={
         <>
           {/*

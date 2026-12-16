@@ -324,6 +324,7 @@ export {
   countFormFields,
   default as FormDialog,
   FORM_DIALOG_MAX_FIELDS,
+  FORM_DISCARD_TEST_ID,
   type FormDialogSize,
   formDialogSize,
 } from './components/FormDialog';

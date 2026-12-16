@@ -574,6 +574,11 @@ in names, props, label keys, docs or examples. Measured decisions:
   types, `AppShellLayout`, `AppShellUtilityBar`, `AppShellNavItemLayout`, `CarouselAspectRatio`)
   and `$anim-marquee` were added on purpose with `check-api.mjs --update`.
 
+### The form's discard question for checks (4.7.1)
+
+- `FORM_DISCARD_TEST_ID` added to the API baseline on purpose: qa's dialog closer answers
+  "Değişiklikler kaydedilmesin mi?" by its confirm; Escape on it keeps editing for a person.
+
 ### Guided tours across screens (4.7)
 
 - TASARIM §11 "Rehber turları": `TourMotion` (click, drag, type, print), `TourStep.animation` and

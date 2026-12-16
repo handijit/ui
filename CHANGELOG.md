@@ -8,6 +8,16 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.7.4] - 2026-12-16
+
+### Fixed
+
+- **`RecordHeader` on a phone.** At 390px the way back, the identity and the actions stood in one
+  row: the actions took the width, the title was squeezed to nothing and the buttons ran past the
+  card. Up to tablet portrait the row now stacks (the way back, the identity at full width, the
+  actions on their own line), and `NextStepBar`'s buttons wrap instead of overflowing. Guard: a
+  compiled-CSS test of both rules.
+
 ## [4.7.3] - 2026-12-16
 
 ### Fixed

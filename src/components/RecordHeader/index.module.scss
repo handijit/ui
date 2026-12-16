@@ -63,6 +63,22 @@
   &__actions {
     flex-shrink: 0;
   }
+
+  // 4.7.4: on a narrow screen (a phone, a tablet upright) the row stacks: the way back, then the
+  // identity at full width, then the actions on their own line. Side by side the actions took the
+  // width and the title was squeezed to nothing; buttons ran past the card.
+  @include for-tablet-portrait {
+    &__row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: $space-3;
+    }
+
+    &__actions {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+  }
 }
 
 // The stages (4.0, canvas): a 6px rounded bar each, done cobalt, the current one amber (it waits

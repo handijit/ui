@@ -37,13 +37,47 @@
 
   th,
   td {
+    // 4.7.6: see the readable minimum below.
+    min-inline-size: var(--ui-table-cell-min-width, 7rem);
     text-align: start;
     border-bottom: 1px solid $border;
+  }
+
+  // 4.7.6: a column never shrinks under a readable width. At 390px a `width: 100%` table squeezed
+  // every column to its longest word and names, totals and states wrapped word by word into tall
+  // columns (Hayrat Dolap's orders). Each cell keeps `--ui-table-cell-min-width` (7rem): when the
+  // columns do not fit, the table grows past the box and `TableScroller` scrolls it. A cell holding
+  // only a row checkbox (`TableCheckbox`) keeps its own width.
+  :is(th, td):has(> input:only-child) {
+    min-inline-size: 0;
+  }
+
+  // 4.7.6: up to tablet portrait a column takes its content's width (one line), and only long free
+  // text wraps, at `--ui-table-cell-max-width` (20rem). With the minimum alone, an overflowing table
+  // gave every column 7rem and a note column ran to eight lines. Measured at 390px (Chromium,
+  // WebKit), a checkbox and six order columns: rows 54px, every cell on one line but the note (two
+  // lines at 20rem), the table scrolling in its box and the page not. A wider screen keeps
+  // `width: 100%` and wraps to fit, as before. The key-value `spec` table keeps its own wrapping.
+  @include for-tablet-portrait {
+    &:not(.table--spec) {
+      width: max-content;
+      min-width: 100%;
+
+      td {
+        max-inline-size: var(--ui-table-cell-max-width, 20rem);
+        overflow-wrap: break-word;
+      }
+    }
   }
 
   // 3.9.1: a heading cell is semibold, as `DataTable`'s; without it the browser drew it 700.
   th {
     font-weight: $weight-semibold;
+  }
+
+  // 4.7.6: a column's name is read on one line, as `DataTable`'s head.
+  thead th {
+    white-space: nowrap;
   }
 
   tbody tr:last-child > * {
@@ -72,8 +106,7 @@
     background-color: $bg-raised;
     // 3.7: the column lead is a label written as given (`overline`), no longer 12px capitals.
     @include overline;
-
-    white-space: nowrap;
+    // On one line through `thead th` (4.7.6).
   }
 
   &--row-hover tbody tr:hover > td {

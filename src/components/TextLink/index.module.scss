@@ -2,6 +2,8 @@
 @use '../../styles/mixins' as *;
 
 .link {
+  // 4.7.6: the containing block of the hidden new-tab note (`ui-visually-hidden`, base.css).
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: $space-2;

@@ -350,6 +350,7 @@ either. Labels are given **once**, on the provider:
     breadcrumb: 'Konum',
     directoryJump: 'Harfe göre atla',
     selectPlaceholder: 'Seçiniz',
+    newTab: '(yeni sekmede açılır)',
     locale: 'tr',
     currency: '₺',
     combobox: {

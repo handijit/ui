@@ -8,6 +8,23 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.7.6] - 2026-12-16
+
+### Fixed
+
+- **`Table` on a phone.** At 390px a `width: 100%` table squeezed every column to its longest
+  word: names, totals and states wrapped word by word into tall columns (Hayrat Dolap's staff
+  panel, orders and marketplace lists). A cell now keeps `--ui-table-cell-min-width` (7rem; a cell
+  holding only a row checkbox keeps its own width) and a column name stays on one line. Up to
+  tablet portrait the table takes its content's width, long free text wraps at
+  `--ui-table-cell-max-width` (20rem), and `TableScroller` scrolls it in its box. Wider screens
+  keep `width: 100%`; the `spec` variant is unchanged. Guard: a compiled-CSS test of the rules.
+- **`TextLink` with `target="_blank"` says it opens a new tab.** A visually hidden
+  "(yeni sekmede açılır)" is read with the link's name (WCAG 3.2.5), from the new
+  `labels.newTab` or the `newTabLabel` prop; `rel` always carries `noopener noreferrer` (the
+  caller's tokens kept). The note is a small client part, so `TextLink` stays server-drawable. No
+  external icon: the design system has none.
+
 ## [4.7.5] - 2026-12-16
 
 ### Fixed

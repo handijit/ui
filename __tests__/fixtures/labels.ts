@@ -11,6 +11,7 @@ export const LABELS: ui.UiLabels = {
   breadcrumbExpand: 'Tüm yolu göster',
   directoryJump: 'Harfe atla',
   selectPlaceholder: 'Seçin',
+  newTab: '(yeni sekmede açılır)',
   passwordShow: 'Şifreyi göster',
   passwordHide: 'Şifreyi gizle',
   locale: 'tr-TR',

@@ -283,6 +283,7 @@ export const LABELS: UiLabels = {
   breadcrumb: 'Yol',
   directoryJump: 'Harfe atla',
   selectPlaceholder: 'Seçin',
+  newTab: '(yeni sekmede açılır)',
   locale: 'tr-TR',
   currency: 'TL',
   product: {

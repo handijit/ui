@@ -45,6 +45,11 @@ export type UiLabels = Partial<{
   loading: string;
   /** Zorunlu alanın yıldızının yanındaki okunabilir karşılık. `Field`. */
   required: string;
+  /**
+   * Hidden text read after a link that opens a new tab ("(yeni sekmede açılır)", WCAG 3.2.5).
+   * `TextLink` with `target="_blank"` (4.7.6).
+   */
+  newTab: string;
   /** Filtre şeridinin erişilebilir adı. `FilterBar`. */
   filters: string;
   /** Kırıntı yolunun gezinme bölgesi adı. `Breadcrumb`. */

@@ -350,6 +350,13 @@ recipe numbers.
   `__tests__/styles/link-role.test.ts`. Inside running text (`Prose`, `Alert`, `Toast`, `SourceList`) it is
   underlined: colour alone does not carry a link (1.4.1). `TextLink` stands alone with its arrow,
   so its underline appears on hover.
+- 4.7.6: a `TextLink` with `target="_blank"` reads a hidden "(yeni sekmede açılır)"
+  (`labels.newTab`, WCAG 3.2.5) and always carries `rel="noopener noreferrer"`. The note is the
+  client part `TextLink/NewTabNote.tsx`; `TextLink` itself stays server-drawable.
+- 4.7.6: a `Table` cell keeps `--ui-table-cell-min-width` (7rem); up to tablet portrait the table is
+  `max-content` wide and a cell wraps at `--ui-table-cell-max-width` (20rem), so a phone scrolls the
+  table in `TableScroller` instead of breaking columns word by word. Guard:
+  `__tests__/styles/table-narrow.test.ts`.
 - **The focus ring is `focus` (cobalt), 2px, offset 2px, on `:focus-visible`** — `focus-ring()`.
   The width and the offset are hooks (`--ui-ring-width`, `--ui-ring-offset`). Measured: 3.12 –
   3.37:1 on page, surface, raised and overlay in light, 6.08 – 8.17:1 in dark.

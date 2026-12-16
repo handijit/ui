@@ -86,8 +86,10 @@ export default [
      * (4.4), `RecordLink` and `ReadOnlyValue onOpen` (4.5).
      * ⚠ 96.4 → 97.8 kB (2026-12-16, 4.7): measured 97.09 kB: `TourMotion`'s four loops and the
      * tour's screens (`onEnter`, the wait, the marks qa reads); room for the Linux gap.
+     * ⚠ 97.8 → 98.4 kB (2026-12-16, 4.7.4): Linux over by 22 B: `TourMotion`'s scenes (4.7.3, a
+     * drawing per variant) and `RecordHeader` stacking (4.7.4).
      */
-    limit: '97.8 kB',
+    limit: '98.4 kB',
     gzip: true,
   },
   {

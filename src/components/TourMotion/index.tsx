@@ -8,6 +8,12 @@ import useReducedMotion from '../../hooks/useReducedMotion';
 
 import styles from './index.module.scss';
 
+/** The pointer: its tip at (0, 0). */
+const POINTER = 'M0 0 L0 15 L4 11.5 L6.8 18 L9.6 16.8 L6.8 10.5 L12 10.5 Z';
+
+/** The letters typed in the `type` loop, one after another. */
+const GLYPHS = [0, 1, 2, 3, 4, 5] as const;
+
 /** What a tour step shows the user doing (4.6, TASARIM §11 "Rehber turları"). */
 export type TourMotionVariant = 'click' | 'drag' | 'type' | 'print';
 
@@ -49,43 +55,69 @@ const TourMotion = ({ variant: kind, seconds = 3, className, testId }: Props) =>
       data-tour-motion={kind}
       data-testid={testId}
     >
+      {/*
+        4.7.3: every moving part is a group moved by CSS; the shapes inside keep their places by
+        attributes. (A CSS transform on an element replaces its `transform` attribute: the
+        pointer drew at the corner and every loop looked alike.) No ids: two loops on one page
+        share nothing.
+      */}
       {kind === 'click' && (
         <>
-          <rect className={styles.surface} x="22" y="26" width="64" height="22" rx="6" />
-          <rect className={styles.line} x="34" y="35" width="40" height="4" rx="2" />
-          <circle className={styles.ripple} cx="62" cy="40" r="10" />
+          <g className={styles.press}>
+            <rect className={styles.button} x="30" y="24" width="60" height="24" rx="8" />
+            <rect className={styles.buttonText} x="44" y="34" width="32" height="4" rx="2" />
+          </g>
+          <circle className={styles.ripple} cx="70" cy="40" r="12" />
+          <g className={styles.pointerClick}>
+            <path className={styles.pointer} d={POINTER} transform="translate(68 38)" />
+          </g>
         </>
       )}
       {kind === 'drag' && (
         <>
-          <rect className={styles.lane} x="8" y="10" width="46" height="54" rx="6" />
-          <rect className={styles.lane} x="66" y="10" width="46" height="54" rx="6" />
-          <g className={styles.card}>
-            <rect className={styles.surface} x="14" y="18" width="34" height="16" rx="4" />
-            <rect className={styles.line} x="19" y="24" width="20" height="4" rx="2" />
+          <rect className={styles.lane} x="6" y="6" width="50" height="60" rx="6" />
+          <rect className={styles.laneHead} x="12" y="12" width="22" height="4" rx="2" />
+          <rect className={styles.lane} x="64" y="6" width="50" height="60" rx="6" />
+          <rect className={styles.laneHead} x="70" y="12" width="22" height="4" rx="2" />
+          <g className={styles.drag}>
+            <rect className={styles.card} x="11" y="24" width="40" height="18" rx="4" />
+            <rect className={styles.cardStripe} x="11" y="24" width="4" height="18" rx="2" />
+            <rect className={styles.line} x="19" y="31" width="24" height="4" rx="2" />
+            <path className={styles.pointer} d={POINTER} transform="translate(38 33)" />
           </g>
         </>
       )}
       {kind === 'type' && (
         <>
-          <rect className={styles.surface} x="12" y="24" width="96" height="24" rx="6" />
-          <rect className={styles.typed} x="20" y="33" width="56" height="6" rx="3" />
-          <rect className={styles.caret} x="78" y="30" width="2" height="12" />
+          <rect className={styles.label} x="12" y="14" width="30" height="4" rx="2" />
+          <rect className={styles.field} x="12" y="24" width="96" height="26" rx="6" />
+          {GLYPHS.map(index => (
+            <rect
+              key={index}
+              className={cx(styles.glyph, styles[`glyph--${index}`])}
+              x={20 + index * 11}
+              y="32"
+              width="8"
+              height="10"
+              rx="2"
+            />
+          ))}
+          <g className={styles.caretMove}>
+            <rect className={styles.caret} x="19" y="31" width="2" height="12" rx="1" />
+          </g>
         </>
       )}
       {kind === 'print' && (
         <>
-          <rect className={styles.paper} x="40" y="30" width="40" height="34" rx="2" />
-          <rect className={styles.surface} x="24" y="14" width="72" height="26" rx="6" />
-          <rect className={styles.line} x="34" y="24" width="30" height="4" rx="2" />
+          <g className={styles.paperOut}>
+            <rect className={styles.paper} x="38" y="32" width="44" height="30" rx="2" />
+            <rect className={styles.line} x="44" y="46" width="30" height="3" rx="1.5" />
+            <rect className={styles.line} x="44" y="53" width="22" height="3" rx="1.5" />
+          </g>
+          <rect className={styles.printer} x="20" y="10" width="80" height="30" rx="6" />
+          <rect className={styles.slot} x="34" y="33" width="52" height="4" rx="2" />
+          <circle className={styles.light} cx="88" cy="18" r="2.5" />
         </>
-      )}
-      {kind !== 'print' && kind !== 'type' && (
-        <path
-          className={styles.pointer}
-          d="M0 0 L0 16 L4 12 L7 19 L10 18 L7 11 L12 11 Z"
-          transform={kind === 'click' ? 'translate(60 38)' : 'translate(40 28)'}
-        />
       )}
     </svg>
   );

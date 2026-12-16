@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { useState } from 'react';
 
 import Tour, { type TourStep } from '@/components/Tour';
@@ -488,5 +490,64 @@ describe('TourMotion (4.7)', () => {
     expect(svg.getAttribute('class')).toContain('motion--still');
     expect(svg.style.getPropertyValue('--ui-tour-motion-duration')).toBe('2s');
     expect(TOUR_MOTION_SECONDS).toEqual({ min: 2, max: 6 });
+  });
+});
+
+/*
+ * 4.7.3 guards (owner, 16 Dec: "the tour animations are all alike and look broken"). The pointer
+ * drew at the corner: a CSS transform on a shape replaces its `transform` attribute. So moving
+ * parts are groups, each variant draws its own scene, nothing carries an id, and the still frame
+ * stops every loop.
+ */
+describe('TourMotion drawings (4.7.3)', () => {
+  const KINDS = ['click', 'drag', 'type', 'print'] as const;
+  const scss = readFileSync(
+    join(__dirname, '../../src/components/TourMotion/index.module.scss'),
+    'utf8',
+  );
+  /** Classes the stylesheet animates (a rule with `animation:` directly inside). */
+  const animated = [...scss.matchAll(/^\.([\w-]+)\s*\{[^}]*?animation:(?!\s*none)/gm)].map(
+    match => match[1],
+  );
+  const moving = [...scss.matchAll(/^\s*@for[^{]*\{\s*\.([\w-]+)--#\{\$i\}/gm)].map(m => m[1]);
+  const markup = (kind: (typeof KINDS)[number]) =>
+    render(<TourMotion variant={kind} />).container.querySelector('svg') as SVGElement;
+
+  it('draws a different scene for each variant', () => {
+    const scenes = KINDS.map(kind => markup(kind).innerHTML);
+    expect(new Set(scenes).size).toBe(KINDS.length);
+  });
+
+  it('uses no ids, so two loops on one page share nothing', () => {
+    const { container } = render(
+      <>
+        {KINDS.map(kind => (
+          <TourMotion key={kind} variant={kind} />
+        ))}
+        <TourMotion variant="click" />
+      </>,
+    );
+    expect(container.querySelectorAll('svg [id], svg defs, svg use')).toHaveLength(0);
+    expect(container.innerHTML).not.toMatch(/url\(#|href="#/);
+  });
+
+  it('moves only groups: no animated class sits on a shape placed by `transform`', () => {
+    expect(animated.length).toBeGreaterThan(4);
+    for (const kind of KINDS) {
+      for (const element of markup(kind).querySelectorAll('[transform]')) {
+        const classes = (element.getAttribute('class') ?? '').split(' ');
+        expect(classes.filter(name => animated.includes(name))).toEqual([]);
+      }
+    }
+  });
+
+  it('stops every loop in the still frame and with the system preference', () => {
+    const still = scss.slice(scss.indexOf('.motion--still {'));
+    const reduced = scss.slice(scss.indexOf('@include reduced-motion {'));
+    for (const name of [...animated, ...moving]) {
+      expect(still).toContain(`.${name}`);
+      expect(reduced).toContain(`.${name}`);
+    }
+    expect(moving).toEqual(['glyph']);
   });
 });

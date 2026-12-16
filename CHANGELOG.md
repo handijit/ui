@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.7.3] - 2026-12-16
+
+### Fixed
+
+- **Tour animations looked alike and broken (owner, 16 Dec).** `TourMotion` moved shapes placed by
+  a `transform` attribute with a CSS transform, which replaces the attribute: the pointer drew at
+  the corner and the loops read as the same grey shapes. Only groups move now, and each variant is
+  its own scene: `click` a pointer presses a button and a ring spreads; `drag` a card and the
+  pointer holding it cross to the next column; `type` letters fill a field with the caret stepping
+  after them; `print` a page comes out of a printer. Reduced motion shows the action done. No ids,
+  so loops on one page share nothing. Guards: a different drawing per variant, no ids, no animated
+  class on a shape placed by `transform`, and the still frame stops every loop.
+
 ## [4.7.2] - 2026-12-16
 
 ### Fixed

@@ -1,9 +1,10 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 4.6: the shared loops of a tour step (TASARIM §11). One loop is `--ui-tour-motion-duration`
-// (2–6 s, set by the component); every part moves on that clock. Reduced motion: no animation,
-// each part at rest shows the action done.
+// 4.7: the shared loops of a tour step (TASARIM §11). One loop is `--ui-tour-motion-duration`
+// (2–6 s, set by the component); every part moves on that clock.
+// 4.7.3: only groups move (a CSS transform on a shape replaces its `transform` attribute: the
+// pointer drew at the corner). Reduced motion: no animation, each part shows the action done.
 
 .motion {
   flex-shrink: 0;
@@ -11,35 +12,36 @@
   color: $primary;
 }
 
-.surface {
-  fill: $bg-surface;
-  stroke: $border-strong;
-  stroke-width: 1.5;
-}
-
-.lane {
-  fill: $bg-raised;
-  stroke: $border;
-}
-
 .line,
-.typed {
+.label,
+.laneHead {
   fill: $text-3;
-}
-
-.paper {
-  fill: $bg-surface;
-  stroke: $border-strong;
-}
-
-.caret {
-  fill: currentcolor;
 }
 
 .pointer {
   fill: $text;
   stroke: $bg-surface;
-  stroke-width: 1;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+// --- click: a pointer comes to a button, presses it, a ring spreads from the tip ---
+
+.button {
+  fill: $primary;
+}
+
+.buttonText {
+  fill: $on-primary;
+}
+
+.press {
+  transform-origin: 60px 36px;
+  animation: tour-press var(--ui-tour-motion-duration) $ease-standard infinite;
+}
+
+.pointerClick {
+  animation: tour-pointer-click var(--ui-tour-motion-duration) $ease-standard infinite;
 }
 
 .ripple {
@@ -47,125 +49,236 @@
   stroke: currentcolor;
   stroke-width: 2;
   opacity: 0;
+  transform-origin: 70px 40px;
+  animation: tour-ripple var(--ui-tour-motion-duration) $ease-standard infinite;
+}
+
+@keyframes tour-pointer-click {
+  0% {
+    transform: translate(34px, 24px);
+  }
+
+  45%,
+  100% {
+    transform: translate(0, 0);
+  }
 }
 
 @keyframes tour-press {
   0%,
-  40% {
-    transform: translate(30px, 20px);
+  45%,
+  62%,
+  100% {
+    transform: scale(1);
   }
 
-  60%,
-  100% {
-    transform: translate(0, 0);
+  52% {
+    transform: scale(0.94);
   }
 }
 
 @keyframes tour-ripple {
   0%,
-  60% {
+  50% {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.3);
   }
 
-  70% {
+  58% {
     opacity: 1;
   }
 
+  90%,
   100% {
     opacity: 0;
-    transform: scale(1.2);
+    transform: scale(1.6);
   }
+}
+
+// --- drag: a card and the pointer holding it move from one column to the other ---
+
+.lane {
+  fill: $bg-raised;
+  stroke: $border;
+}
+
+.card {
+  fill: $bg-surface;
+  stroke: $border-strong;
+  stroke-width: 1.2;
+}
+
+.cardStripe {
+  fill: $primary;
+}
+
+.drag {
+  animation: tour-drag var(--ui-tour-motion-duration) $ease-standard infinite;
 }
 
 @keyframes tour-drag {
   0%,
-  20% {
+  15% {
     transform: translate(0, 0);
   }
 
-  70%,
+  65%,
+  85% {
+    transform: translate(58px, 12px);
+  }
+
   100% {
-    transform: translate(58px, 14px);
+    transform: translate(0, 0);
   }
 }
 
-@keyframes tour-type {
-  0% {
-    transform: scaleX(0);
+// --- type: letters appear one by one in a field, the caret stepping after them ---
+
+.field {
+  fill: $bg-surface;
+  stroke: $primary;
+  stroke-width: 1.5;
+}
+
+.glyph {
+  fill: $text;
+  opacity: 0;
+}
+
+.caret {
+  fill: currentcolor;
+}
+
+// Letter i shows at (10 + 10·i)% of the loop; all clear at 90%. The caret steps to after it.
+@for $i from 0 through 5 {
+  .glyph--#{$i} {
+    animation: tour-glyph-#{$i} var(--ui-tour-motion-duration) steps(1, end) infinite;
   }
 
-  70%,
-  100% {
-    transform: scaleX(1);
+  @keyframes tour-glyph-#{$i} {
+    0% {
+      opacity: 0;
+    }
+
+    #{10 + $i * 10}% {
+      opacity: 1;
+    }
+
+    90%,
+    100% {
+      opacity: 0;
+    }
   }
+}
+
+.caretMove {
+  animation: tour-caret var(--ui-tour-motion-duration) steps(1, end) infinite;
 }
 
 @keyframes tour-caret {
   0% {
-    transform: translateX(-56px);
+    transform: translateX(0);
   }
 
-  70%,
+  @for $i from 0 through 5 {
+    #{10 + $i * 10}% {
+      transform: translateX(#{11 * ($i + 1)}px);
+    }
+  }
+
+  90%,
   100% {
     transform: translateX(0);
   }
 }
 
-@keyframes tour-print {
-  0%,
-  20% {
-    transform: translateY(-24px);
-  }
+// --- print: a page comes out of the printer's slot, its lines printed ---
 
-  80%,
-  100% {
-    transform: translateY(0);
-  }
+.printer {
+  fill: $bg-raised;
+  stroke: $border-strong;
+  stroke-width: 1.5;
 }
 
-.motion--click .pointer {
-  animation: tour-press var(--ui-tour-motion-duration) $ease-standard infinite;
+.slot {
+  fill: $text-3;
 }
 
-.motion--click .ripple {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: tour-ripple var(--ui-tour-motion-duration) $ease-standard infinite;
+.light {
+  fill: currentcolor;
 }
 
-.motion--drag .card,
-.motion--drag .pointer {
-  animation: tour-drag var(--ui-tour-motion-duration) $ease-standard infinite;
+.paper {
+  fill: $bg-surface;
+  stroke: $border-strong;
 }
 
-.motion--type .typed {
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: tour-type var(--ui-tour-motion-duration) steps(8, end) infinite;
-}
-
-.motion--type .caret {
-  animation: tour-caret var(--ui-tour-motion-duration) steps(8, end) infinite;
-}
-
-.motion--print .paper {
+.paperOut {
   animation: tour-print var(--ui-tour-motion-duration) $ease-standard infinite;
 }
 
-// Still: the action done (the card in its new column, the text typed, the page out).
-.motion--still *,
-.motion--still .ripple {
-  animation: none;
+@keyframes tour-print {
+  0%,
+  10% {
+    transform: translateY(-22px);
+  }
+
+  75%,
+  90% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(-22px);
+  }
 }
 
-.motion--drag.motion--still .card,
-.motion--drag.motion--still .pointer {
-  transform: translate(58px, 14px);
+// --- still: the action done (reduced motion, `motion--still` or the system's preference) ---
+
+.motion--still {
+  .press,
+  .pointerClick,
+  .ripple,
+  .drag,
+  .glyph,
+  .caretMove,
+  .paperOut {
+    animation: none;
+  }
+
+  .drag {
+    transform: translate(58px, 12px);
+  }
+
+  .glyph {
+    opacity: 1;
+  }
+
+  .caretMove {
+    transform: translateX(66px);
+  }
 }
 
 @include reduced-motion {
-  .motion * {
+  .press,
+  .pointerClick,
+  .ripple,
+  .drag,
+  .glyph,
+  .caretMove,
+  .paperOut {
     animation: none;
+  }
+
+  .drag {
+    transform: translate(58px, 12px);
+  }
+
+  .glyph {
+    opacity: 1;
+  }
+
+  .caretMove {
+    transform: translateX(66px);
   }
 }

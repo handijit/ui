@@ -585,6 +585,10 @@ in names, props, label keys, docs or examples. Measured decisions:
   `TourStep.onEnter` (the step's screen, its target waited for), and the `data-tour-*` marks qa
   reads. `TourMotion`, `TOUR_MOTION_SECONDS`, `TOUR_TARGET_WAIT_MS` added to the API baseline on
   purpose.
+- 4.7.3: in `TourMotion` only `<g>` groups move. A CSS transform on a shape replaces its
+  `transform` attribute (4.7.2 drew the pointer at the corner). No SVG ids; each variant its own
+  scene; every animated class is stopped in `.motion--still` and `reduced-motion`. Guarded in
+  `__tests__/components/Tour.test.tsx`; qa 3.5.0 adds `tour.motion-still` / `tour.motion-alike`.
 
 ### `RecordLink` (4.5)
 

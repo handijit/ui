@@ -540,8 +540,10 @@ export default [
     name: 'only Tour (3.17: Button, focus stack)',
     path: 'build/index.js',
     import: '{ Tour }',
-    /* First measurement (2026-12-05): 5.11 kB. */
-    limit: '5.6 kB',
+    /* First measurement (2026-12-05): 5.11 kB.
+     * ⚠ 5.6 → 5.9 kB (2026-12-16, 4.7.5): 5.603 kB with the tour's screens (4.7) and the shared
+     * chunk `TourMotion`'s words (4.7.5) land in; room for the Linux gap. */
+    limit: '5.9 kB',
     gzip: true,
   },
   {

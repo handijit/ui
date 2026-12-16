@@ -132,7 +132,7 @@
   }
 }
 
-// --- type: letters appear one by one in a field, the caret stepping after them ---
+// --- type: words appear one by one in a field (bars of text), the caret stepping after them ---
 
 .field {
   fill: $bg-surface;
@@ -141,7 +141,7 @@
 }
 
 .glyph {
-  fill: $text;
+  fill: $text-2;
   opacity: 0;
 }
 
@@ -149,7 +149,7 @@
   fill: currentcolor;
 }
 
-// Letter i shows at (10 + 10·i)% of the loop; all clear at 90%. The caret steps to after it.
+// Word i shows at (10 + 10·i)% of the loop; all clear at 90%. The caret steps to after it.
 @for $i from 0 through 5 {
   .glyph--#{$i} {
     animation: tour-glyph-#{$i} var(--ui-tour-motion-duration) steps(1, end) infinite;
@@ -182,7 +182,7 @@
 
   @for $i from 0 through 5 {
     #{10 + $i * 10}% {
-      transform: translateX(#{11 * ($i + 1)}px);
+      transform: translateX(var(--ui-tour-caret-#{$i}));
     }
   }
 
@@ -255,7 +255,7 @@
   }
 
   .caretMove {
-    transform: translateX(66px);
+    transform: translateX(var(--ui-tour-caret-5));
   }
 }
 
@@ -279,6 +279,6 @@
   }
 
   .caretMove {
-    transform: translateX(66px);
+    transform: translateX(var(--ui-tour-caret-5));
   }
 }

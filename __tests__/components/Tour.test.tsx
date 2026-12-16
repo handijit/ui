@@ -541,6 +541,25 @@ describe('TourMotion drawings (4.7.3)', () => {
     }
   });
 
+  // 4.7.5 (coordinator, 16 Dec): square glyphs read as a password field; typed text is words.
+  it('types words, not a row of squares, and the caret follows each word', () => {
+    const svg = markup('type');
+    const words = [...svg.querySelectorAll('.glyph')].map(word => ({
+      width: Number(word.getAttribute('width')),
+      height: Number(word.getAttribute('height')),
+    }));
+    expect(words.length).toBeGreaterThan(3);
+    for (const word of words) expect(word.width).toBeGreaterThan(word.height);
+    expect(new Set(words.map(word => word.width)).size).toBeGreaterThan(2);
+    const caret = svg.querySelector('.caretMove') as SVGGElement;
+    const stops = words.map((_, index) =>
+      parseFloat(caret.style.getPropertyValue(`--ui-tour-caret-${index}`)),
+    );
+    expect(stops.every((stop, index) => index === 0 || stop > (stops[index - 1] as number))).toBe(
+      true,
+    );
+  });
+
   it('stops every loop in the still frame and with the system preference', () => {
     const still = scss.slice(scss.indexOf('.motion--still {'));
     const reduced = scss.slice(scss.indexOf('@include reduced-motion {'));

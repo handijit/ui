@@ -8,6 +8,15 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.7.5] - 2026-12-16
+
+### Fixed
+
+- **`TourMotion` "type" read as a password field.** The typed letters were solid squares; now they
+  are words, rounded bars of varying width in the text tone, appearing one by one with the caret
+  stepping after each (its stops from the same widths, `--ui-tour-caret-*`). Guard: the type scene
+  draws no row of squares, its words vary in width, the caret only moves forward.
+
 ## [4.7.4] - 2026-12-16
 
 ### Fixed

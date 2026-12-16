@@ -11,8 +11,22 @@ import styles from './index.module.scss';
 /** The pointer: its tip at (0, 0). */
 const POINTER = 'M0 0 L0 15 L4 11.5 L6.8 18 L9.6 16.8 L6.8 10.5 L12 10.5 Z';
 
-/** The letters typed in the `type` loop, one after another. */
-const GLYPHS = [0, 1, 2, 3, 4, 5] as const;
+/** The words typed in the `type` loop, one after another: bars of a line of text (4.7.5). */
+const WORD_WIDTHS = [13, 8, 17, 10, 8, 11] as const;
+const WORD_GAP = 3;
+const WORD_START = 18;
+/** Each word's left edge. */
+const WORD_X = WORD_WIDTHS.map((_, index) =>
+  WORD_WIDTHS.slice(0, index).reduce((x, width) => x + width + WORD_GAP, WORD_START),
+);
+const CARET_X = 17;
+/** Where the caret stands after each word, as CSS variables its keyframes read. */
+const CARET_STOPS = Object.fromEntries(
+  WORD_WIDTHS.map((width, index) => [
+    `--ui-tour-caret-${index}`,
+    `${(WORD_X[index] as number) + width + 2 - CARET_X}px`,
+  ]),
+) as CSSProperties;
 
 /** What a tour step shows the user doing (4.6, TASARIM §11 "Rehber turları"). */
 export type TourMotionVariant = 'click' | 'drag' | 'type' | 'print';
@@ -91,19 +105,19 @@ const TourMotion = ({ variant: kind, seconds = 3, className, testId }: Props) =>
         <>
           <rect className={styles.label} x="12" y="14" width="30" height="4" rx="2" />
           <rect className={styles.field} x="12" y="24" width="96" height="26" rx="6" />
-          {GLYPHS.map(index => (
+          {WORD_WIDTHS.map((width, index) => (
             <rect
               key={index}
               className={cx(styles.glyph, styles[`glyph--${index}`])}
-              x={20 + index * 11}
-              y="32"
-              width="8"
-              height="10"
-              rx="2"
+              x={WORD_X[index]}
+              y="34.5"
+              width={width}
+              height="5"
+              rx="2.5"
             />
           ))}
-          <g className={styles.caretMove}>
-            <rect className={styles.caret} x="19" y="31" width="2" height="12" rx="1" />
+          <g className={styles.caretMove} style={CARET_STOPS}>
+            <rect className={styles.caret} x={CARET_X} y="31" width="2" height="12" rx="1" />
           </g>
         </>
       )}

@@ -67,6 +67,7 @@ export {
   formatDateTime,
   formatIban,
   formatMoney,
+  type FormatMoneyOptions,
   formatNumber,
   formatPercent,
   formatPhone,
@@ -180,6 +181,8 @@ export { default as ReadOnlyValue } from './components/ReadOnlyValue';
 export { default as MoneyText } from './components/MoneyText';
 export { default as StatusBadge, type StatusTone } from './components/StatusBadge';
 export { default as StatusTabs, type StatusTabItem } from './components/StatusTabs';
+/* 4.9: a ranked list of bars, one series with its values written beside it. */
+export { default as BarList, type BarListItem } from './components/BarList';
 export { default as RecordHeader, type RecordStage } from './components/RecordHeader';
 export {
   default as NextStepBar,

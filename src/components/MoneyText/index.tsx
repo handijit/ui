@@ -1,7 +1,7 @@
 import { type FC, memo } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
-import { formatMoney } from '../../helpers/format.helper';
+import { type FormatMoneyOptions, formatMoney } from '../../helpers/format.helper';
 
 import styles from './index.module.scss';
 
@@ -10,6 +10,13 @@ type Props = {
   kurus: number | bigint | null | undefined;
   /** Default "TL". */
   currency?: string;
+  /**
+   * 4.9: `false` rounds half away from zero to the whole unit, "1.235 TL" — a summary whose every
+   * amount is whole, so its lines add up on screen. Default `true`, the two decimals of TASARIM §9.
+   */
+  fraction?: FormatMoneyOptions['fraction'];
+  /** 4.9: `always` puts "+" before a positive amount (a change, a movement). Default `negative`. */
+  sign?: FormatMoneyOptions['sign'];
   className?: string;
   testId?: string;
 };
@@ -21,9 +28,9 @@ type Props = {
  * home page line); `Price` stays for a storefront's price with its list price and discount.
  * @example <MoneyText kurus={123456} /> // 1.234,56 TL
  */
-const MoneyText: FC<Props> = ({ kurus, currency, className, testId }) => (
+const MoneyText: FC<Props> = ({ kurus, currency, fraction, sign, className, testId }) => (
   <span className={cx(styles.money, className)} data-qa-kind="money" data-testid={testId}>
-    {formatMoney(kurus, currency)}
+    {formatMoney(kurus, currency, { fraction, sign })}
   </span>
 );
 

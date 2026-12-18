@@ -25,6 +25,8 @@ type Props = {
   /** Dipte duran eylem şeridi (form kaydet, toplam). */
   footer?: ReactNode;
   as?: ElementType;
+  /** 4.9: the panel's `id`, the target of an in-page link ("#abonelikler"). */
+  id?: string;
   className?: string;
   bodyClassName?: string;
   testId?: string;
@@ -44,11 +46,12 @@ const Panel: FC<Props> = ({
   gap = 'md',
   footer,
   as: Tag = 'section',
+  id,
   className,
   bodyClassName,
   testId,
 }) => (
-  <Tag className={cx(styles.panel, className)} data-testid={testId}>
+  <Tag id={id} className={cx(styles.panel, className)} data-testid={testId}>
     {(title || actions) && (
       <div className={styles.panel__header}>
         <div className={styles.panel__heading}>

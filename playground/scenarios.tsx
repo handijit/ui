@@ -96,6 +96,7 @@ import {
   RecordLink,
   TourMotion,
   MoneyText,
+  BarList,
   StatusBadge,
   StatusTabs,
   RecordHeader,
@@ -3899,7 +3900,25 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   StatusTabs: { default: <StatusTabsDemo /> },
-  MoneyText: { default: <MoneyText kurus={123456} />, empty: <MoneyText kurus={null} /> },
+  MoneyText: {
+    default: <MoneyText kurus={123456} />,
+    empty: <MoneyText kurus={null} />,
+    whole: <MoneyText kurus={123456} fraction={false} sign="always" />,
+  },
+  BarList: {
+    default: (
+      <BarList
+        ariaLabel="Gelir dağılımı"
+        emptyText="Bu dönemde kayıt yok."
+        items={[
+          { id: 'bakim', label: 'Bakım', value: 125000, valueText: '1.250 TL', href: '#bakim' },
+          { id: 'kurulum', label: 'Kurulum', value: 60000, valueText: '600 TL', note: '4 iş' },
+          { id: 'servis', label: 'Servis', value: 15000, valueText: '150 TL' },
+        ]}
+      />
+    ),
+    empty: <BarList ariaLabel="Gelir dağılımı" emptyText="Bu dönemde kayıt yok." items={[]} />,
+  },
   NextStepBar: {
     default: (
       <NextStepBar

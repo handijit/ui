@@ -15,20 +15,42 @@ const isBlank = (value: unknown): value is null | undefined | '' =>
 /** "1234567" → "1.234.567". */
 const groupDigits = (digits: string): string => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
+/** How `formatMoney` writes an amount (4.9). */
+export type FormatMoneyOptions = {
+  /**
+   * The two decimals (default `true`, TASARIM §9). `false` rounds half away from zero to the whole
+   * unit and writes none ("1.235 TL"): for a summary whose every amount is whole, so its lines add
+   * up on screen.
+   */
+  fraction?: boolean;
+  /** `negative` (default): a sign only before a negative amount; `always`: "+" before a positive one. */
+  sign?: 'negative' | 'always';
+};
+
 /**
  * An amount in kuruş (an integer: 123456 is 1.234,56) as "1.234,56 TL": always two decimals, the
- * currency after a space. A fractional kuruş is rounded half away from zero.
+ * currency after a space. A fractional kuruş is rounded half away from zero. `options.fraction`
+ * false writes the whole unit ("1.235 TL"), `options.sign` "always" a "+" before a positive amount.
  * @example formatMoney(123456) // "1.234,56 TL"; formatMoney(-5, 'USD') // "-0,05 USD"
  */
-export const formatMoney = (kurus: number | bigint | null | undefined, currency = 'TL'): string => {
+export const formatMoney = (
+  kurus: number | bigint | null | undefined,
+  currency = 'TL',
+  { fraction = true, sign = 'negative' }: FormatMoneyOptions = {},
+): string => {
   if (isBlank(kurus) || (typeof kurus === 'number' && !Number.isFinite(kurus))) return EMPTY_VALUE;
   const whole =
     typeof kurus === 'bigint' ? kurus : BigInt(Math.sign(kurus) * Math.round(Math.abs(kurus)));
   const isNegative = whole < 0n;
   const absolute = isNegative ? -whole : whole;
-  const lira = groupDigits((absolute / 100n).toString());
-  const cents = (absolute % 100n).toString().padStart(2, '0');
-  return `${isNegative ? '-' : ''}${lira},${cents} ${currency}`;
+  /* Rounded before the sign is chosen: -0,49 TL as a whole unit is "0 TL", not "-0 TL". */
+  const units = fraction ? absolute / 100n : (absolute + 50n) / 100n;
+  const text = fraction
+    ? `${groupDigits(units.toString())},${(absolute % 100n).toString().padStart(2, '0')}`
+    : groupDigits(units.toString());
+  const isZero = fraction ? absolute === 0n : units === 0n;
+  const signText = isZero ? '' : isNegative ? '-' : sign === 'always' ? '+' : '';
+  return `${signText}${text} ${currency}`;
 };
 
 /**

@@ -3,7 +3,8 @@ import { type FC, memo, type ReactNode } from 'react';
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
 import type { StatTrend } from '../../types/stat.type';
-import StatCard from '../StatCard';
+import type { UiLinkExtraProps } from '../../types/link.type';
+import StatCard, { type StatCardTone } from '../StatCard';
 import StatDelta from '../StatCard/StatDelta';
 
 import styles from './index.module.scss';
@@ -33,6 +34,12 @@ type Props = {
    * 412 ms"). Değişim ve açıklama bu kipte de çizilir, satırı uzatır.
    */
   variant?: 'card' | 'plain' | 'inline';
+  /** 4.9, `card` only: `danger` draws the value in the danger colour (`StatCard`'s `tone`). */
+  tone?: StatCardTone;
+  /** 4.9, `card` only: the address of what is counted; the card becomes a link (`StatCard`). */
+  href?: string;
+  /** 4.9, `card` only: extra props for the router's link. */
+  linkProps?: UiLinkExtraProps;
   size?: 'sm' | 'md';
   className?: string;
   testId?: string;
@@ -53,6 +60,9 @@ const Stat: FC<Props> = ({
   description,
   icon,
   variant = 'card',
+  tone,
+  href,
+  linkProps,
   size = 'md',
   className,
   testId,
@@ -68,6 +78,9 @@ const Stat: FC<Props> = ({
         isUpPositive={isUpPositive}
         description={description}
         icon={icon}
+        tone={tone}
+        href={href}
+        linkProps={linkProps}
         size={size}
         className={className}
         testId={testId}

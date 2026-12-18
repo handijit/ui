@@ -1,0 +1,97 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// 4.9: a ranked list of bars. One series in the first chart colour on a raised track; the label
+// and the value share the row above the bar, the share in the quiet text colour.
+.barList {
+  display: grid;
+  gap: calc(#{$space-3} + 2px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__empty {
+    @include muted;
+
+    padding-block: $space-3;
+  }
+
+  &__row {
+    display: grid;
+    gap: calc(#{$space-1} + 2px);
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $space-3;
+    font-size: $font-size-small;
+  }
+
+  &__label {
+    @include text-truncate;
+
+    min-width: 0;
+    color: $text;
+  }
+
+  &__link {
+    @include focus-ring;
+
+    border-radius: $radius-xs;
+    text-decoration: none;
+    transition: color $duration-fast $ease-standard;
+
+    &:hover {
+      color: $primary-text;
+    }
+
+    @include reduced-motion {
+      transition: none;
+    }
+  }
+
+  &__value {
+    flex-shrink: 0;
+    color: $text;
+    font-weight: $weight-semibold;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__share {
+    color: $text-3;
+    font-weight: $weight-regular;
+  }
+
+  &__track {
+    display: block;
+    height: $space-2;
+    overflow: hidden;
+    border-radius: $radius-pill;
+    background-color: $bg-raised;
+    box-shadow: inset 0 0 0 1px $border;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: $radius-pill;
+    background-color: $chart-1;
+  }
+
+  &__note {
+    @include muted($font-size-caption);
+  }
+
+  @media (forced-colors: active) {
+    &__track {
+      border: 1px solid CanvasText;
+    }
+
+    &__fill {
+      background-color: CanvasText;
+    }
+  }
+}

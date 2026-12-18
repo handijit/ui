@@ -8,6 +8,35 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.9.0] - 2026-12-18
+
+### Added
+
+- **`BarList`**: a ranked list of horizontal bars, one series. Each row writes its value
+  (`valueText`, default `formatNumber`) and its share of `total` ("%18"), the bar is that share
+  (`isShareShown={false}`: no share, bars scale to the largest row); a row with `href` links its
+  label, `note` adds a line of context, `emptyText` is written when no row has an amount.
+  `BarListItem` type.
+- **`StatusTabs` link mode**: `buildHref(id)` (+ `linkProps`) draws the tabs as links in a `nav`
+  through `UiProvider`'s `linkComponent`, the chosen one `aria-current="page"`, for a list filtered
+  by its URL. `onChange` keeps the tablist.
+- **`MoneyText` `fraction` and `sign`, `formatMoney(kurus, currency, options)`**: `fraction={false}`
+  rounds half away from zero to the whole unit ("1.235 TL"), `sign="always"` writes "+" before a
+  positive amount. `FormatMoneyOptions` type. The defaults are the 4.8 output.
+- **`MoneyInput` `isWhole`**: whole units only, no decimal typed or shown; the value stays in minor
+  units.
+- **`Stat` / `StatCard` `href` and `linkProps`**: a card that opens what it counts; the label is the
+  link and the whole card answers the pointer. `Stat` passes `tone` ("danger") to its card.
+- **`Panel` `id`**; **`EmptyState` `description`** takes any inline content (`ReactNode`).
+
+### Fixed
+
+- **The design entry runs nothing at import time again.** 3.10's flat surface computed its greys
+  when `@handijitcom/ui/design` loaded, so every client module that imports a breakpoint carried
+  the colour math (about 0.7 kB gzip in an application's shared JavaScript, measured on
+  handijit-web's service page: 13,996 → 13,303 B). The surfaces are precomputed literals now, and
+  `build:design` fails when importing `breakpoints` alone keeps any code.
+
 ## [4.8.0] - 2026-12-18
 
 ### Added

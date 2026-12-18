@@ -52,6 +52,8 @@ const needsClient = (source: string): boolean =>
 const SERVER_SAFE = [
   'Alert',
   'Badge',
+  /* 4.9: a ranked list of bars; its links are the provider's link component. */
+  'BarList',
   /* 3.4: a client's brand mark; its link is the provider's link component. */
   'BrandLockup',
   /* `useId` runs on the server; the brand surface sends no JavaScript (2.0.1, renamed in 3.0). */

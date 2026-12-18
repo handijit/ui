@@ -14,19 +14,26 @@ type Props = Omit<
   minorDigits: number;
   /** The currency code or sign after the amount ("TL", "USD"). */
   currency?: ReactNode;
+  /**
+   * 4.9: whole units only — no decimal can be typed and none is shown ("1.250"); the value stays in
+   * minor units (`125000`). For a form whose amounts are kept whole.
+   */
+  isWhole?: boolean;
 };
 
 /**
  * Money field (2.4): takes and gives the amount in the currency's minor unit (`Kurus`) —
- * `123450` with `minorDigits={2}` reads "1.234,50". Every minor digit is shown at rest.
+ * `123450` with `minorDigits={2}` reads "1.234,50". Every minor digit is shown at rest; with
+ * `isWhole` none is, and none can be typed.
  */
 const MoneyInput = /*#__PURE__*/ forwardRef<HTMLInputElement, Props>(
-  ({ minorDigits, currency, ...rest }, ref) => (
+  ({ minorDigits, currency, isWhole = false, ...rest }, ref) => (
     <ScaledInput
       ref={ref}
       {...rest}
       scaleDigits={minorDigits}
-      minFractionDigits={minorDigits}
+      maxFractionDigits={isWhole ? 0 : minorDigits}
+      minFractionDigits={isWhole ? 0 : minorDigits}
       suffix={currency}
     />
   ),

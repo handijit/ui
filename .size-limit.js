@@ -90,8 +90,10 @@ export default [
      * drawing per variant) and `RecordHeader` stacking (4.7.4).
      * ⚠ 98.4 → 98.9 kB (2026-12-18, 4.8.0): measured 98.42 kB: the Enter rule's helper, `FormDialog`'s
      * Ctrl+Enter and focus, `FileUpload`'s thumbnails with their tag chips; room for the Linux gap.
+     * ⚠ 98.9 → 99.8 kB (2026-12-18, 4.9.0): measured 99.25 kB: `BarList`, `StatusTabs`' link
+     * mode, `StatCard`'s link, `formatMoney`'s whole units and sign; room for the Linux gap.
      */
-    limit: '98.9 kB',
+    limit: '99.8 kB',
     gzip: true,
   },
   {
@@ -119,7 +121,8 @@ export default [
     /* ⚠ 46.9 → 47.2 kB (2026-12-15, 4.6.0). Measured 46.91 kB: the filled `SearchField`, `Price`'s five discount tones, the link role in the link-like sheets; room for the CI gap. */
     /* ⚠ 47.2 → 48.0 kB (2026-12-16, 4.7.0). Measured 47.47 kB: `TourMotion`'s loops and the tour's motion body. */
     /* ⚠ 48.0 → 48.4 kB (2026-12-18, 4.8.0). Measured 48.12 kB: `FileUpload`'s thumbnail grid, picture and remove button. */
-    limit: '48.4 kB',
+    /* ⚠ 48.4 → 48.8 kB (2026-12-18, 4.9.0). Measured 48.48 kB: `BarList`'s sheet and `StatCard`'s link; room for the CI gap. */
+    limit: '48.8 kB',
     gzip: true,
   },
   {

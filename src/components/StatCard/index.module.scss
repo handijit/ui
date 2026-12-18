@@ -67,6 +67,50 @@
     }
   }
 
+  // 4.9: a card that opens what it counts. The label is the link; its ::after covers the card, so
+  // the whole card answers the pointer while a screen reader reads the label alone.
+  &--link {
+    position: relative;
+    transition:
+      border-color $duration-fast $ease-standard,
+      box-shadow $duration-fast $ease-standard,
+      transform $duration-fast $ease-standard;
+
+    &:hover {
+      border-color: $border-strong;
+      box-shadow: $shadow-2;
+      transform: translateY(-2px);
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: $shadow-1;
+    }
+
+    @include reduced-motion {
+      transition: none;
+
+      &:hover,
+      &:active {
+        transform: none;
+      }
+    }
+  }
+
+  &__link {
+    @include focus-ring;
+
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: $radius-md;
+    }
+  }
+
   &--danger &__figure {
     color: $danger-fg;
   }

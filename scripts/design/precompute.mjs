@@ -11,6 +11,7 @@ const PRECOMPUTED = {
   'src/design/tokens/themes.ts': api => api.themes,
   'src/design/tokens/effects.ts': api => api.effects,
   'src/design/tokens/effect-values.ts': api => api.effectValues,
+  'src/design/tokens/surfaces.ts': api => api.surfaces,
   'src/design/tokens/theme-boot-script.ts': api => api.THEME_BOOT_SCRIPT,
   'src/design/tokens/theme-boot-script-hash.ts': api => api.THEME_BOOT_SCRIPT_HASH,
 };

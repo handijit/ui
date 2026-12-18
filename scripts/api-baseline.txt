@@ -28,6 +28,8 @@ Avatar
 Badge
 BadgeTone
 BadgeVariant
+BarList
+BarListItem
 BottomSheet
 BrandBlueprint
 BrandBlueprintShape
@@ -131,6 +133,7 @@ FormDialogSize
 FormGrid
 FormGridItem
 FormGridSpan
+FormatMoneyOptions
 Gallery
 GalleryImage
 GalleryImageVariant

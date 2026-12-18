@@ -3,6 +3,8 @@
 import { type FC, type KeyboardEvent, memo, useRef } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
+import type { UiLinkExtraProps } from '../../types/link.type';
+import UiLink from '../Link';
 
 import styles from './index.module.scss';
 
@@ -17,24 +19,49 @@ export type StatusTabItem = {
   count?: number | null;
 };
 
-type Props = {
+type BaseProps = {
   /** 2–6 tabs (TASARIM §3), the last one "Tümü". */
   items: readonly StatusTabItem[];
   /** The selected tab. */
   activeId: string;
-  onChange: (id: string) => void;
   /** The strip's accessible name ("İş emri durumları"). */
   ariaLabel: string;
-  /** The id of the list the tabs filter (its `aria-controls`). */
-  controls?: string;
   className?: string;
   testId?: string;
 };
 
+type ButtonProps = BaseProps & {
+  onChange: (id: string) => void;
+  /** The id of the list the tabs filter (its `aria-controls`). */
+  controls?: string;
+  buildHref?: never;
+  linkProps?: never;
+};
+
+type LinkProps = BaseProps & {
+  /**
+   * 4.9: the address of a tab's view — a list filtered by its URL (`?durum=acik`). The tabs are
+   * links in a `nav` then, drawn through `UiProvider`'s `linkComponent`; the chosen one carries
+   * `aria-current="page"`.
+   */
+  buildHref: (id: string) => string;
+  /** Extra props for the router's link (`{ scroll: false }`). */
+  linkProps?: UiLinkExtraProps;
+  onChange?: never;
+  controls?: never;
+};
+
+type Props = ButtonProps | LinkProps;
+
+const Count: FC<{ item: StatusTabItem }> = ({ item }) =>
+  item.count !== undefined && item.count !== null ? (
+    <span className={styles.tabs__count}>{item.count}</span>
+  ) : null;
+
 /**
  * The counted status tabs of a list (3.25, TASARIM §3): every tab shows its count, the arrows move
  * between the tabs and select (a filter applies at once). Under it, in the same place on every
- * list, the search box.
+ * list, the search box. With `buildHref` (4.9) the tabs are links to filtered addresses instead.
  * @example <StatusTabs ariaLabel="Durum" items={[{ id: 'open', label: 'Açık', count: 4 }, { id: 'all', label: 'Tümü', count: 12 }]} activeId={tab} onChange={setTab} />
  */
 const StatusTabs: FC<Props> = ({
@@ -43,10 +70,36 @@ const StatusTabs: FC<Props> = ({
   onChange,
   ariaLabel,
   controls,
+  buildHref,
+  linkProps,
   className,
   testId,
 }) => {
   const listRef = useRef<HTMLDivElement>(null);
+
+  if (buildHref)
+    return (
+      <nav aria-label={ariaLabel} className={cx(styles.tabs, className)} data-testid={testId}>
+        {items.map(item => {
+          const isActive = item.id === activeId;
+          return (
+            <UiLink
+              key={item.id}
+              href={buildHref(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={cx(styles.tabs__tab, isActive && styles['tabs__tab--active'])}
+              {...linkProps}
+            >
+              <span className={styles.tabs__label}>{item.label}</span>
+              <Count item={item} />
+            </UiLink>
+          );
+        })}
+      </nav>
+    );
+
+  /* Without `buildHref` the props are the button kind's: `onChange` is there. */
+  const select = onChange as (id: string) => void;
 
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = items.findIndex(item => item.id === activeId);
@@ -64,7 +117,7 @@ const StatusTabs: FC<Props> = ({
     if (next < 0) return;
     event.preventDefault();
     const target = items[next] as StatusTabItem;
-    onChange(target.id);
+    select(target.id);
     listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   };
 
@@ -88,12 +141,10 @@ const StatusTabs: FC<Props> = ({
             aria-controls={controls}
             tabIndex={isActive ? 0 : -1}
             className={cx(styles.tabs__tab, isActive && styles['tabs__tab--active'])}
-            onClick={() => onChange(item.id)}
+            onClick={() => select(item.id)}
           >
             <span className={styles.tabs__label}>{item.label}</span>
-            {item.count !== undefined && item.count !== null && (
-              <span className={styles.tabs__count}>{item.count}</span>
-            )}
+            <Count item={item} />
           </button>
         );
       })}

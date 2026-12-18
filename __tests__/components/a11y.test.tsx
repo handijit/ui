@@ -109,6 +109,7 @@ const {
   RecordLink,
   TourMotion,
   MoneyText,
+  BarList,
   StatusBadge,
   StatusTabs,
   RecordHeader,
@@ -1875,6 +1876,19 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     default: <RecordLink onOpen={() => undefined}>34 ABC 123</RecordLink>,
   },
   MoneyText: { default: <MoneyText kurus={123456} /> },
+  BarList: {
+    default: (
+      <BarList
+        ariaLabel="Gelir dağılımı"
+        emptyText="Bu dönemde kayıt yok."
+        items={[
+          { id: 'a', label: 'Bakım', value: 3, href: '/bakim' },
+          { id: 'b', label: 'Kurulum', value: 1, note: '4 iş' },
+        ]}
+      />
+    ),
+    empty: <BarList ariaLabel="Gelir dağılımı" emptyText="Bu dönemde kayıt yok." items={[]} />,
+  },
   StatusBadge: {
     tones: (
       <p>

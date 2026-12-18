@@ -3,7 +3,9 @@ import { type FC, memo, type ReactNode } from 'react';
 import { cx } from '../../helpers/class-name.helper';
 import { clampTitle } from '../../helpers/text.helper';
 import { named } from '../../helpers/component.helper';
+import type { UiLinkExtraProps } from '../../types/link.type';
 import type { StatTrend } from '../../types/stat.type';
+import UiLink from '../Link';
 
 import StatDelta from './StatDelta';
 import styles from './index.module.scss';
@@ -28,6 +30,13 @@ type Props = {
   /** An icon at the end of the label row (decorative). */
   icon?: ReactNode;
   tone?: StatCardTone;
+  /**
+   * 4.9: the address of what the card counts ("Vadesi geçmiş alacak" → the overdue list). The label
+   * is the link and the whole card answers the pointer.
+   */
+  href?: string;
+  /** Extra props for the router's link (`{ prefetch: false }`). */
+  linkProps?: UiLinkExtraProps;
   /** `sm` 18px value for a dense row of six; `md` 22px (default). */
   size?: 'sm' | 'md';
   className?: string;
@@ -52,6 +61,8 @@ const StatCard: FC<Props> = ({
   icon,
   tone = 'default',
   size = 'md',
+  href,
+  linkProps,
   className,
   testId,
 }) => (
@@ -60,13 +71,20 @@ const StatCard: FC<Props> = ({
       styles.statCard,
       styles[`statCard--${size}`],
       tone === 'danger' && styles['statCard--danger'],
+      href && styles['statCard--link'],
       className,
     )}
     data-testid={testId}
   >
     <div className={styles.statCard__head}>
       <span className={styles.statCard__label} title={label}>
-        {label}
+        {href ? (
+          <UiLink href={href} className={styles.statCard__link} {...linkProps}>
+            {label}
+          </UiLink>
+        ) : (
+          label
+        )}
       </span>
       {icon && (
         <span className={styles.statCard__icon} aria-hidden>

@@ -143,6 +143,34 @@ for (const target of Object.values(entryPoints)
   check(existsSync(path), `package.json exports ${target}, which does not exist`);
 }
 
+// 7. Nothing runs at import time: a client module that imports one token (`breakpoints`, from
+// `constants/breakpoint.constants.ts`) must not drag the colour math into an application's shared
+// JavaScript. Until 4.8 the flat surface's greys were computed on load, and every page carried them.
+{
+  const { rollup } = await import('rollup');
+  const bundle = await rollup({
+    input: 'entry',
+    plugins: [
+      {
+        name: 'one-token',
+        resolveId: id => (id === 'entry' ? id : null),
+        load: id =>
+          id === 'entry'
+            ? `export { breakpoints } from ${JSON.stringify(new URL('../../build/design/index.mjs', import.meta.url).pathname)};`
+            : null,
+      },
+    ],
+    onwarn: () => {},
+  });
+  const { output } = await bundle.generate({ format: 'es' });
+  await bundle.close();
+  const code = output[0].code;
+  check(
+    !/oklch|Math\.(cos|pow|cbrt)/i.test(code) && code.length < 600,
+    `build/design/index.mjs: importing breakpoints alone keeps ${code.length} B of code that runs at import time`,
+  );
+}
+
 if (problems.length > 0) {
   console.error(`verify-build: ${problems.length} problem(s)`);
   for (const problem of problems) console.error(`  - ${problem}`);

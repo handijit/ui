@@ -6,7 +6,8 @@ import styles from './index.module.scss';
 
 type Props = {
   title: string;
-  description?: string;
+  /** 4.9: any inline content (a bold name, a link), not only a string. */
+  description?: ReactNode;
   icon?: ReactNode;
   /** Kullanıcının buradan çıkabileceği eylem. */
   action?: ReactNode;

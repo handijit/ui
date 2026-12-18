@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.11.1] - 2026-12-18
+
+### Fixed
+
+- **`TextLink` is at least 24px high** (WCAG 2.5.8, axe `target-size`). Its 44px touch area is a
+  pseudo-element axe does not count; a standalone link drew a 21px box and failed the audit on
+  handijit-web's province page once the site's own 32px link rule was removed.
+
 ## [4.11.0] - 2026-12-18
 
 ### Added

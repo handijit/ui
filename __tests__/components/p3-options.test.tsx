@@ -74,11 +74,11 @@ describe('MoneyText and formatMoney options', () => {
     [{}, 123456, '1.234,56 TL'],
     [{ fraction: false }, 123450, '1.235 TL'],
     [{ fraction: false }, 123449, '1.234 TL'],
-    [{ fraction: false }, -123450, '-1.235 TL'],
+    [{ fraction: false }, -123450, '−1.235 TL'],
     [{ fraction: false }, -49, '0 TL'],
     [{ sign: 'always' as const }, 5, '+0,05 TL'],
     [{ sign: 'always' as const }, 0, '0,00 TL'],
-    [{ sign: 'always' as const }, -5, '-0,05 TL'],
+    [{ sign: 'always' as const }, -5, '−0,05 TL'],
     [{ fraction: false, sign: 'always' as const }, 49, '0 TL'],
     [{ fraction: false, sign: 'always' as const }, 125000, '+1.250 TL'],
   ])('writes %j of %d as %s', (options, kurus, text) => {

@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.9.1] - 2026-12-18
+
+### Fixed
+
+- **`formatMoney` / `MoneyText`**: a negative amount takes the typographic minus U+2212 ("−1.250 TL"),
+  as `Price` (3.7) and `@handijitcom/tr` do; it was an ASCII hyphen.
+
 ## [4.9.0] - 2026-12-18
 
 ### Added

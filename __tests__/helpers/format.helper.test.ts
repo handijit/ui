@@ -17,9 +17,9 @@ describe('formatMoney', () => {
     [123456, undefined, '1.234,56 TL'],
     [0, undefined, '0,00 TL'],
     [5, 'USD', '0,05 USD'],
-    [-123456789, undefined, '-1.234.567,89 TL'],
+    [-123456789, undefined, '−1.234.567,89 TL'],
     [100.5, undefined, '1,01 TL'],
-    [-100.5, undefined, '-1,01 TL'],
+    [-100.5, undefined, '−1,01 TL'],
     [123456789012345678n, undefined, '1.234.567.890.123.456,78 TL'],
   ] as const)('%p kuruş → %s', (kurus, currency, text) => {
     expect(formatMoney(kurus, currency)).toBe(text);

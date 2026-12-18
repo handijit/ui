@@ -31,7 +31,7 @@ export type FormatMoneyOptions = {
  * An amount in kuruş (an integer: 123456 is 1.234,56) as "1.234,56 TL": always two decimals, the
  * currency after a space. A fractional kuruş is rounded half away from zero. `options.fraction`
  * false writes the whole unit ("1.235 TL"), `options.sign` "always" a "+" before a positive amount.
- * @example formatMoney(123456) // "1.234,56 TL"; formatMoney(-5, 'USD') // "-0,05 USD"
+ * @example formatMoney(123456) // "1.234,56 TL"; formatMoney(-5, 'USD') // "−0,05 USD" (U+2212, as `Price` and @handijitcom/tr)
  */
 export const formatMoney = (
   kurus: number | bigint | null | undefined,
@@ -49,7 +49,7 @@ export const formatMoney = (
     ? `${groupDigits(units.toString())},${(absolute % 100n).toString().padStart(2, '0')}`
     : groupDigits(units.toString());
   const isZero = fraction ? absolute === 0n : units === 0n;
-  const signText = isZero ? '' : isNegative ? '-' : sign === 'always' ? '+' : '';
+  const signText = isZero ? '' : isNegative ? '−' : sign === 'always' ? '+' : '';
   return `${signText}${text} ${currency}`;
 };
 

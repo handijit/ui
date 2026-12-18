@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.10.0] - 2026-12-18
+
+### Added
+
+- **`StatusTabs` item `href`**: with `href` on every tab and no `onChange`, the tabs are links in a
+  `nav` (as `buildHref`), drawn through `UiProvider`'s `linkComponent`. Every prop is serialisable,
+  so a Next.js server component renders link tabs directly; `buildHref` is a function and cannot
+  cross into the client component (handijit-web's Gelirler and Raporlar crashed). `buildHref` keeps
+  working. `StatusTabLinkItem` type.
+
+### Fixed
+
+- **`StatCard` never widens its container**: the card is `position: relative` (the containing block
+  of its screen-reader text) with `overflow-wrap: anywhere`, and its context line no longer holds a
+  nowrap min-content; on a 412px phone it widened the page to 494px.
+- **`StatCard` label and context wrap instead of ending in "…"** (TASARIM §1: everything on screen
+  is complete): "Bekleyen alac…", "%92 düşüş · geçen ayın …" lost their meaning. The value and its
+  foot sit at the card's bottom, so a row of stretched cards keeps its values on one line; the
+  label's icon aligns to its first line. Their `title` tooltips are gone (nothing is cut).
+
 ## [4.9.1] - 2026-12-18
 
 ### Fixed

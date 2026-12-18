@@ -180,7 +180,11 @@ export { default as ReadOnlyValue } from './components/ReadOnlyValue';
 /* 3.26: an amount as text, marked for the design standard's check. */
 export { default as MoneyText } from './components/MoneyText';
 export { default as StatusBadge, type StatusTone } from './components/StatusBadge';
-export { default as StatusTabs, type StatusTabItem } from './components/StatusTabs';
+export {
+  default as StatusTabs,
+  type StatusTabItem,
+  type StatusTabLinkItem,
+} from './components/StatusTabs';
 /* 4.9: a ranked list of bars, one series with its values written beside it. */
 export { default as BarList, type BarListItem } from './components/BarList';
 export { default as RecordHeader, type RecordStage } from './components/RecordHeader';

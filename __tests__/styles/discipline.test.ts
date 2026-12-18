@@ -89,11 +89,25 @@ describe('labels as written (3.7)', () => {
     expect(body).toMatch(/font-size: var\(--hd-type-small-size\)/);
   });
 
-  it('keeps a KPI label on one line with an ellipsis, in the body family by default', () => {
-    const label = rule(rulesOf('src/components/StatCard/index.module.scss'), '.statCard__label');
+  /*
+   * 4.10: a KPI's label and context wrap — "BEKLEYEN ALAC…" and "%92 düşüş · geçen ayın …" lost the
+   * figure's meaning (TASARIM §1) — and no part of the card is wider than it: on a 412px phone the
+   * context's nowrap text and the unpositioned screen-reader text widened the page to 494px.
+   */
+  it('wraps a KPI label and context, never cut, in the body family by default', () => {
+    const sheet = rulesOf('src/components/StatCard/index.module.scss');
+    const label = rule(sheet, '.statCard__label');
+    const description = rule(sheet, '.statCard__description');
 
-    expect(label).toMatch(/white-space: nowrap/);
-    expect(label).toMatch(/text-overflow: ellipsis/);
+    for (const text of [label, description]) {
+      expect(text).not.toMatch(/white-space: nowrap|text-overflow|overflow: hidden/);
+      expect(text).toMatch(/min-width: 0/);
+    }
+    expect(rule(sheet, '.statCard')).toMatch(/position: relative/);
+    expect(rule(sheet, '.statCard')).toMatch(/min-width: 0/);
+    expect(rule(sheet, '.statCard')).toMatch(/overflow-wrap: anywhere/);
+    expect(rule(sheet, '.statCard__foot')).toMatch(/flex-wrap: wrap/);
+    expect(rule(sheet, '.statCard__value')).toMatch(/margin-top: auto/);
     expect(label).toMatch(/text-transform: var\(--ui-stat-label-transform, none\)/);
     expect(label).toMatch(/font-family: var\(--ui-stat-label-font, var\(--hd-font-body\)\)/);
   });

@@ -267,6 +267,7 @@ StatusDotTone
 StatusFlag
 StatusFlagTone
 StatusTabItem
+StatusTabLinkItem
 StatusTabs
 StatusTone
 StepItem

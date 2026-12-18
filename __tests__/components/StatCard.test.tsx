@@ -10,7 +10,7 @@ const withLabels = (element: React.ReactElement) =>
   render(<UiProvider labels={LABELS}>{element}</UiProvider>);
 
 describe('StatCard (3.7)', () => {
-  it('draws a one-line label with its full text, the value and the icon', () => {
+  it('draws the whole label, the value and the icon', () => {
     withLabels(
       <StatCard
         label="Kullanılabilir limit ve vadesi geçmiş alacak"
@@ -24,9 +24,9 @@ describe('StatCard (3.7)', () => {
 
     const card = screen.getByTestId('card');
     expect(card).toHaveClass('statCard', 'statCard--md', 'extra');
-    expect(screen.getByText('Kullanılabilir limit ve vadesi geçmiş alacak')).toHaveAttribute(
+    /* 4.10: the label wraps and is never cut, so it carries no tooltip copy of itself. */
+    expect(screen.getByText('Kullanılabilir limit ve vadesi geçmiş alacak')).not.toHaveAttribute(
       'title',
-      'Kullanılabilir limit ve vadesi geçmiş alacak',
     );
     expect(card).toHaveTextContent('1.043.647,00TLTL');
     expect(screen.getByTestId('icon').parentElement).toHaveAttribute('aria-hidden');
@@ -64,6 +64,7 @@ describe('StatCard (3.7)', () => {
 
     expect(screen.getByTestId('c')).toHaveClass('statCard--sm', 'statCard--danger');
     expect(screen.getByText('3 bayi')).toHaveClass('statCard__description');
+    expect(screen.getByText('3 bayi')).not.toHaveAttribute('title');
   });
 
   it('is the card of `Stat`, which keeps its plain and inline layouts', () => {

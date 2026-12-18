@@ -1,14 +1,18 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The one KPI card (3.7). Three fixed lines — label, value, foot — so a row of cards lines up on
-// each of them: a label never wraps (it ends in "…" with the full text in `title`) and a value never
-// wraps. The label reads the `--ui-stat-label-*` hooks an application already sets for `Stat`.
+// The one KPI card (3.7). Label, value, foot. 4.10: the label and the context wrap — nothing is cut
+// ("BEKLEYEN ALAC…" lost the figure's meaning) — and the value with its foot sits at the card's
+// bottom, so a row of stretched cards lines its values up. The card is the containing block of
+// everything in it (its screen-reader text included) and no part of it is wider than the card. The
+// label reads the `--ui-stat-label-*` hooks an application already sets for `Stat`.
 .statCard {
   display: flex;
+  position: relative;
   flex-direction: column;
   gap: $space-2;
   min-width: 0;
+  overflow-wrap: anywhere;
   padding: $space-4 $space-5;
   border: 1px solid $border;
   border-radius: $radius-md;
@@ -21,15 +25,14 @@
 
   &__head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: $space-2;
     min-width: 0;
   }
 
   &__label {
-    @include text-truncate;
-
     flex: 1;
+    min-width: 0;
     font-family: var(--ui-stat-label-font, #{$font-body});
     font-size: var(--ui-stat-label-size, #{$font-size-small});
     font-weight: var(--ui-stat-label-weight, #{$weight-medium});
@@ -48,6 +51,7 @@
 
   &__value {
     display: flex;
+    margin-top: auto;
     align-items: baseline;
     gap: $space-1;
     min-width: 0;
@@ -70,7 +74,6 @@
   // 4.9: a card that opens what it counts. The label is the link; its ::after covers the card, so
   // the whole card answers the pointer while a screen reader reads the label alone.
   &--link {
-    position: relative;
     transition:
       border-color $duration-fast $ease-standard,
       box-shadow $duration-fast $ease-standard,
@@ -127,8 +130,9 @@
 
   &__foot {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: $space-2;
+    gap: 0 $space-2;
     min-width: 0;
     font-size: $font-size-caption;
     line-height: $leading-snug;
@@ -159,8 +163,7 @@
   }
 
   &__description {
-    @include text-truncate;
-
+    min-width: 0;
     color: $text-2;
   }
 

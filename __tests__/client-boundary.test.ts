@@ -1,5 +1,13 @@
+/**
+ * @jest-environment node
+ */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import StatusTabs from '@/components/StatusTabs';
 
 /*
  * İSTEMCİ SINIRI — DOSYA BAŞINA (6.0).
@@ -163,5 +171,32 @@ describe("'use client' dosya başına", () => {
       .filter(line => !/^(type\s+)?\w+,?$/.test(line) && !line.startsWith('from '));
 
     expect(statements).toEqual([]);
+  });
+});
+
+/*
+ * 4.10: handijit-web's Gelirler and Raporlar render their status tabs in a server component, which
+ * crashed on `buildHref` — a function cannot cross into a client component. The props a server
+ * passes survive RSC serialisation (here: a JSON round trip) and still draw the link tabs.
+ */
+describe('StatusTabs from a server component (4.10)', () => {
+  it('draws link tabs from serialisable props alone', () => {
+    const props = JSON.parse(
+      JSON.stringify({
+        ariaLabel: 'Rapor türleri',
+        activeId: 'sales',
+        linkProps: { scroll: false },
+        items: [
+          { id: 'sales', label: 'Satış', count: 3, href: '/panel/raporlar?tur=satis' },
+          { id: 'all', label: 'Tümü', count: null, href: '/panel/raporlar' },
+        ],
+      }),
+    ) as Parameters<typeof StatusTabs>[0];
+
+    const html = renderToStaticMarkup(createElement(StatusTabs, props));
+
+    expect(html).toMatch(/^<nav aria-label="Rapor türleri"/);
+    expect(html).toContain('href="/panel/raporlar?tur=satis" aria-current="page"');
+    expect(html).toContain('href="/panel/raporlar"');
   });
 });

@@ -4,7 +4,6 @@ import Breadcrumb from '@/components/Breadcrumb';
 import Chip from '@/components/Chip';
 import CopyField from '@/components/CopyField';
 import ProductCard from '@/components/ProductCard';
-import StatCard from '@/components/StatCard';
 import UiProvider from '@/theme/UiProvider';
 import { LABELS } from '@tests/fixtures/labels';
 
@@ -42,11 +41,10 @@ describe('truncated texts keep their full text (3.9.1)', () => {
     expect(screen.getByText('Zengin').parentElement).not.toHaveAttribute('title');
   });
 
-  it('titles a product brand, a KPI context and a copyable code', () => {
+  it('titles a product brand and a copyable code', () => {
     render(
       <UiProvider labels={LABELS}>
         <ProductCard name="Ön far" href="/a" partNumber="1" brand="IVECO Orijinal Parça" />
-        <StatCard label="Ciro" value="12" description="geçen aya göre çok uzun bir bağlam" />
         <CopyField value="WDB9066331S123456" />
       </UiProvider>,
     );
@@ -54,10 +52,6 @@ describe('truncated texts keep their full text (3.9.1)', () => {
     expect(screen.getByText('IVECO Orijinal Parça')).toHaveAttribute(
       'title',
       'IVECO Orijinal Parça',
-    );
-    expect(screen.getByText('geçen aya göre çok uzun bir bağlam')).toHaveAttribute(
-      'title',
-      'geçen aya göre çok uzun bir bağlam',
     );
     expect(screen.getByText('WDB9066331S123456')).toHaveAttribute('title', 'WDB9066331S123456');
   });

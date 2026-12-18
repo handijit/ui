@@ -60,6 +60,32 @@ describe('StatusTabs link mode', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  /* 4.10: a server component cannot pass `buildHref`; every tab carries its own `href`. */
+  it("draws each tab's own href, with no function prop", () => {
+    render(
+      withRouter(
+        <StatusTabs
+          ariaLabel="Gelir durumları"
+          items={[
+            { id: 'open', label: 'Açık', count: 4, href: '/panel/gelirler?durum=acik' },
+            { id: 'all', label: 'Tümü', count: 9, href: '/panel/gelirler' },
+          ]}
+          activeId="all"
+          linkProps={{ scroll: false }}
+        />,
+      ),
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Gelir durumları' });
+    expect(within(nav).getByRole('link', { name: 'Açık 4' })).toHaveAttribute(
+      'href',
+      '/panel/gelirler?durum=acik',
+    );
+    const all = within(nav).getByRole('link', { name: 'Tümü 9' });
+    expect(all).toHaveAttribute('aria-current', 'page');
+    expect(all).toHaveAttribute('data-scroll', 'false');
+  });
+
   it('draws plain anchors without a router', () => {
     render(
       <StatusTabs ariaLabel="Durum" items={items} activeId="all" buildHref={id => `?d=${id}`} />,

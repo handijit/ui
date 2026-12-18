@@ -17,11 +17,18 @@ export type StatusTabItem = {
    * (4.2: the list is loading or failed): no count is drawn, never a false "0".
    */
   count?: number | null;
+  /**
+   * 4.10: the address of the tab's view (`/panel/gelirler?durum=acik`). Given on every tab and
+   * without `onChange`, the tabs are links — a plain string, so a server component can pass it
+   * (a `buildHref` function cannot cross into this client component).
+   */
+  href?: string;
 };
 
+/** A tab of the link mode without `buildHref`: its address is its own. */
+export type StatusTabLinkItem = StatusTabItem & { href: string };
+
 type BaseProps = {
-  /** 2–6 tabs (TASARIM §3), the last one "Tümü". */
-  items: readonly StatusTabItem[];
   /** The selected tab. */
   activeId: string;
   /** The strip's accessible name ("İş emri durumları"). */
@@ -31,6 +38,8 @@ type BaseProps = {
 };
 
 type ButtonProps = BaseProps & {
+  /** 2–6 tabs (TASARIM §3), the last one "Tümü". */
+  items: readonly StatusTabItem[];
   onChange: (id: string) => void;
   /** The id of the list the tabs filter (its `aria-controls`). */
   controls?: string;
@@ -39,6 +48,7 @@ type ButtonProps = BaseProps & {
 };
 
 type LinkProps = BaseProps & {
+  items: readonly StatusTabItem[];
   /**
    * 4.9: the address of a tab's view — a list filtered by its URL (`?durum=acik`). The tabs are
    * links in a `nav` then, drawn through `UiProvider`'s `linkComponent`; the chosen one carries
@@ -51,7 +61,17 @@ type LinkProps = BaseProps & {
   controls?: never;
 };
 
-type Props = ButtonProps | LinkProps;
+type HrefProps = BaseProps & {
+  /** 4.10: every tab carries its `href`; works from a server component (no function prop). */
+  items: readonly StatusTabLinkItem[];
+  /** Extra props for the router's link (`{ scroll: false }`); plain values only. */
+  linkProps?: UiLinkExtraProps;
+  buildHref?: never;
+  onChange?: never;
+  controls?: never;
+};
+
+type Props = ButtonProps | LinkProps | HrefProps;
 
 const Count: FC<{ item: StatusTabItem }> = ({ item }) =>
   item.count !== undefined && item.count !== null ? (
@@ -61,8 +81,10 @@ const Count: FC<{ item: StatusTabItem }> = ({ item }) =>
 /**
  * The counted status tabs of a list (3.25, TASARIM §3): every tab shows its count, the arrows move
  * between the tabs and select (a filter applies at once). Under it, in the same place on every
- * list, the search box. With `buildHref` (4.9) the tabs are links to filtered addresses instead.
+ * list, the search box. With `href` on every tab (4.10, from a server component too) or `buildHref`
+ * (4.9) the tabs are links to filtered addresses instead.
  * @example <StatusTabs ariaLabel="Durum" items={[{ id: 'open', label: 'Açık', count: 4 }, { id: 'all', label: 'Tümü', count: 12 }]} activeId={tab} onChange={setTab} />
+ * @example <StatusTabs ariaLabel="Durum" items={[{ id: 'open', label: 'Açık', count: 4, href: '?durum=acik' }, { id: 'all', label: 'Tümü', count: 12, href: '?' }]} activeId="open" linkProps={{ scroll: false }} />
  */
 const StatusTabs: FC<Props> = ({
   items,
@@ -77,7 +99,8 @@ const StatusTabs: FC<Props> = ({
 }) => {
   const listRef = useRef<HTMLDivElement>(null);
 
-  if (buildHref)
+  /* Link mode: `buildHref` (4.9) or each tab's own `href` (4.10); `onChange` means buttons. */
+  if (buildHref || !onChange)
     return (
       <nav aria-label={ariaLabel} className={cx(styles.tabs, className)} data-testid={testId}>
         {items.map(item => {
@@ -85,7 +108,7 @@ const StatusTabs: FC<Props> = ({
           return (
             <UiLink
               key={item.id}
-              href={buildHref(item.id)}
+              href={buildHref ? buildHref(item.id) : (item as StatusTabLinkItem).href}
               aria-current={isActive ? 'page' : undefined}
               className={cx(styles.tabs__tab, isActive && styles['tabs__tab--active'])}
               {...linkProps}
@@ -98,8 +121,7 @@ const StatusTabs: FC<Props> = ({
       </nav>
     );
 
-  /* Without `buildHref` the props are the button kind's: `onChange` is there. */
-  const select = onChange as (id: string) => void;
+  const select = onChange;
 
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = items.findIndex(item => item.id === activeId);

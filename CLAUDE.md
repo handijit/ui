@@ -606,6 +606,15 @@ in names, props, label keys, docs or examples. Measured decisions:
   scene; every animated class is stopped in `.motion--still` and `reduced-motion`. Guarded in
   `__tests__/components/Tour.test.tsx`; qa 3.5.0 adds `tour.motion-still` / `tour.motion-alike`.
 
+### `StatusTabs` item `href`, `StatCard` wraps (4.10)
+
+- A server component cannot pass `buildHref` (a function) to `StatusTabs`; every tab may carry its
+  own `href` instead (link mode when `onChange` is absent). `StatusTabLinkItem` added to the API
+  baseline on purpose with `check-api.mjs --update`. Guarded in `__tests__/client-boundary.test.ts`
+  (JSON round trip + server render).
+- `StatCard`'s label and context wrap, never cut (TASARIM §1); the card is `position: relative`
+  and no part of it is wider than it. Guarded in `__tests__/styles/discipline.test.ts`.
+
 ### `RecordLink` (4.5)
 
 - The owner's R5 (TASARIM, 15 Dec 2026): every reference is a link. `RecordLink` and

@@ -1,7 +1,6 @@
 import { type FC, memo, type ReactNode } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
-import { clampTitle } from '../../helpers/text.helper';
 import { named } from '../../helpers/component.helper';
 import type { UiLinkExtraProps } from '../../types/link.type';
 import type { StatTrend } from '../../types/stat.type';
@@ -14,7 +13,7 @@ import styles from './index.module.scss';
 export type StatCardTone = 'default' | 'danger';
 
 type Props = {
-  /** What is measured ("Vadesi geçmiş alacak"). One line; a longer label ends in "…" with a tooltip. */
+  /** What is measured ("Vadesi geçmiş alacak"), in sentence case. 4.10: wraps, never cut. */
   label: string;
   /** The value itself, formatted: a string, a number or a `Price size="inherit"`. One line. */
   value: ReactNode;
@@ -25,7 +24,7 @@ type Props = {
   trend?: StatTrend;
   /** Whether a rise is good (spending: `false`). Default `true`. */
   isUpPositive?: boolean;
-  /** One line of context under the value ("12 sipariş", "geçen aya göre"). */
+  /** Context under the value ("12 sipariş", "geçen aya göre"). 4.10: wraps, never cut. */
   description?: ReactNode;
   /** An icon at the end of the label row (decorative). */
   icon?: ReactNode;
@@ -44,10 +43,11 @@ type Props = {
 };
 
 /**
- * StatCard (3.7) — THE key-figure pattern: a label on one line with its icon at the end, the value
- * on one line in tabular figures, then the change and a line of context. Every row of KPIs uses it,
- * so labels, values and changes of neighbouring cards sit on the same lines whatever their length
- * (`Stat` draws its `card` variant with it). Until 3.6 a two-line label pushed its value down.
+ * StatCard (3.7) — THE key-figure pattern: the label with its icon at the end, the value on one line
+ * in tabular figures, then the change and its context. Every row of KPIs uses it (`Stat` draws its
+ * `card` variant with it). 4.10: the label and the context wrap instead of ending in "…" (TASARIM
+ * §1: everything on screen is complete); the label stays at the top and the value with its foot
+ * sits at the bottom, so in a row of stretched cards the values line up whatever the label length.
  * @example <StatCard label="Bugünkü sipariş tutarı" value={<Price value="212.058,87" size="inherit" />} delta="%12" trend="up" icon={<Cash />} />
  */
 const StatCard: FC<Props> = ({
@@ -77,7 +77,7 @@ const StatCard: FC<Props> = ({
     data-testid={testId}
   >
     <div className={styles.statCard__head}>
-      <span className={styles.statCard__label} title={label}>
+      <span className={styles.statCard__label}>
         {href ? (
           <UiLink href={href} className={styles.statCard__link} {...linkProps}>
             {label}
@@ -111,11 +111,7 @@ const StatCard: FC<Props> = ({
             srOnlyClassName={styles.statCard__srOnly}
           />
         )}
-        {description && (
-          <span className={styles.statCard__description} title={clampTitle(description)}>
-            {description}
-          </span>
-        )}
+        {description && <span className={styles.statCard__description}>{description}</span>}
       </span>
     )}
   </div>

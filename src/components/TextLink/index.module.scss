@@ -2,6 +2,10 @@
 @use '../../styles/mixins' as *;
 
 .link {
+  // 4.10.1: a 44px touch area around the text (TASARIM: every touch target is at least 44x44); it
+  // is invisible, so a link inside a paragraph keeps the line spacing.
+  @include tap-target;
+
   // 4.7.6: the containing block of the hidden new-tab note (`ui-visually-hidden`, base.css).
   position: relative;
   display: inline-flex;

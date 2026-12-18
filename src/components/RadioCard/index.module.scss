@@ -1,8 +1,10 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
+// 4.10.1: the indicator aligns with the first line and the body wraps, so in a narrow card the
+// description drops under the title instead of squeezing it onto two lines.
 .radioCard {
-  @include row($space-3);
+  @include row($space-3, flex-start);
 
   min-height: 44px;
   padding: $space-3 $space-4;
@@ -76,6 +78,7 @@
     flex-shrink: 0;
     width: 18px;
     height: 18px;
+    margin-top: 2px;
     background-color: $bg-surface;
     border: 1px solid $border-control;
     border-radius: $radius-pill;
@@ -93,9 +96,10 @@
 
   &__body {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    gap: $space-3;
+    gap: 2px $space-3;
     flex: 1;
     min-width: 0;
   }

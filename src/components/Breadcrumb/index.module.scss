@@ -80,6 +80,12 @@
   &__link {
     color: $text-2;
     text-decoration: none;
+
+    // 4.10.1: at least 44px tall on a touch screen (a 19px target on phones). The link clips its
+    // overflow for the ellipsis, so the area is padding, not an outside pseudo-element.
+    @include for-touch {
+      padding-block: max(0px, calc((#{$tap-target-size} - 1lh) / 2));
+    }
     transition: color $duration-fast $ease-standard;
 
     &:hover {

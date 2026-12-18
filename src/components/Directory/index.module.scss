@@ -147,6 +147,12 @@ $jump-height: 49px;
     min-width: 32px;
     min-height: 32px;
     padding-inline: $space-2;
+
+    // 4.10.1: a 44px square on a touch screen (TASARIM: every touch target is at least 44x44).
+    @include for-touch {
+      min-width: $tap-target-size;
+      min-height: $tap-target-size;
+    }
     border-radius: $radius-xs;
     font-family: $font-body;
     font-size: $font-size-small;

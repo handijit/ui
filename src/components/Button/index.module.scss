@@ -17,8 +17,17 @@
   line-height: $leading-none;
   letter-spacing: var(--ui-button-tracking, normal);
   white-space: var(--ui-button-wrap, nowrap);
+  // 4.10.1: a wrapped label stays centred and balanced. On a phone a long label wraps instead of
+  // overflowing (TASARIM §1: everything on screen is complete); a dense toolbar keeps one line by
+  // setting `--ui-button-wrap: nowrap`.
+  text-align: center;
+  text-wrap: balance;
   cursor: pointer;
   text-decoration: none;
+
+  @include for-mobile {
+    white-space: var(--ui-button-wrap, normal);
+  }
   transition:
     background-color $duration-fast $ease-standard,
     border-color $duration-fast $ease-standard,
@@ -64,6 +73,7 @@
   &__label {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
   }
 
   // A passive LINK cannot be `disabled` like a button; clicks and the cursor are cut here (index.tsx).

@@ -8,6 +8,27 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.10.1] - 2026-12-18
+
+### Fixed
+
+- **`StatCard` values share one baseline in a row**: 4.10 anchored the value and its context to the
+  card's bottom, so a card with a shorter context drew its value lower than its neighbours
+  (handijit-web: "0 TL" in Gelirler, "Bedel" on a project). The card is now three fixed rows (label,
+  the value directly under it, the context) and in a grid it spans three of the grid's rows and
+  shares them (`subgrid`): the label row is as tall as the row's longest label and every value sits
+  on the same line whatever the label or context length. A card without context spans two rows.
+  Outside a grid the rows are the plain order. Discipline test.
+- **Touch targets of at least 44px** (TASARIM: every touch target is 44x44), moved from
+  handijit-web's overrides so every product has them: `TextLink` gets an invisible 44px touch area,
+  a `Breadcrumb` link is 44px tall and a `Directory` letter a 44px square on touch screens, a
+  `Checkbox` row is at least 44px tall, wrapped `ChipGroup` rows sit 12px apart (the chips' 44px
+  areas no longer overlap) and a scrollable chip row has room for them.
+- **`Button` label**: centred and balanced when it wraps, and on a phone a long label wraps instead
+  of overflowing; `--ui-button-wrap: nowrap` keeps a dense toolbar on one line.
+- **`RadioCard`**: the indicator aligns with the first line and the body wraps, so in a narrow card
+  the description drops under the title instead of squeezing it onto two lines.
+
 ## [4.10.0] - 2026-12-18
 
 ### Added

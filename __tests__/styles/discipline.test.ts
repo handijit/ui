@@ -107,9 +107,29 @@ describe('labels as written (3.7)', () => {
     expect(rule(sheet, '.statCard')).toMatch(/min-width: 0/);
     expect(rule(sheet, '.statCard')).toMatch(/overflow-wrap: anywhere/);
     expect(rule(sheet, '.statCard__foot')).toMatch(/flex-wrap: wrap/);
-    expect(rule(sheet, '.statCard__value')).toMatch(/margin-top: auto/);
+    expect(rule(sheet, '.statCard__value')).not.toMatch(/margin-top: auto/);
     expect(label).toMatch(/text-transform: var\(--ui-stat-label-transform, none\)/);
     expect(label).toMatch(/font-family: var\(--ui-stat-label-font, var\(--hd-font-body\)\)/);
+  });
+
+  /*
+   * 4.10.1: in a row of KPI cards the values share one baseline. 4.10 anchored value and context to
+   * the card's bottom, so a card whose context was one line shorter drew its value lower than its
+   * neighbours (handijit-web: "0 TL" in Gelirler, "Bedel" on a project). The card now spans three
+   * rows of its grid and shares them: label row, value row, context row.
+   */
+  it('lines the values of a KPI row up on the grid rows, not on the card bottom', () => {
+    const sheet = rulesOf('src/components/StatCard/index.module.scss');
+    const card = rule(sheet, '.statCard');
+
+    expect(card).toMatch(/display: grid/);
+    expect(card).toMatch(/grid-row: span 3/);
+    expect(card).toMatch(/grid-template-rows: subgrid/);
+    expect(card).not.toMatch(/justify-content: (space-between|flex-end)/);
+    expect(rule(sheet, '.statCard--noFoot')).toMatch(/grid-row: span 2/);
+    for (const part of ['.statCard__head', '.statCard__value', '.statCard__foot']) {
+      expect(rule(sheet, part)).not.toMatch(/margin-(top|block-start): auto/);
+    }
   });
 });
 

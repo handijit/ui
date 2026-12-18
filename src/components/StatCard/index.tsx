@@ -46,8 +46,9 @@ type Props = {
  * StatCard (3.7) — THE key-figure pattern: the label with its icon at the end, the value on one line
  * in tabular figures, then the change and its context. Every row of KPIs uses it (`Stat` draws its
  * `card` variant with it). 4.10: the label and the context wrap instead of ending in "…" (TASARIM
- * §1: everything on screen is complete); the label stays at the top and the value with its foot
- * sits at the bottom, so in a row of stretched cards the values line up whatever the label length.
+ * §1: everything on screen is complete). 4.10.1: label, value, context in three fixed rows; in a grid
+ * the cards share those rows (`subgrid`), so the values of a row sit on one baseline whatever the
+ * label or context length.
  * @example <StatCard label="Bugünkü sipariş tutarı" value={<Price value="212.058,87" size="inherit" />} delta="%12" trend="up" icon={<Cash />} />
  */
 const StatCard: FC<Props> = ({
@@ -65,56 +66,61 @@ const StatCard: FC<Props> = ({
   linkProps,
   className,
   testId,
-}) => (
-  <div
-    className={cx(
-      styles.statCard,
-      styles[`statCard--${size}`],
-      tone === 'danger' && styles['statCard--danger'],
-      href && styles['statCard--link'],
-      className,
-    )}
-    data-testid={testId}
-  >
-    <div className={styles.statCard__head}>
-      <span className={styles.statCard__label}>
-        {href ? (
-          <UiLink href={href} className={styles.statCard__link} {...linkProps}>
-            {label}
-          </UiLink>
-        ) : (
-          label
+}) => {
+  const hasFoot = Boolean((delta && trend) || description);
+
+  return (
+    <div
+      className={cx(
+        styles.statCard,
+        styles[`statCard--${size}`],
+        !hasFoot && styles['statCard--noFoot'],
+        tone === 'danger' && styles['statCard--danger'],
+        href && styles['statCard--link'],
+        className,
+      )}
+      data-testid={testId}
+    >
+      <div className={styles.statCard__head}>
+        <span className={styles.statCard__label}>
+          {href ? (
+            <UiLink href={href} className={styles.statCard__link} {...linkProps}>
+              {label}
+            </UiLink>
+          ) : (
+            label
+          )}
+        </span>
+        {icon && (
+          <span className={styles.statCard__icon} aria-hidden>
+            {icon}
+          </span>
         )}
+      </div>
+
+      <span className={styles.statCard__value}>
+        <span className={styles.statCard__figure}>{value}</span>
+        {unit && <span className={styles.statCard__unit}>{unit}</span>}
       </span>
-      {icon && (
-        <span className={styles.statCard__icon} aria-hidden>
-          {icon}
+
+      {hasFoot && (
+        <span className={styles.statCard__foot}>
+          {delta && trend && (
+            <StatDelta
+              delta={delta}
+              trend={trend}
+              isUpPositive={isUpPositive}
+              className={styles.statCard__delta}
+              positiveClassName={styles['statCard__delta--positive']}
+              negativeClassName={styles['statCard__delta--negative']}
+              srOnlyClassName={styles.statCard__srOnly}
+            />
+          )}
+          {description && <span className={styles.statCard__description}>{description}</span>}
         </span>
       )}
     </div>
-
-    <span className={styles.statCard__value}>
-      <span className={styles.statCard__figure}>{value}</span>
-      {unit && <span className={styles.statCard__unit}>{unit}</span>}
-    </span>
-
-    {((delta && trend) || description) && (
-      <span className={styles.statCard__foot}>
-        {delta && trend && (
-          <StatDelta
-            delta={delta}
-            trend={trend}
-            isUpPositive={isUpPositive}
-            className={styles.statCard__delta}
-            positiveClassName={styles['statCard__delta--positive']}
-            negativeClassName={styles['statCard__delta--negative']}
-            srOnlyClassName={styles.statCard__srOnly}
-          />
-        )}
-        {description && <span className={styles.statCard__description}>{description}</span>}
-      </span>
-    )}
-  </div>
-);
+  );
+};
 
 export default /*#__PURE__*/ memo(/*#__PURE__*/ named(StatCard, 'StatCard')) as typeof StatCard;

@@ -6,11 +6,22 @@
   flex-wrap: wrap;
   gap: $space-2;
 
+  // 4.10.1: a chip is 32px with a 44px touch area (::after). On a touch screen wrapped rows sit
+  // 44 - 32 apart so the areas never overlap, and the scrollable row (which clips vertically too)
+  // gets half of that above and below.
+  @include for-touch {
+    row-gap: $tap-target-size - 32px;
+  }
+
   &--scrollable {
     @include scroll-row($space-2);
 
     flex-wrap: nowrap;
     padding-block: 2px;
+
+    @include for-touch {
+      padding-block: ($tap-target-size - 32px) * 0.5;
+    }
   }
 }
 

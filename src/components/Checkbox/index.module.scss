@@ -7,6 +7,11 @@
   gap: $space-3;
   cursor: pointer;
 
+  // 4.10.1: the box and its label are one target, at least 44px tall on a touch screen.
+  @include for-touch {
+    min-height: $tap-target-size;
+  }
+
   &__input {
     @include choice-control;
 

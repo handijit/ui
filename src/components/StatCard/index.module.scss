@@ -2,14 +2,21 @@
 @use '../../styles/mixins' as *;
 
 // The one KPI card (3.7). Label, value, foot. 4.10: the label and the context wrap — nothing is cut
-// ("BEKLEYEN ALAC…" lost the figure's meaning) — and the value with its foot sits at the card's
-// bottom, so a row of stretched cards lines its values up. The card is the containing block of
-// everything in it (its screen-reader text included) and no part of it is wider than the card. The
-// label reads the `--ui-stat-label-*` hooks an application already sets for `Stat`.
+// ("BEKLEYEN ALAC…" lost the figure's meaning). 4.10.1: three fixed rows — label, the value directly
+// under it, the context after it. In a grid the card spans three of the grid's rows and shares them
+// (`subgrid`), so the label row is as tall as the row's longest label and every value in the row sits
+// on one baseline whatever the label or context length (4.10's bottom anchoring moved a value with a
+// one-line context lower than its neighbours). Outside a grid the subgrid is the plain row order. The
+// card is the containing block of everything in it (its screen-reader text included) and no part of
+// it is wider than the card. The label reads the `--ui-stat-label-*` hooks an application already
+// sets for `Stat`.
 .statCard {
-  display: flex;
+  display: grid;
   position: relative;
-  flex-direction: column;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: $space-2;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -21,6 +28,11 @@
   &--sm {
     gap: $space-1;
     padding: $space-3 $space-4;
+  }
+
+  // No context: two rows, so a lone card carries no empty third row.
+  &--noFoot {
+    grid-row: span 2;
   }
 
   &__head {
@@ -51,7 +63,6 @@
 
   &__value {
     display: flex;
-    margin-top: auto;
     align-items: baseline;
     gap: $space-1;
     min-width: 0;
@@ -130,6 +141,7 @@
 
   &__foot {
     display: flex;
+    align-self: start;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 $space-2;

@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.11.0] - 2026-12-18
+
+### Added
+
+- **`@handijitcom/ui/format`**: the format helpers (`formatMoney`, `formatNumber`, …) as their own
+  subpath with no import at all, for server code under the `react-server` condition, where the main
+  entry cannot load (its theme context needs `createContext`). The main entry still re-exports them.
+
 ## [4.10.1] - 2026-12-18
 
 ### Fixed

@@ -58,6 +58,14 @@ const exportsMap = {
   './calendar.css': './build/calendar.css',
   /* 3.25: the storefront components, re-exported from the main entry; no stylesheet of its own. */
   './commerce': conditions('types/commerce/index', 'commerce'),
+  /*
+   * 4.11: the format helpers without React (formatMoney, formatNumber, …), for server code that runs
+   * under the `react-server` condition, where the main entry's React context cannot load.
+   */
+  './format': {
+    import: { types: './build/helpers/format.helper.d.ts', default: './build/helpers/format.helper.js' },
+    require: { types: './build/helpers/format.helper.d.cts', default: './build/helpers/format.helper.cjs' },
+  },
   /* Design tokens (`src/design`, built by `scripts/design`): JavaScript API and generated assets. */
   './design': {
     import: { types: './build/design/index.d.mts', default: './build/design/index.mjs' },

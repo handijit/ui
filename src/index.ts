@@ -128,7 +128,8 @@ export { default as TagInput } from './components/TagInput';
 export { default as Textarea } from './components/Textarea';
 export { default as DateField, DateRange, type DateRangeValue } from './components/DateField';
 export { default as Field, type FieldChildProps } from './components/Field';
-export { default as FileUpload, type UploadFile } from './components/FileUpload';
+export { default as FileUpload, type UploadFile, type UploadTag } from './components/FileUpload';
+export { focusFirstInvalid, isMainActionKey, isOneLineField } from './helpers/form-keys.helper';
 
 // --- Typography (3.7) ---------------------------------------------------
 /*

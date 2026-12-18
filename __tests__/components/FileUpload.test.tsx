@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { FileUpload, UiProvider } from '../../src';
@@ -91,5 +91,43 @@ describe('FileUpload', () => {
     renderUpload({ isDisabled: true });
 
     expect(screen.getByLabelText(/Belgeler/)).toBeDisabled();
+  });
+
+  it('4.8: önizlemeli dosyalar küçük resim olarak çizilir, etiket çipi seçilir ve kaldırılır', async () => {
+    const user = userEvent.setup();
+    const onTagChange = jest.fn();
+    renderUpload({
+      isMultiple: true,
+      files: [
+        { id: 'p1', name: 'on.jpg', size: 10, previewUrl: 'blob:on', tag: 'front' },
+        { id: 'p2', name: 'arka.jpg', size: 10, previewUrl: 'blob:arka' },
+      ],
+      tags: [
+        { value: 'front', label: 'Ön' },
+        { value: 'damage', label: 'Hasar' },
+      ],
+      tagLabel: 'Etiket',
+      onTagChange,
+    });
+
+    expect(screen.getByRole('img', { name: 'on.jpg' })).toHaveAttribute('src', 'blob:on');
+    expect(screen.getByRole('img', { name: 'arka.jpg' })).toBeInTheDocument();
+
+    const second = screen.getByRole('radiogroup', { name: 'arka.jpg — Etiket' });
+    await user.click(within(second).getByRole('radio', { name: 'Hasar' }));
+    expect(onTagChange).toHaveBeenLastCalledWith('p2', 'damage');
+
+    const first = screen.getByRole('radiogroup', { name: 'on.jpg — Etiket' });
+    await user.click(within(first).getByRole('radio', { name: 'Ön' }));
+    expect(onTagChange).toHaveBeenLastCalledWith('p1', undefined);
+  });
+
+  it('4.8: birden çok fotoğraf tek bırakışta gelir', async () => {
+    const user = userEvent.setup();
+    const { onSelect } = renderUpload({ isMultiple: true });
+
+    await user.upload(screen.getByLabelText(/Belgeler/), [file('a.jpg', 5), file('b.jpg', 5)]);
+
+    expect(onSelect).toHaveBeenCalledWith([expect.any(File), expect.any(File)]);
   });
 });

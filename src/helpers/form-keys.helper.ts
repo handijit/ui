@@ -1,0 +1,70 @@
+/*
+ * The Enter rule of every form (TASARIM §5, owner, 18 Dec 2026): Enter in a one-line field runs the
+ * form's main action (İleri in a wizard, Kaydet on its last step, the primary of a dialog); in a
+ * multi-line field Enter is a new line and Ctrl/Cmd+Enter runs the main action. A picker that is
+ * open keeps its Enter (it chooses the highlighted option).
+ */
+
+/** The input types that are not one line of text: Enter there is the control's own. */
+const NOT_TEXT = new Set([
+  'button',
+  'checkbox',
+  'color',
+  'file',
+  'hidden',
+  'image',
+  'radio',
+  'range',
+  'reset',
+  'submit',
+]);
+
+type KeyLike = {
+  key: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+  defaultPrevented: boolean;
+  target: EventTarget | null;
+  /** A key while an input method composes a word belongs to the composition. */
+  isComposing?: boolean;
+  nativeEvent?: { isComposing?: boolean };
+};
+
+/** Whether the element is a one-line text field. */
+const isOneLineField = (target: EventTarget | null): boolean =>
+  target instanceof HTMLInputElement && !NOT_TEXT.has(target.type);
+
+/** An open picker (a combobox with its list shown) answers Enter itself. */
+const isOpenPicker = (target: EventTarget | null): boolean =>
+  target instanceof HTMLElement && target.getAttribute('aria-expanded') === 'true';
+
+/**
+ * Whether this key press runs the form's main action: Enter in a one-line field, Ctrl/Cmd+Enter
+ * anywhere in the form (also in a multi-line field). Never with Shift or Alt, never a key another
+ * handler took, never during an input method's composition, never on an open picker.
+ */
+const isMainActionKey = (event: KeyLike): boolean => {
+  if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.defaultPrevented)
+    return false;
+  if (event.isComposing || event.nativeEvent?.isComposing) return false;
+  if (isOpenPicker(event.target)) return false;
+  const withMod = event.ctrlKey || event.metaKey;
+  if (withMod) return true;
+  // A multi-line field (a textarea, an editable region) keeps Enter for its new line.
+  return isOneLineField(event.target);
+};
+
+/**
+ * Moves the focus to the first field marked invalid (`aria-invalid="true"`) inside `root`, after
+ * a failed save shows its errors. Returns whether one was found.
+ */
+const focusFirstInvalid = (root: ParentNode | null | undefined): boolean => {
+  const field = root?.querySelector<HTMLElement>('[aria-invalid="true"]');
+  if (!field) return false;
+  field.focus();
+  return true;
+};
+
+export { focusFirstInvalid, isMainActionKey, isOneLineField };

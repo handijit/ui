@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 
@@ -622,5 +622,79 @@ describe('countFormFields', () => {
     expect(countFormFields(form)).toBe(5);
     expect(formDialogSize(4)).toBe('compact');
     expect(formDialogSize(5)).toBe('standard');
+  });
+});
+
+describe('FormDialog and the Enter rule (4.8, TASARIM §5)', () => {
+  const renderDialog = (onSubmit: () => void | Promise<void>, isInvalid = false) =>
+    render(
+      <UiProvider labels={LABELS}>
+        <FormDialog
+          isOpen
+          onClose={jest.fn()}
+          title="Not ekle"
+          submitLabel="Kaydet"
+          onSubmit={onSubmit}
+        >
+          <FormGrid>
+            <FormGridItem span={12}>
+              <Field label="Başlık" error={isInvalid ? 'Başlık yazın.' : undefined}>
+                {props => <Input {...props} />}
+              </Field>
+            </FormGridItem>
+            <FormGridItem span={12}>
+              <label>
+                Not
+                <textarea />
+              </label>
+            </FormGridItem>
+          </FormGrid>
+        </FormDialog>
+      </UiProvider>,
+    );
+
+  it('Enter in a one-line field saves', async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn();
+    renderDialog(onSubmit);
+    await user.type(screen.getByLabelText('Başlık'), 'Fren{Enter}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('Enter in a multi-line field is a new line; Ctrl+Enter saves', async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn();
+    renderDialog(onSubmit);
+    const note = screen.getByLabelText('Not');
+    await user.type(note, 'bir{Enter}iki');
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(note).toHaveValue('bir\niki');
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('an awaited save that is refused moves the focus to the first invalid field', async () => {
+    const user = userEvent.setup();
+    renderDialog(() => Promise.resolve(), true);
+    await user.click(screen.getByLabelText('Not'));
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    await waitFor(() => expect(screen.getByLabelText(/Başlık/)).toHaveFocus());
+  });
+
+  it('Ctrl+Shift+Enter is not the main action', async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn();
+    renderDialog(onSubmit);
+    await user.click(screen.getByLabelText('Not'));
+    await user.keyboard('{Control>}{Shift>}{Enter}{/Shift}{/Control}');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('a refused save moves the focus to the first invalid field', async () => {
+    const user = userEvent.setup();
+    renderDialog(jest.fn(), true);
+    await user.click(screen.getByLabelText('Not'));
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    await waitFor(() => expect(screen.getByLabelText(/Başlık/)).toHaveFocus());
   });
 });

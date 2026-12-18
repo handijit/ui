@@ -8,6 +8,22 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.8.0] - 2026-12-18
+
+### Added
+
+- **The Enter rule (TASARIM §5, owner, 18 Dec 2026).** `isMainActionKey(event)`: Enter in a
+  one-line field, Ctrl/Cmd+Enter anywhere (a multi-line field too) runs a form's main action; an
+  open picker, Shift, a composition and a key another handler took are left alone.
+  `focusFirstInvalid(root)` focuses the first `aria-invalid` field. `isOneLineField` is exported
+  with them. app-kit's wizard and settings sections use them.
+- **`FormDialog`**: Ctrl/Cmd+Enter saves from a multi-line field (Enter stays a new line there);
+  after a save the focus moves to the first field the save left invalid.
+- **`FileUpload` thumbnails and tags.** A file with `previewUrl` is drawn as a thumbnail (several
+  photos seen at once, each removable); `tags` + `onTagChange` (+ `tagLabel`) put an optional chip
+  group under each thumbnail (a second press takes the tag off). `UploadFile.previewUrl`,
+  `UploadFile.tag`, `UploadTag`. Files without a picture keep the row list.
+
 ## [4.7.6] - 2026-12-16
 
 ### Fixed

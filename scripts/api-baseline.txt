@@ -337,6 +337,7 @@ UiProvider
 UiThemeScript
 UiThemeState
 UploadFile
+UploadTag
 UserMenu
 UtilityBar
 UtilityBarBreakpoint
@@ -350,6 +351,7 @@ VehicleTypeTileDetail
 VehicleTypeTileSize
 VirtualRange
 countFormFields
+focusFirstInvalid
 formDialogSize
 formatDate
 formatDateTime
@@ -360,6 +362,8 @@ formatPercent
 formatPhone
 formatPlate
 hasOpenSurface
+isMainActionKey
+isOneLineField
 isPrintAction
 matchesSearch
 normalizeSearchTerm

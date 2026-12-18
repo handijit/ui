@@ -8,6 +8,7 @@ import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
 import { resolveFormatter } from '../../helpers/label.helper';
 import useAnnounce from '../../hooks/useAnnounce';
+import ChipGroup from '../ChipGroup';
 import IconButton from '../IconButton';
 import Progress from '../Progress';
 
@@ -24,7 +25,17 @@ export type UploadFile = {
   progress?: number;
   /** Bu dosyaya ait hata. */
   error?: string;
+  /**
+   * 4.8: the picture's address (a `blob:` or `data:` URL the caller made). Given, the file is drawn
+   * as a thumbnail instead of a row, so several photos are seen at once.
+   */
+  previewUrl?: string;
+  /** 4.8: the value of the file's tag chip (one of `tags`); absent, no tag. */
+  tag?: string;
 };
+
+/** 4.8: a tag a thumbnail may carry ("Ön", "Hasar"); optional, one per file. */
+export type UploadTag = { value: string; label: string };
 
 type Props = {
   files: UploadFile[];
@@ -47,6 +58,15 @@ type Props = {
   /** Boyut aşıldığında yazılan hata; `{name}` ve `{max}` yerine konur. */
   sizeErrorText?: string;
   isDisabled?: boolean;
+  /**
+   * 4.8: the tags a thumbnail may carry, as chips under it; a press picks one, a second press
+   * takes it off (never required). Drawn only on files with a `previewUrl` and with `onTagChange`.
+   */
+  tags?: readonly UploadTag[];
+  /** 4.8: a file's tag was picked (`undefined`: taken off). */
+  onTagChange?: (id: string, tag: string | undefined) => void;
+  /** 4.8: the name of a thumbnail's chip group ("Etiket"); the file's name is added to it. */
+  tagLabel?: string;
   /** Alanın tamamına ait hata (sunucu reddi). */
   error?: string;
   children?: ReactNode;
@@ -79,6 +99,9 @@ const FileUpload = ({
   dropLabel,
   sizeErrorText,
   isDisabled,
+  tags,
+  onTagChange,
+  tagLabel,
   error,
   children,
   className,
@@ -91,6 +114,8 @@ const FileUpload = ({
   const announce = useAnnounce();
 
   const [isDragging, setIsDragging] = useState(false);
+  const thumbnails = files.filter(file => file.previewUrl !== undefined);
+  const rows = files.filter(file => file.previewUrl === undefined);
   const [rejected, setRejected] = useState<string[]>([]);
 
   const handleFiles = (list: FileList | null) => {
@@ -206,9 +231,44 @@ const FileUpload = ({
         </p>
       ))}
 
-      {files.length > 0 && (
+      {thumbnails.length > 0 && (
+        <ul className={styles.upload__thumbs}>
+          {thumbnails.map(file => (
+            <li
+              key={file.id}
+              className={cx(styles.upload__thumb, file.error && styles['upload__thumb--error'])}
+            >
+              <span className={styles.upload__picture}>
+                <img src={file.previewUrl} alt={file.name} className={styles.upload__image} />
+                <IconButton
+                  icon={<XLg aria-hidden />}
+                  label={`${file.name} — ${removeLabel}`}
+                  variant="secondary"
+                  size="sm"
+                  className={styles.upload__thumbRemove}
+                  onClick={() => onRemove(file.id)}
+                  disabled={isDisabled}
+                />
+              </span>
+              {file.error && <span className={styles.upload__fileMeta}>{file.error}</span>}
+              {tags && tags.length > 0 && onTagChange && (
+                <ChipGroup
+                  options={tags.map(tag => ({ value: tag.value, label: tag.label }))}
+                  label={tagLabel ? `${file.name} — ${tagLabel}` : file.name}
+                  size="sm"
+                  value={file.tag ?? null}
+                  onChange={value => onTagChange(file.id, value ?? undefined)}
+                  isDisabled={isDisabled}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {rows.length > 0 && (
         <ul className={styles.upload__list}>
-          {files.map(file => (
+          {rows.map(file => (
             <li
               key={file.id}
               className={cx(styles.upload__file, file.error && styles['upload__file--error'])}

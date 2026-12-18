@@ -581,6 +581,15 @@ in names, props, label keys, docs or examples. Measured decisions:
   types, `AppShellLayout`, `AppShellUtilityBar`, `AppShellNavItemLayout`, `CarouselAspectRatio`)
   and `$anim-marquee` were added on purpose with `check-api.mjs --update`.
 
+### The Enter rule and photo thumbnails (4.8)
+
+- TASARIM §5 (owner, 18 Dec 2026): `isMainActionKey`, `focusFirstInvalid` and `isOneLineField`
+  are the one definition of "Enter runs the main action"; `FormDialog` and app-kit's wizard and
+  settings read them. Added to the API baseline on purpose.
+- `FileUpload` draws a file with `previewUrl` as a thumbnail with optional tag chips (`ChipGroup`,
+  never required); `UploadTag` added to the baseline on purpose. The remove button's position is a
+  two-class rule (3.15).
+
 ### The form's discard question for checks (4.7.1)
 
 - `FORM_DISCARD_TEST_ID` added to the API baseline on purpose: qa's dialog closer answers

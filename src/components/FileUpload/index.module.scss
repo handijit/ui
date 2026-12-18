@@ -147,3 +147,51 @@
 .upload__progress {
   flex: 0 0 120px;
 }
+
+/* 4.8: photos as thumbnails, several at once, each with its optional tag chips. */
+.upload__thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upload__thumb {
+  @include stack($space-2);
+
+  min-width: 0;
+  padding: $space-2;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
+  background-color: $bg-surface;
+
+  &--error {
+    border-color: $danger-line;
+    background-color: $danger-bg;
+  }
+}
+
+.upload__picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: $radius-xs;
+  background-color: $bg-inset;
+}
+
+.upload__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Two classes: IconButton's own one-class `position` comes later in styles.css (3.15 rule). */
+.upload__picture .upload__thumbRemove {
+  position: absolute;
+  top: $space-1;
+  right: $space-1;
+}

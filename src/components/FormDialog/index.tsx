@@ -3,6 +3,7 @@
 import {
   type FC,
   type FormEvent,
+  type KeyboardEvent,
   memo,
   type ReactNode,
   useId,
@@ -14,6 +15,7 @@ import {
 import UISize from '../../enums/ui-size.enum';
 import UIVariant from '../../enums/ui-variant.enum';
 import { cx } from '../../helpers/class-name.helper';
+import { focusFirstInvalid, isMainActionKey } from '../../helpers/form-keys.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 import Button from '../Button';
@@ -80,7 +82,10 @@ type Props = {
   description?: ReactNode;
   /** The fields: a `FormGrid` of `FormGridItem`s. */
   children: ReactNode;
-  /** Runs on the primary button and on Enter in a one-line field. */
+  /**
+   * Runs on the primary button, on Enter in a one-line field and on Ctrl/Cmd+Enter anywhere in the
+   * form (4.8). When it leaves a field `aria-invalid`, the focus moves to the first one.
+   */
   onSubmit: () => void | Promise<void>;
   /** The primary button: the verb and its result ("Kaydet", "Müşteriyi ekle"). */
   submitLabel: string;
@@ -164,7 +169,31 @@ const FormDialog: FC<Props> = ({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting || isSubmitDisabled) return;
-    void onSubmit();
+    /*
+     * 4.8 (TASARIM §5, the Enter rule): a save the form refused draws its errors; the focus then
+     * goes to the first invalid field, so Enter again does not land on the same mistake blindly.
+     */
+    const focusProblem = () => {
+      setTimeout(() => focusFirstInvalid(formRef.current), 0);
+    };
+    let result: void | Promise<void>;
+    try {
+      result = onSubmit();
+    } finally {
+      focusProblem();
+    }
+    // An awaited save draws its errors when it settles; its rejection stays the caller's to see.
+    if (result instanceof Promise) void result.finally(focusProblem);
+  };
+
+  /*
+   * 4.8: Enter in a one-line field submits natively (the footer's submit button belongs to the
+   * form); Ctrl/Cmd+Enter submits from a multi-line field too, where Enter is a new line.
+   */
+  const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    if (!(event.ctrlKey || event.metaKey) || !isMainActionKey(event)) return;
+    event.preventDefault();
+    formRef.current?.requestSubmit();
   };
 
   const words = labels?.formDialog;
@@ -210,6 +239,7 @@ const FormDialog: FC<Props> = ({
           ref={formRef}
           className={styles.dialog__form}
           onSubmit={submit}
+          onKeyDown={handleKeyDown}
           noValidate
         >
           {children}

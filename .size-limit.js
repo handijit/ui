@@ -88,8 +88,10 @@ export default [
      * tour's screens (`onEnter`, the wait, the marks qa reads); room for the Linux gap.
      * ⚠ 97.8 → 98.4 kB (2026-12-16, 4.7.4): Linux over by 22 B: `TourMotion`'s scenes (4.7.3, a
      * drawing per variant) and `RecordHeader` stacking (4.7.4).
+     * ⚠ 98.4 → 98.9 kB (2026-12-18, 4.8.0): measured 98.42 kB: the Enter rule's helper, `FormDialog`'s
+     * Ctrl+Enter and focus, `FileUpload`'s thumbnails with their tag chips; room for the Linux gap.
      */
-    limit: '98.4 kB',
+    limit: '98.9 kB',
     gzip: true,
   },
   {
@@ -116,7 +118,8 @@ export default [
     /* ⚠ 46.4 → 46.9 kB (2026-12-15, 4.0.0). Measured 46.51 kB: the canvas's status roles in every status component, the segmented status tabs, the sidebar and dialog changes. */
     /* ⚠ 46.9 → 47.2 kB (2026-12-15, 4.6.0). Measured 46.91 kB: the filled `SearchField`, `Price`'s five discount tones, the link role in the link-like sheets; room for the CI gap. */
     /* ⚠ 47.2 → 48.0 kB (2026-12-16, 4.7.0). Measured 47.47 kB: `TourMotion`'s loops and the tour's motion body. */
-    limit: '48.0 kB',
+    /* ⚠ 48.0 → 48.4 kB (2026-12-18, 4.8.0). Measured 48.12 kB: `FileUpload`'s thumbnail grid, picture and remove button. */
+    limit: '48.4 kB',
     gzip: true,
   },
   {

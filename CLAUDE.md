@@ -87,8 +87,8 @@ that use the library; their documents record only what deviates from it.
   `CHANGELOG.md`, runs `format:check` and `verify`, installs the packed tarball (ESM and CJS), publishes
   with provenance (`NPM_ACCESS_TOKEN`), tags `vX.Y.Z` and creates the GitHub Release from that section.
   A version already on npm is skipped. A documentation-only change needs no version.
-- Semver: a new public name or prop is a minor, a fix a patch, a dropped name or a changed documented
-  behaviour a major.
+- The version number follows semver as `instructions/technologies/NPM_PACKAGE.md` §15 defines it; a
+  dropped name is a major.
 - Not in `verify` (screenshots depend on the platform; run by hand after a visual change):
   `npm run test:visual` (`desktop` 1280×900 and `mobile` Pixel 7; references per platform under
   `__tests__/e2e/__screenshots__/`), `npm run test:device` (`ios` iPhone 14 WebKit, `android` Pixel 7
@@ -218,7 +218,8 @@ that use the library; their documents record only what deviates from it.
   (`:root[data-theme='dark']` for the dark value). The library declares none and takes no client palette
   (TASARIM §13).
 - `data-theme` on any element re-themes its subtree (design re-declares the tokens on every theme
-  selector). A component sets it only to be an island: `UtilityBar` (dark), `LogoPlate` (light).
+  selector). A component sets it only to be an island: `UtilityBar` (dark unless `tone="page"`),
+  `LogoPlate` (light).
 
 Who draws with what:
 
@@ -634,8 +635,8 @@ number. Advisory pairs (measured, printed, never failing):
   data (a group is a `Popover` of links, not an ARIA menu); overflow is measured on a hidden mirror row
   (`countFittingItems`); below the tablet width the side drawer opens; the `<header>` sticks with the
   measured utility strip as negative offset (`--app-utility-height`). `--ui-header-height` is the sticky
-  band's height. **`UtilityBar`** is the one strip, a `data-theme="dark"` island, server-drawable;
-  `isContained` copies `PageContainer`'s widths.
+  band's height. **`UtilityBar`** is the one strip, a `data-theme="dark"` island unless `tone="page"`,
+  server-drawable; `isContained` copies `PageContainer`'s widths.
 - **`MegaMenu`:** `hasOverflowMenu` measures a hidden mirror inside a clipped box; the bar is
   `overflow-x: clip`, never `hidden` (that would cut the hanging panels); "More" reuses the drawer's
   list.

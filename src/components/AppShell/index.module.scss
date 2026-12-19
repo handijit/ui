@@ -160,7 +160,7 @@ $item-font-size: var(--hd-type-title-5-size);
 
     flex-shrink: 0;
     justify-content: flex-end;
-    // 4.0 (canvas): Settings, Help and the trial notice continue the column; no rule above.
+    // 4.0 (canvas): Settings and Help continue the column; no rule above.
     padding: $space-3;
   }
 

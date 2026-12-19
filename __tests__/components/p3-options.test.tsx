@@ -279,7 +279,7 @@ describe('Stat, EmptyState and Panel options', () => {
   it('EmptyState takes inline content as its description', () => {
     render(
       <EmptyState
-        title="Abonelik yok"
+        title="Lisans yok"
         description={
           <>
             <strong>Program</strong> sayfasından başlatın.
@@ -293,11 +293,11 @@ describe('Stat, EmptyState and Panel options', () => {
 
   it('Panel takes an id', () => {
     render(
-      <Panel id="abonelikler" title="Abonelikler" testId="panel">
+      <Panel id="lisanslar" title="Lisanslar" testId="panel">
         x
       </Panel>,
     );
 
-    expect(screen.getByTestId('panel')).toHaveAttribute('id', 'abonelikler');
+    expect(screen.getByTestId('panel')).toHaveAttribute('id', 'lisanslar');
   });
 });

@@ -1701,9 +1701,9 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
     withAction: (
       <EmptyState
-        title="Henüz bir programınız yok"
-        description="Deneme sürümü 14 gün ücretsiz."
-        action={<Button variant={UIVariant.ACCENT}>Ücretsiz dene</Button>}
+        title="Henüz müşteri yok"
+        description="İlk müşteriyi ekleyerek başlayın."
+        action={<Button variant={UIVariant.ACCENT}>Müşteri ekle</Button>}
       />
     ),
   },

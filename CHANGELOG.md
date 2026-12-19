@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.11.2] - 2026-12-19
+
+### Fixed
+
+- Doc comments no longer name a trial box or a subscription (the license-key model, D43): `Panel`'s
+  `id` example is `#lisanslar`; the `box` radius and the shell's foot name only what is there.
+
 ## [4.11.1] - 2026-12-18
 
 ### Fixed

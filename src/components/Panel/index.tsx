@@ -25,7 +25,7 @@ type Props = {
   /** Dipte duran eylem şeridi (form kaydet, toplam). */
   footer?: ReactNode;
   as?: ElementType;
-  /** 4.9: the panel's `id`, the target of an in-page link ("#abonelikler"). */
+  /** 4.9: the panel's `id`, the target of an in-page link ("#lisanslar"). */
   id?: string;
   className?: string;
   bodyClassName?: string;

@@ -362,6 +362,7 @@ export {
   type GalleryImage,
   type GalleryImageVariant,
   type GalleryLabels,
+  type GalleryRatio,
   type GalleryRenderImageProps,
 } from './components/Gallery';
 export {

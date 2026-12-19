@@ -2,11 +2,12 @@
 @use '../../styles/mixins' as *;
 
 // The comparison tray (3.4): fixed to the bottom edge, lifted by the sticky action bar's height
-// while that bar is shown (`--ui-sticky-bar-height`, written by `StickyActionBar`).
+// while that bar is shown (`--ui-sticky-bar-height`, written by `StickyActionBar`) and, 4.12, by the
+// application's own bottom bar (`--ui-bottom-bar-height`).
 .tray {
   position: fixed;
   inset-inline: 0;
-  bottom: var(--ui-sticky-bar-height, 0px);
+  bottom: calc(var(--ui-bottom-bar-height, 0px) + var(--ui-sticky-bar-height, 0px));
   z-index: $z-sticky;
   border-top: 1px solid $border-strong;
   background-color: $bg-overlay;

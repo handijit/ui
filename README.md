@@ -304,6 +304,7 @@ Besides the design tokens, a few components read custom properties of their own
 | overlines      | `--ui-overline-font` (3.4): the family of every overline — `Eyebrow`, section and filter leads, sticky table heads · `--ui-overline-transform` (`none`) · `--ui-overline-tracking` (`normal`) (3.7: capitals are opt-in) |
 | `FacetSection` | `--ui-facet-clear-width` (5rem, 3.7): the room the header row keeps for "Temizle"                                                                                                                                        |
 | bottom bars    | `--ui-sticky-bar-height` (3.4): written by `StickyActionBar` while shown; `CompareTray` sits above it, a page can pad with it                                                                                            |
+| host bar       | `--ui-bottom-bar-height` (4.12, 0 by default): the application's own fixed bottom bar (a phone tab bar); `StickyActionBar` and `CompareTray` stand on it                                                                 |
 
 ```css
 :root {
@@ -907,6 +908,26 @@ full-screen view (← → Home End, Escape, swipe, click to zoom).
   )}
 />
 ```
+
+`ratio` (4.12) sets the main image's box, width to height: `1.6` or `'16 / 10'`
+(the two forms `GalleryRatio` accepts). It is square (`1`) when omitted and the
+image is drawn `contain` inside it; the placeholder of an empty gallery takes the
+same box. `thumbnailRatio` sets the thumbnails' box: they keep their 64px height
+and widen by it (`'16 / 10'` → 102.4px), drawn `cover`. It follows `ratio` when
+omitted, so screenshots need one prop:
+
+```tsx
+<Gallery label="Ekran görüntüleri" images={screenshots} ratio="16 / 10" />
+```
+
+| Prop             | Type           | Default         | Description                                  |
+| ---------------- | -------------- | --------------- | -------------------------------------------- |
+| `ratio`          | `GalleryRatio` | `1`             | the main image's (and the placeholder's) box |
+| `thumbnailRatio` | `GalleryRatio` | `ratio`, or `1` | the thumbnails' box; the height stays 64px   |
+
+The props write `--ui-gallery-ratio` and `--ui-gallery-thumb-ratio` on the
+gallery's root (an inline `style`, see the CSP note); an omitted prop writes
+nothing, so a ratio set on those variables in a stylesheet keeps working.
 
 **`TreeSelect`** — an inline ARIA tree: `isMultiple`, `value` / `onChange`,
 `expanded` / `onExpandedChange` (optional), `hasSearch` (matches stay with
@@ -2004,6 +2025,34 @@ controls it by hand). While shown it writes its height to
   </Button>
 </StickyActionBar>
 ```
+
+**Above the application's own bottom bar (4.12).** The bar sits on the bottom
+edge. When the application has a fixed bottom bar of its own (a tab bar on a
+phone), it writes that bar's height to `--ui-bottom-bar-height` on `<html>`, and
+the sticky bar stands on it, slides out below it, and `CompareTray` stands on
+both. Unset, it is 0 and nothing moves. Measure the bar like the sticky header,
+and write 0 (or remove the property) where the bar is not drawn:
+
+```tsx
+useEffect(() => {
+  const observer = new ResizeObserver(([entry]) =>
+    document.documentElement.style.setProperty(
+      '--ui-bottom-bar-height',
+      `${entry.borderBoxSize[0].blockSize}px`,
+    ),
+  );
+  observer.observe(tabBarRef.current!);
+  return () => {
+    observer.disconnect();
+    document.documentElement.style.removeProperty('--ui-bottom-bar-height');
+  };
+}, []);
+```
+
+A bar hidden by `display: none` (e.g. above the phone width) measures 0, so the
+sticky bar returns to the edge by itself. To keep the bar shown whatever the
+scroll, pass `isVisible` without a target. The application's bar keeps its own
+height and stacking; the sticky bar never covers it.
 
 **`CompareTray`.** The items picked for comparison, fixed to the bottom edge
 (above the sticky bar when it is shown): removable name chips, "2/4", clear,

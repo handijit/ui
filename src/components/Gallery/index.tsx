@@ -68,6 +68,12 @@ export type GalleryLabels = {
   close: string;
 };
 
+/**
+ * A width-to-height ratio (4.12): a number (`1.6`) or the CSS form with spaces (`'16 / 10'`). It is
+ * written into a CSS custom property, so only these two forms are accepted.
+ */
+export type GalleryRatio = number | `${number} / ${number}`;
+
 type Props = {
   images: GalleryImage[];
   /** The gallery's accessible name ("Ürün görselleri"); also the full-screen view's name. */
@@ -89,6 +95,16 @@ type Props = {
   placeholder?: ReactNode;
   /** Writes "2 / 5" on the main image (3.4): on a phone the thumbnails may be scrolled away. */
   hasCounter?: boolean;
+  /**
+   * The main image's box, width to height (4.12): `'16 / 10'` for screenshots. Square (`1`) when
+   * omitted; the image is drawn `contain` inside it. The placeholder takes the same box.
+   */
+  ratio?: GalleryRatio;
+  /**
+   * The thumbnails' box, width to height (4.12); their height stays 64px and their width follows.
+   * `ratio` when omitted, square when neither is given. The thumbnail is drawn `cover`.
+   */
+  thumbnailRatio?: GalleryRatio;
   labels?: Partial<GalleryLabels>;
   className?: string;
   testId?: string;
@@ -136,6 +152,8 @@ const Gallery = ({
   hasZoom = true,
   placeholder,
   hasCounter,
+  ratio,
+  thumbnailRatio = ratio,
   labels: labelProps,
   className,
   testId,
@@ -149,6 +167,11 @@ const Gallery = ({
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
   /* A swipe ends with a click on the same element: that click must not open the viewer. */
   const didSwipeRef = useRef(false);
+
+  /* An omitted ratio writes nothing, so a `--ui-gallery-ratio` set in a stylesheet still applies. */
+  const ratioStyle: Record<string, string> = {};
+  if (ratio !== undefined) ratioStyle['--ui-gallery-ratio'] = String(ratio);
+  if (thumbnailRatio !== undefined) ratioStyle['--ui-gallery-thumb-ratio'] = String(thumbnailRatio);
 
   const total = images.length;
   const current = Math.max(0, Math.min(controlledIndex ?? innerIndex, total - 1));
@@ -214,7 +237,12 @@ const Gallery = ({
 
   if (total === 0)
     return placeholder ? (
-      <section className={cx(styles.gallery, className)} aria-label={label} data-testid={testId}>
+      <section
+        className={cx(styles.gallery, className)}
+        style={ratioStyle}
+        aria-label={label}
+        data-testid={testId}
+      >
         <div className={cx(styles.stage, styles['stage--empty'])}>{placeholder}</div>
       </section>
     ) : null;
@@ -307,7 +335,12 @@ const Gallery = ({
   );
 
   return (
-    <section className={cx(styles.gallery, className)} aria-label={label} data-testid={testId}>
+    <section
+      className={cx(styles.gallery, className)}
+      style={ratioStyle}
+      aria-label={label}
+      data-testid={testId}
+    >
       <div
         className={cx(styles.stage, hasZoom && styles['stage--zoom'])}
         onPointerMove={handleStageMove}

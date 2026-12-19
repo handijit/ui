@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.12.0] - 2026-12-19
+
+### Added
+
+- **`Gallery` `ratio` and `thumbnailRatio`** (`GalleryRatio`: `1.6` or `'16 / 10'`): the main
+  image's box and the thumbnails' box, width to height, for screenshots instead of square product
+  photos. Thumbnails keep their 64px height and widen by the ratio; `thumbnailRatio` follows `ratio`
+  when omitted. Without the props nothing changes: square boxes, and a `--ui-gallery-ratio` set in
+  a stylesheet still applies.
+- **`--ui-bottom-bar-height`**: the height of the application's own fixed bottom bar (a phone tab
+  bar), 0 by default. `StickyActionBar` stands on it and slides out below it; `CompareTray` stands
+  on it and on the sticky bar. Unset, both sit on the bottom edge as before.
+
 ## [4.11.2] - 2026-12-19
 
 ### Fixed

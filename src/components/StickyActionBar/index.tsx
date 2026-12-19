@@ -25,7 +25,7 @@ type Props = {
   targetRef?: RefObject<Element | null>;
   /** The same target by `id`, when the bar lives in another component than the target. */
   targetId?: string;
-  /** Controlled visibility: overrides the observer. */
+  /** Controlled visibility: overrides the observer; `true` keeps the bar always shown. */
   isVisible?: boolean;
   onVisibilityChange?: (isVisible: boolean) => void;
   className?: string;
@@ -36,6 +36,8 @@ type Props = {
  * A bar that keeps the page's main action in reach (3.4): an edge-to-edge bottom bar on a phone, a
  * docked bar centred at the bottom on a wide screen. It slides in once its target has been
  * scrolled past and writes its height to `--ui-sticky-bar-height` (a `CompareTray` sits above it).
+ * It stands on the application's own fixed bottom bar when that bar writes its height to
+ * `--ui-bottom-bar-height` (4.12); `isVisible` keeps it shown regardless of the scroll.
  */
 const StickyActionBar = ({
   children,

@@ -3,15 +3,17 @@
 
 // The page's main action, kept in reach (3.4). Phone: an edge-to-edge bar on the bottom edge, above
 // the home indicator. Wider: a docked bar, centred, lifted off the edge with the overlay shadow.
+// 4.12: the application's own fixed bottom bar (a phone tab bar) writes its height to
+// `--ui-bottom-bar-height`; the bar stands on it instead of the edge, and hides below it too.
 .bar {
   position: fixed;
   inset-inline: 0;
-  bottom: 0;
+  bottom: var(--ui-bottom-bar-height, 0px);
   z-index: $z-sticky;
   padding-inline: $space-4;
   padding-bottom: $space-4;
   pointer-events: none;
-  translate: 0 calc(100% + #{$space-4});
+  translate: 0 calc(100% + #{$space-4} + var(--ui-bottom-bar-height, 0px));
   transition: translate $duration-base $ease-standard;
 
   @include for-mobile {

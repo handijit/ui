@@ -606,6 +606,18 @@ in names, props, label keys, docs or examples. Measured decisions:
   scene; every animated class is stopped in `.motion--still` and `reduced-motion`. Guarded in
   `__tests__/components/Tour.test.tsx`; qa 3.5.0 adds `tour.motion-still` / `tour.motion-alike`.
 
+### `Gallery` ratios, bottom bars on the host's bar (4.12)
+
+- handijit-web's program page shows 16:10 screenshots. The stage's ratio was the private
+  `--ui-gallery-ratio`; `ratio` / `thumbnailRatio` now write it (and `--ui-gallery-thumb-ratio`)
+  on the root, and write nothing when omitted, so a stylesheet value and the square default stay.
+  A ratio is `number | '<n> / <n>'` (`GalleryRatio`, added to the API baseline on purpose): the
+  thumbnail's width is `calc(64px * (ratio))`, which a keyword would break.
+- The same page keeps its own fixed tab bar on a phone. `--ui-bottom-bar-height` (0 by default) is
+  the bottom twin of `--ui-header-height`: the application measures its bar, `StickyActionBar`
+  stands on it (and slides out below it), `CompareTray` on both. A prop on the sticky bar alone
+  would have left the tray behind the host's bar. Guard: `__tests__/styles/host-bars-and-ratios.test.ts`.
+
 ### `StatusTabs` item `href`, `StatCard` wraps (4.10)
 
 - A server component cannot pass `buildHref` (a function) to `StatusTabs`; every tab may carry its

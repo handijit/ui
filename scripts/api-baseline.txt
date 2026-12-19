@@ -138,6 +138,7 @@ Gallery
 GalleryImage
 GalleryImageVariant
 GalleryLabels
+GalleryRatio
 GalleryRenderImageProps
 Heading
 HeadingLevel

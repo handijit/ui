@@ -11,7 +11,8 @@
   @include visually-hidden;
 }
 
-// The main image: a button that opens the full-screen view. Under a mouse it magnifies toward the
+// The main image: a button that opens the full-screen view. Its box is `--ui-gallery-ratio` (square
+// by default), written by the `ratio` prop (4.12). Under a mouse it magnifies toward the
 // pointer (`--ui-gallery-zoom-x/-y`, written by the component without a re-render).
 .stage {
   position: relative;
@@ -141,9 +142,11 @@
   list-style: none;
 }
 
+// 4.12: the width follows `thumbnailRatio` (`--ui-gallery-thumb-ratio`, square by default). The
+// ratio is `1.6` or `16 / 10`; both multiply inside `calc()`.
 .thumb {
   display: block;
-  width: var(--ui-gallery-thumb, 64px);
+  width: calc(var(--ui-gallery-thumb, 64px) * (var(--ui-gallery-thumb-ratio, 1)));
   height: var(--ui-gallery-thumb, 64px);
   padding: 0;
   overflow: hidden;

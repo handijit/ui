@@ -70,6 +70,54 @@ describe('Gallery', () => {
     expect(screen.queryByRole('button', { name: 'Sonraki görsel' })).not.toBeInTheDocument();
   });
 
+  it('writes no ratio by default, so the square box and a stylesheet ratio stay', () => {
+    renderGallery();
+
+    const region = screen.getByRole('region', { name: 'Ürün görselleri' });
+    expect(region.style.getPropertyValue('--ui-gallery-ratio')).toBe('');
+    expect(region.style.getPropertyValue('--ui-gallery-thumb-ratio')).toBe('');
+  });
+
+  it('ratio sets the stage and, unless thumbnailRatio says otherwise, the thumbnails (4.12)', () => {
+    const { rerender } = renderGallery({ ratio: '16 / 10' });
+
+    const region = () => screen.getByRole('region', { name: 'Ürün görselleri' });
+    expect(region().style.getPropertyValue('--ui-gallery-ratio')).toBe('16 / 10');
+    expect(region().style.getPropertyValue('--ui-gallery-thumb-ratio')).toBe('16 / 10');
+
+    rerender(
+      <UiProvider labels={LABELS}>
+        <Gallery label="Ürün görselleri" images={IMAGES} ratio={1.6} thumbnailRatio={1} />
+      </UiProvider>,
+    );
+    expect(region().style.getPropertyValue('--ui-gallery-ratio')).toBe('1.6');
+    expect(region().style.getPropertyValue('--ui-gallery-thumb-ratio')).toBe('1');
+
+    rerender(
+      <UiProvider labels={LABELS}>
+        <Gallery label="Ürün görselleri" images={IMAGES} thumbnailRatio="4 / 3" />
+      </UiProvider>,
+    );
+    expect(region().style.getPropertyValue('--ui-gallery-ratio')).toBe('');
+    expect(region().style.getPropertyValue('--ui-gallery-thumb-ratio')).toBe('4 / 3');
+  });
+
+  it('accepts a number or the spaced CSS form only', () => {
+    // @ts-expect-error A ratio is `1.6` or `'16 / 10'`, not a keyword.
+    const wrong: React.ComponentProps<typeof Gallery>['ratio'] = 'wide';
+    expect(wrong).toBe('wide');
+  });
+
+  it('the placeholder of an empty gallery takes the same ratio', () => {
+    renderGallery({ images: [], placeholder: <span>Görsel yok</span>, ratio: '16 / 10' });
+
+    expect(
+      screen
+        .getByRole('region', { name: 'Ürün görselleri' })
+        .style.getPropertyValue('--ui-gallery-ratio'),
+    ).toBe('16 / 10');
+  });
+
   it('a thumbnail, the arrows and the arrow keys change the image (wrapping)', async () => {
     const onIndexChange = jest.fn();
     renderGallery({ onIndexChange });

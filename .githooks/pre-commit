@@ -1,13 +1,13 @@
 #!/bin/sh
-# ui ön-commit kancası — Prettier + ESLint + Stylelint + testler
-# ⚠ Testler ÇALIŞMA ALANINI görür, index'i değil.
+# ui pre-commit hook: Prettier, ESLint and stylelint on the staged files, then the whole Jest suite when `src` or
+# `__tests__` changed. The tests see the working tree, not the index. The hook never skips itself: a missing tool or a
+# Node older than .nvmrc stops the commit (AGENT_GUIDE section 4).
 
 set -eu
 
 cd "$(git rev-parse --show-toplevel)"
 
-# Kanca terminalden de, IDE / Git arayüzünden de tetiklenir; oralarda PATH'teki node çoğu
-# zaman.nvmrc sürümü DEĞİLDİR (bu makinede varsayılan v14…
+# The hook runs from a terminal and from an IDE or a Git client, where the Node on PATH is often not the .nvmrc one.
 if [ -s .nvmrc ]; then
   NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
   if [ -s "$NVM_DIR/nvm.sh" ]; then
@@ -16,24 +16,31 @@ if [ -s .nvmrc ]; then
   fi
 fi
 
+fail() {
+  echo "pre-commit: $*" >&2
+  echo "pre-commit: commit stopped (--no-verify is not allowed)." >&2
+  exit 1
+}
+
+required_major=$(sed 's/^v//; s/[^0-9].*//' .nvmrc)
 node_major=$(node -v 2>/dev/null | sed 's/^v\([0-9]*\).*/\1/' || echo 0)
+[ "${node_major:-0}" -ge "$required_major" ] \
+  || fail "Node $required_major or newer is required, found $(node -v 2>/dev/null || echo none) ('nvm use')."
 
 PRETTIER="node_modules/.bin/prettier"
 ESLINT="node_modules/.bin/eslint"
 STYLELINT="node_modules/.bin/stylelint"
+for tool in "$PRETTIER" "$ESLINT" "$STYLELINT"; do
+  [ -x "$tool" ] || fail "$tool not found ('npm ci')."
+done
 
-# Biçimlendirilecek dosyalar — `npm run format:check` ile aynı kapsam.
+# The files Prettier formats: the scope of `npm run format:check`.
 PRETTIER_PATTERN='^(src|playground|__tests__)/.*\.(ts|tsx|scss|css)$'
-# ESLint yalnızca `npm run lint` kapsamında çalışır.
+# The sources ESLint and stylelint check.
 ESLINT_PATTERN='^src/.*\.(ts|tsx)$'
 STYLELINT_PATTERN='^src/.*\.scss$'
-# Bu desene uyan bir dosya stage'lendiyse testler koşar.
+# A staged file matching this runs the tests.
 TEST_TRIGGER_PATTERN='^(src|__tests__)/.*\.(ts|tsx|scss)$'
-
-if [ ! -x "$PRETTIER" ]; then
-  echo "ön-commit: $PRETTIER yok — 'npm ci' çalıştır. Kanca atlandı." >&2
-  exit 0
-fi
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT INT TERM
@@ -43,7 +50,7 @@ git diff --cached --name-only --diff-filter=ACMR >"$TMP/all" || true
 
 grep -E "$PRETTIER_PATTERN" "$TMP/all" >"$TMP/staged" || true
 
-# Çalışma alanında da değişik olan staged dosyalar = kısmi stage.
+# A staged file that also changed in the working tree is partially staged.
 git diff --name-only >"$TMP/dirty" || true
 
 : >"$TMP/whole"
@@ -63,33 +70,26 @@ if [ -s "$TMP/whole" ]; then
   changed=$(printf '%s\n' "$report" | grep -v '(unchanged)' | sed 's/ [0-9]*ms$//' || true)
   tr '\n' '\0' <"$TMP/whole" | xargs -0 git add --
   if [ -n "$changed" ]; then
-    printf 'ön-commit: Prettier biçimlendirdi ve yeniden stage'"'"'ledi:\n%s\n' "$changed"
+    printf 'pre-commit: Prettier formatted and re-staged:\n%s\n' "$changed"
   fi
 
   grep -E "$ESLINT_PATTERN" "$TMP/whole" >"$TMP/lint" || true
-  if [ -s "$TMP/lint" ] && [ -x "$ESLINT" ] && [ "${node_major:-0}" -lt 20 ]; then
-    echo "ön-commit: node $(node -v 2>/dev/null) — ESLint atlandı (>=20 gerekir; 'nvm use')." >&2
-    : >"$TMP/lint"
-  fi
-  if [ -s "$TMP/lint" ] && [ -x "$ESLINT" ]; then
+  if [ -s "$TMP/lint" ]; then
     if ! tr '\n' '\0' <"$TMP/lint" | xargs -0 "$ESLINT" --fix --no-warn-ignored; then
       status=1
-    fi
-    # fix'in yazdıklarını her hâlükârda index'e al; commit dursa bile düzeltmeler
-    # kaybolmasın.
-    tr '\n' '\0' <"$TMP/lint" | xargs -0 git add --
-    if [ "$status" -ne 0 ]; then
       echo "" >&2
-      echo "ön-commit: ESLint hataları kaldı (yukarıda). Düzelt; kanca atlanmaz." >&2
+      echo "pre-commit: ESLint errors remain (above); fix them." >&2
     fi
+    # What --fix wrote is staged either way, so the fixes survive a stopped commit.
+    tr '\n' '\0' <"$TMP/lint" | xargs -0 git add --
   fi
 
   grep -E "$STYLELINT_PATTERN" "$TMP/whole" >"$TMP/style" || true
-  if [ -s "$TMP/style" ] && [ -x "$STYLELINT" ] && [ "${node_major:-0}" -ge 20 ]; then
+  if [ -s "$TMP/style" ]; then
     if ! tr '\n' '\0' <"$TMP/style" | xargs -0 "$STYLELINT" --fix; then
       status=1
       echo "" >&2
-      echo "ön-commit: Stylelint hataları kaldı (yukarıda)." >&2
+      echo "pre-commit: stylelint errors remain (above); fix them." >&2
     fi
     tr '\n' '\0' <"$TMP/style" | xargs -0 git add --
   fi
@@ -100,25 +100,21 @@ if [ -s "$TMP/partial" ]; then
     if git show ":$file" | "$PRETTIER" --stdin-filepath "$file" --ignore-unknown --check >/dev/null 2>&1; then
       continue
     fi
-    echo "ön-commit: $file kısmi stage edilmiş ve index'teki hâli biçimsiz." >&2
-    echo "           Çalışma alanına dokunmadım (stage'lemediğin değişiklikler var)." >&2
-    echo "           Çözüm: npx prettier --write \"$file\" && git add \"$file\"" >&2
+    echo "pre-commit: $file is partially staged and its staged version is not formatted." >&2
+    echo "            The working tree is left alone (it holds unstaged changes)." >&2
+    echo "            Fix: npx prettier --write \"$file\" && git add \"$file\"" >&2
     status=1
   done <"$TMP/partial"
 fi
 
 grep -E "$TEST_TRIGGER_PATTERN" "$TMP/all" >"$TMP/trigger" || true
 if [ "$status" -eq 0 ] && [ -s "$TMP/trigger" ]; then
-  if [ "${node_major:-0}" -lt 20 ]; then
-    echo "ön-commit: node $(node -v 2>/dev/null) — testler atlandı (>=20 gerekir; 'nvm use')." >&2
-  else
-    echo "ön-commit: testler koşuyor…"
-    if ! npm test --silent -- --ci >"$TMP/test.log" 2>&1; then
-      cat "$TMP/test.log" >&2
-      echo "" >&2
-      echo "ön-commit: testler kırıldı (yukarıda). Düzelt; kanca atlanmaz." >&2
-      status=1
-    fi
+  echo "pre-commit: running the tests…"
+  if ! npm test --silent -- --ci >"$TMP/test.log" 2>&1; then
+    cat "$TMP/test.log" >&2
+    echo "" >&2
+    echo "pre-commit: the tests broke (above); fix them." >&2
+    status=1
   fi
 fi
 

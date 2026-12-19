@@ -80,8 +80,8 @@ that use the library; their documents record only what deviates from it.
   the measured values) and a list of paths held at 100% in `jest.config.mjs`; a new file under such a
   path starts at 100%.
 - `.githooks/pre-commit` (installed by `prepare`): Prettier, ESLint and stylelint on the staged files,
-  then the whole Jest suite when `src` or `__tests__` changed. The hook is never skipped; a broken hook
-  is fixed.
+  then the whole Jest suite when `src` or `__tests__` changed. A missing tool or a Node older than
+  `.nvmrc` stops the commit; the hook is never skipped, and a broken hook is fixed.
 - `ci.yml` runs `format:check` and `verify` on pull requests. `publish.yml` runs on every push to
   `master`: when the `package.json` version is not on npm it needs the `## [x.y.z]` section of
   `CHANGELOG.md`, runs `format:check` and `verify`, installs the packed tarball (ESM and CJS), publishes

@@ -8,6 +8,15 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.12.1] - 2026-12-20
+
+### Fixed
+
+- **Every `Breadcrumb` link is a 44×44 px touch target, whatever its label's length** (WCAG 2.5.8).
+  A short label ("Araçlar", 41 px on a phone) made a target narrower than 44 px. The link now carries
+  the shared `tap-target` area (an invisible `::after`), and the label, not the link, clips for the
+  ellipsis, so the area is never cut. The visual size and the layout are unchanged.
+
 ## [4.12.0] - 2026-12-19
 
 ### Added

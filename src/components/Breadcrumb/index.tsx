@@ -98,7 +98,7 @@ const Breadcrumb: FC<Props> = ({ items, label, expandLabel, linkProps, className
                     title={item.label}
                     {...linkProps}
                   >
-                    {item.label}
+                    <span className={styles.breadcrumb__label}>{item.label}</span>
                   </UiLink>
                 ) : (
                   <span

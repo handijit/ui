@@ -118,6 +118,21 @@ describe('Breadcrumb never scrolls sideways (3.2.1)', () => {
   });
 });
 
+describe('a Breadcrumb link is a 44×44 touch target', () => {
+  it('gives every link a 44×44 hit area whatever its label, and never clips it', () => {
+    const rules = rulesOf('src/components/Breadcrumb/index.module.scss');
+    const link = declarationsOf(rules, '.breadcrumb__link');
+    const area = declarationsOf(rules, '.breadcrumb__link::after');
+
+    expect(link.position).toBe('relative');
+    expect(link.overflow).toBeUndefined();
+    expect(area.width).toBe('max(100%, 44px)');
+    expect(area.height).toBe('max(100%, 44px)');
+    /* The label, not the link, clips for the ellipsis. */
+    expect(declarationsOf(rules, '.breadcrumb__label')['text-overflow']).toBe('ellipsis');
+  });
+});
+
 describe('capitals can be turned off (3.2.1)', () => {
   it.each([
     ['src/components/Eyebrow/index.module.scss', '.eyebrow--as-written'],

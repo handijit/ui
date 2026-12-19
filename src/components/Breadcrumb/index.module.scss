@@ -72,17 +72,23 @@
     @include focus-ring;
   }
 
-  &__link,
-  &__current {
+  &__current,
+  &__label {
     @include truncate;
   }
 
+  // Every link is a 44×44 target whatever its label's length (WCAG 2.5.8): `tap-target`'s
+  // invisible `::after`, never a bigger box. The label clips for the ellipsis and the link does
+  // not, so the area around the link is not cut.
   &__link {
+    @include tap-target;
+
+    display: flex;
+    min-width: 0;
     color: $text-2;
     text-decoration: none;
 
-    // At least 44px tall on a touch screen (a 19px target on phones). The link clips its
-    // overflow for the ellipsis, so the area is padding, not an outside pseudo-element.
+    // On a touch screen the row is as tall as the hit area.
     @include for-touch {
       padding-block: max(0px, calc((#{$tap-target-size} - 1lh) / 2));
     }
@@ -90,13 +96,18 @@
 
     &:hover {
       color: $link-hover;
-      text-decoration: underline;
     }
 
     @include focus-ring;
 
     @include reduced-motion {
       transition: none;
+    }
+  }
+
+  &__label {
+    .breadcrumb__link:hover & {
+      text-decoration: underline;
     }
   }
 

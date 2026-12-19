@@ -617,7 +617,9 @@ by moving the strip only, never the page. A `Breadcrumb` of more than three
 crumbs stays on one line at tablet-portrait width and below: the middle crumbs
 fold into a "…" button that unfolds the whole trail (`expandLabel` or
 `labels.breadcrumbExpand`; without one it is named by the crumbs it hides) and
-the current page is cut with an ellipsis, its full text in `title`. `Gallery`'s
+the current page is cut with an ellipsis, its full text in `title`. Every crumb
+link is a 44×44 px touch target whatever its label's length (an invisible
+`::after`; the label clips for the ellipsis, the link does not). `Gallery`'s
 arrows are round `IconButton`s centred on the image's edges, shown on hover or
 focus under a mouse and always on touch.
 

@@ -72,6 +72,14 @@ describe('Breadcrumb — a long trail on a narrow screen', () => {
     expect(screen.getByRole('button', { name: 'B, C' })).toBeInTheDocument();
   });
 
+  it('wraps a link label in its own element, so the link keeps an unclipped hit area', () => {
+    render(<Breadcrumb label="Yol" items={TRAIL.slice(1)} />);
+
+    const link = screen.getByRole('link', { name: 'Fren sistemi' });
+    expect(link.firstElementChild).toHaveClass('breadcrumb__label');
+    expect(link.firstElementChild).toHaveTextContent('Fren sistemi');
+  });
+
   it('a short trail has nothing to fold', () => {
     render(<Breadcrumb label="Yol" items={TRAIL.slice(1)} />);
 

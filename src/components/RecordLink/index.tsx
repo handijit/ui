@@ -18,7 +18,7 @@ type Props = {
 };
 
 /**
- * A reference to another record (4.5, the owner's R5, 15 Dec 2026): a customer, a plate, a
+ * A reference to another record (4.5, TASARIM §6): a customer, a plate, a
  * document number or a staff name shown on a screen opens that record's page. It looks like a
  * link and is a button (a desktop program routes by state, not by address). Inside a table row
  * that opens on click it opens its own record only.

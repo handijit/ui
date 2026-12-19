@@ -1,8 +1,8 @@
 /**
  * `@handijitcom/ui/commerce` (3.25): the storefront and parts-catalogue components, apart from the
- * application parts a desktop program and a panel build their screens with (STANDART_PLANI S2).
+ * application parts a desktop program and a panel build their screens with (TASARIM §13).
  * They are the main entry's own components, re-exported by the package name (no second copy); the
- * same names stay exported from `@handijitcom/ui` until 4.0, which removes them from the root.
+ * same names are also exported, deprecated, from `@handijitcom/ui`.
  * A program or a panel does not import this entry.
  */
 export {

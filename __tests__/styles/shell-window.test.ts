@@ -79,7 +79,7 @@ describe('the side shell is exactly the window (4.3.2)', () => {
   });
 });
 
-describe('one content width (4.5.1, R1)', () => {
+describe('one content width (4.5.1)', () => {
   test('the content pane keeps the scrollbar room on every page, long or short', () => {
     expect(declarationsOf(SHELL, '.shell__content')).toMatchObject({
       'scrollbar-gutter': 'stable',

@@ -37,7 +37,7 @@ type Props = {
   actions?: readonly MenuItem[];
   /**
    * The one or two actions used most often after the step, drawn as visible secondary buttons
-   * beside it (R4, owner 15 Dec 2026). A print action of `actions` takes a place first; together
+   * beside it (TASARIM §6). A print action of `actions` takes a place first; together
    * at most two are visible, the rest go in the menu.
    */
   secondary?: readonly MenuItem[];
@@ -47,12 +47,12 @@ type Props = {
   testId?: string;
 };
 
-/** At most this many secondary actions are visible beside the step (R4). */
+/** At most this many secondary actions are visible beside the step (TASARIM §6). */
 export const VISIBLE_SECONDARY_MAX = 2;
 
 /**
  * A print action: printing or saving the record's document (`id` "print", a label with "Yazdır"
- * or "PDF"). R4 (owner, 15 Dec 2026): it is never only inside "Diğer işlemler".
+ * or "PDF"). TASARIM §6: it is never only inside "Diğer işlemler".
  */
 export const isPrintAction = (item: Pick<MenuItem, 'id' | 'label'>): boolean =>
   item.id === 'print' || /yazdır|\bpdf\b/iu.test(item.label);
@@ -95,7 +95,7 @@ const MoreMenu = ({ label, items }: { label: string; items: MenuItem[] }) => (
  * The next step of a record (3.25, TASARIM §3): one primary button whose label follows the record's
  * state (Onaya gönder → İşe başla → Tamamla → Fatura kes → Teslim et) and the ⋯ menu of the rest,
  * delete last. It is the screen's one primary action; `RecordHeader` holds it at its right end.
- * 4.4 (R4): a print action and the `secondary` ones stand as visible buttons beside the step (two
+ * 4.4: a print action and the `secondary` ones stand as visible buttons beside the step (two
  * at most), never only in the menu.
  */
 const NextStepBar: FC<Props> = ({

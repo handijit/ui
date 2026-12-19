@@ -246,7 +246,7 @@ export {
 // --- B2B product parts (3.8; 3.10 price, instalments, favourite, vehicle tiles) ----
 /*
  * @deprecated here (3.25): the storefront parts are also `@handijitcom/ui/commerce`; import them
- * from there. 4.0 removes them from the root entry (STANDART_PLANI S7).
+ * from there.
  *
  * A parts catalogue's product in a grid (`ProductCard`), in a list (`ProductRow`) and in a table
  * (`productColumns` for `DataTable`), from the same parts: `StockStatus`, `VehicleTypeList`,
@@ -447,7 +447,7 @@ export { default as Pagination } from './components/Pagination';
 
 // --- Commerce (3.4) ---------------------------------------------------
 /*
- * @deprecated here (3.25): import from `@handijitcom/ui/commerce`; 4.0 removes them from the root.
+ * @deprecated here (3.25): import from `@handijitcom/ui/commerce`.
  *
  * A storefront's catalogue and header, each on its own subpath (`/facet-sidebar`, `/mega-menu`…):
  * filters (column, sections, applied chips, toolbar), reordering, codes, the brand mark, the

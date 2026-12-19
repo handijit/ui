@@ -59,7 +59,7 @@ describe('FormGrid', () => {
   });
 });
 
-describe('RecordLink and a referring ReadOnlyValue (4.5, R5)', () => {
+describe('RecordLink and a referring ReadOnlyValue (4.5)', () => {
   it('opens the other record from a value that looks like a link, and not its row', async () => {
     const open = jest.fn();
     const row = jest.fn();
@@ -203,7 +203,7 @@ describe('NextStepBar', () => {
     expect(remove).toHaveBeenCalledTimes(1);
   });
 
-  // R4 (owner, 15 Dec 2026): print is never only in "Diğer işlemler".
+  // TASARIM §6: print is never only in "Diğer işlemler".
   it('draws a print action as a visible button beside the step, never only in the menu', async () => {
     const print = jest.fn();
     render(

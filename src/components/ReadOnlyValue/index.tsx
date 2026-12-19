@@ -12,7 +12,7 @@ type Props = {
   /** The value as plain text; empty (`null`, `undefined`, `''`) reads "–". */
   value: ReactNode;
   /**
-   * 4.5 (R5): the value names another record (a customer, a plate, a document, a staff member)
+   * 4.5: the value names another record (a customer, a plate, a document, a staff member)
    * and opens its page: drawn as a `RecordLink`. Plain text only on the record's own page.
    */
   onOpen?: () => void;

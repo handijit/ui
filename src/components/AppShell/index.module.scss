@@ -251,7 +251,7 @@ $item-font-size: var(--hd-type-title-5-size);
     min-width: 0;
     min-height: 0;
     overflow: auto;
-    // 4.5.1 (R1, one content width): the scrollbar's room is kept on every page, so a page that
+    // 4.5.1 (one content width, TASARIM §6): the scrollbar's room is kept on every page, so a page that
     // scrolls is as wide as one that does not (classic scrollbars took 15px from the long ones).
     scrollbar-gutter: stable;
     // 4.0 (canvas): a 32px page edge.

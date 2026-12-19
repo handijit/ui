@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 4.5 (R5): a reference reads as a link: the link colour, underlined on hover and focus.
+// 4.5: a reference reads as a link: the link colour, underlined on hover and focus.
 .link {
   display: inline;
   padding: 0;

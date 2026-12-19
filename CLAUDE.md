@@ -629,12 +629,12 @@ in names, props, label keys, docs or examples. Measured decisions:
 
 ### `RecordLink` (4.5)
 
-- The owner's R5 (TASARIM, 15 Dec 2026): every reference is a link. `RecordLink` and
+- TASARIM §6 "Her başvuru bağlantıdır": every reference is a link. `RecordLink` and
   `ReadOnlyValue onOpen`; added to the API baseline on purpose with `check-api.mjs --update`.
 
 ### `NextStepBar` shows print (4.4)
 
-- The owner's R4 (TASARIM, 15 Dec 2026): print is never only in "Diğer işlemler". `NextStepBar`
+- TASARIM §6 "Aranan bulunur": print is never only in "Diğer işlemler". `NextStepBar`
   draws `isPrintAction` items and its `secondary` prop as visible buttons, two at most
   (`VISIBLE_SECONDARY_MAX`), print first. **API baseline:** `isPrintAction`, `splitActions` and
   `VISIBLE_SECONDARY_MAX` were added on purpose with `check-api.mjs --update` (app-kit's list
@@ -1366,7 +1366,7 @@ alias would keep the turquoise hue alive under a new name.
 
 ### 2.4 — the pilots' number fields and calendar (additive)
 
-Asked by the five pilot programs (catalogue K1, "arayuz genişler"): every number field holds the
+Asked by the five pilot programs: every number field holds the
 data contract's scaled integer, and an application's scheduling screen needs a calendar to stand on.
 `CHANGELOG.md` has the list; `README.md` the API.
 
@@ -1516,37 +1516,6 @@ what changed in the contract, so that the older entries below are read correctly
 | `Select` / `Combobox` | a bottom sheet under 640px, by width alone                                                                 | a bottom sheet only when narrow AND touch (`SHEET_MEDIA_QUERY`); a dropdown everywhere else                      |
 | Layers                | 200 – 500                                                                                                  | design's: 1000 – 1500                                                                                            |
 
-⚠ **Superseded by 2.0, kept as history:** "5.0 token sözleşmesi" (every name in its table is
-gone), "5.6.3 — Tema ezmesi" (`UiProvider theme`, `initUi` and `<style id="ui-theme-overrides">`
-no longer exist; an application override is unlayered CSS and still wins over `@layer ui`), and
-the token and breakpoint names inside "5.3 — SCSS API" (`var(--ui-…)`, `_tokens.generated.scss`,
-`$breakpoint-tablet-portrait`; the SCSS surface is 227 names today, `scripts/api-baseline.scss.txt`).
-The mechanics those entries describe (per-component modules, the client boundary, CSS delivery,
-the anchored surfaces) are unchanged.
-
-### 5.0 token sözleşmesi — KIRICI, takma ad YOK
-
-⚠ 2.0'da geçersiz (yukarıdaki not); tarihçe olarak duruyor.
-
-Renk token'ları prop değil, ama `--ui-*` adları tüketicinin sözleşmesi. 5.0
-büyük sürüm olduğu için eski adlar **bırakılmadı**: `role*` iki farklı renk
-taşıyacaktı ve 4.0.0'da `blue*`/`amber*` adlarının yanlış rengi anlatması tam
-olarak bu hataydı.
-
-| 4.x                                 | 5.0                                             | Not                                                                                                                |
-| ----------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `role`, `role-hover`, `role-active` | `selected`, `selected-hover`, `selected-active` | mürekkep — yeşil DEĞİL                                                                                             |
-| `on-role`                           | `on-selected`                                   | koyu temada siyah                                                                                                  |
-| `role-tint`                         | `selected-tint`                                 |                                                                                                                    |
-| `role-line`                         | `selected-line`                                 |                                                                                                                    |
-| `role-text`                         | `link` (+ yeni `link-hover`)                    | yeşil kalır                                                                                                        |
-| `ring`, `ring-color`                | aynı ad                                         | değer bağlantı ailesinden                                                                                          |
-| `shell*`                            | aynı ad                                         | **değer çamdan mürekkebe** ve temaya göre dönmüyor; yeni `on-shell`, `on-shell-2`, `on-shell-danger`, `shell-line` |
-| —                                   | `cat-1…5`, `series-1/2`                         | yeni                                                                                                               |
-
-Tüketicide değer ezmesi yazan yerler (`--ui-page: #ffffff` gibi) ayrıca
-gözden geçirilir: 5.0'da açık sayfa krem.
-
 ### 1.0 (`@handijitcom/ui`) — yeni ad; bileşen başına modül, dosya başına `'use client'`, CSS bileşen başına dosyada
 
 Paket `@ahmetilhn/hanui` 5.6.3'ten `@handijitcom/ui` 1.0.0'a taşındı (handijit organizasyonu). İç adlar da
@@ -1598,44 +1567,6 @@ none`. `UiLink` istemci kalır (`useUi` ile yönlendirici okur) — sunucuda çi
 - **`turbopackModuleFragments` tüketicide KAPALI kalır.** 5.x'te parçalara ihtiyaç duyuran şey tek
   dosyaydı; bileşen başına modülle o ihtiyaç bitti (hizmet sayfası toplam JS 191,8 → 162,1 kB parçalar
   kapalıyken). Açıkken yan etkisiz modüllerin CSS içe aktarımlarını düşürdüğü de ölçüldü (Next 16.4.5).
-
-### 5.6.3 — Tema ezmesi katmanda ve sunucu çiziminde
-
-⚠ 2.0'da geçersiz (bkz. "2.0" notu): sağlayıcı artık tema almıyor ve `<style>` çizmiyor. Tarihçe.
-
-Tüketicide ölçüldü (2026-11-02, yönetim paneli, koyu tema; JS kapalı ve açık çizimin hesaplanmış
-stilleri karşılaştırıldı): panel `<html>`e kendi paletini yazıyor
-(`html:has(.panel-root-layout) { --ui-danger-solid: #dc2626 }`, 0,1,1). Sunucu çiziminde sil
-düğmesi kırmızı, hidrasyondan sonra `#ededed` (sitenin teması); alanların zemini `#161618 → #121212`,
-çizgisi `#36363c → #4d4d4d`, `action` indigodan griye dönüyordu. Neden: `UiProvider` ezmeyi
-`useEffect` içinde, `<head>`in sonuna, KATMANSIZ bir `<style>`a yazıyordu; koyu temanın
-`:root:not([data-ui-theme])` seçicisi (0,2,0) tüketicinin ezmesini yeniyordu. "Kütüphane CSS'inin
-tamamı `@layer ui` içinde" sözleşmesini bozan tek kural buydu.
-
-| Ne                    | Eskiden                                                                                                                                     | Şimdi                                                                                                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Ezmenin katmanı       | katmansız: tüketicinin katmansız kuralıyla özgüllük ve sıra yarışı                                                                          | `@layer ui` içinde: tüketicinin katmansız kuralı her zaman kazanır                                                                               |
-| Seçici                | varsayılanla aynı (`:root`, `:root:not([…])`…)                                                                                              | `html:root…` — karşılığından bir öğe özgül: katman içinde varsayılanı **sıradan bağımsız** yener                                                 |
-| Açık ezme koyu temada | katmansız `:root` koyu varsayılanı da yeniyordu: `light`a yazılan `ring-color` koyu temaya sızıyordu                                        | `html:root` (0,1,1) koyu varsayılana (0,2,0) yenilir; `resolveTokens`in "açık koyuya sızmaz" sözleşmesiyle aynı                                  |
-| Ne zaman              | `useEffect`: sunucu çıktısında yok; ilk kare varsayılan palet, bir kare sonra tema (tüketici bu yüzden temanın statik kopyasını üretiyordu) | sağlayıcı ezmeyi çocuklarından önce `<style id="ui-theme-overrides">` olarak **çizer**; sunucu çıktısında var, hidrasyonda aynı düğüm kullanılır |
-| `useUiTokens`         | `<head>`e eklenen etiketi gözlüyordu                                                                                                        | sağlayıcının teması değişince (bağlamdaki tema nesnesi) yeniden okur                                                                             |
-
-- ⚠ Sağlayıcı `<body>` içinde olmalı: `<html>`i sararsa `<style>` belgenin köküne düşer. Ağaçta
-  çizilmesinin ikinci nedeni katman sırası: `<body>`deki etiket `<head>`deki stil sayfalarından ve
-  tüketicinin `@layer reset, @handijitcom/ui;` bildiriminden HER ZAMAN sonra gelir. React 19'un
-  `<style precedence>` taşıması `<head>`te nereye koyacağını garanti etmiyor; önce gelirse `@handijitcom/ui`
-  katmanı ilk orada görülür ve tüketicinin `reset` katmanı kütüphanenin üstüne çıkar.
-- ⚠ `dangerouslySetInnerHTML` zorunlu: React 18 `<style>` çocuğunu HTML olarak kaçışlıyor,
-  seçicideki `'` `&#x27;` oluyordu. Değer veritabanından gelebileceği için `</style` dizisi
-  `toStyleHtml` ile `<\/style`a çevrilir (CSS'te `\/` = `/`).
-- `initUi` (`applyThemeConfig`) `<head>`e yazmaya devam eder, artık katmanlı; stil sayfalarından
-  SONRA çağrılmalı (README).
-- jsdom'un CSS ayrıştırıcısı `@layer`ı tanımıyor; `jest.setup.ts` yalnız bu hatayı susturur.
-
-Nöbetçi: `__tests__/helpers/theme.helper.test.ts` (katman, `html:root`, `toStyleHtml`),
-`__tests__/theme/UiProvider.test.tsx` (ağaçta çizim, ilk efekt, hidrasyon),
-`__tests__/theme/UiProvider.server.test.tsx` (sunucu çıktısı). Tüketici temanın statik kopyasını
-yalnızca ilk boyama için üretiyorsa 5.6.3'te kaldırabilir.
 
 ### 5.6.2 — `DirectoryRow`, `Disclosure`, alanlar: hover ve önek payı
 

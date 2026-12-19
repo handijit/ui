@@ -6,6 +6,7 @@
  * - `@handijitcom/ui/chat` → `build/types/chat/index.d.ts`  ↔ `scripts/api-baseline.chat.txt`
  * - `@handijitcom/ui/charts` → `build/types/charts/index.d.ts` ↔ `scripts/api-baseline.charts.txt`
  * - `@handijitcom/ui/calendar` → `build/types/calendar/index.d.ts` ↔ `scripts/api-baseline.calendar.txt`
+ * - `@handijitcom/ui/commerce` → `build/types/commerce/index.d.ts` ↔ `scripts/api-baseline.commerce.txt`
  * - `@handijitcom/ui/scss`   → `build/scss/*.scss` (`$degisken`, `@mixin`) ↔ `scripts/api-baseline.scss.txt`
  *
  * ⚠ Grep deseni `export { … }` DEGIL (ana giris icin). vite-plugin-dts her bildirimi tek tek
@@ -153,7 +154,7 @@ for (const entry of ENTRIES) {
 if (hasDrift) {
   console.error(
     '\n   Disa verilen her ad bir sozlesmedir. Degisiklik BILINCLIYSE: ' +
-      "`node scripts/check-api.mjs --update` ve gerekcesini CLAUDE.md'ye yaz.\n",
+      "`node scripts/check-api.mjs --update` ve degisikligi CHANGELOG.md'ye yaz.\n",
   );
   process.exit(1);
 }

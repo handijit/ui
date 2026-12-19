@@ -80,7 +80,7 @@ if [ -s "$TMP/whole" ]; then
     tr '\n' '\0' <"$TMP/lint" | xargs -0 git add --
     if [ "$status" -ne 0 ]; then
       echo "" >&2
-      echo "ön-commit: ESLint hataları kaldı (yukarıda). Düzelt ya da 'git commit --no-verify'." >&2
+      echo "ön-commit: ESLint hataları kaldı (yukarıda). Düzelt; kanca atlanmaz." >&2
     fi
   fi
 
@@ -116,7 +116,7 @@ if [ "$status" -eq 0 ] && [ -s "$TMP/trigger" ]; then
     if ! npm test --silent -- --ci >"$TMP/test.log" 2>&1; then
       cat "$TMP/test.log" >&2
       echo "" >&2
-      echo "ön-commit: testler kırıldı (yukarıda). Düzelt ya da 'git commit --no-verify'." >&2
+      echo "ön-commit: testler kırıldı (yukarıda). Düzelt; kanca atlanmaz." >&2
       status=1
     fi
   fi

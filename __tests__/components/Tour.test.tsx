@@ -494,7 +494,7 @@ describe('TourMotion (4.7)', () => {
 });
 
 /*
- * 4.7.3 guards (owner, 16 Dec: "the tour animations are all alike and look broken"). The pointer
+ * 4.7.3 guards (the tour animations must differ and never look broken). The pointer
  * drew at the corner: a CSS transform on a shape replaces its `transform` attribute. So moving
  * parts are groups, each variant draws its own scene, nothing carries an id, and the still frame
  * stops every loop.

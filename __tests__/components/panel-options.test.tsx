@@ -13,7 +13,7 @@ import UiProvider from '@/theme/UiProvider';
 import { LABELS } from '@tests/fixtures/labels';
 import { axe } from '@tests/support/axe';
 
-/* 4.9: the options handijit-web needs to draw its panel with ui alone (paket-gecis-plani P3). */
+/* 4.9: the options a web panel needs to draw itself with ui alone (TASARIM §13: one ui standard). */
 
 const RouterLink = ({
   scroll,

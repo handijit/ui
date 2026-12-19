@@ -1,5 +1,5 @@
 /*
- * The Enter rule of every form (TASARIM §5, owner, 18 Dec 2026): Enter in a one-line field runs the
+ * The Enter rule of every form (TASARIM §5): Enter in a one-line field runs the
  * form's main action (İleri in a wizard, Kaydet on its last step, the primary of a dialog); in a
  * multi-line field Enter is a new line and Ctrl/Cmd+Enter runs the main action. A picker that is
  * open keeps its Enter (it chooses the highlighted option).

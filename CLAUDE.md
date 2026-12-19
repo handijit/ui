@@ -555,7 +555,7 @@ The component does not fetch or debounce a request itself beyond `debounceMs` on
 
 ### Top layout, `Ticker`, `HeroSlider`, `ExportActions` (3.14)
 
-The owner's rule (5 Dec 2026): everything added here is generic — no project, industry or currency
+Everything added here is generic — no project, industry or currency
 in names, props, label keys, docs or examples. Measured decisions:
 
 - **`AppShell layout="top"` reuses the data, not a second nav.** `AppShellNav` reads `orientation`
@@ -583,7 +583,7 @@ in names, props, label keys, docs or examples. Measured decisions:
 
 ### The Enter rule and photo thumbnails (4.8)
 
-- TASARIM §5 (owner, 18 Dec 2026): `isMainActionKey`, `focusFirstInvalid` and `isOneLineField`
+- TASARIM §5: `isMainActionKey`, `focusFirstInvalid` and `isOneLineField`
   are the one definition of "Enter runs the main action"; `FormDialog` and app-kit's wizard and
   settings read them. Added to the API baseline on purpose.
 - `FileUpload` draws a file with `previewUrl` as a thumbnail with optional tag chips (`ChipGroup`,

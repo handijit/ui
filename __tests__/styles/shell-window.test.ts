@@ -45,7 +45,7 @@ describe('the side shell is exactly the window (4.3.2)', () => {
     });
   });
 
-  // No menu limit (owner, 15 Dec 2026): a long menu scrolls inside the sidebar while the foot
+  // No menu limit (TASARIM §2): a long menu scrolls inside the sidebar while the foot
   // (Ayarlar, Yardım) stays pinned under it, and the window never scrolls.
   test('a long menu scrolls inside the sidebar; its foot stays pinned', () => {
     expect(declarationsOf(SHELL, '.shell__sidebar-inner')).toMatchObject({

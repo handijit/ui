@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// One control (3.10): the box and the button share the row's height (`--ui-stepper-height`, set by
+// One control: the box and the button share the row's height (`--ui-stepper-height`, set by
 // the component to the button's 32 / 40 / 48px) and the row never shrinks below its content, so a
 // table cell widens to it and nothing is cut. In a card and on a product page the button takes the
 // rest of the row; in a table row it keeps its own width.
@@ -14,9 +14,9 @@
   gap: $space-2;
   min-width: min-content;
 
-  // 3.11: the box is exactly as wide as its parts (two buttons and the number), never a flexible
-  // item: a table measured the row's min-content ~29px narrower than it drew it (the portal's
-  // sticky action cell cut "Sepete ekle").
+  // The box is exactly as wide as its parts (two buttons and the number), never a flexible
+  // item: a flexible box makes a table measure the row's min-content narrower than it draws it,
+  // and a sticky action cell cuts the button.
   &__stepper {
     flex: none;
     inline-size: max-content;

@@ -28,7 +28,7 @@
     }
   }
 
-  // Read-only (2.2): the thumbs do not move, so they do not offer a grip.
+  // Read-only: the thumbs do not move, so they do not offer a grip.
   &--readOnly .range__input::-webkit-slider-thumb,
   &--readOnly .range__input:active::-webkit-slider-thumb {
     cursor: default;

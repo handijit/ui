@@ -30,7 +30,7 @@
     }
   }
 
-  // Read-only (2.2): the rating is shown, nothing invites a press.
+  // Read-only: the rating is shown, nothing invites a press.
   &--readOnly .rating__star {
     cursor: default;
 
@@ -70,7 +70,7 @@
       transform: scale(1.1);
     }
 
-    // Cobalt, the selection colour: a chosen star is a selection (3.0: no amber).
+    // Cobalt, the selection colour: a chosen star is a selection (no amber).
     &--filled {
       color: $primary;
     }

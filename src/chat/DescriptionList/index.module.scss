@@ -13,7 +13,7 @@
     gap: $space-1;
   }
 
-  // Labels take what they need, values fill the rest against the end edge (3.7) — on a phone
+  // Labels take what they need, values fill the rest against the end edge — on a phone
   // too: a label and its amount stay on one line.
   &--end {
     grid-template-columns: minmax(0, max-content) minmax(0, 1fr);

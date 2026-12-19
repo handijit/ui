@@ -2,7 +2,7 @@
 @use '../../styles/mixins' as *;
 
 .field {
-  // 4.0 (canvas): 6px from the label to its control.
+  // 6px from the label to its control.
   @include stack(calc(#{$space-1} + 2px));
 
   &__label {

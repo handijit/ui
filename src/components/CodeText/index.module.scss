@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A calm inline code (3.4): the mono family a step below the text around it, tabular figures, no
+// A calm inline code: the mono family a step below the text around it, tabular figures, no
 // surface. A long code wraps at its spaces and dashes instead of overflowing a narrow cell.
 .code {
   font-family: $font-mono;
@@ -23,7 +23,7 @@
     color: $text-2;
   }
 
-  // One click selects the whole code: a dragged half code was being pasted into searches.
+  // One click selects the whole code, so a half-dragged code never lands in a search.
   &__value {
     user-select: all;
   }

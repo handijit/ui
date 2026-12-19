@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 3.14: one wide slide in sight, the controls over it. The ratio comes from `aspectRatio` as one
+// One wide slide in sight, the controls over it. The ratio comes from `aspectRatio` as one
 // custom property per breakpoint, each filled from the one below (`aspectRatioStyle`).
 .hero {
   --ui-hero-ratio: var(--ui-hero-ratio-base, 4 / 3);

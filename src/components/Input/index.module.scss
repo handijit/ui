@@ -35,10 +35,9 @@
   }
 
   /*
-   * Pay = kenar boslugu + onek/sonekin olculen genisligi (`Input` yazar) + `space-2`. Olcum gelmeden
-   * (sunucu cizimi) ikon olcusu varsayilir. Eskiden akiskan bolum araligi `space-8`den turuyordu: dar
-   * ekranda 18px ikonla metin arasinda 2px, genis ekranda 26px kaliyor; tek karakterli para simgesinde
-   * yazilan tutar simgeden kopuk duruyordu.
+   * The room = the edge padding + the measured width of the prefix / suffix (written by `Input`) +
+   * `space-2`; before a measurement (a server render) the icon size is assumed. The text keeps the
+   * same distance from an 18px icon and from a one-character currency sign at every width.
    */
   &--hasPrefix {
     padding-inline-start: calc(
@@ -51,9 +50,9 @@
   }
 
   /*
-   * Olcu `font-size-control` (`max(16px, …)`), `font-size-base` DEGIL: iOS Safari 16px altindaki
-   * bir girdiye odaklaninca sayfayi buyutur ve geri kucultmez. `base` dar ekranda 15,03px'e iniyordu
-   * (olculdu: bir sase sorgulama formu, 17 hane girilen en mobil akis).
+   * The size is `font-size-control` (`max(16px, …)`), not the body size: iOS Safari zooms into a
+   * focused field smaller than 16px and never zooms back, and a technical field (a 17-character
+   * chassis number) is typed on a phone more than anywhere.
    */
   &--technical {
     @include technical-text($font-size-control);
@@ -61,10 +60,9 @@
     letter-spacing: 0.06em;
 
     /*
-     * Yer tutucu bir YONERGE, teknik veri degil ("Barkod okutun ya da yazin"): govde yazi tipinde ve
-     * harf araligi olmadan cizilir. Es aralikli 16px + 0.06em ile ayni cumle %30'dan fazla genis
-     * cikiyor ve 320px'lik bir okutma alaninda sondan kirpiliyordu (olculdu, 2.3: masaustu programi).
-     * Yazilan deger es aralikli kalir.
+     * The placeholder is an instruction, not technical data ("Barkod okutun ya da yazin"): it is
+     * drawn in the body font without tracking, because in monospace with 0.06em the same sentence is
+     * over 30% wider and is cut in a 320px scan field. The typed value stays monospace.
      */
     &::placeholder {
       font-family: $font-body;

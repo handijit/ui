@@ -148,7 +148,7 @@
   flex: 0 0 120px;
 }
 
-/* 4.8: photos as thumbnails, several at once, each with its optional tag chips. */
+/* Photos as thumbnails, several at once, each with its optional tag chips. */
 .upload__thumbs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
@@ -189,7 +189,7 @@
   object-fit: cover;
 }
 
-/* Two classes: IconButton's own one-class `position` comes later in styles.css (3.15 rule). */
+/* Two classes: IconButton's own one-class `position` comes later in styles.css (the two-class rule). */
 .upload__picture .upload__thumbRemove {
   position: absolute;
   top: $space-1;

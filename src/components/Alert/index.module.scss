@@ -75,7 +75,7 @@ $alert-text-min: 16rem;
     @include tint(info);
   }
 
-  // 4.0: every status has its role (TASARIM §7): green for done, amber for waiting.
+  // Every status has its role (TASARIM §7): green for done, amber for waiting.
   &--success {
     @include tint(success);
   }
@@ -88,8 +88,8 @@ $alert-text-min: 16rem;
     @include tint(danger);
   }
 
-  // 3.7: inside a card the tint keeps its fill and drops its frame — no border inside a border.
-  // The fill (and the icon and title) still carry the tone; the frame was only advisory (≈1.3:1).
+  // Inside a card the tint keeps its fill and drops its frame — no border inside a border.
+  // The fill (and the icon and title) carry the tone; the frame is only advisory (≈1.3:1).
   &--inline {
     gap: $space-2;
     padding: $space-3;

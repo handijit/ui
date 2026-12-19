@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 4.10.1: the indicator aligns with the first line and the body wraps, so in a narrow card the
+// The indicator aligns with the first line and the body wraps, so in a narrow card the
 // description drops under the title instead of squeezing it onto two lines.
 .radioCard {
   @include row($space-3, flex-start);
@@ -9,7 +9,7 @@
   min-height: 44px;
   padding: $space-3 $space-4;
   background-color: $bg-surface;
-  // Bileşen değişkenleri (6.0): çizgi ve yarıçap.
+  // Bileşen değişkenleri: çizgi ve yarıçap.
   border: 1px solid var(--ui-radio-card-line, #{$border});
   border-radius: var(--ui-radio-card-radius, #{$radius-sm});
   cursor: pointer;

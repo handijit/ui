@@ -123,7 +123,7 @@
   color: $text;
 }
 
-// 4.6: a step's loop (`TourMotion`) stands beside its text.
+// A step's loop (`TourMotion`) stands beside its text.
 .tour__body--motion {
   display: flex;
   align-items: center;
@@ -152,7 +152,7 @@
   margin-top: $space-2;
 }
 
-// Print (3.2.2): an overlay is a screen control, never part of the page on paper.
+// Print: an overlay is a screen control, never part of the page on paper.
 @media print {
   .tour {
     display: none;

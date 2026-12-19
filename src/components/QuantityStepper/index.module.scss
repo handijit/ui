@@ -9,7 +9,7 @@
   background-color: $bg-surface;
   overflow: hidden;
 
-  // Invalid (2.2): the danger edge of an invalid field, set by the box's `aria-invalid`.
+  // Invalid: the danger edge of an invalid field, set by the box's `aria-invalid`.
   &:has(.stepper__input[aria-invalid='true']) {
     border-color: $danger-solid;
   }
@@ -44,8 +44,8 @@
   &__input {
     @include technical-text($font-size-small);
 
-    // As wide as the digits `max` allows (3.5.1, `--ui-stepper-digits`), never narrower than the
-    // two-digit box of each size: `max={100000}` used to cut the number to two digits.
+    // As wide as the digits `max` allows (`--ui-stepper-digits`), never narrower than the
+    // two-digit box of each size, so `max={100000}` never cuts the number.
     width: max(40px, calc(var(--ui-stepper-digits, 2) * 1ch + 24px));
     border: none;
     border-inline: 1px solid $border;
@@ -68,7 +68,7 @@
     }
   }
 
-  // The outer height is a hook (3.10, `--ui-stepper-height`): `AddToCart` sets it to its button's
+  // The outer height is a hook (`--ui-stepper-height`): `AddToCart` sets it to its button's
   // height, so the box and the button of one row are equally tall. The buttons are the height
   // minus the 1px frame on each side; the defaults are the 34 / 46px of 3.x.
   &--sm {

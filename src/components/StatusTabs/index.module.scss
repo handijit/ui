@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 4.0, the approved canvas: a segmented strip — the tabs on an inset track, the chosen one a
+// The approved canvas: a segmented strip — the tabs on an inset track, the chosen one a
 // raised surface with its count on the cobalt tint.
 .tabs {
   @include hide-scrollbar;

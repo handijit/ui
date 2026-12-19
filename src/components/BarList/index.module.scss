@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 4.9: a ranked list of bars. One series in the first chart colour on a raised track; the label
+// A ranked list of bars. One series in the first chart colour on a raised track; the label
 // and the value share the row above the bar, the share in the quiet text colour.
 .barList {
   display: grid;

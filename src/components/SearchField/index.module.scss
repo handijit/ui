@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A storefront search (3.9): a search field — icon, clear button, never a caret — and the panel of
+// A storefront search: a search field — icon, clear button, never a caret — and the panel of
 // suggestions under it, as wide as the field (never narrower than a phone's comfortable width).
 .search {
   position: relative;
@@ -36,7 +36,7 @@
     }
   }
 
-  // Two classes (3.15): the clear button is an `IconButton`, whose one-class `position: relative`
+  // Two classes: the clear button is an `IconButton`, whose one-class `position: relative`
   // must not win.
   & &__clear,
   &__hint {
@@ -54,7 +54,7 @@
     font-size: $font-size-control;
   }
 
-  // 4.6: the filled field — the well's grey, no visible edge (the border stays, transparent, so both
+  // The filled field — the well's grey, no visible edge (the border stays, transparent, so both
   // variants keep one size). The magnifier and the placeholder name it; at rest it needs no frame.
   // On focus it turns to the surface with the focus border and halo: `focus` alone is 2.95:1 on
   // `bg-inset` in the light theme, so the field leaves the well instead of the ring changing colour.

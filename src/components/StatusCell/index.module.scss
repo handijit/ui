@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// One primary state and its secondary icons on one line (3.8).
+// One primary state and its secondary icons on one line.
 .cell {
   display: inline-flex;
   align-items: center;
@@ -27,7 +27,7 @@
     color: $info-fg;
   }
 
-  // 4.0: `ink` became `warning`, amber (TASARIM §7).
+  // `ink` became `warning`, amber (TASARIM §7).
   &--warning {
     color: $warning-fg;
   }

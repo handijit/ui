@@ -45,7 +45,7 @@
   background-color: $primary;
   transition: inline-size $duration-base $ease-standard;
 
-  // 4.0: a finished bar is green, one that waits amber (TASARIM §7); `ink` became `warning`.
+  // A finished bar is green, one that waits amber (TASARIM §7); `ink` became `warning`.
   &--success {
     background-color: $success-solid;
   }

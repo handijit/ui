@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The interface titles of the design (3.7): one family, one weight, five sizes. A heading's margin
+// The interface titles of the design: one family, one weight, five sizes. A heading's margin
 // is the layout's (the stack it sits in), never its own.
 .heading {
   margin: 0;
@@ -47,7 +47,7 @@
   }
 }
 
-// 3.18: on the brand surface (`BrandSurface`, or any element carrying `data-ui-brand-surface`) a
+// On the brand surface (`BrandSurface`, or any element carrying `data-ui-brand-surface`) a
 // heading is white, the surface's only text colour (5.03:1 on cobalt); on paper it is ink again.
 :where([data-ui-brand-surface]) .heading {
   color: $on-brand-surface;

@@ -12,7 +12,7 @@
     width: 100%;
     height: auto;
     background-color: $bg-surface;
-    // The edge is all that marks an empty pad: `border-control`, as every form control (1.4.11).
+    // The edge is all that marks an empty pad: `border-control`, as every form control.
     border: 1px solid $border-control;
     border-radius: $radius-sm;
     cursor: crosshair;

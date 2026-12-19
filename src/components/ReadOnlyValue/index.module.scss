@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// Laid out like a field (4.0, the approved canvas): the label, 6px, and the value on a control's
+// Laid out like a field (the approved canvas): the label, 6px, and the value on a control's
 // 40px line, so it reads level with the field beside it.
 .readOnly {
   display: flex;

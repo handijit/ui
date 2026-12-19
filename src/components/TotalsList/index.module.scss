@@ -3,7 +3,7 @@
 
 // Each row is its own line: the label takes the room it needs at the start, the amount sits at the
 // end. Amounts share no column width, they share the end edge, and tabular figures make the digits
-// of every row line up under each other (3.2.2; `DescriptionList` puts values after the labels).
+// of every row line up under each other (`DescriptionList` puts values after the labels).
 .totals {
   display: flex;
   flex-direction: column;

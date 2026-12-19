@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The page's content column (3.10): centred, capped, padded on every screen (24px, 16px on a phone,
+// The page's content column: centred, capped, padded on every screen (24px, 16px on a phone,
 // never under the safe area), one gap between sections.
 .container {
   display: flex;

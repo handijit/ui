@@ -67,7 +67,7 @@
 }
 
 .stat__label {
-  // Bileşen değişkenleri (6.0): etiket ve değer tipografisi tüketicide tek yerden ezilir.
+  // Bileşen değişkenleri: etiket ve değer tipografisi tüketicide tek yerden ezilir.
   font-family: var(--ui-stat-label-font, inherit);
   font-size: var(--ui-stat-label-size, #{$font-size-caption});
   font-weight: var(--ui-stat-label-weight, #{$weight-medium});
@@ -81,7 +81,7 @@
   @include row($space-1, baseline);
 
   font-family: var(--ui-stat-value-font, #{$font-display});
-  // 3.9.1: 28px semibold (`title-2`); the 30px bold `h2` was off the type scale.
+  // 28px (`title-2`); the 30px bold `h2` is off the type scale.
   font-size: var(--hd-type-title-2-size);
   font-weight: var(--ui-stat-value-weight, #{$weight-semibold});
   line-height: $leading-tight;
@@ -117,7 +117,7 @@
     flex-shrink: 0;
   }
 
-  // 3.0: a good change is cobalt, a bad one red; the arrow and the text say which.
+  // A good change is cobalt, a bad one red; the arrow and the text say which.
   &--positive {
     color: $primary-text;
   }

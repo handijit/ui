@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// Vehicle types on ONE line (3.8): quiet chips that never wrap; the last one gives way first.
+// Vehicle types on ONE line: quiet chips that never wrap; the last one gives way first.
 .types {
   display: flex;
   align-items: center;
@@ -38,7 +38,7 @@
   }
 }
 
-// 3.10: the pictures — tiles of one size, then a "+N" box of the same size. Still one line: the
+// The pictures — tiles of one size, then a "+N" box of the same size. Still one line: the
 // strip clips what does not fit; the "+N" never shrinks.
 .types--tile {
   gap: $space-2;

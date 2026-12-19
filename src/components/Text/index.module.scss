@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// One text scale for an interface (3.7). The variant sets size and family, the weight and the tone
+// One text scale for an interface. The variant sets size and family, the weight and the tone
 // are separate classes, so `label` + `semibold` + `danger` needs no new rule. No margin: spacing is
 // the layout's.
 .text {
@@ -70,7 +70,7 @@
     color: $text-3;
   }
 
-  // 4.0: a success is green (TASARIM §7); the words still carry the meaning.
+  // A success is green (TASARIM §7); the words still carry the meaning.
   &--tone-success {
     color: $success-fg;
   }

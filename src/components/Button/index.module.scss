@@ -17,7 +17,7 @@
   line-height: $leading-none;
   letter-spacing: var(--ui-button-tracking, normal);
   white-space: var(--ui-button-wrap, nowrap);
-  // 4.10.1: a wrapped label stays centred and balanced. On a phone a long label wraps instead of
+  // A wrapped label stays centred and balanced. On a phone a long label wraps instead of
   // overflowing (TASARIM §1: everything on screen is complete); a dense toolbar keeps one line by
   // setting `--ui-button-wrap: nowrap`.
   text-align: center;
@@ -85,7 +85,7 @@
     width: 100%;
   }
 
-  // 3.25: the reason of a passive button, a bubble above it on hover and keyboard focus (the
+  // The reason of a passive button, a bubble above it on hover and keyboard focus (the
   // `Tooltip` look). The button's `::after` is its tap target, so the bubble is `::before`.
   &--reasoned::before {
     content: attr(data-reason);
@@ -148,8 +148,7 @@
 
   &--medium {
     padding: $space-2 $space-4;
-    // 3.9.1: the `body` role (15px). Until 3.9.0 it was 14px, between `small` and `body` — off the
-    // type scale (12 · 13 · 15 · 18 · 22 · 28 · 32). The 40px height is unchanged.
+    // The `body` role (15px), on the type scale (12 · 13 · 15 · 18 · 22 · 28 · 32), in a 40px box.
     font-size: $font-size-body;
     min-height: 40px;
   }
@@ -164,7 +163,7 @@
     }
   }
 
-  // 3.25: the application density raises the screen's one primary action to 44px (TASARIM §6).
+  // The application density raises the screen's one primary action to 44px (TASARIM §6).
   #{$density-app} &--primary.button--medium {
     min-height: 44px;
   }
@@ -204,7 +203,7 @@
     }
   }
 
-  // 4.0 (canvas): the quieter actions are medium; only the filled ones are semibold.
+  // The quieter actions are medium; only the filled ones are semibold.
   &--secondary,
   &--ghost,
   &--outline,

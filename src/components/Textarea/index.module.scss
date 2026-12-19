@@ -16,8 +16,8 @@
   width: 100%;
 }
 
-// Çerçevesiz alan: çerçeveyi ve odak göstergesini kapsayıcı çizer (bkz. `TextareaVariant`).
-// Bir tüketicide bu dört `!important` ile ezilerek yapılıyordu.
+// A frameless field: the container draws the frame and the focus indicator (see `TextareaVariant`),
+// with no `!important` override in the application.
 .textarea--bare {
   min-height: 0;
   padding: 0;
@@ -26,8 +26,8 @@
   background-color: transparent;
   box-shadow: none;
 
-  // `input-base`in seçicileriyle AYNI özgüllük: `:hover:not(…):not(…)` (0,4,0) daha kısa bir
-  // seçiciyi eziyordu ve çerçevesiz alanda hover'da kenarlık beliriyordu.
+  // The SAME specificity as `input-base`'s selectors: `:hover:not(…):not(…)` (0,4,0) would beat a
+  // shorter selector and draw a border on hover in the frameless field.
   &:hover:not(:disabled):not([aria-invalid='true']),
   &:focus,
   &:disabled {

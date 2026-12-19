@@ -58,8 +58,7 @@
 
   /*
    * `secondary` and `outline` are the variants of the same name on `Button`, value for value: an
-   * icon button next to a button of that variant is drawn as its pair. Until 2.1 `outline` was the
-   * NEUTRAL frame here and the cobalt frame on `Button`, and there was no `secondary`.
+   * icon button next to a button of that variant is drawn as its pair.
    */
   &--secondary {
     background-color: $bg-surface;

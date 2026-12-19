@@ -69,7 +69,7 @@
   border-radius: $radius-md;
   background-color: $bg-surface;
 
-  // 3.12: the loading table of a flush `Panel` or a `Card` has no frame of its own either.
+  // The loading table of a flush `Panel` or a `Card` has no frame of its own either.
   @include inside-flush {
     border: 0;
     border-radius: 0;
@@ -86,7 +86,7 @@
   min-height: 40px;
 }
 
-// 3.10 — the B2B shapes, measured on the parts they stand for, so nothing jumps when they arrive.
+// The B2B shapes, measured on the parts they stand for, so nothing jumps when they arrive.
 .productCard {
   display: flex;
   flex-direction: column;

@@ -1,10 +1,10 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The bar above a result list (3.4): the filter button and the count at the start, the controls at
+// The bar above a result list: the filter button and the count at the start, the controls at
 // the end. On a phone the count is read but not drawn (the list says it), and the view switch goes.
 .toolbar {
-  // Wraps (3.4.1): on a narrow screen the controls move under the count instead of pushing the row
+  // Wraps: on a narrow screen the controls move under the count instead of pushing the row
   // past the screen edge.
   @include wrap-row($space-3);
 
@@ -74,10 +74,9 @@
     }
   }
 
-  // A select or combobox here sizes to its value within these bounds (3.4.1). The width used to be
-  // set on the select itself, but its own `width: 100%` came later in the stylesheet and won: each
-  // select spread over the whole row. The custom properties reach the app's own pickers in the
-  // slot too, wrapped or not.
+  // A select or combobox here sizes to its value within these bounds. The bounds are custom
+  // properties, not a width on the select (its own `width: 100%` comes later in the stylesheet and
+  // would win); they reach the app's own pickers in the slot too, wrapped or not.
   &__controls {
     --ui-picker-width: auto;
     --ui-picker-min-width: 140px;

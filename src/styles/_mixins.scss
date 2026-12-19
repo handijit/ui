@@ -355,7 +355,7 @@ $header-offset: var(--ui-header-height, 0px);
     border: 1px solid $warning-line;
     color: $warning-fg;
   } @else if $tone == status-neutral {
-    // The neutral status role (3.25): a passive state's tint; a hairline of the same family.
+    // The neutral status role: a passive state's tint; a hairline of the same family.
     background-color: $neutral-bg;
     border: 1px solid $border;
     color: $neutral-fg;
@@ -373,7 +373,7 @@ $header-offset: var(--ui-header-height, 0px);
 }
 
 // A whole design type role: family, size, line height, weight, letter spacing and stretch.
-// Roles: display, h1, h2, h3, h4, title-1 … title-5 (3.7), lead, body, small, caption, code.
+// Roles: display, h1, h2, h3, h4, title-1 … title-5, lead, body, small, caption, code.
 @mixin type($role: body) {
   @if list.index($type-roles, $role) == null {
     @error 'type(): unknown role `#{$role}`. Valid: #{$type-roles}.';
@@ -416,20 +416,19 @@ $header-offset: var(--ui-header-height, 0px);
   color: $text;
 }
 
-// 3.7: the interface title role (`title-1`, 32px Archivo 600). Until 3.6 it was the wide 30px/700
-// marketing `h2`, the heaviest text on every panel page.
+// The interface title role (`title-1`, 32px Archivo 700), not the wide marketing `h2`.
 @mixin page-title {
   @include heading(title-1);
 
   text-wrap: balance;
 }
 
-// `--ui-overline-font` (3.4): an application sets the family of every overline (section overlines,
+// `--ui-overline-font`: an application sets the family of every overline (section overlines,
 // group titles, table and filter leads) once, e.g. its display face; the body font otherwise.
 //
-// 3.7: an overline is a LABEL — Inter 13/600 in `text-2`, written as given. Until 3.6 it was 12px
-// capitals with wide tracking: harder to read, wider (labels broke onto two lines and pushed the
-// values beside them out of line) and wrong for Turkish names. Capitals are the application's call
+// An overline is a LABEL — Inter 13/600 in `text-2`, written as given: capitals with wide tracking
+// are harder to read, wider (a label breaks onto two lines and pushes the values beside it out of
+// line) and wrong for Turkish names. Capitals are the application's call
 // (`--ui-overline-transform`, `--ui-overline-tracking`), not the default.
 @mixin overline {
   font-family: var(--ui-overline-font, #{$font-body});
@@ -441,7 +440,7 @@ $header-offset: var(--ui-header-height, 0px);
   color: $text-2;
 }
 
-// An overline that keeps the given case (3.2.1) even where an application turns capitals on: a brand
+// An overline that keeps the given case even where an application turns capitals on: a brand
 // or a proper name ("Mann-Filter") must not be capitalised by CSS — under `lang="tr"` the browser
 // writes "MANN-FİLTER".
 @mixin overline-as-written {
@@ -449,7 +448,7 @@ $header-offset: var(--ui-header-height, 0px);
   text-transform: none;
 }
 
-// A text that never wraps: one line, an ellipsis, and the full text in the element's `title` (3.7).
+// A text that never wraps: one line, an ellipsis, and the full text in the element's `title`.
 // For a cell, a chip, a label beside a value. Flex parents need `min-width: 0` on the item.
 @mixin text-truncate {
   @include truncate;
@@ -457,7 +456,7 @@ $header-offset: var(--ui-header-height, 0px);
   display: block;
 }
 
-// At most `$lines` lines, then an ellipsis (3.7): product names (2), descriptions (3). The element
+// At most `$lines` lines, then an ellipsis: product names (2), descriptions (3). The element
 // keeps its line height, so a card's rows line up whether the text fills the lines or not when
 // `$reserve` is true.
 @mixin line-clamp($lines: 2, $reserve: false) {
@@ -474,7 +473,7 @@ $header-offset: var(--ui-header-height, 0px);
   }
 }
 
-// The one active-navigation mark (3.7): a 2px straight line in `primary`, never rounded, never a
+// The one active-navigation mark: a 2px straight line in `primary`, never rounded, never a
 // partial border. `bottom` for a horizontal bar (tabs, a category bar), `start` for a side
 // navigation. Draws on `::after`; the element itself sets `position: relative`. `$inset` pulls the line
 // in from the ends of a bottom mark (a tab with padding).
@@ -517,7 +516,7 @@ $header-offset: var(--ui-header-height, 0px);
   }
 }
 
-// A count beside a label (3.7): tabs, filter options, menu links, facet headers. Secondary text in
+// A count beside a label: tabs, filter options, menu links, facet headers. Secondary text in
 // tabular figures, no pill — the same everywhere, so a count never competes with the label.
 @mixin count-text {
   flex-shrink: 0;
@@ -568,7 +567,7 @@ $header-offset: var(--ui-header-height, 0px);
   font-variant-numeric: tabular-nums;
 }
 
-// 3.9.1: semibold, the one heading weight of the scale (700 was off it).
+// Semibold (600), the heaviest of the three weights a component writes.
 @mixin money($size: $font-size-h4) {
   font-family: $font-display;
   font-size: $size;
@@ -586,7 +585,7 @@ $header-offset: var(--ui-header-height, 0px);
   min-width: 0;
 }
 
-// Odak halkası: kalınlık ve dış pay tüketicinin ezebildiği bileşen değişkenleri (6.0). Site halkayı
+// Odak halkası: kalınlık ve dış pay tüketicinin ezebildiği bileşen değişkenleri. Site halkayı
 // öğenin kendi yüzeyine çekmek istiyorsa `--ui-ring-offset: -2px` yazar; sınıf başına ezme gerekmez.
 @mixin focus-ring-shape($color: $focus, $offset: 2px) {
   outline: var(--ui-ring-width, 2px) solid $color;
@@ -644,14 +643,14 @@ $header-offset: var(--ui-header-height, 0px);
     border-color: $text-2;
   }
 
-  // Invalid (2.2): the danger edge of an invalid field. A checked box keeps its fill; the message
+  // Invalid: the danger edge of an invalid field. A checked box keeps its fill; the message
   // under the label carries the meaning.
   &[aria-invalid='true']:not(:disabled) {
     border-color: $danger-solid;
   }
 
   // The mixed state belongs to the checkbox. `:indeterminate` ALSO matches every radio of a group
-  // in which nothing is chosen yet (HTML), and such a group was drawn with all its radios filled.
+  // in which nothing is chosen yet (HTML), which would draw such a group with all its radios filled.
   $filled: '&:checked, &:indeterminate';
   $filled-disabled: '&:checked:disabled, &:indeterminate:disabled';
 
@@ -762,7 +761,7 @@ $header-offset: var(--ui-header-height, 0px);
   line-height: $leading-snug;
   color: $text;
   background-color: $bg-surface;
-  // `border-control`, not `border-strong`: the edge is all that marks an empty field (1.4.11, 3:1).
+  // `border-control`, not `border-strong`: the edge is all that marks an empty field (3:1).
   border: 1px solid $border-control;
   border-radius: $radius-sm;
   padding: $space-2 $space-3;
@@ -783,15 +782,15 @@ $header-offset: var(--ui-header-height, 0px);
     border-color $duration-fast $ease-standard,
     box-shadow $duration-fast $ease-standard;
 
-  // Yer tutucu rengi ayrı bir değişken: `text-3` metin rengine yakın temalarda boş alan dolu
-  // görünüyordu (6.0; tüketici `--ui-placeholder` yazar).
+  // The placeholder colour is its own hook (`--ui-placeholder`, written by the application): in a
+  // theme whose `text-3` is close to the text colour an empty field would look filled.
   &::placeholder {
     color: var(--ui-placeholder, #{$text-3});
   }
 
   /*
-   * Hover cizgisi bir ton koyulasir. Eskiden metin tonuna (`text-3`) atliyordu: acik ve ince cizgili
-   * temalarda hover'da alan kalin cerceveli gorunuyordu. Karisim token tanimlamaz; tema degerlerini izler.
+   * On hover the edge darkens one step (mixed towards `text`), never jumps to the text tone, so a
+   * field keeps a thin frame in a light theme. The mix declares no token and follows the theme.
    */
   &:hover:not(:disabled):not([aria-invalid='true']) {
     border-color: color-mix(in oklab, #{$border-control}, #{$text} 40%);
@@ -863,7 +862,7 @@ $header-offset: var(--ui-header-height, 0px);
   padding: $space-3;
 }
 
-// 4.0, the approved canvas: cells at the body size, a 13px medium head on the raised ground,
+// The approved canvas: cells at the body size, a 13px medium head on the raised ground,
 // 20px at the row's ends.
 @mixin data-table {
   width: 100%;
@@ -978,7 +977,7 @@ $header-offset: var(--ui-header-height, 0px);
   }
 }
 
-// 3.12 — a framed box (a table's scroll box) inside a flush container: `Panel isFlush`'s body or a
+// A framed box (a table's scroll box) inside a flush container: `Panel isFlush`'s body or a
 // `Card`, which write `data-ui-flush`. The container's frame is the frame; the box drops its own
 // hairline, radius and fill (no border inside a border). `:where()` keeps the selector at the
 // box's own specificity, so a caller's class still wins.

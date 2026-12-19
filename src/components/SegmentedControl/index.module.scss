@@ -16,7 +16,7 @@
     font-size: $font-size-small;
   }
 
-  // Invalid (2.2): the danger edge of an invalid field.
+  // Invalid: the danger edge of an invalid field.
   &[aria-invalid='true'] {
     border-color: $danger-solid;
   }
@@ -50,7 +50,7 @@
     color: $text;
   }
 
-  // Read-only (2.2): nothing to press.
+  // Read-only: nothing to press.
   .segmented--readOnly & {
     cursor: default;
   }

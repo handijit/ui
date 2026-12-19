@@ -36,8 +36,8 @@
     }
   }
 
-  // Köşeli madalyon: yarıçap ölçüyle büyür, tek değer küçük madalyonu yuvarlak, büyüğünü keskin
-  // gösteriyordu.
+  // The rounded medallion: the radius grows with the size, since one value would make a small
+  // medallion round and a large one sharp.
   &--rounded {
     border-radius: $radius-sm;
 
@@ -75,8 +75,8 @@
   }
 }
 
-// The six buckets in the palette's own colours (3.0): cobalt, ink and red only; no bucket
-// borrows a status hue that the palette no longer has.
+// The six buckets in the interface colours (cobalt and ink steps): a status hue never marks a
+// person, so no bucket reads as a state.
 .avatar--tone-0 {
   background-color: $primary-soft;
   color: $text;

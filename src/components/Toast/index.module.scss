@@ -3,8 +3,7 @@
 
 // The stack's box. `placement` picks the edge and the alignment; `inset` moves the box off the
 // window's edges (`--ui-toast-inset-*`, written by `ToastHub`), so an application with a sidebar
-// keeps its notices over the content. 2.2 centred the notices below 1025px whatever the app wanted;
-// since 2.3 the placement decides at every width (`bottom-end` by default).
+// keeps its notices over the content. The placement holds at every width (`bottom-end` by default).
 .hub {
   position: fixed;
   inset-inline-start: var(--ui-toast-inset-start, 0);
@@ -71,7 +70,7 @@
     border-inline-start: 3px solid $primary;
   }
 
-  // 4.0: every status has its role (TASARIM §7): green for done, amber for waiting.
+  // Every status has its role (TASARIM §7): green for done, amber for waiting.
   &--success {
     border-inline-start: 3px solid $success-solid;
   }
@@ -157,7 +156,7 @@
   flex-shrink: 0;
 }
 
-// Print (3.2.2): a notice is about the moment on screen, not the page on paper.
+// Print: a notice is about the moment on screen, not the page on paper.
 @media print {
   .hub {
     display: none;

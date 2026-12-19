@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The filter column (3.4): a panel that sticks below the application's header and scrolls inside
+// The filter column: a panel that sticks below the application's header and scrolls inside
 // itself when it is taller than the window. At tablet width and below the drawer takes over.
 .sidebar {
   @include panel;
@@ -18,7 +18,7 @@
     display: none;
   }
 
-  // 3.10: one line that never changes height — the title takes the room left by "clear all"
+  // One line that never changes height — the title takes the room left by "clear all"
   // (ellipsis) and the row is as tall as the button, so the button's arrival moves nothing.
   &__header {
     @include row($space-3);

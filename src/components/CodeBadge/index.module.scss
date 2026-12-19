@@ -7,9 +7,8 @@
   gap: $space-2;
   max-width: 100%;
   min-width: 0;
-  // MÜREKKEP yüzey, iki temada aynı: teknik bir kod etiketi bir EYLEM değil. 4.x'te birincil
-  // eylemin çam dolgusunu taşıyordu ve açık temada `action-line` = `action` olduğu için "kopyalandı"
-  // simgesi ile odak halkası dolguyla aynı renkteydi (1:1, görünmüyordu).
+  // The inverse (ink) surface, the same in both themes: a technical code label is not an action,
+  // so it never takes the action fill, and its "copied" mark and focus ring stay visible on it.
   background-color: $inverse-bg;
   color: $inverse-text;
 
@@ -89,7 +88,7 @@
 
     user-select: all;
     color: inherit;
-    // 3.9.1: medium — IBM Plex Mono ships 400 and 500; 700 was synthesised and off the scale.
+    // Medium: IBM Plex Mono ships 400 and 500; 700 would be synthesised and is off the scale.
     font-weight: $weight-medium;
     letter-spacing: 0.04em;
   }

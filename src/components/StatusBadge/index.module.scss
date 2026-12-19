@@ -5,7 +5,7 @@
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  // 4.0 (canvas): 4px by 10px.
+  // 4px by 10px.
   padding: $space-1 calc(#{$space-2} + 2px);
   border-radius: $radius-pill;
   font-family: $font-body;
@@ -41,7 +41,7 @@
   }
 }
 
-// 4.0 (canvas): the tint alone, no hairline.
+// The tint alone, no hairline.
 .status[data-tone] {
   border-color: transparent;
 }

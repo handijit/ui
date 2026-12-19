@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// Applied filters (3.4): an overline lead, the chips, and "clear all" at the end of the row. On a
+// Applied filters: an overline lead, the chips, and "clear all" at the end of the row. On a
 // phone the three stack, so a long list of chips does not push the button out of reach.
 .applied {
   @include wrap-row($space-2);

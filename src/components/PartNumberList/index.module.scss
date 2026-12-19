@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// Part numbers (3.8): three aligned columns, a labelled head, hairlines, no frame of its own.
+// Part numbers: three aligned columns, a labelled head, hairlines, no frame of its own.
 .list {
   width: 100%;
   border-collapse: collapse;

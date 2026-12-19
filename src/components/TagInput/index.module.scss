@@ -25,7 +25,7 @@
     cursor: not-allowed;
   }
 
-  // Read-only (2.2): the tags without their remove buttons, so the tag closes evenly.
+  // Read-only: the tags without their remove buttons, so the tag closes evenly.
   &--readOnly {
     cursor: default;
 
@@ -49,7 +49,7 @@
     background-color $duration-fast $ease-standard,
     border-color $duration-fast $ease-standard;
 
-  // A repeated value flashes in ink: the emphatic neutral, no status hue (3.0).
+  // A repeated value flashes in ink: the emphatic neutral, no status hue.
   &--duplicate {
     background-color: $bg-inset;
     border-color: $text-2;

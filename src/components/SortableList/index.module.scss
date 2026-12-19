@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A reorderable list (3.4). The list draws no surface of its own: the items are the app's cards or
+// A reorderable list. The list draws no surface of its own: the items are the app's cards or
 // rows. While an item is moved it rises (shadow) and the others keep their place in the flow.
 .list {
   margin: 0;

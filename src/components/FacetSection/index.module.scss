@@ -2,9 +2,9 @@
 @use '../../styles/mixins' as *;
 
 // One filter group: a plain disclosure row, so a column of groups reads as one list separated by
-// hairlines (3.4). Options are compact rows; counts sit at the end in tabular figures.
+// hairlines. Options are compact rows; counts sit at the end in tabular figures.
 // One filter group: a plain disclosure row, so a column of groups reads as one list separated by
-// hairlines (3.4). Options are compact rows; counts sit at the end in tabular figures.
+// hairlines. Options are compact rows; counts sit at the end in tabular figures.
 .facet {
   position: relative;
   border-block-end: 1px solid $border;
@@ -13,19 +13,19 @@
     border-block-end: none;
   }
 
-  // The header row keeps room at its end for "Temizle" (3.7), drawn over it as a sibling. 3.10:
-  // whenever the section can be cleared, so picking a filter never moves the title or the count.
+  // The header row keeps room at its end for "Temizle", drawn over it as a sibling, whenever the
+  // section can be cleared, so picking a filter never moves the title or the count.
   &--clearable > details > summary {
     padding-inline-end: calc(#{$space-2} + var(--ui-facet-clear-width, 4.5rem));
   }
 
-  // 3.10: the title is one line with an ellipsis (its full text in the tooltip); the count and
+  // The title is one line with an ellipsis (its full text in the tooltip); the count and
   // "Temizle" keep their places at the end.
   &__title {
     @include text-truncate;
   }
 
-  // 3.7: the selected count is a count like every other — secondary figures, cobalt for "applied",
+  // The selected count is a count like every other — secondary figures, cobalt for "applied",
   // no pill.
   &__badge {
     @include count-text;
@@ -69,7 +69,7 @@
   list-style: none;
 }
 
-// 3.7: one flat hover per row — the option's veil, edge to edge of its rounded box. The control
+// One flat hover per row — the option's veil, edge to edge of its rounded box. The control
 // inside (checkbox, radio) draws no fill, padding or offset of its own here.
 .option {
   padding: $space-1 $space-2;
@@ -99,7 +99,7 @@
     min-width: 0;
   }
 
-  // 3.11: with a picture the control centres on the row too (its 2px nudge is for a text line).
+  // With a picture the control centres on the row too (its 2px nudge is for a text line).
   &--media &__control {
     align-items: center;
   }
@@ -108,7 +108,7 @@
     margin-top: 0;
   }
 
-  // 3.11: a leading picture. The row centres on it (a 32px tile beside a 20px line) and the count
+  // A leading picture. The row centres on it (a 32px tile beside a 20px line) and the count
   // keeps its place at the end.
   &__row--media {
     align-items: center;

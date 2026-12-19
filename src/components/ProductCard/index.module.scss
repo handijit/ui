@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A B2B product card (3.8). A column that fills its grid cell: the body grows, the foot sits at the
+// A B2B product card. A column that fills its grid cell: the body grows, the foot sits at the
 // bottom, so prices and buttons of a row line up whatever the name's length. The name keeps two
 // lines of room, the meta and the types one, so the part numbers line up too.
 .card {
@@ -43,7 +43,7 @@
     }
   }
 
-  // 3.10: favourite and compare over the image's top end corner, after the image link in the
+  // Favourite and compare over the image's top end corner, after the image link in the
   // reading order (the name is read before them, then the tools, then the foot).
   &__tools {
     display: flex;

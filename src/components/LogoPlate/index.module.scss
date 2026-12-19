@@ -1,6 +1,6 @@
 @use '../../styles/variables' as *;
 
-// A third-party image on a light plate (3.16). The plate is a light-theme island
+// A third-party image on a light plate. The plate is a light-theme island
 // (`data-theme="light"` in the markup), so `$border` here is the light theme's hairline in both
 // themes: it keeps the white plate visible on a white card and frames it on a dark page. The ground
 // is the scale's white step, not a theme role. The image is never filtered or recoloured.

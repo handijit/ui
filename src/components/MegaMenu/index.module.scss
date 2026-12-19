@@ -1,9 +1,9 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A storefront's category bar (3.4). 3.7: the panel is as wide as its content and hangs under its
-// category (`--ui-mega-offset`, measured on open and kept inside the bar). Until 3.6 it spanned the
-// whole bar, so a category with three links opened a panel that was 70% empty.
+// A storefront's category bar. The panel is as wide as its content and hangs under its
+// category (`--ui-mega-offset`, measured on open and kept inside the bar), so a category with
+// three links never opens a panel that is mostly empty.
 .menu {
   position: relative;
 
@@ -24,7 +24,7 @@
     flex-shrink: 0;
   }
 
-  // 3.19 `hasOverflowMenu`: one row; what does not fit went into "More". Clipped on the inline axis
+  // `hasOverflowMenu`: one row; what does not fit goes into "More". Clipped on the inline axis
   // only (`clip`, not `hidden`), so the panels still hang below the bar; the clip only shows before
   // the first measurement.
   &--single-row &__bar {
@@ -71,8 +71,8 @@
 
   @include interactive-surface;
   @include focus-ring($focus, -2px);
-  // 3.7: the one active-navigation mark, a straight 2px line (`nav-indicator`). The inset shadow of
-  // 3.4 followed the rounded corners and drew a curved line with a tail up each side.
+  // The one active-navigation mark, a straight 2px line (`nav-indicator`); an inset shadow would
+  // follow the rounded corners and draw a curved line with a tail up each side.
   @include nav-indicator(bottom, $space-2);
 
   &--active {

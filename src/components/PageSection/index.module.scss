@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// One section of a page (3.10): heading over content, one gap inside.
+// One section of a page: heading over content, one gap inside.
 .section {
   display: flex;
   flex-direction: column;

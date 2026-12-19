@@ -2,12 +2,8 @@
 @use '../../styles/mixins' as *;
 
 /*
- * ⚠ `md` CIP 40px — yani bu dosyanin kendi sozlesmesinin (≥ 44×44, 2.5.8)
- * DORT PIKSEL ALTINDA. Olculdu (e-ticaret vitrini, 390px ve 320px, gercek
- * tarayici): icerik sayfalarindaki ilgili-baglanti cipleri 40px donuyordu.
- *
- * Kutu BUYUTULMEZ: cip yogunluk ogesi ve `sm` kademesi 28px'te kalmali.
- * `tap-target` yalnizca `::after` ile gorunmez alan acar.
+ * ⚠ The `md` chip is 40px, under the 44×44 target. The box is not grown: a chip is a dense
+ * element and the `sm` step stays 28px. `tap-target` opens the invisible area with `::after` only.
  */
 .chip {
   @include tap-target;
@@ -16,7 +12,7 @@
   align-items: center;
   justify-content: center;
   gap: $space-2;
-  // Bileşen değişkenleri (6.0): zemin, çizgi, yarıçap, ağırlık ve seçili renkler tüketicide ezilir.
+  // Bileşen değişkenleri: zemin, çizgi, yarıçap, ağırlık ve seçili renkler tüketicide ezilir.
   background-color: var(--ui-chip-bg, #{$bg-surface});
   border: 1px solid var(--ui-chip-line, #{$border});
   border-radius: var(--ui-chip-radius, #{$radius-sm});
@@ -66,9 +62,9 @@
   }
 
   // The label clips for its ellipsis, and the chip's line box is 1em: the dots and breves above
-  // Turkish capitals (Ö Ü İ Ğ) and the cedillas below (Ş Ç) fell outside it and were cut — "Ödeme"
-  // read "Odeme", "İptal" read "Iptal" (3.6.1, X-03). The box clips at its padding edge, so the
-  // padding makes room for them and the negative margin keeps the chip's height.
+  // Turkish capitals (Ö Ü İ Ğ) and the cedillas below (Ş Ç) fall outside it and would be cut
+  // ("Ödeme" would read "Odeme"). The box clips at its padding edge, so the padding makes room for
+  // them and the negative margin keeps the chip's height.
   &__label {
     overflow: hidden;
     text-overflow: ellipsis;

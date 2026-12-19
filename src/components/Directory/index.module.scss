@@ -77,8 +77,8 @@ $jump-height: 49px;
   color: inherit;
 
   /*
-   * Hover yalniz zemini bir kademe degistirir (Durum katmanlari). Eskiden kenarlik ve bag rengi de
-   * degisiyordu: satirin kutusunda bir cerceve belirip kayboluyor, ad yesile donuyordu.
+   * Hover changes the ground only (the state layers): no frame appears around the row and the
+   * name keeps its colour.
    */
   @include interactive-surface;
   @include focus-ring($focus, -2px);
@@ -148,7 +148,7 @@ $jump-height: 49px;
     min-height: 32px;
     padding-inline: $space-2;
 
-    // 4.10.1: a 44px square on a touch screen (TASARIM: every touch target is at least 44x44).
+    // A 44px square on a touch screen (TASARIM: every touch target is at least 44x44).
     @include for-touch {
       min-width: $tap-target-size;
       min-height: $tap-target-size;

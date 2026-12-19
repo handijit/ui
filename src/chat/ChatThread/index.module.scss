@@ -13,9 +13,9 @@ $column: 768px;
 }
 
 .thread__scroll {
-  // ⚠ Kapsayıcı blok KAYDIRMA KABI olmalı, kök değil. Kök konumlu olduğu için `ToolCall` kartlarındaki
-  // `StatusDot` adı (`position: absolute`) köke göre yerleşiyordu: kırpılmıyor, katlamanın altındaki
-  // statik yerinde durup her atanın taşmasını uzatıyordu (ölçüldü: tüketicide +210 px kayma).
+  // The scroll box is the containing block, not the root: a visually hidden name inside it (the
+  // `StatusDot` of a `ToolCall`, `position: absolute`) is clipped by the box instead of stretching
+  // the overflow of every ancestor.
   position: relative;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -50,7 +50,7 @@ $column: 768px;
   background: linear-gradient(to bottom, transparent, $bg-page $space-5);
 }
 
-// Yöne bağımsız ortalama (RTL'de `translate: -50%` ters yöne kayıyordu). Two classes (3.15):
+// Centred independently of the direction (`translate: -50%` would shift the other way in RTL). Two classes:
 // `.iconButton`'s one-class `position: relative` must not win.
 .thread__dock .thread__latest {
   position: absolute;

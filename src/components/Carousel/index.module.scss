@@ -85,13 +85,13 @@
   }
 }
 
-// A heading in the arrows' row (3.4): it takes the room, the arrows stay at the end.
+// A heading in the arrows' row: it takes the room, the arrows stay at the end.
 .carousel__header {
   flex: 1;
   min-width: 0;
 }
 
-// Cards per view (3.4): the card width is a share of the rail, gaps included. The counts come from
+// Cards per view: the card width is a share of the rail, gaps included. The counts come from
 // `itemsPerView` as one custom property per breakpoint, each filled from the one below.
 .carousel__track--fit {
   --ui-carousel-per-view: var(--ui-carousel-per-view-base, 1);

@@ -46,7 +46,7 @@
 
 // Status tones: `soft` is the tint triple (bg / line / fg), `solid` the filled pair, `outline` the
 // line and text alone.
-// 4.0: the five status roles (TASARIM §7); `ink` became `warning`.
+// The five status roles (TASARIM §7); `ink` became `warning`.
 @each $tone in (danger, info, success, warning) {
   .badge--#{$tone} {
     &.badge--soft {

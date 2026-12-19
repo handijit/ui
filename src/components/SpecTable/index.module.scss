@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// Specifications (3.8): two aligned columns, a hairline between rows, no zebra and no frame — it
+// Specifications: two aligned columns, a hairline between rows, no zebra and no frame — it
 // sits inside a card or a tab panel, whose surface is the frame.
 .spec {
   width: 100%;

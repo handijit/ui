@@ -25,13 +25,9 @@
   }
 
   /*
-   * ⚠ 40px — ve dar ekranda `min-width` 36px'e DUSUYOR (asagida), yani
-   * sayfalama bu dosyanin kendi kuralinin (≥ 44×44) hem dikeyde hem yatayda
-   * altinda kaliyordu. Olculdu (e-ticaret katalogu, 390px ve 320px): 36×40.
-   *
-   * Sayfa numaralari yan yana ve aralarinda yalnizca `$space-1` var; dar
-   * ekranda yanlis sayfaya basmak bu yuzden kolaydi. Kutu BUYUTULMEZ —
-   * seridin sarmasi ve yogunlugu korunur.
+   * The visible box is 40px (36px wide on a narrow screen, below), under the 44×44 target, and the
+   * page numbers sit `$space-1` apart. `tap-target` opens the 44px area without growing the box,
+   * so the strip keeps its wrapping and its density.
    */
   &__arrow,
   &__page {

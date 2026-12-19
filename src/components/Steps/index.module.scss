@@ -90,7 +90,7 @@ button.steps__button {
 
   // Üç ayrı İŞARET, tek renk ailesi: tamamlanan = mürekkep dolgu + tik, geçerli = mürekkep halka +
   // numara, bekleyen = ince kenarlık + numara. Bir ADIM başarısız olamaz; tamamlanmak bir başarı
-  // DURUMU değil, o yüzden olumlu yeşili taşımaz (4.x'te taşıyordu).
+  // DURUMU değil, o yüzden olumlu yeşili taşımaz.
   .steps__item--done & {
     background-color: $primary;
     border-color: $primary;
@@ -145,7 +145,7 @@ button.steps__button {
   @include visually-hidden;
 }
 
-// 3.4: `mobileLayout="row"` — a phone keeps the steps on one line: markers joined by short lines,
+// `mobileLayout="row"` — a phone keeps the steps on one line: markers joined by short lines,
 // only the current step's label written; the others' labels stay in the accessibility tree.
 .steps--mobile-row {
   @include for-mobile {

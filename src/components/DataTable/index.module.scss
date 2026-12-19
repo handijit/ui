@@ -7,14 +7,14 @@
   position: relative;
   background-color: $bg-surface;
   border: 1px solid $border;
-  // 4.0 (canvas): a table is a card, 14px.
+  // A table is a card, 14px.
   border-radius: $radius-md;
 
   &--capped {
     max-height: calc(100dvh - #{$header-offset} - #{$space-12});
   }
 
-  // 3.1: a virtualized table scrolls in its own box; the cap above wins when both are given.
+  // A virtualized table scrolls in its own box; the cap above wins when both are given.
   &--virtual:not(.wrapper--capped) {
     max-height: var(--ui-data-table-max-height, 480px);
   }
@@ -44,12 +44,12 @@
 .table {
   @include data-table;
 
-  // 4.0: the application density's 52px row (TASARIM §6, canvas).
+  // The application density's 52px row (TASARIM §6, canvas).
   #{$density-app} & tbody td {
     height: 52px;
   }
 
-  // 3.1: dense lists (parts, stock, price lists) — the same type, half the vertical padding.
+  // Dense lists (parts, stock, price lists) — the same type, half the vertical padding.
   &--compact {
     th,
     td {
@@ -58,7 +58,7 @@
   }
 }
 
-// The toolbar of `columnMenu` sits above the scrolling box and never scrolls away (3.1).
+// The toolbar of `columnMenu` sits above the scrolling box and never scrolls away.
 .frame {
   @include stack($space-2);
 }
@@ -111,7 +111,7 @@
   }
 }
 
-// A row that needs attention (4.0): the warning tint with an amber rule at its start. The row's
+// A row that needs attention: the warning tint with an amber rule at its start. The row's
 // own text says why.
 .row--warning {
   background-color: $warning-bg;
@@ -147,10 +147,8 @@
 }
 
 /*
- * Dinlenen ok pasif DEGIL: sutun siralanabiliyor, yalnizca henuz siralanmamis — `text-3`, siralanmis
- * ok `text` (5.0'da secim murekkep). Olculdu: baslik zemininde (`surface-2`) dinlenen ok 4,83:1
- * (koyu 4,89), sirali okla arasi 3,16:1 (koyu 3,23). 4.x'te sirali ok rol yesiliydi ve `text-3`le
- * arasi 1,08:1 kaliyordu; `border-strong` ise 5.0 kreminde 1,37:1 — ok gorunmuyordu.
+ * The resting arrow is not passive: the column can be sorted, it just is not yet. At rest it is
+ * `text-3`, sorted it is `text`, so the two are told apart on the header's ground.
  */
 .sort__arrow {
   flex-shrink: 0;
@@ -173,7 +171,7 @@
   }
 }
 
-// Sticky columns (3.10: start and end, several of each). The offset from the edge is measured and
+// Sticky columns (start and end, several of each). The offset from the edge is measured and
 // written inline (`inset-inline-start` / `-end`); in the writing direction, so RTL needs nothing.
 // The column that meets the scrolling ones draws the hairline (`--edge`).
 .sticky {
@@ -219,7 +217,7 @@ thead .sticky {
   background-color: $primary-soft;
 }
 
-// The scroll frame (3.10): the box and two edge shadows that do not scroll. Each shadow sits where
+// The scroll frame: the box and two edge shadows that do not scroll. Each shadow sits where
 // the scrolling columns meet the sticky ones (or at the box's inner edge) and shows while content
 // is hidden on its side. Built from the theme's shadow colour, as a box-shadow (no gradient).
 .scrollFrame {
@@ -227,7 +225,7 @@ thead .sticky {
   min-width: 0;
 }
 
-// 3.12 — no frame of its own (`hasFrame={false}`, or directly in a flush `Panel` / a `Card`, which
+// No frame of its own (`hasFrame={false}`, or directly in a flush `Panel` / a `Card`, which
 // write `data-ui-flush`): the container frames it. The head's fill and rule and the row dividers
 // stay; the last row loses its divider (it would double the container's edge) and the shades meet
 // the box's edge. One selector list, written once (`inside-flush` spelled out for the list).
@@ -329,7 +327,7 @@ thead .sticky {
   color: $text;
 }
 
-// Print (3.2.2): every row on paper, none cut across two pages, the header repeated on each page.
+// Print: every row on paper, none cut across two pages, the header repeated on each page.
 // The scrolling box, its cap and the sticky parts are screen behaviour; a virtualized table draws
 // all of its rows while printing (`usePrinting`), so its fixed row height and spacers go too.
 @media print {
@@ -371,7 +369,7 @@ thead .sticky {
   }
 
   // Screen controls: the column menu, the selection's bulk actions, the windowing spacers, the
-  // sort arrows (the header keeps its label) and the columns marked `isPrintHidden` (3.18).
+  // sort arrows (the header keeps its label) and the columns marked `isPrintHidden`.
   .toolbar,
   .bulkBar,
   .spacer,
@@ -381,7 +379,7 @@ thead .sticky {
   }
 }
 
-// Column alignment (3.4), in the writing direction. The sort button fills its header, so it moves
+// Column alignment, in the writing direction. The sort button fills its header, so it moves
 // its own content too; numbers line up in tabular figures and never wrap inside a figure.
 .table .cell--start {
   text-align: start;

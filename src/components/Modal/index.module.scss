@@ -22,7 +22,7 @@
     max-width: min(94vw, 1040px);
   }
 
-  // 3.25: the design standard's set (TASARIM §4).
+  // The design standard's set (TASARIM §4).
   &--compact {
     max-width: min(92vw, 480px);
   }
@@ -89,7 +89,7 @@
     }
   }
 
-  // 4.0 (the approved canvas): the title and its line stand over the fields with no rule.
+  // The title and its line stand over the fields with no rule.
   &__header {
     @include row($space-3, flex-start);
 
@@ -121,7 +121,7 @@
       @include tint(danger);
     }
 
-    // 4.0: every status has its role (TASARIM §7).
+    // Every status has its role (TASARIM §7).
     &--warning {
       @include tint(warning);
     }
@@ -143,7 +143,7 @@
     padding-top: 2px;
   }
 
-  // 4.0 (canvas): Archivo 20/700 — the display role of a page title at the dialog's size.
+  // Archivo 20/700 — the display role of a page title at the dialog's size.
   &__title {
     @include heading(title-3);
 
@@ -208,7 +208,7 @@
   }
 }
 
-// Print (3.2.2): an overlay is a screen control, never part of the page on paper.
+// Print: an overlay is a screen control, never part of the page on paper.
 @media print {
   .modal,
   .modal[open] {

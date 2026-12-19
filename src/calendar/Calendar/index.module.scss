@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The calendar (2.4). Sizes the application may override on the root or above it:
+// The calendar. Sizes the application may override on the root or above it:
 // `--ui-calendar-hour-height` (one hour of the time grid), `--ui-calendar-column-min` (the
 // narrowest column before the grid scrolls sideways), `--ui-calendar-gutter` (the hours column).
 .calendar {
@@ -93,7 +93,7 @@
   font-weight: $weight-regular;
   border-block-start: 1px solid $border;
 
-  // The second line (2.5): under the label, truncated on its own.
+  // The second line: under the label, truncated on its own.
   &__detail {
     @include truncate;
 
@@ -102,7 +102,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  // A resource's tone (2.5, a technician near capacity): a tint; `detail` says why.
+  // A resource's tone (a technician near capacity): a tint; `detail` says why.
   &--primary {
     background-color: $primary-soft;
     color: $primary-text;
@@ -158,7 +158,7 @@
     }
   }
 
-  // The bands of the day (2.5): a labelled strip on the inline start, the hours beside it.
+  // The bands of the day: a labelled strip on the inline start, the hours beside it.
   &__band {
     position: absolute;
     inset-inline-start: 0;

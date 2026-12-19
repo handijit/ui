@@ -5,15 +5,15 @@
 $min-target-box: 24px;
 
 .link {
-  // 4.10.1: a 44px touch area around the text (TASARIM: every touch target is at least 44x44); it
+  // A 44px touch area around the text (TASARIM: every touch target is at least 44x44); it
   // is invisible, so a link inside a paragraph keeps the line spacing.
   @include tap-target;
 
-  // 4.7.6: the containing block of the hidden new-tab note (`ui-visually-hidden`, base.css).
+  // The containing block of the hidden new-tab note (`ui-visually-hidden`, base.css).
   position: relative;
   display: inline-flex;
   align-items: center;
-  // 4.11.1: the link's own box is at least 24px high (WCAG 2.5.8, axe `target-size`): the 44px area
+  // The link's own box is at least 24px high (WCAG 2.5.8, axe `target-size`): the 44px area
   // above is a pseudo-element that axe does not count, and a 21px standalone link failed it.
   min-block-size: $min-target-box;
   gap: $space-2;
@@ -66,7 +66,7 @@ $min-target-box: 24px;
     font-size: $font-size-small;
   }
 
-  // 4.6: the link role, `primary-text` unless the brand sets `--hd-link`.
+  // The link role, `primary-text` unless the brand sets `--hd-link`.
   &--brand {
     color: $link;
 

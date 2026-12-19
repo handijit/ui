@@ -10,7 +10,7 @@
   margin-inline: calc(-1 * #{$space-2});
   border-radius: $radius-xs;
 
-  // 3.7: the row veil of every other hovered row (`interactive-surface`), not a `bg-raised` step.
+  // The row veil of every other hovered row (`interactive-surface`), not a `bg-raised` step.
   @include interactive-surface;
 
   &__input {
@@ -44,7 +44,7 @@
     @include field-error;
   }
 
-  // 3.7: the count of every list (`count-text`): secondary tabular figures at the row's end.
+  // The count of every list (`count-text`): secondary tabular figures at the row's end.
   &__count {
     @include count-text;
 

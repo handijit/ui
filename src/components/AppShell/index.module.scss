@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 4.0, the approved application canvas (TASARIM): a 260px sidebar of 44px rows at 15px, a 72px
+// The approved application canvas (TASARIM): a 260px sidebar of 44px rows at 15px, a 72px
 // top bar. The rail keeps the 20px icon centred.
 $sidebar-expanded: 260px;
 $sidebar-collapsed: 64px;
@@ -26,7 +26,7 @@ $item-font-size: var(--hd-type-title-5-size);
   }
 }
 
-// 3.14: the top layout has no sidebar at any width.
+// The top layout has no sidebar at any width.
 :global(:root):has(.shell--top) {
   --app-sidebar-width: 0px;
 }
@@ -51,7 +51,7 @@ $item-font-size: var(--hd-type-title-5-size);
   @include visually-hidden;
 }
 
-// 4.3.2: the shell is exactly the window and only its content pane scrolls. A document one pixel
+// The shell is exactly the window and only its content pane scrolls. A document one pixel
 // taller than the window (the top bar's border) or a hidden control placed against the page
 // (no positioned ancestor) scrolled the whole program and left an empty strip at the bottom. The
 // shell and the pane are positioned, so every absolute child stays inside the pane.
@@ -110,7 +110,7 @@ $item-font-size: var(--hd-type-title-5-size);
   }
 
   // The column stretches to the page's height: its background and rule never stop short of a long
-  // page (3.2.0 painted them on the viewport-tall sticky box, which ended under the first screen).
+  // page, not the viewport-tall sticky box inside it, which ends under the first screen.
   &__sidebar {
     min-width: 0;
     border-inline-end: 1px solid $border;
@@ -136,7 +136,7 @@ $item-font-size: var(--hd-type-title-5-size);
     gap: $space-2;
     flex-shrink: 0;
     min-height: $topbar-height;
-    // 4.0 (canvas): the brand stands in the column, no band under it.
+    // The brand stands in the column, no band under it.
     padding-inline: $space-6;
     overflow: hidden;
 
@@ -160,7 +160,7 @@ $item-font-size: var(--hd-type-title-5-size);
 
     flex-shrink: 0;
     justify-content: flex-end;
-    // 4.0 (canvas): Settings and Help continue the column; no rule above.
+    // Settings and Help continue the column; no rule above.
     padding: $space-3;
   }
 
@@ -212,7 +212,7 @@ $item-font-size: var(--hd-type-title-5-size);
     }
   }
 
-  // TWO classes on purpose (3.15): the button is an `IconButton`, whose one-class root writes
+  // TWO classes on purpose: the button is an `IconButton`, whose one-class root writes
   // `display: inline-flex` and comes later in `styles.css` (and in an app that imports the sheets one
   // by one in any order). A lone `.shell__menu-button` lost there and the menu button stayed on wide
   // screens, beside the sidebar or the menu row.
@@ -251,10 +251,10 @@ $item-font-size: var(--hd-type-title-5-size);
     min-width: 0;
     min-height: 0;
     overflow: auto;
-    // 4.5.1 (one content width, TASARIM §6): the scrollbar's room is kept on every page, so a page that
+    // One content width (TASARIM §6): the scrollbar's room is kept on every page, so a page that
     // scrolls is as wide as one that does not (classic scrollbars took 15px from the long ones).
     scrollbar-gutter: stable;
-    // 4.0 (canvas): a 32px page edge.
+    // A 32px page edge.
     padding: $space-8;
 
     // Focused by the skip link (`tabindex="-1"`): the content itself needs no ring.
@@ -333,9 +333,9 @@ $item-font-size: var(--hd-type-title-5-size);
       min-height: $tap-target-size;
     }
 
-    // 4.0 (the approved canvas): the current item is the soft cobalt fill with cobalt semibold
+    // The current item is the soft cobalt fill with cobalt semibold
     // text; no bar.
-    // The selected item looks the same in every state (4.3.1): the pointer resting on it after
+    // The selected item looks the same in every state: the pointer resting on it after
     // the click, a press, the keyboard's focus. The interactive surface's hover and pressed fills
     // (`:hover:not(:disabled):not([aria-disabled='true'])`) outranked the selection.
     &--active {
@@ -383,7 +383,7 @@ $item-font-size: var(--hd-type-title-5-size);
     height: 22px;
     padding-inline: $space-2;
     border-radius: $radius-pill;
-    // 4.0: a count of waiting work is the amber tint (TASARIM §7).
+    // A count of waiting work is the amber tint (TASARIM §7).
     background-color: $warning-bg;
     color: $warning-fg;
     font-size: $font-size-caption;
@@ -413,7 +413,7 @@ $item-font-size: var(--hd-type-title-5-size);
   }
 }
 
-// --- Top layout (3.14) ------------------------------------------------------------------------
+// --- Top layout ------------------------------------------------------------------------
 // A utility strip and the header row scroll away; the menu row sticks to the top. At the tablet
 // width and below the menu row is in the drawer and the header row sticks instead, its strip
 // scrolled out above it (`--app-utility-height`, measured).
@@ -446,7 +446,7 @@ $menu-row-height: 56px;
   }
 }
 
-// The utility strip is `UtilityBar` (3.15): its own sheet, a dark island.
+// The utility strip is `UtilityBar`: its own sheet, a dark island.
 
 .shell__header-row {
   @include row($space-4);
@@ -636,7 +636,7 @@ $menu-row-height: 56px;
   }
 }
 
-// Print (3.2.2): the paper holds the page, not the frame. The sidebar, the top bar and the skip
+// Print: the paper holds the page, not the frame. The sidebar, the top bar and the skip
 // link stay on screen; the content takes the full width without the frame's padding. Toasts hide
 // themselves (`Toast`'s hub is portalled outside the shell), and so do drawers.
 @media print {

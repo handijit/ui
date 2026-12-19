@@ -11,7 +11,7 @@
     @include money($font-size-h4);
   }
 
-  // 3.9.1: the symbol one step down the type scale from its amount (13 beside 15, 15 beside 18,
+  // The symbol one step down the type scale from its amount (13 beside 15, 15 beside 18,
   // 18 beside 22, 22 beside 28), set per size below; 0.75em gave 13.5 / 22.5px, off the scale.
   &__currency {
     font-weight: $weight-semibold;
@@ -30,8 +30,8 @@
     text-decoration-thickness: 1px;
   }
 
-  // The one small solid badge, in `discountTone` (4.6: `success` by default; it was danger red,
-  // which TASARIM §7 keeps for a problem). The neutral solid is the inverse of the page, as `Badge`'s.
+  // The one small solid badge, in `discountTone` (`success` by default: TASARIM §7 keeps red for a
+  // problem). The neutral solid is the inverse of the page, as `Badge`'s.
   &__discount {
     font-size: $font-size-caption;
     font-weight: $weight-semibold;
@@ -52,7 +52,7 @@
     }
   }
 
-  // 3.9.1: every size on the type scale — 15 · 18 · 22 · 28 (lg and xl were both 30px).
+  // Every size on the type scale — 15 · 18 · 22 · 28.
   &--sm {
     .price__current {
       font-size: $font-size-body;
@@ -93,7 +93,7 @@
     }
   }
 
-  // The slot's size, family and weight (3.7): the price is figures in the slot's voice, the symbol
+  // The slot's size, family and weight: the price is figures in the slot's voice, the symbol
   // at the same size.
   &--inherit {
     .price__current {

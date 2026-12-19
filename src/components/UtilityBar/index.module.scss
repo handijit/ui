@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The thin strip above a header (3.15, drawn by `AppShell layout="top"` since 3.14): two slots at
+// The thin strip above a header (drawn by `AppShell layout="top"`): two slots at
 // the ends of one row, caption-sized. `dark` is a dark-theme island (`data-theme="dark"` in the
 // markup), so `bg-page` and `text-2` here are the dark theme's; `page` is a quiet well of the page's
 // own theme.

@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 3.14: a strip of short notices. The badge and the pause button stay; the notices move between.
+// A strip of short notices. The badge and the pause button stay; the notices move between.
 .ticker {
   @include row($space-3);
 

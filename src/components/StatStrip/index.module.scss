@@ -41,7 +41,7 @@
     color: var(--ui-strip-label);
   }
 
-  // 3.10: the value's context, a quiet line under the label.
+  // The value's context, a quiet line under the label.
   &__hint {
     font-family: $font-body;
     font-size: $font-size-caption;
@@ -55,7 +55,7 @@
     --ui-strip-label: #{$text-2};
   }
 
-  // 3.10: a figures strip on its own card (a dealer's balance, a dashboard). The values lead at
+  // A figures strip on its own card (a dealer's balance, a dashboard). The values lead at
   // the start of each cell; a label and a hint are one line each, with an ellipsis and the full
   // text in the tooltip (a label that broke onto two lines pushed its row's values apart).
   &--card {

@@ -1,8 +1,8 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The comparison tray (3.4): fixed to the bottom edge, lifted by the sticky action bar's height
-// while that bar is shown (`--ui-sticky-bar-height`, written by `StickyActionBar`) and, 4.12, by the
+// The comparison tray: fixed to the bottom edge, lifted by the sticky action bar's height
+// while that bar is shown (`--ui-sticky-bar-height`, written by `StickyActionBar`) and, by the
 // application's own bottom bar (`--ui-bottom-bar-height`).
 .tray {
   position: fixed;

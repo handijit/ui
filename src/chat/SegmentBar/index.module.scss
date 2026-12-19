@@ -17,7 +17,8 @@
   position: absolute;
   inset-block: 0;
 
-  // Komşu iki parça arasında 2 px boşluk — yan yana aynı aydınlıkta iki ton tek renk gibi okunuyordu.
+  // A 2px gap between two neighbouring parts: two tones of the same lightness side by side would read
+  // as one colour.
   box-shadow: inset -2px 0 0 $bg-surface;
 
   @media (forced-colors: active) {

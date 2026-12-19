@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A client's brand mark (3.4). The mark is a square slot: a logo is fitted into it, the initial is
+// A client's brand mark. The mark is a square slot: a logo is fitted into it, the initial is
 // set on a cobalt tile. The name uses the display face; sizes scale the slot and the type together.
 .lockup {
   --ui-lockup-mark: 32px;
@@ -59,7 +59,7 @@
       object-fit: contain;
     }
 
-    // A word mark (3.13): the logo's own box, sized by its `width` / `height`, not the square slot.
+    // A word mark: the logo's own box, sized by its `width` / `height`, not the square slot.
     &--wordmark {
       width: auto;
       height: auto;
@@ -86,7 +86,7 @@
     }
   }
 
-  // The light and the dark logo (3.13): one shows, by the same rules as the tokens' themes — an
+  // The light and the dark logo: one shows, by the same rules as the tokens' themes — an
   // explicit `data-theme` (the root's or an island's) wins over the system setting, and paper takes
   // the light one whatever the screen shows.
   &__logo {

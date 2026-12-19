@@ -1110,11 +1110,12 @@ Copy `build/design/tokens.css`, `build/design/fonts.css` and
 | `on-primary` on `primary`, `primary-hover`, `primary-active`                                      | 4.5:1                   |
 | `on-accent` on `accent`, `accent-hover`, `accent-active`                                          | 4.5:1                   |
 | `<status>-fg` on `<status>-bg`; `<status>-on-solid` on `<status>-solid`                           | 4.5:1                   |
-| `on-primary` on `brand-surface-deep`                                                              | 7:1                     |
+| `on-brand-surface` on `brand-surface`                                                             | 4.5:1                   |
+| `on-brand-surface` on `brand-surface-deep`                                                        | 7:1                     |
 | `focus`, `chart-1` to `chart-6`, `<status>-solid` on `bg-page`, `bg-surface`, `bg-raised`         | 3:1                     |
-| `on-primary` (the white ring and outlines) on `primary`, `brand-surface-deep`                     | 3:1                     |
-| `on-primary` over the centre of a glow on `primary`                                               | 4.5:1                   |
-| `primary` on `bg-page` (the brand surface needs no edge)                                          | 3:1                     |
+| `on-brand-surface` (the white ring and outlines) on `brand-surface`; `on-primary` on `primary`    | 3:1                     |
+| `on-brand-surface` over the centre of a glow on `brand-surface`                                   | 4.5:1                   |
+| `brand-surface` on `bg-page` (the brand surface needs no edge)                                    | 3:1                     |
 | `border-control` on `bg-page`, `bg-surface`, `bg-raised`, `bg-inset`, `bg-overlay`, `bg-disabled` | 3:1, and below `text-3` |
 | `border-strong` on `bg-page`, `bg-surface`, `bg-raised`                                           | 1.25:1                  |
 | `text-disabled` on `bg-page`, `bg-surface`, `bg-raised`, `bg-disabled`                            | 2:1, and below `text-3` |

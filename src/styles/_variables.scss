@@ -33,7 +33,7 @@ $primary-soft: var(--hd-primary-soft);
 $primary-soft-hover: var(--hd-primary-soft-hover);
 $primary-line: var(--hd-primary-line);
 $primary-text: var(--hd-primary-text);
-// A link (4.6): `primary-text` by default; a brand overrides `--hd-link` / `--hd-link-hover`.
+// A link: `primary-text` by default; a brand overrides `--hd-link` / `--hd-link-hover`.
 $link: var(--hd-link);
 $link-hover: var(--hd-link-hover);
 // `--ui-ring-color` is set by a surface that needs its own ring (`BrandSurface`: `on-primary`); every
@@ -62,7 +62,7 @@ $info-fg: var(--hd-info-fg);
 $info-line: var(--hd-info-line);
 $info-solid: var(--hd-info-solid);
 $info-on-solid: var(--hd-info-on-solid);
-// 3.25: the success and warning families and the neutral status role (TASARIM §7).
+// The success and warning families and the neutral status role (TASARIM §7).
 $success-bg: var(--hd-success-bg);
 $success-fg: var(--hd-success-fg);
 $success-line: var(--hd-success-line);
@@ -99,10 +99,10 @@ $brand-surface-blueprint-stroke-alpha: var(--hd-brand-surface-blueprint-stroke-a
 // The soft coral glow of the conversion button, only on the brand surface.
 $brand-surface-accent-glow: var(--hd-brand-surface-accent-glow);
 
-// --- Favourite: the one gold (3.10), the filled mark of `FavoriteToggle` and nothing else ---
+// --- Favourite: the one gold, the filled mark of `FavoriteToggle` and nothing else ---
 $favorite: var(--hd-favorite);
 
-// --- A photo's ground: white in both themes (3.10, `VehicleTypeTile`), the scale's white step ---
+// --- A photo's ground: white in both themes (`VehicleTypeTile`), the scale's white step ---
 $media-white: var(--hd-ink-0);
 
 // --- Inverse surface: dark in both themes (tooltip, terminal output, code badge) ---
@@ -162,7 +162,7 @@ $font-size-control: #{'max(16px, var(--hd-type-body-size))'};
 $type-roles:
   display, h1, h2, h3, h4, title-1, title-2, title-3, title-4, title-5, lead, body, small, caption,
   code;
-// The roles set in the display family: the marketing headings and the interface titles (3.7).
+// The roles set in the display family: the marketing headings and the interface titles.
 $heading-roles: display, h1, h2, h3, h4, title-1, title-2, title-3, title-4, title-5;
 
 $leading-none: 1;
@@ -231,7 +231,7 @@ $breakpoint-md: 768px;
 $breakpoint-lg: 1024px;
 $breakpoint-xl: 1280px;
 
-// 3.25: the application density (`data-density="app"`, TASARIM §6). Design's `tokens.css` sets the
+// The application density (`data-density="app"`, TASARIM §6). Design's `tokens.css` sets the
 // body size to 14px under it; a component that changes more than a size reads this selector.
 $density-app: ':where([data-density="app"])';
 

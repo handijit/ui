@@ -1,8 +1,8 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The one KPI card (3.7). Label, value, foot. 4.10: the label and the context wrap — nothing is cut
-// ("BEKLEYEN ALAC…" lost the figure's meaning). 4.10.1: three fixed rows — label, the value directly
+// The one KPI card. Label, value, foot. The label and the context wrap — nothing is cut
+// ("BEKLEYEN ALAC…" lost the figure's meaning). Three fixed rows — label, the value directly
 // under it, the context after it. In a grid the card spans three of the grid's rows and shares them
 // (`subgrid`), so the label row is as tall as the row's longest label and every value in the row sits
 // on one baseline whatever the label or context length (4.10's bottom anchoring moved a value with a
@@ -82,7 +82,7 @@
     }
   }
 
-  // 4.9: a card that opens what it counts. The label is the link; its ::after covers the card, so
+  // A card that opens what it counts. The label is the link; its ::after covers the card, so
   // the whole card answers the pointer while a screen reader reads the label alone.
   &--link {
     transition:
@@ -164,7 +164,7 @@
       font-size: $icon-sm;
     }
 
-    // 3.0: a good change is cobalt, a bad one red; the arrow and the words say which.
+    // A good change is cobalt, a bad one red; the arrow and the words say which.
     &--positive {
       color: $primary-text;
     }

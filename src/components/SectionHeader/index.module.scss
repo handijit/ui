@@ -44,7 +44,7 @@
     font-size: var(--hd-type-title-4-size);
   }
 
-  // 3.9.1: 28px (`title-2`); the 30px `h2` size was off the type scale.
+  // 28px (`title-2`); the 30px `h2` size is off the type scale.
   &--lg .header__title {
     font-size: var(--hd-type-title-2-size);
   }

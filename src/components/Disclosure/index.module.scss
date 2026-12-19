@@ -28,10 +28,10 @@
   @include row($space-3);
 
   /*
-   * Hover zemini satirin kenarindan `space-1` iceride ve kendi yaricapiyla cizilir (saydam kenarlik +
-   * `background-clip: padding-box`); yaricap cercevenin ic egrisiyle es merkezli (ic = dis - dolgu).
-   * Eskiden kare zemin yuvarlak cercevenin icinde kenardan kenara uzaniyordu (`Accordion`un ortadaki
-   * bolumleri). Dolgu kenarlik kadar azaldi: baslik ve icerik ayni hizada kalir.
+   * The hover ground is drawn `space-1` inside the row's edge with its own radius (a transparent
+   * border + `background-clip: padding-box`), concentric with the frame's inner curve (inner =
+   * outer − padding), so no square band crosses the rounded frame of an `Accordion`. The padding
+   * gives up the border's width: the header and the content stay aligned.
    */
   border: $space-1 solid transparent;
   border-radius: calc(#{$radius-md} - 1px);

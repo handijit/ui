@@ -18,9 +18,9 @@ const BORDER = 1.25;
 const DISABLED = 2;
 // OKLab distance × 100 below which two colours start to be confused in a legend.
 const DISTINCT = 10;
-// OKLab distance × 100 between the page and the surface on it (3.7).
+// OKLab distance × 100 between the page and the surface on it.
 const LAYER_STEP = 4;
-/** 4.0: the canvas's light page against white (ΔE ≈ 2.3). */
+/** The light page against white (ΔE ≈ 2.3). */
 const CANVAS_LIGHT_STEP = 2;
 
 const THEME_NAMES: ThemeName[] = ['light', 'dark'];
@@ -32,7 +32,7 @@ const CHARTS: ColorToken[] = ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart
 
 type Pair = [foreground: ColorToken, background: ColorToken, minimum: number];
 
-/** The pairs the approved recipe gates, for the roles 3.0 keeps (cobalt, coral, ink, danger). */
+/** The pairs the approved recipe gates for the interface and status roles. */
 const recipePairs = (): Pair[] => [
   ...SURFACES.flatMap((surface): Pair[] => [
     ['text', surface, PRIMARY_TEXT],
@@ -64,7 +64,7 @@ const addedPairs = (): Pair[] => [
   ['text-2', 'bg-inset', TEXT],
   ['text', 'selection-bg', PRIMARY_TEXT],
   ['on-primary', 'primary-active', TEXT],
-  // The link role (4.6): read as text on every ground, at rest and hovered.
+  // The link role: read as text on every ground, at rest and hovered.
   ...SURFACES.flatMap((surface): Pair[] => [
     ['link', surface, TEXT],
     ['link-hover', surface, TEXT],
@@ -176,29 +176,30 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
 
   test('should keep white text readable over the centre of a glow on the brand surface', () => {
     const { glow } = effectValues[theme].brandSurface;
-    const lit = composite(`rgb(${channels(glow.color)} / ${glow.alpha})`, themes[theme].primary);
+    const lit = composite(
+      `rgb(${channels(glow.color)} / ${glow.alpha})`,
+      themes[theme]['brand-surface'],
+    );
 
-    expect(contrast(themes[theme]['on-primary'], lit)).toBeGreaterThanOrEqual(TEXT);
+    expect(contrast(themes[theme]['on-brand-surface'], lit)).toBeGreaterThanOrEqual(TEXT);
   });
 
-  // 3.7: a card has to separate from the page by its fill, not only by a border. Until 3.6 the
-  // light page was 1.25 ΔE from the white surface, and borders were added (often twice) to make up.
-  // 4.0: the approved canvas's light page (#f4f6fb) sits closer to white; cards carry their 1px
-  // border there by design. The step is held at the canvas's own distance.
+  // A card separates from the page by its fill and its border. The light page (#f4f6fb) sits close
+  // to white, so the light step is held at that distance; the dark step is wider.
   test('should keep the surface visibly apart from the page', () => {
     expect(deltaE(themes[theme]['bg-page'], themes[theme]['bg-surface'])).toBeGreaterThanOrEqual(
       theme === 'light' ? CANVAS_LIGHT_STEP : LAYER_STEP,
     );
   });
 
-  test('should stand the cobalt surface out of the page without an edge', () => {
-    expect(contrast(themes[theme].primary, themes[theme]['bg-page'])).toBeGreaterThanOrEqual(
-      GRAPHIC,
-    );
+  test('should stand the brand surface out of the page without an edge', () => {
+    expect(
+      contrast(themes[theme]['brand-surface'], themes[theme]['bg-page']),
+    ).toBeGreaterThanOrEqual(GRAPHIC);
   });
 
   test('should keep the brand surface cobalt and identical in both themes', () => {
-    // 4.1: its own pair; the dark theme's primary is the canvas's lighter #4d7dff.
+    // The brand surface has its own pair: the dark theme's primary is a lighter cobalt.
     expect(themes[theme]['brand-surface']).toBe(themes.light['brand-surface']);
     expect(themes[theme]['on-brand-surface']).toBe(themes.light['on-brand-surface']);
     expect(themes[theme]['brand-surface-deep']).toBe(themes.light['brand-surface-deep']);
@@ -210,7 +211,7 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
     expect(contrast(themes[theme]['bg-overlay'], dimmed)).toBeGreaterThanOrEqual(BORDER);
   });
 
-  // 3.10: the favourite mark is a graphic on every ground a card, a row or a page gives it.
+  // The favourite mark is a graphic on every ground a card, a row or a page gives it.
   test('should keep the favourite gold at 3:1 on every ground', () => {
     for (const ground of [...SURFACES, 'bg-overlay'] as const) {
       expect(contrast(themes[theme].favorite, themes[theme][ground])).toBeGreaterThanOrEqual(
@@ -227,7 +228,7 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
   });
 });
 
-// 3.10: the flat surface is the light theme with grey neutrals. Every light gate holds on it, the
+// The flat surface is the light theme with grey neutrals. Every light gate holds on it, the
 // page and the card are one white, and the hairline is what separates them.
 describe('accessibility gates: flat surface (light)', () => {
   const flat: Record<ColorToken, string> = { ...themes.light, ...surfaces.flat };

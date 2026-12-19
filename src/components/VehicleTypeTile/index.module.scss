@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A vehicle type's picture (3.10): a white rounded box of a fixed 3:2 ratio in BOTH themes — the
+// A vehicle type's picture: a white rounded box of a fixed 3:2 ratio in BOTH themes — the
 // photos are transparent PNGs drawn for a white ground. The hairline keeps the box on a white card
 // (light, flat surface); in dark the white box separates by itself.
 .tile {

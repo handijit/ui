@@ -6,7 +6,7 @@
   align-items: center;
   gap: $space-3;
   margin: 0;
-  // The overline hook (3.4): the application's label family when it sets one; mono otherwise.
+  // The overline hook: the application's label family when it sets one; mono otherwise.
   font-family: var(--ui-overline-font, #{$font-mono});
   font-size: $font-size-caption;
   font-weight: $weight-medium;
@@ -34,7 +34,7 @@
     text-align: center;
   }
 
-  // A brand or a proper name keeps its own case; the wide tracking was set for capitals.
+  // A brand or a proper name keeps its own case; the wide tracking is for capitals.
   &--as-written {
     letter-spacing: var(--ui-eyebrow-tracking, 0.04em);
     text-transform: none;

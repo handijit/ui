@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// Card instalments (3.10): counts down the side, card families across; each cell the monthly
+// Card instalments: counts down the side, card families across; each cell the monthly
 // payment over the total. The lowest total of a count is marked with the info tint, an icon and
 // the word "best" — never colour alone. In a narrow container (`auto`) a family selector over one
 // family's plans takes over; the swap is a container query, so the table fits a side panel too.

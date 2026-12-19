@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// A stock state on one line (3.8): a dot whose SHAPE differs (filled, ring), and the words.
+// A stock state on one line: a dot whose SHAPE differs (filled, ring), and the words.
 .stock {
   display: inline-flex;
   align-items: center;
@@ -25,8 +25,8 @@
     @include text-truncate;
   }
 
-  // 3.0: a good state is cobalt; the words say which.
-  // 4.0: in stock green, few amber, none red (TASARIM §7).
+  // A good state is cobalt; the words say which.
+  // In stock green, few amber, none red (TASARIM §7).
   &--available {
     color: $success-fg;
   }

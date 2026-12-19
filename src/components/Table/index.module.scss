@@ -15,7 +15,7 @@
     border-radius: $radius-md;
     background-color: $bg-surface;
 
-    // 3.12: directly in a flush `Panel` or a `Card`, the container is the frame.
+    // Directly in a flush `Panel` or a `Card`, the container is the frame.
     @include inside-flush {
       border: 0;
       border-radius: 0;
@@ -29,7 +29,7 @@
   border-collapse: collapse;
   font-size: $font-size-small;
 
-  // 3.25: the application density's 52px row and body-size cell text (TASARIM §6).
+  // The application density's 52px row and body-size cell text (TASARIM §6).
   #{$density-app} & td {
     height: 52px;
     font-size: $font-size-body;
@@ -37,13 +37,13 @@
 
   th,
   td {
-    // 4.7.6: see the readable minimum below.
+    // See the readable minimum below.
     min-inline-size: var(--ui-table-cell-min-width, 7rem);
     text-align: start;
     border-bottom: 1px solid $border;
   }
 
-  // 4.7.6: a column never shrinks under a readable width. At 390px a `width: 100%` table squeezed
+  // A column never shrinks under a readable width. At 390px a `width: 100%` table squeezed
   // every column to its longest word and names, totals and states wrapped word by word into tall
   // columns (Hayrat Dolap's orders). Each cell keeps `--ui-table-cell-min-width` (7rem): when the
   // columns do not fit, the table grows past the box and `TableScroller` scrolls it. A cell holding
@@ -52,12 +52,11 @@
     min-inline-size: 0;
   }
 
-  // 4.7.6: up to tablet portrait a column takes its content's width (one line), and only long free
-  // text wraps, at `--ui-table-cell-max-width` (20rem). With the minimum alone, an overflowing table
-  // gave every column 7rem and a note column ran to eight lines. Measured at 390px (Chromium,
-  // WebKit), a checkbox and six order columns: rows 54px, every cell on one line but the note (two
-  // lines at 20rem), the table scrolling in its box and the page not. A wider screen keeps
-  // `width: 100%` and wraps to fit, as before. The key-value `spec` table keeps its own wrapping.
+  // Up to tablet portrait a column takes its content's width (one line), and only long free
+  // text wraps, at `--ui-table-cell-max-width` (20rem); with the minimum alone every column would
+  // take 7rem and a note column would run to eight lines. The table scrolls in its box, the page
+  // does not. A wider screen keeps `width: 100%` and wraps to fit. The key-value `spec` table keeps
+  // its own wrapping.
   @include for-tablet-portrait {
     &:not(.table--spec) {
       width: max-content;
@@ -70,12 +69,12 @@
     }
   }
 
-  // 3.9.1: a heading cell is semibold, as `DataTable`'s; without it the browser drew it 700.
+  // A heading cell is semibold, as `DataTable`'s; without it the browser drew it 700.
   th {
     font-weight: $weight-semibold;
   }
 
-  // 4.7.6: a column's name is read on one line, as `DataTable`'s head.
+  // A column's name is read on one line, as `DataTable`'s head.
   thead th {
     white-space: nowrap;
   }
@@ -104,16 +103,16 @@
     top: 0;
     z-index: $z-raised;
     background-color: $bg-raised;
-    // 3.7: the column lead is a label written as given (`overline`), no longer 12px capitals.
+    // The column lead is a label written as given (`overline`).
     @include overline;
-    // On one line through `thead th` (4.7.6).
+    // On one line through `thead th`.
   }
 
   &--row-hover tbody tr:hover > td {
     background-color: $bg-raised;
   }
 
-  // 3.4: technical specifications — key in the secondary colour, value in mono tabular figures.
+  // Technical specifications — key in the secondary colour, value in mono tabular figures.
   &--spec {
     th[scope='row'],
     td {
@@ -142,7 +141,7 @@
   }
 }
 
-// Print (3.2.2): the whole table on paper, rows never cut across two pages, the header repeated.
+// Print: the whole table on paper, rows never cut across two pages, the header repeated.
 @media print {
   .scroller {
     overflow: visible;

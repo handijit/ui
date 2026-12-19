@@ -11,8 +11,8 @@
   padding: 0;
   font-size: $font-size-caption;
 
-  // One line on a narrow screen, never wider than its box (3.2.1). Until 3.2.0 this was a scrolling
-  // strip: the trail ran to the screen's edge with nothing saying that it went on.
+  // One line on a narrow screen, never wider than its box: a scrolling strip would run to the
+  // screen's edge with nothing saying that the trail goes on.
   @include for-tablet-portrait {
     flex-wrap: nowrap;
     min-width: 0;
@@ -81,7 +81,7 @@
     color: $text-2;
     text-decoration: none;
 
-    // 4.10.1: at least 44px tall on a touch screen (a 19px target on phones). The link clips its
+    // At least 44px tall on a touch screen (a 19px target on phones). The link clips its
     // overflow for the ellipsis, so the area is padding, not an outside pseudo-element.
     @include for-touch {
       padding-block: max(0px, calc((#{$tap-target-size} - 1lh) / 2));

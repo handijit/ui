@@ -1,9 +1,9 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// 4.7: the shared loops of a tour step (TASARIM §11). One loop is `--ui-tour-motion-duration`
+// The shared loops of a tour step (TASARIM §11). One loop is `--ui-tour-motion-duration`
 // (2–6 s, set by the component); every part moves on that clock.
-// 4.7.3: only groups move (a CSS transform on a shape replaces its `transform` attribute: the
+// Only groups move (a CSS transform on a shape replaces its `transform` attribute: the
 // pointer drew at the corner). Reduced motion: no animation, each part shows the action done.
 
 .motion {

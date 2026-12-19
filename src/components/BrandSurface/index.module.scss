@@ -1,11 +1,11 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The brand surface: cobalt `primary` with white on it, the same in both themes. The fill is
-// `primary`; the gradient into `brand-surface-deep`, the white sheens and the white dot grid are an
+// The brand surface: `brand-surface` (cobalt) with `on-brand-surface` (white) on it, the same in both
+// themes. The gradient into `brand-surface-deep`, the white sheens and the white dot grid are an
 // inline SVG under the content (never a CSS gradient), so the surface reads the same in a browser,
-// a screenshot and an Open Graph image. Cobalt is 4.86:1 on the light page and 3.83:1 on the dark
-// one, so it needs no edge in either theme.
+// a screenshot and an Open Graph image. It is 4.65:1 on the light page and 3.83:1 on the dark one,
+// so it needs no edge in either theme.
 .surface {
   position: relative;
   // The SVG and the artwork sit at `z-index: -1`, under the content and above the fill.

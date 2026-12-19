@@ -1,7 +1,7 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The B2B price anatomy (3.10). Lines, top to bottom: the net (excluding VAT, the value compared),
+// The B2B price anatomy. Lines, top to bottom: the net (excluding VAT, the value compared),
 // the net including VAT, the list price struck with the discount badges, the breakdown. Every
 // figure is tabular; the price stays in the text colour (a struck list price is `text-3`).
 .price {
@@ -75,7 +75,7 @@
     min-width: 0;
   }
 
-  // A table cell (3.2): two lines, the net in the cell's voice, the VAT line in a caption.
+  // A table cell: two lines, the net in the cell's voice, the VAT line in a caption.
   &--sm {
     gap: 0;
 
@@ -120,7 +120,7 @@
 }
 
 // The discount: the percent is the one small solid badge (as in `Price`); the amount beside it is
-// a tint, so two badges never shout together. 4.6: green, as `Price`'s default — a discount is not
+// a tint, so two badges never shout together. Green, as `Price`'s default — a discount is not
 // a problem, and red is for one only (TASARIM §7).
 .badge {
   padding: 2px $space-1;

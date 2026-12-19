@@ -12,7 +12,7 @@
 }
 
 // The main image: a button that opens the full-screen view. Its box is `--ui-gallery-ratio` (square
-// by default), written by the `ratio` prop (4.12). Under a mouse it magnifies toward the
+// by default), written by the `ratio` prop. Under a mouse it magnifies toward the
 // pointer (`--ui-gallery-zoom-x/-y`, written by the component without a re-render).
 .stage {
   position: relative;
@@ -46,7 +46,7 @@
     box-sizing: content-box;
   }
 
-  // 3.4: the "no image" artwork fills the same square the photos use.
+  // The "no image" artwork fills the same square the photos use.
   &--empty {
     display: flex;
     align-items: center;
@@ -55,7 +55,7 @@
     color: $text-3;
   }
 
-  // 3.4: "2 / 5" at the start of the image's foot, opposite the full-screen hint.
+  // "2 / 5" at the start of the image's foot, opposite the full-screen hint.
   &__counter {
     position: absolute;
     inset-block-end: $space-3;
@@ -92,7 +92,7 @@
 // The arrows: two IconButtons over the image's edges, vertically centred. TWO classes on purpose:
 // `.iconButton` writes `position: relative` at the same specificity and comes later in `styles.css`,
 // so a lone `.arrow` lost and both buttons fell into the flow under the image, squeezed into a pill
-// at its bottom-left corner (3.2.0, the parts portal's product page).
+// at its bottom-left corner (the parts portal's product page).
 .stage .arrow,
 .viewer .arrow {
   position: absolute;
@@ -142,7 +142,7 @@
   list-style: none;
 }
 
-// 4.12: the width follows `thumbnailRatio` (`--ui-gallery-thumb-ratio`, square by default). The
+// The width follows `thumbnailRatio` (`--ui-gallery-thumb-ratio`, square by default). The
 // ratio is `1.6` or `16 / 10`; both multiply inside `calc()`.
 .thumb {
   display: block;
@@ -217,7 +217,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  // 3.10: the image is laid over the stage (absolute, inset by the margins), so its box is the
+  // The image is laid over the stage (absolute, inset by the margins), so its box is the
   // stage's box whatever the image element brings: `width`/`height` attributes, a framework
   // wrapper, an intrinsic size taller than the window. As a flex child with `height: 100%` it
   // took its own height in some engines and ran below the window. The arrows are fixed over the

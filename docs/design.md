@@ -9,12 +9,13 @@ script that works under a strict Content Security Policy.
 - **One source, five outputs.** `tokens.css`, `tokens.scss`, `tokens.json`,
   `fonts.css` and the logo SVGs are generated from the TypeScript tokens at
   build time; the build fails if they disagree with the JavaScript entry.
-- **224 tokens, 0 runtime dependencies.** 161 theme-independent custom
-  properties and 63 per theme (47 colours, 16 effects), all prefixed `--hd-`,
-  plus the flat surface mode (13 neutrals redeclared, 3.10).
+- **0 runtime dependencies.** Theme-independent custom properties and, per
+  theme, 63 colours and 16 effects, all prefixed `--hd-`, plus the flat surface
+  mode (13 neutrals redeclared).
 - **Cobalt, coral and ink.** The palette is cobalt (the interface and the brand
   surface), coral (the conversion action) and ink with its neutral steps, plus
-  red for danger, the one status colour. A test fails on any other hue (3.0).
+  the status hues (red for danger, green for success, amber for warning) and the
+  gold of a favourite mark. A test fails on any other hue.
 - **Light and dark, gated.** Both themes pass the same contrast gates in the
   test suite: text at 4.5:1 or better (primary text 7:1), focus rings, control
   boundaries and chart colours at 3:1, chart colours at least 10 ΔE apart
@@ -24,15 +25,15 @@ script that works under a strict Content Security Policy.
   system.
 - **CSP-ready theme boot script.** A 283-byte inline script and its `sha256-…`
   digest, computed at build time, for a `script-src` without `unsafe-inline`.
-- **2.56 kB gzip** for `tokens.css`; **5.08 kB gzip** for the whole minified
+- **3.62 kB gzip** for `tokens.css`; **5.63 kB gzip** for the whole minified
   browser bundle ([Bundle size](#bundle-size)).
 - **Self-hosted fonts.** Archivo (variable weight and width), Inter (variable
   weight) and IBM Plex Mono (400, 500) as 8 `woff2` files, 366 kB in total,
   split by `unicode-range` so a page downloads only the subsets it uses.
 - **ESM, CommonJS and a `<script>` build**, each with type declarations. The
   JavaScript entry has no import side effects.
-- **233 tests, 100% coverage** of statements, branches, functions and
-  lines, enforced in CI.
+- **256 tests, 100% coverage** of statements, branches, functions and
+  lines, enforced by the coverage gate of `npm run verify`.
 
 ---
 
@@ -170,22 +171,23 @@ generate a palette from your brand colour.
 
 ### Entry points
 
-| Import                               | File                 | What it is                                                       | Side effects |
-| ------------------------------------ | -------------------- | ---------------------------------------------------------------- | ------------ |
-| `@handijitcom/ui/design`             | `build/index.mjs`    | ES module: token maps, helpers, theme constants                  | none         |
-| `@handijitcom/ui/design` (`require`) | `build/index.cjs`    | The same API as CommonJS                                         | none         |
-| `<script>` via unpkg or jsDelivr     | `build/index.umd.js` | Minified UMD bundle; global `handijitDesign`                     | one global   |
-| `@handijitcom/ui/tokens.css`         | `build/tokens.css`   | Every token as a `--hd-*` custom property, with the theme rules  | yes          |
-| `@handijitcom/ui/fonts.css`          | `build/fonts.css`    | `@font-face` rules for the three families                        | yes          |
-| `@handijitcom/ui/tokens.scss`        | `build/tokens.scss`  | `$hd-*` variables, breakpoint constants and mixins; emits no CSS | none         |
-| `@handijitcom/ui/tokens.json`        | `build/tokens.json`  | The token data as JSON                                           | none         |
-| `@handijitcom/ui/fonts/<file>.woff2` | `build/fonts/`       | The font files `fonts.css` points at, and their licences         | none         |
-| `@handijitcom/ui/logos/<name>.svg`   | `build/logos/`       | `mark.svg` and `horizontal.svg`                                  | none         |
-| `@handijitcom/ui/package.json`       | `package.json`       | The manifest                                                     | none         |
+| Import                               | File                         | What it is                                                                                       | Side effects |
+| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------ | ------------ |
+| `@handijitcom/ui/design`             | `build/design/index.mjs`     | ES module: token maps, helpers, theme constants                                                  | none         |
+| `@handijitcom/ui/design` (`require`) | `build/design/index.cjs`     | The same API as CommonJS                                                                         | none         |
+| `<script>` via unpkg or jsDelivr     | `build/design/index.umd.cjs` | Minified UMD bundle; global `handijitDesign`                                                     | one global   |
+| `@handijitcom/ui/tokens.css`         | `build/design/tokens.css`    | Every token as a `--hd-*` custom property, with the theme rules                                  | yes          |
+| `@handijitcom/ui/fonts.css`          | `build/design/fonts.css`     | `@font-face` rules for the three families                                                        | yes          |
+| `@handijitcom/ui/document.css`       | `build/design/document.css`  | The page baseline (`body` role, text colour, page ground) at zero specificity; declares no token | yes          |
+| `@handijitcom/ui/tokens.scss`        | `build/design/tokens.scss`   | `$hd-*` variables, breakpoint constants and mixins; emits no CSS                                 | none         |
+| `@handijitcom/ui/tokens.json`        | `build/design/tokens.json`   | The token data as JSON                                                                           | none         |
+| `@handijitcom/ui/fonts/<file>.woff2` | `build/design/fonts/`        | The font files `fonts.css` points at, and their licences                                         | none         |
+| `@handijitcom/ui/logos/<name>.svg`   | `build/design/logos/`        | `mark.svg` and `horizontal.svg`                                                                  | none         |
+| `@handijitcom/ui/package.json`       | `package.json`               | The manifest                                                                                     | none         |
 
-`package.json` declares `"sideEffects": ["./build/tokens.css", "./build/fonts.css"]`:
-a bundler keeps the two stylesheets when they are imported for their effect and
-is free to drop everything you do not use from the JavaScript entry.
+`package.json` declares `"sideEffects": ["**/*.css"]`: a bundler keeps every
+stylesheet imported for its effect and is free to drop everything you do not
+use from the JavaScript entry.
 
 ### Theme model
 
@@ -193,9 +195,9 @@ is free to drop everything you do not use from the JavaScript entry.
 
 | Rule                                                                          | Declares                                     |
 | ----------------------------------------------------------------------------- | -------------------------------------------- |
-| `:root`                                                                       | The 161 theme-independent tokens             |
+| `:root`                                                                       | The theme-independent tokens                 |
 | `:root, [data-theme="light"]`                                                 | The light theme and `color-scheme: light`    |
-| `:root[data-surface="flat"], :root[data-surface="flat"] [data-theme="light"]` | The flat surface's neutrals (3.10)           |
+| `:root[data-surface="flat"], :root[data-surface="flat"] [data-theme="light"]` | The flat surface's neutrals                  |
 | `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }`     | The dark theme and `color-scheme: dark`      |
 | `:root[data-theme="dark"], [data-theme="dark"]`                               | The dark theme and `color-scheme: dark`      |
 | `@media print { :root:not([data-theme="light"]), [data-theme="dark"] }`       | The light theme and `color-scheme: light`    |
@@ -215,7 +217,7 @@ Containers nest to any depth; the nearest `data-theme` ancestor wins. Any other
 attribute value is ignored: a container with `data-theme="sepia"` keeps the
 theme around it, and a root element with it behaves as if it had no attribute.
 
-**Paper is light (3.3.1).** In print every row of the table above is light: the
+**Paper is light.** In print every row of the table above is light: the
 print rule redeclares the light theme for every selector that can turn a theme
 dark, as specific and later in the file. A dark page printed with Ctrl/Cmd+P
 needs no "print" button of its own to switch the theme first.
@@ -232,81 +234,81 @@ already computed above it. Give an island its own paint:
 
 ### Colour tokens
 
-59 per theme. Every value is a six-digit hex colour. In TypeScript the names are
+63 per theme. Every value is a six-digit hex colour. In TypeScript the names are
 the `ColorToken` union and the values are `themes.light` and `themes.dark`.
 
 The palette is **cobalt, coral and ink**, plus the status hues: red for danger,
-green for success and amber for warning (3.25). Cobalt is the interface and the
+green for success and amber for warning. Cobalt is the interface and the
 brand surface, coral the conversion action, ink (`#091122`, the text colour) and
 its lightness steps every neutral. There is no other hue: no violet, magenta,
 cyan or navy, and a test fails on any. Green and amber are status colours only
 (a badge, a message, a field's state), never a fill of the interface.
 
-| Custom property           | Light     | Dark      | Use                                                                       |
-| ------------------------- | --------- | --------- | ------------------------------------------------------------------------- |
-| `--hd-bg-page`            | `#f4f6fb` | `#080e1b` | Page background; 4.0: the approved canvas's light page (ink 50)           |
-| `--hd-bg-surface`         | `#ffffff` | `#0f1727` | Cards, panels, inputs                                                     |
-| `--hd-bg-raised`          | `#fafbfe` | `#172032` | A table head, a dialog's footer, hovered rows (4.0: ink 25 in light)      |
-| `--hd-bg-inset`           | `#ecf0f6` | `#040813` | Wells, code blocks, table headers                                         |
-| `--hd-bg-overlay`         | `#ffffff` | `#202a3e` | Menus, popovers, dialogs                                                  |
-| `--hd-bg-disabled`        | `#ecf0f6` | `#172032` | Fill of a disabled control                                                |
-| `--hd-border`             | `#dee3ed` | `#283145` | Default hairline                                                          |
-| `--hd-border-strong`      | `#cbd1de` | `#414d64` | Dividers that must be seen, outlines of neutral buttons                   |
-| `--hd-border-control`     | `#80899b` | `#69758d` | Boundary of a form control; 3:1 on every background                       |
-| `--hd-text`               | `#091122` | `#f1f3f9` | Primary text: ink                                                         |
-| `--hd-text-2`             | `#515b6e` | `#bac1d0` | Secondary text                                                            |
-| `--hd-text-3`             | `#626c7f` | `#8f99ab` | Tertiary text and placeholders                                            |
-| `--hd-text-disabled`      | `#a1a9ba` | `#4e586d` | Disabled text; deliberately below 4.5:1                                   |
-| `--hd-primary`            | `#2661fa` | `#4d7dff` | Primary action fill (4.1: the canvas's lighter cobalt in dark)            |
-| `--hd-primary-hover`      | `#053dea` | `#6690ff` | Primary fill, hovered                                                     |
-| `--hd-primary-active`     | `#0631b2` | `#7fa2ff` | Primary fill, pressed                                                     |
-| `--hd-on-primary`         | `#ffffff` | `#040813` | Text and icons on the primary fill (dark: night ink, 5.1:1 on #4d7dff)    |
-| `--hd-primary-soft`       | `#f4f7fd` | `#11234f` | Tinted background of a selected item                                      |
-| `--hd-primary-soft-hover` | `#e6edfb` | `#172c62` | Tinted background, hovered                                                |
-| `--hd-primary-line`       | `#cfddf9` | `#24418d` | Border of a tinted primary area                                           |
-| `--hd-primary-text`       | `#053dea` | `#adc6f7` | Primary-coloured text: selected states, ghost and outline buttons         |
-| `--hd-link`               | `#053dea` | `#adc6f7` | A link (4.6): `primary-text` by default; a brand may override it          |
-| `--hd-link-hover`         | `#053dea` | `#adc6f7` | A hovered link (4.6): `primary-text` by default                           |
-| `--hd-accent`             | `#fb6041` | `#fb6041` | Conversion button fill                                                    |
-| `--hd-accent-hover`       | `#f99884` | `#f99884` | Accent fill, hovered                                                      |
-| `--hd-accent-active`      | `#f05133` | `#f05133` | Accent fill, pressed                                                      |
-| `--hd-on-accent`          | `#091122` | `#091122` | Text on the accent fill: ink in both themes                               |
-| `--hd-accent-soft`        | `#fdf5f2` | `#3f1a12` | Tinted accent background                                                  |
-| `--hd-accent-text`        | `#b72e11` | `#f9bdb0` | Accent-coloured text                                                      |
-| `--hd-focus`              | `#5487fa` | `#82a8f7` | Focus ring                                                                |
-| `--hd-selection-bg`       | `#cfddf9` | `#24418d` | `::selection` background, under `text`                                    |
-| `--hd-danger-bg`          | `#fde8e8` | `#3e141a` | Danger message background                                                 |
-| `--hd-danger-fg`          | `#a1211b` | `#f8afb5` | Text and icons on `danger-bg`                                             |
-| `--hd-danger-line`        | `#f9d1d3` | `#742633` | Border of a danger message                                                |
-| `--hd-danger-solid`       | `#c2362e` | `#d2154c` | Solid danger fill: buttons, badges, icons on a surface                    |
-| `--hd-danger-on-solid`    | `#ffffff` | `#ffffff` | Text on `danger-solid`                                                    |
-| `--hd-info-bg`            | `#f4f7fd` | `#11234f` | Info message background (cobalt)                                          |
-| `--hd-info-fg`            | `#053dea` | `#adc6f7` | Text and icons on `info-bg`                                               |
-| `--hd-info-line`          | `#cfddf9` | `#24418d` | Border of an info message                                                 |
-| `--hd-info-solid`         | `#2661fa` | `#2661fa` | Solid info fill: buttons, badges, icons on a surface                      |
-| `--hd-info-on-solid`      | `#ffffff` | `#ffffff` | Text on `info-solid`                                                      |
-| `--hd-success-bg`         | `#e6f6ec` | `#0b2b1a` | Success message and badge background (3.25)                               |
-| `--hd-success-fg`         | `#11623a` | `#8ce0ac` | Text and icons on `success-bg`                                            |
-| `--hd-success-line`       | `#acdfbe` | `#1b5435` | Border of a success message                                               |
-| `--hd-success-solid`      | `#126e41` | `#1ea766` | Solid success fill                                                        |
-| `--hd-success-on-solid`   | `#ffffff` | `#091122` | Text on `success-solid` (ink in dark)                                     |
-| `--hd-warning-bg`         | `#fff3e0` | `#351e07` | Warning message and badge background (3.25)                               |
-| `--hd-warning-fg`         | `#8a4b00` | `#feba7e` | Text and icons on `warning-bg`                                            |
-| `--hd-warning-line`       | `#f3c7a2` | `#663d12` | Border of a warning message                                               |
-| `--hd-warning-solid`      | `#a5600f` | `#a5600f` | Solid warning fill                                                        |
-| `--hd-warning-on-solid`   | `#ffffff` | `#ffffff` | Text on `warning-solid`                                                   |
-| `--hd-neutral-bg`         | `#ecf0f6` | `#172032` | Passive status (draft, closed) background (3.25)                          |
-| `--hd-neutral-fg`         | `#3f495d` | `#bac1d0` | Text on `neutral-bg`                                                      |
-| `--hd-chart-1`            | `#2661fa` | `#82a8f7` | Chart series 1 (cobalt)                                                   |
-| `--hd-chart-2`            | `#e03611` | `#f99884` | Chart series 2 (coral)                                                    |
-| `--hd-chart-3`            | `#677083` | `#ffffff` | Chart series 3 (ink)                                                      |
-| `--hd-chart-4`            | `#05247e` | `#2661fa` | Chart series 4 (deep cobalt / cobalt)                                     |
-| `--hd-chart-5`            | `#87230f` | `#e03611` | Chart series 5 (deep coral / coral)                                       |
-| `--hd-chart-6`            | `#091122` | `#677083` | Chart series 6 (ink)                                                      |
-| `--hd-brand-surface`      | `#2661fa` | `#2661fa` | The brand surface's cobalt (4.1); the same in both themes                 |
-| `--hd-on-brand-surface`   | `#ffffff` | `#ffffff` | Text, rings and outlines on the brand surface (4.1)                       |
-| `--hd-brand-surface-deep` | `#0631b2` | `#0631b2` | The brand surface's deeper cobalt step; the same in both themes           |
-| `--hd-favorite`           | `#b57700` | `#f7be2b` | The favourite mark (3.10): the one gold, a graphic at 3:1 on every ground |
+| Custom property           | Light     | Dark      | Use                                                                    |
+| ------------------------- | --------- | --------- | ---------------------------------------------------------------------- |
+| `--hd-bg-page`            | `#f4f6fb` | `#080e1b` | Page background (ink 50 in light)                                      |
+| `--hd-bg-surface`         | `#ffffff` | `#0f1727` | Cards, panels, inputs                                                  |
+| `--hd-bg-raised`          | `#fafbfe` | `#172032` | A table head, a dialog's footer, hovered rows (ink 25 in light)        |
+| `--hd-bg-inset`           | `#ecf0f6` | `#040813` | Wells, code blocks, table headers                                      |
+| `--hd-bg-overlay`         | `#ffffff` | `#202a3e` | Menus, popovers, dialogs                                               |
+| `--hd-bg-disabled`        | `#ecf0f6` | `#172032` | Fill of a disabled control                                             |
+| `--hd-border`             | `#dee3ed` | `#283145` | Default hairline                                                       |
+| `--hd-border-strong`      | `#cbd1de` | `#414d64` | Dividers that must be seen, outlines of neutral buttons                |
+| `--hd-border-control`     | `#80899b` | `#69758d` | Boundary of a form control; 3:1 on every background                    |
+| `--hd-text`               | `#091122` | `#f1f3f9` | Primary text: ink                                                      |
+| `--hd-text-2`             | `#515b6e` | `#bac1d0` | Secondary text                                                         |
+| `--hd-text-3`             | `#626c7f` | `#8f99ab` | Tertiary text and placeholders                                         |
+| `--hd-text-disabled`      | `#a1a9ba` | `#4e586d` | Disabled text; deliberately below 4.5:1                                |
+| `--hd-primary`            | `#2661fa` | `#4d7dff` | Primary action fill (a lighter cobalt in dark)                         |
+| `--hd-primary-hover`      | `#053dea` | `#6690ff` | Primary fill, hovered                                                  |
+| `--hd-primary-active`     | `#0631b2` | `#7fa2ff` | Primary fill, pressed                                                  |
+| `--hd-on-primary`         | `#ffffff` | `#040813` | Text and icons on the primary fill (dark: night ink, 5.1:1 on #4d7dff) |
+| `--hd-primary-soft`       | `#f4f7fd` | `#11234f` | Tinted background of a selected item                                   |
+| `--hd-primary-soft-hover` | `#e6edfb` | `#172c62` | Tinted background, hovered                                             |
+| `--hd-primary-line`       | `#cfddf9` | `#24418d` | Border of a tinted primary area                                        |
+| `--hd-primary-text`       | `#053dea` | `#adc6f7` | Primary-coloured text: selected states, ghost and outline buttons      |
+| `--hd-link`               | `#053dea` | `#adc6f7` | A link: `primary-text` by default; a brand may override it             |
+| `--hd-link-hover`         | `#053dea` | `#adc6f7` | A hovered link: `primary-text` by default                              |
+| `--hd-accent`             | `#fb6041` | `#fb6041` | Conversion button fill                                                 |
+| `--hd-accent-hover`       | `#f99884` | `#f99884` | Accent fill, hovered                                                   |
+| `--hd-accent-active`      | `#f05133` | `#f05133` | Accent fill, pressed                                                   |
+| `--hd-on-accent`          | `#091122` | `#091122` | Text on the accent fill: ink in both themes                            |
+| `--hd-accent-soft`        | `#fdf5f2` | `#3f1a12` | Tinted accent background                                               |
+| `--hd-accent-text`        | `#b72e11` | `#f9bdb0` | Accent-coloured text                                                   |
+| `--hd-focus`              | `#5487fa` | `#82a8f7` | Focus ring                                                             |
+| `--hd-selection-bg`       | `#cfddf9` | `#24418d` | `::selection` background, under `text`                                 |
+| `--hd-danger-bg`          | `#fde8e8` | `#3e141a` | Danger message background                                              |
+| `--hd-danger-fg`          | `#a1211b` | `#f8afb5` | Text and icons on `danger-bg`                                          |
+| `--hd-danger-line`        | `#f9d1d3` | `#742633` | Border of a danger message                                             |
+| `--hd-danger-solid`       | `#c2362e` | `#d2154c` | Solid danger fill: buttons, badges, icons on a surface                 |
+| `--hd-danger-on-solid`    | `#ffffff` | `#ffffff` | Text on `danger-solid`                                                 |
+| `--hd-info-bg`            | `#f4f7fd` | `#11234f` | Info message background (cobalt)                                       |
+| `--hd-info-fg`            | `#053dea` | `#adc6f7` | Text and icons on `info-bg`                                            |
+| `--hd-info-line`          | `#cfddf9` | `#24418d` | Border of an info message                                              |
+| `--hd-info-solid`         | `#2661fa` | `#2661fa` | Solid info fill: buttons, badges, icons on a surface                   |
+| `--hd-info-on-solid`      | `#ffffff` | `#ffffff` | Text on `info-solid`                                                   |
+| `--hd-success-bg`         | `#e6f6ec` | `#0b2b1a` | Success message and badge background                                   |
+| `--hd-success-fg`         | `#11623a` | `#8ce0ac` | Text and icons on `success-bg`                                         |
+| `--hd-success-line`       | `#acdfbe` | `#1b5435` | Border of a success message                                            |
+| `--hd-success-solid`      | `#126e41` | `#1ea766` | Solid success fill                                                     |
+| `--hd-success-on-solid`   | `#ffffff` | `#091122` | Text on `success-solid` (ink in dark)                                  |
+| `--hd-warning-bg`         | `#fff3e0` | `#351e07` | Warning message and badge background                                   |
+| `--hd-warning-fg`         | `#8a4b00` | `#feba7e` | Text and icons on `warning-bg`                                         |
+| `--hd-warning-line`       | `#f3c7a2` | `#663d12` | Border of a warning message                                            |
+| `--hd-warning-solid`      | `#a5600f` | `#a5600f` | Solid warning fill                                                     |
+| `--hd-warning-on-solid`   | `#ffffff` | `#ffffff` | Text on `warning-solid`                                                |
+| `--hd-neutral-bg`         | `#ecf0f6` | `#172032` | Passive status (draft, closed) background                              |
+| `--hd-neutral-fg`         | `#3f495d` | `#bac1d0` | Text on `neutral-bg`                                                   |
+| `--hd-chart-1`            | `#2661fa` | `#82a8f7` | Chart series 1 (cobalt)                                                |
+| `--hd-chart-2`            | `#e03611` | `#f99884` | Chart series 2 (coral)                                                 |
+| `--hd-chart-3`            | `#677083` | `#ffffff` | Chart series 3 (ink)                                                   |
+| `--hd-chart-4`            | `#05247e` | `#2661fa` | Chart series 4 (deep cobalt / cobalt)                                  |
+| `--hd-chart-5`            | `#87230f` | `#e03611` | Chart series 5 (deep coral / coral)                                    |
+| `--hd-chart-6`            | `#091122` | `#677083` | Chart series 6 (ink)                                                   |
+| `--hd-brand-surface`      | `#2661fa` | `#2661fa` | The brand surface's cobalt, the same in both themes                    |
+| `--hd-on-brand-surface`   | `#ffffff` | `#ffffff` | Text, rings and outlines on the brand surface                          |
+| `--hd-brand-surface-deep` | `#0631b2` | `#0631b2` | The brand surface's deeper cobalt step; the same in both themes        |
+| `--hd-favorite`           | `#b57700` | `#f7be2b` | The favourite mark: the one gold, a graphic at 3:1 on every ground     |
 
 The status families are `info` (in progress, open), `warning` (waiting, needs a
 look), `success` (done, paid), `danger` (a problem, overdue, irreversible) and
@@ -317,7 +319,7 @@ standard; a status still writes its name, the colour never carries it alone
 (WCAG 1.4.1). Dark success fills with green 500 and ink text: white on it is
 3.10:1 and green 700 is 2.84:1 on the dark surface.
 
-The chart series are tints of the three brand colours (3.0). Measured with
+The chart series are tints of the three brand colours. Measured with
 `deltaE` and `contrast` over every step of cobalt, coral and ink at 3:1 or more
 on the page, surface and raised backgrounds, these six lie furthest apart: 17.9
 ΔE at the closest pair in light (cobalt 600, coral 600, ink 500, cobalt 900,
@@ -326,14 +328,15 @@ coral 600, ink 500). Two series of one hue differ only in lightness, so a chart
 with more than three series names them in a legend and, where it can, adds
 direct labels, markers or dash patterns.
 
-`brand-surface-deep` is the brand surface's one deeper step: cobalt 800, the
-light theme's pressed primary, 10.05:1 under white. The surface itself is
-`primary` with `on-primary` on it, the same in both themes; it stands out of the
-page without an edge (4.86:1 light, 3.83:1 dark).
+The brand surface is `brand-surface` (cobalt 600) with `on-brand-surface`
+(white, 5.03:1) on it, the same in both themes; it stands out of the page
+without an edge (4.65:1 on the light page, 3.83:1 on the dark one). It does not
+follow `primary`, which is a lighter cobalt in dark. `brand-surface-deep` is its
+one deeper step: cobalt 800, the light theme's pressed primary, 10.05:1 under
+white.
 
-`favorite` (3.10) is the one colour outside cobalt, coral, ink and red: the gold
-of a favourited product's filled mark, asked for by the parts portal. It is a
-token, not a scale, so nothing else can reach a gold step; it is a graphic
+`favorite` is the one colour outside cobalt, coral, ink and the status hues: the
+gold of a favourited product's filled mark. It is a token, not a scale, so nothing else can reach a gold step; it is a graphic
 (3:1: light 3.32:1 on the page and 3.73:1 on white, dark 3.85:1 on the overlay)
 and never carries text.
 
@@ -374,8 +377,8 @@ A light island inside a flat root is flat; a dark island is dark. The default
 Every light-theme gate holds on it (`gates.test.ts`, and the library's contrast
 gate measures it as a third theme): `text-3` 5.02:1 on white and 4.69:1 on
 `bg-raised`, `border-control` 3.50:1 on white and 3.12:1 on `bg-inset`, `border`
-1.28:1 on white. The page/surface step of the default light theme (4 ΔE) does
-not apply: the hairline separates.
+1.28:1 on white. The page/surface step of the default light theme does not
+apply: the hairline separates.
 
 ### Effect tokens
 
@@ -410,8 +413,8 @@ the logo; no new colour:
 
 | Layer           | Tokens                                                                                                                                                   | Drawn as                                                                                      |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Background      | `primary` held to `brand-surface-hold`, then `brand-surface-deep`                                                                                        | a vertical gradient of two cobalt steps                                                       |
-| Glow            | `on-primary` at `brand-surface-glow-alpha` (0.06), fading to 0                                                                                           | a white sheen; white text over its centre is still 4.58:1 (gated). At 0.08 it would be 4.40:1 |
+| Background      | `brand-surface` held to `brand-surface-hold`, then `brand-surface-deep`                                                                                  | a vertical gradient of two cobalt steps                                                       |
+| Glow            | `on-brand-surface` at `brand-surface-glow-alpha` (0.06), fading to 0                                                                                     | a white sheen; white text over its centre is still 4.58:1 (gated). At 0.08 it would be 4.40:1 |
 | Hairline        | `brand-surface-line` (white at 0.24)                                                                                                                     | dividers, the rules of an eyebrow, the top of the strip of facts                              |
 | Dot grid        | `on-brand-surface` dots of `brand-surface-dot-radius` every `brand-surface-dot-cell`, at most `brand-surface-dot-alpha`                                  | a pattern of white dots, masked so it fades towards the content                               |
 | Blueprint       | white fill at `brand-surface-blueprint-fill-alpha` fading out by `brand-surface-blueprint-hold`, white outline at `brand-surface-blueprint-stroke-alpha` | a supergraphic (the mark); its dot is the solid `accent` of the logo                          |
@@ -448,7 +451,7 @@ neutral scale of 13, `ink`. In TypeScript: `scales.cobalt[600]`, `scales.ink[950
 Each chromatic scale is derived in OKLCH from one hue angle (`hues`): cobalt
 264°, coral 33°, danger 14°, success 156°, warning 62°. `ink` is the text colour (`ink-950`, `#091122`) and
 its lightness steps; it leans to ink's own hue, the cobalt angle, at a chroma
-low enough to read as neutral. 3.0 renamed it from `slate`.
+low enough to read as neutral.
 
 ### Typography tokens
 
@@ -466,7 +469,7 @@ Fifteen type roles, five custom properties each: `--hd-type-<role>-size`,
 `-line-height`, `-weight`, `-letter-spacing` and `-stretch`. Sizes are in `rem`
 at a 16px root, so they follow the reader's font size setting.
 
-**Application density (3.25).** `tokens.css` holds one more rule,
+**Application density.** `tokens.css` holds one more rule,
 `[data-density="app"] { --hd-type-body-size: 0.875rem; }`: a desktop program or
 a panel sets the attribute on its root and its body text, table cells and field
 text are 14px (TASARIM §6). No role is added; only the body size changes.
@@ -502,7 +505,7 @@ h1 {
 }
 ```
 
-`display` and `h1` – `h4` are the wide marketing headings. `title-1` – `title-5` (3.7) are the
+`display` and `h1` – `h4` are the wide marketing headings. `title-1` – `title-5` are the
 headings of an interface (a portal, a panel, a product page): the display family at its normal
 width and one weight, 600. `Heading` of `@handijitcom/ui` draws them.
 
@@ -514,7 +517,7 @@ In TypeScript, `typography.h1` holds the same values as numbers
 | Group     | Custom properties                                                                                        | Values                                                                                 |
 | --------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Spacing   | `--hd-space-0`, `-1`, `-2`, `-3`, `-4`, `-5`, `-6`, `-8`, `-10`, `-12`, `-16`, `-20`, `-24`              | The step times 4px, in `rem`: `--hd-space-4` is `1rem` (16px)                          |
-| Radii     | `--hd-radius-xs`, `-sm`, `-box` (4.1), `-md`, `-lg`, `-pill`                                             | `6px`, `10px`, `12px`, `14px`, `16px`, `999px`                                         |
+| Radii     | `--hd-radius-xs`, `-sm`, `-box`, `-md`, `-lg`, `-pill`                                                   | `6px`, `10px`, `12px`, `14px`, `16px`, `999px`                                         |
 | Durations | `--hd-duration-fast`, `-base`, `-slow`                                                                   | `120ms`, `200ms`, `320ms`; all `0.01ms` under `prefers-reduced-motion: reduce`         |
 | Easings   | `--hd-ease-standard`, `-enter`, `-exit`                                                                  | `cubic-bezier(0.2, 0, 0, 1)`, `cubic-bezier(0, 0, 0, 1)`, `cubic-bezier(0.3, 0, 1, 1)` |
 | Layers    | `--hd-z-base`, `-raised`, `-sticky`, `-dropdown`, `-overlay`, `-modal`, `-popover`, `-toast`, `-tooltip` | `0`, `1`, `100`, `1000`, `1100`, `1200`, `1300`, `1400`, `1500`                        |
@@ -651,7 +654,7 @@ import {
 | `breakpoints`  | `Breakpoints`                       | `breakpoints.lg` is `1024`                                         |
 | `logos`        | `Logos`                             | `logos.mark.viewBox` is `"0 0 618.034 1000"`                       |
 | `brandSurface` | `BrandSurfaceRecipe`                | `brandSurface.dotCell` is `22`, `brandSurface.glowAlpha` is `0.06` |
-| `surfaces`     | `Surfaces`                          | `surfaces.flat["bg-page"]` is `"#ffffff"` (3.10)                   |
+| `surfaces`     | `Surfaces`                          | `surfaces.flat["bg-page"]` is `"#ffffff"`                          |
 
 Lengths are numbers of CSS pixels and durations are numbers of milliseconds; the
 CSS output adds the units. The maps are typed `Readonly` and are plain objects:
@@ -1082,14 +1085,14 @@ without code. A main process that cannot `import` the package can read
 ```html
 <link rel="stylesheet" href="/vendor/handijit-design/tokens.css" />
 <link rel="stylesheet" href="/vendor/handijit-design/fonts.css" />
-<script src="https://unpkg.com/@handijitcom/ui/design"></script>
+<script src="https://unpkg.com/@handijitcom/ui/build/design/index.umd.cjs"></script>
 <script>
   document.body.style.background = handijitDesign.cssVar('bg-page');
 </script>
 ```
 
-Copy `build/tokens.css`, `build/fonts.css` and `build/fonts/` together: the
-stylesheet finds the fonts by relative URL.
+Copy `build/design/tokens.css`, `build/design/fonts.css` and
+`build/design/fonts/` together: the stylesheet finds the fonts by relative URL.
 
 ---
 
@@ -1103,7 +1106,7 @@ stylesheet finds the fonts by relative URL.
 | `text-2` on `bg-page`, `bg-surface`, `bg-raised`, `bg-overlay`, `bg-inset`                        | 4.5:1                   |
 | `text-3` on `bg-page`, `bg-surface`, `bg-raised`, `bg-overlay`                                    | 4.5:1                   |
 | `primary-text`, `accent-text` on `bg-page`, `bg-surface`, `bg-raised` and on their own `-soft`    | 4.5:1                   |
-| `link`, `link-hover` on `bg-page`, `bg-surface`, `bg-raised` (4.6)                                | 4.5:1                   |
+| `link`, `link-hover` on `bg-page`, `bg-surface`, `bg-raised`                                      | 4.5:1                   |
 | `on-primary` on `primary`, `primary-hover`, `primary-active`                                      | 4.5:1                   |
 | `on-accent` on `accent`, `accent-hover`, `accent-active`                                          | 4.5:1                   |
 | `<status>-fg` on `<status>-bg`; `<status>-on-solid` on `<status>-solid`                           | 4.5:1                   |
@@ -1122,10 +1125,13 @@ stylesheet finds the fonts by relative URL.
 
 Not guaranteed, by design:
 
-- `text-3` on `bg-inset` is 4.35:1 in the light theme. Use `text-2` in wells.
+- `text-3` on `bg-inset` is not gated (4.62:1 in the light theme). Use `text-2`
+  in wells.
 - Every chromatic colour, scale step and hue is cobalt (250°–275°), coral
-  (25°–45°) or danger red (355°–25°) in OKLCH; everything else is an ink neutral
-  (chroma ≤ 0.045). The one exception is the `favorite` token's gold (65°–95°, 3.10). The palette has no green, amber, violet, cyan or navy (3.0).
+  (25°–45°), danger red (355°–25°), success green (140°–170°) or warning amber
+  (50°–85°) in OKLCH; everything else is an ink neutral (chroma ≤ 0.045). The one
+  exception is the `favorite` token's gold (65°–95°). There is no violet, cyan or
+  navy.
 - Coral on cobalt is 1.64:1: the coral button on the brand surface is identified
   by its label (6.15:1), and coral punctuation there is decoration.
 - `border` is a hairline between surfaces, not a WCAG-rated indicator. Use
@@ -1165,21 +1171,22 @@ do a fixed amount of arithmetic per call (`maxChroma` and an out-of-gamut
 
 ## Bundle size
 
-Measured on the design build (`build/design/`), 3.0.0 (gzip level 9, Brotli
+Measured on the design build of 4.12.0 (`build/design/`; gzip level 9, Brotli
 quality 11):
 
-| File                         | Raw      | Gzip    | Brotli  |
-| ---------------------------- | -------- | ------- | ------- |
-| `build/design/index.mjs`     | 25.42 kB | 7.97 kB | 6.72 kB |
-| `build/design/index.cjs`     | 25.93 kB | 8.04 kB | 6.78 kB |
-| `build/design/index.umd.cjs` | 13.67 kB | 5.08 kB | 4.33 kB |
-| `build/design/index.d.mts`   | 17.46 kB | 5.69 kB | 4.87 kB |
-| `build/design/tokens.css`    | 11.47 kB | 2.56 kB | 2.09 kB |
-| `build/design/tokens.scss`   | 19.29 kB | 3.44 kB | 2.42 kB |
-| `build/design/tokens.json`   | 12.77 kB | 2.35 kB | 1.96 kB |
-| `build/design/fonts.css`     | 3.13 kB  | 0.52 kB | 0.43 kB |
-| `build/logos/mark.svg`       | 0.60 kB  | 0.31 kB | 0.27 kB |
-| `build/logos/horizontal.svg` | 2.83 kB  | 1.04 kB | 0.88 kB |
+| File                                | Raw      | Gzip    | Brotli  |
+| ----------------------------------- | -------- | ------- | ------- |
+| `build/design/index.mjs`            | 28.66 kB | 8.96 kB | 7.45 kB |
+| `build/design/index.cjs`            | 29.23 kB | 9.04 kB | 7.54 kB |
+| `build/design/index.umd.cjs`        | 15.48 kB | 5.63 kB | 4.75 kB |
+| `build/design/index.d.mts`          | 19.22 kB | 6.26 kB | 5.34 kB |
+| `build/design/tokens.css`           | 18.76 kB | 3.62 kB | 2.75 kB |
+| `build/design/tokens.scss`          | 25.66 kB | 4.20 kB | 2.83 kB |
+| `build/design/tokens.json`          | 15.77 kB | 2.87 kB | 2.35 kB |
+| `build/design/fonts.css`            | 3.13 kB  | 0.53 kB | 0.44 kB |
+| `build/design/document.css`         | 0.60 kB  | 0.29 kB | 0.22 kB |
+| `build/design/logos/mark.svg`       | 0.60 kB  | 0.31 kB | 0.27 kB |
+| `build/design/logos/horizontal.svg` | 2.83 kB  | 1.04 kB | 0.88 kB |
 
 | Font file                                  | Raw       |
 | ------------------------------------------ | --------- |
@@ -1194,15 +1201,14 @@ quality 11):
 | 8 files                                    | 366.04 kB |
 
 The ESM and CJS builds are not minified; your bundler does that, and drops the
-token maps you do not import. CI fails when the minified browser bundle exceeds
-6000 B gzip, `tokens.css` exceeds 3500 B gzip or the fonts exceed 400 000 B.
+token maps you do not import.
 
 | Consumer    | Resolves to                                         | Types                      |
 | ----------- | --------------------------------------------------- | -------------------------- |
 | `import`    | `build/design/index.mjs`                            | `build/design/index.d.mts` |
-| `require`   | `build/design/index.cjs`                            | `build/design/index.d.ts`  |
+| `require`   | `build/design/index.cjs`                            | `build/design/index.d.cts` |
 | `<script>`  | `build/design/index.umd.cjs` (`handijitDesign`)     |                            |
-| Stylesheets | `build/design/tokens.css`, `build/design/fonts.css` | `build/*.d.css.ts`         |
+| Stylesheets | `build/design/tokens.css`, `build/design/fonts.css` | `build/design/*.d.css.ts`  |
 
 ## TypeScript
 
@@ -1222,7 +1228,7 @@ token maps you do not import. CI fails when the minified browser bundle exceeds
   `TypeRole`, `TypeProperty`, `TypeStyle`, `Typography`, `SpaceStep`, `Spacing`,
   `RadiusName`, `Radii`, `DurationName`, `EasingName`, `Motion`, `LayerName`,
   `Layers`, `BreakpointName`, `Breakpoints`, `LogoName`, `Logo`, `Logos`,
-  `SurfaceName`, `SurfaceToken`, `SurfaceTheme`, `Surfaces` (3.10).
+  `SurfaceName`, `SurfaceToken`, `SurfaceTheme`, `Surfaces`.
 - `import "@handijitcom/ui/tokens.css"` type-checks under
   `noUncheckedSideEffectImports`: the package ships a declaration for each
   stylesheet.

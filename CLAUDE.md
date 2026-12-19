@@ -324,19 +324,18 @@ Further:
 ### Form controls
 
 The resting edge of a form control is `border-control` (3:1 on every surface and on `bg-disabled`, WCAG
-1.4.11), never `border` or `border-strong`: the edge is all that marks an empty control. Focus (`focus`
+1.4.11), never `border` or `border-strong`: the edge is all that marks an empty control. The focus
+border with its halo and the invalid `danger-solid` read against it. Buttons (`SECONDARY`, `IconButton`,
+`Chip`, `Pagination`), separators, cards and table rules keep `border` / `border-strong`.
 
-- halo) and invalid (`danger-solid`) read against it. Buttons (`SECONDARY`, `IconButton`, `Chip`,
-  `Pagination`), separators, cards and table rules keep `border` / `border-strong`.
-
-* `input-base` (`Input`, `PasswordInput`, `Textarea`, `Select`, `Combobox`, `DateField`, `TagInput`): the
+- `input-base` (`Input`, `PasswordInput`, `Textarea`, `Select`, `Combobox`, `DateField`, `TagInput`): the
   1px edge; hover mixes the edge 40% towards `text` (`color-mix`); disabled `passive-surface()`.
-* `choice-control` (`Checkbox`, `Radio`, `TableCheckbox`): the edge; hover `text-2`; disabled
+- `choice-control` (`Checkbox`, `Radio`, `TableCheckbox`): the edge; hover `text-2`; disabled
   `bg-disabled` + `border-strong`.
-* `Switch`: the off track (the thumb is `bg-surface`); disabled `bg-disabled` + a `border-strong` line.
-* `QuantityStepper`, `SegmentedControl`: the outer frame (inner separators stay `border`).
-* `RadioCard`: the indicator circle (the card outline stays `border`; hover `border-strong`).
-* `FileUpload` (the drop zone), `SignaturePad` (the pad), `PromptInput` (the box).
+- `Switch`: the off track (the thumb is `bg-surface`); disabled `bg-disabled` + a `border-strong` line.
+- `QuantityStepper`, `SegmentedControl`: the outer frame (inner separators stay `border`).
+- `RadioCard`: the indicator circle (the card outline stays `border`; hover `border-strong`).
+- `FileUpload` (the drop zone), `SignaturePad` (the pad), `PromptInput` (the box).
 
 Sizes: `UISize` XSMALL 28 · SMALL 32 · MEDIUM 40 · LARGE 48 px; under `data-density="app"` the screen's
 `PRIMARY` MEDIUM button is 44px. A field is 40px with `body` text on a desktop pointer and 44px with

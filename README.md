@@ -15,11 +15,14 @@ of [`@handijitcom/ui/design`](https://www.npmjs.com/package/@handijitcom/ui/desi
 - **Native elements are kept.** `<dialog>`, `<input type="range">`,
   `<input type="radio">`: focus trapping, keyboard handling and screen reader
   announcements come from the browser.
-- **Sub-entries, zero bytes in the main bundle.** `@handijitcom/ui/chat`
-  (chat and tool interfaces), `@handijitcom/ui/charts` (dependency-free SVG
-  charts), `@handijitcom/ui/calendar`, `@handijitcom/ui/scss` (token variables
-  and mixins) and `@handijitcom/ui/design` (the design tokens: JavaScript API,
-  `tokens.css`, `fonts.css`, `tokens.scss`, `tokens.json`, fonts and logos).
+- **Sub-entries.** `@handijitcom/ui/chat` (chat and tool interfaces),
+  `@handijitcom/ui/charts` (dependency-free SVG charts) and
+  `@handijitcom/ui/calendar` add nothing to the main bundle;
+  `@handijitcom/ui/commerce` (the storefront parts), `@handijitcom/ui/format`
+  (the display formatters, for server code), `@handijitcom/ui/scss` (token
+  variables and mixins) and `@handijitcom/ui/design` (the design tokens:
+  JavaScript API, `tokens.css`, `fonts.css`, `tokens.scss`, `tokens.json`,
+  fonts and logos).
 
 ```bash
 npm install @handijitcom/ui @handijitcom/utils react-bootstrap-icons
@@ -97,38 +100,14 @@ import AppShell, { AppShellNav } from '@handijitcom/ui/app-shell';
 import { AppShell, AppShellNav } from '@handijitcom/ui'; // the same modules
 ```
 
-This holds for `import` and `require` alike, in Node, Vitest and bundlers.
-3.2.0's `app-shell` subpath exported only `default` at run time (its
-`AppShellNav`, `AppShellNavGroup` and `AppShellNavItem` were `undefined`);
-since 3.2.1 every subpath is a build entry and `npm run build` imports each one
-in both formats and fails on a missing name.
+This holds for `import` and `require` alike, in Node, Vitest and bundlers:
+every subpath is a build entry, and `npm run build` imports each one in both
+formats and fails on a missing name.
 
 The sub-entries have their own stylesheets, imported **after** `styles.css`:
 `@handijitcom/ui/chat.css`, `@handijitcom/ui/charts.css`, `@handijitcom/ui/calendar.css`.
 
 ---
-
-## Migrating to 4.0
-
-| 3.x                                                                        | 4.0                                                    |
-| -------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `Badge tone="ink"`                                                         | `tone="warning"` (amber); new `tone="success"` (green) |
-| `StatusDot tone="ink"`                                                     | `tone="warning"`; new `success`                        |
-| `StatusCell` flag `tone: 'ink'` (also its default)                         | `'warning'`                                            |
-| `Progress tone="ink"`                                                      | `tone="warning"`; new `tone="success"`                 |
-| `Calendar` event / resource `tone: 'ink'`                                  | `'warning'`; new `'success'`                           |
-| `Alert` / `Toast` / `Modal` `tone="success"` drawn cobalt                  | drawn green (no code change)                           |
-| `Alert` / `Toast` / `Modal` `tone="warning"` drawn ink                     | drawn amber (no code change)                           |
-| `Text tone="success"` cobalt                                               | green                                                  |
-| `StockStatus` available cobalt, limited ink                                | green, amber                                           |
-| `DataTable` `isWarning` row grey with an ink rule                          | amber tint with an amber rule                          |
-| light `bg-page` `#eef2f9`, `bg-raised` `#f4f6fb`                           | `#f4f6fb`, `#fafbfe` (the canvas)                      |
-| `radius-lg` 20                                                             | 16                                                     |
-| `title-1` – `title-3` Archivo 600                                          | Archivo 700                                            |
-| `title-4`, `title-5` Archivo 600                                           | Inter 600                                              |
-| `AppShell` 232px sidebar, 36px rows, bar on the current item, 52px top bar | 260px, 44px rows at 15px, soft fill only, 72px top bar |
-
-A program that wrote no `ink` tone needs no code change; it looks as the approved canvas.
 
 ## Theme
 
@@ -144,7 +123,7 @@ without the attribute `prefers-color-scheme` decides. An explicit choice is
 never overridden by the system setting. The attribute also works on any
 element, to draw one region in the other theme.
 
-### The flat surface: `<html data-surface="flat">` (3.10)
+### The flat surface: `<html data-surface="flat">`
 
 ```html
 <html data-theme="light" data-surface="flat"></html>
@@ -247,7 +226,7 @@ property, in the application's own stylesheet:
 Change the tokens of `@handijitcom/ui/design` sparingly: the contrast of every text
 and focus pair is measured against the published values.
 
-**Links have their own colour (4.6).** `--hd-link` and `--hd-link-hover` default to
+**Links have their own colour.** `--hd-link` and `--hd-link-hover` default to
 `primary-text`, so a brand whose links are not its primary colour sets only them:
 
 ```css
@@ -262,7 +241,7 @@ and focus pair is measured against the published values.
 }
 ```
 
-`TextLink`, `RecordLink`, links in `Prose` and `SourceList`, and the text that turns into a link on
+`TextLink`, `RecordLink`, links in `Prose`, `SourceList` and `Citation`, and the text that turns into a link on
 hover (`Breadcrumb`, `ProductCard`, `ProductRow`, `Directory`, `Ticker`) follow it; a component's own
 SCSS writes `$link` / `$link-hover`. In `tokens.json` the role is `themes.<theme>.link` and
 `themes.<theme>["link-hover"]`. Keep 4.5:1 on `bg-page`, `bg-surface` and `bg-raised`.
@@ -279,9 +258,9 @@ to an unlayered one, whatever the specificity or source order:
 }
 ```
 
-Without the layer your class and ours competed at the same specificity and the
-winner was decided by source order, which is in your bundler's hands and need
-not be the same in development and production.
+Outside a layer your class and ours would compete at the same specificity, and
+source order would decide the winner: that order is in your bundler's hands and
+need not be the same in development and production.
 
 ### Component variables
 
@@ -289,22 +268,22 @@ Besides the design tokens, a few components read custom properties of their own
 (`var(--ui-…, default)`) so an application can restyle one component from
 `:root` without a class selector:
 
-| Component      | Variables                                                                                                                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| focus ring     | `--ui-ring-width` (2px) · `--ui-ring-offset` (2px; `-2px` pulls it inside)                                                                                                                                               |
-| inputs         | `--ui-placeholder` (`text-3`)                                                                                                                                                                                            |
-| modal scrim    | `--ui-scrim-blur`                                                                                                                                                                                                        |
-| `Button`       | `--ui-button-radius` · `-weight` · `-tracking` · `-wrap` (`nowrap`)                                                                                                                                                      |
-| `Chip`         | `--ui-chip-bg` · `-line` · `-fg` · `-radius` · `-weight` · `-selected-bg` · `-selected-line` · `-selected-fg` · `-selected-weight`                                                                                       |
-| `Badge`        | `--ui-badge-font` · `-weight` · `-tracking` · `-transform` · `-radius` · `-bg` · `-line` · `-fg`                                                                                                                         |
-| `Stat`         | `--ui-stat-label-font/-size/-weight/-tracking/-transform` · `-value-font/-weight/-tracking` · `-unit-font/-size/-tracking/-transform` (`StatCard` reads them too, 3.7)                                                   |
-| `Tabs`         | `--ui-tab-weight`                                                                                                                                                                                                        |
-| `RadioCard`    | `--ui-radio-card-line` · `-radius`                                                                                                                                                                                       |
-| sticky parts   | `--ui-header-height` (see below)                                                                                                                                                                                         |
-| overlines      | `--ui-overline-font` (3.4): the family of every overline — `Eyebrow`, section and filter leads, sticky table heads · `--ui-overline-transform` (`none`) · `--ui-overline-tracking` (`normal`) (3.7: capitals are opt-in) |
-| `FacetSection` | `--ui-facet-clear-width` (5rem, 3.7): the room the header row keeps for "Temizle"                                                                                                                                        |
-| bottom bars    | `--ui-sticky-bar-height` (3.4): written by `StickyActionBar` while shown; `CompareTray` sits above it, a page can pad with it                                                                                            |
-| host bar       | `--ui-bottom-bar-height` (4.12, 0 by default): the application's own fixed bottom bar (a phone tab bar); `StickyActionBar` and `CompareTray` stand on it                                                                 |
+| Component      | Variables                                                                                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| focus ring     | `--ui-ring-width` (2px) · `--ui-ring-offset` (2px; `-2px` pulls it inside)                                                                                                                                   |
+| inputs         | `--ui-placeholder` (`text-3`)                                                                                                                                                                                |
+| modal scrim    | `--ui-scrim-blur`                                                                                                                                                                                            |
+| `Button`       | `--ui-button-radius` · `-weight` · `-tracking` · `-wrap` (`nowrap`)                                                                                                                                          |
+| `Chip`         | `--ui-chip-bg` · `-line` · `-fg` · `-radius` · `-weight` · `-selected-bg` · `-selected-line` · `-selected-fg` · `-selected-weight`                                                                           |
+| `Badge`        | `--ui-badge-font` · `-weight` · `-tracking` · `-transform` · `-radius` · `-bg` · `-line` · `-fg`                                                                                                             |
+| `Stat`         | `--ui-stat-label-font/-size/-weight/-tracking/-transform` · `-value-font/-weight/-tracking` · `-unit-font/-size/-tracking/-transform` (`StatCard` reads them too)                                            |
+| `Tabs`         | `--ui-tab-weight`                                                                                                                                                                                            |
+| `RadioCard`    | `--ui-radio-card-line` · `-radius`                                                                                                                                                                           |
+| sticky parts   | `--ui-header-height` (see below)                                                                                                                                                                             |
+| overlines      | `--ui-overline-font`: the family of every overline — `Eyebrow`, section and filter leads, sticky table heads · `--ui-overline-transform` (`none`) · `--ui-overline-tracking` (`normal`): capitals are opt-in |
+| `FacetSection` | `--ui-facet-clear-width` (5rem): the room the header row keeps for "Temizle"                                                                                                                                 |
+| bottom bars    | `--ui-sticky-bar-height`: written by `StickyActionBar` while shown; `CompareTray` sits above it, a page can pad with it                                                                                      |
+| host bar       | `--ui-bottom-bar-height` (0 by default): the application's own fixed bottom bar (a phone tab bar); `StickyActionBar` and `CompareTray` stand on it                                                           |
 
 ```css
 :root {
@@ -504,7 +483,6 @@ either. Labels are given **once**, on the provider:
       action: 'Sepete ekle',
       numberType: 'Tür',
       number: 'Numara',
-      // 3.10
       inCart: count => `Sepette ${count}`,
       removeFromCart: 'Sepetten çıkar',
       added: 'Sepete eklendi',
@@ -513,7 +491,6 @@ either. Labels are given **once**, on the provider:
       discount: 'İskonto',
       favoriteColumn: 'Favori',
     },
-    // 3.10
     dealerPrice: { vatExcluded: 'KDV hariç', vatIncluded: 'KDV dahil', list: 'Liste', breakdown: 'İskonto dökümü' },
     installments: {
       family: 'Kart',
@@ -552,7 +529,8 @@ and, in development, the console says so once per key:
 
 ```
 [@handijitcom/ui] Eksik metin: Modal.closeLabel. Prop olarak geçin ya da
-<UiProvider labels={…}> içinde bir kez tanımlayın.
+<UiProvider labels={…}> içinde bir kez tanımlayın. Metinsiz bırakılan öğe
+ekran okuyucuda adsız kalır.
 ```
 
 ---
@@ -587,8 +565,8 @@ for a list inside a page (reviews in a tab): it throws the reader to the top.
 ### Sticky header
 
 Components that stick while the page scrolls (`DirectoryGroup`,
-`DirectoryJump`, a `DataTable` with a caption) read their offset from
-`--ui-header-height`, **0 by default**. If the application has a sticky band,
+`DirectoryJump`, `FacetSidebar`, a sticky `FilterToolbar`, a `DataTable` with
+`hasViewportCap`) read their offset from `--ui-header-height`, **0 by default**. If the application has a sticky band,
 write its real height:
 
 ```tsx
@@ -611,26 +589,27 @@ and changes when an announcement strip appears.
 
 ## Component catalogue
 
-| Group                 | Components                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Action                | `Button` · `IconButton` · `TextLink` · `Tooltip` · `Menu` · `ContextMenu` · `Popover`                                                                                                                                                                                                                                                                                                                                                   |
-| Choice                | `Chip` · `ChipGroup` · `SegmentedControl` · `Select` · `Combobox` · `TreeSelect` · `Checkbox` · `Switch` · `Radio` · `RadioCard` · `RangeSlider` · `RatingInput` · `QuantityStepper` · `TableCheckbox`                                                                                                                                                                                                                                  |
-| Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput` · `SignaturePad` (3.21)                                                                                                                                                                                                   |
-| Surface               | `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `HeroSlider` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs`                                                                                         |
-| Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `LogoPlate` (3.16) · `Rating` · `Price` · `Stat` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`                                                                                                   |
-| Brand surface (3.0)   | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                                                                                                           |
-| Shell (3.2)           | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"` 3.14) · `UserMenu` · `Ticker` · `UtilityBar` (+ `UtilityBarItem`, 3.15)                                                                                                                                                                                                                                                                              |
-| Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette` · `Tour` (3.17)                                                                                                                                                                                                                                                                                                                                |
-| Data                  | `Table` (+ `TableScroller`) · `DataTable` (+ `DataTableRow`, `DataTableColumnMenu`) · `ExportActions` · `FilterBar` (+ `FilterBarField`) · `Pagination` · `Timeline`                                                                                                                                                                                                                                                                    |
-| Commerce (3.4)        | `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `SortableList` · `CodeText` · `BrandLockup` · `StickyActionBar` · `CompareTray` · `ProductCarousel` · `MegaMenu`                                                                                                                                                                                                                                                 |
-| Theme and hooks       | `UiProvider` · `UiThemeScript` · `useUi` · `useUiTheme` · `useUiTokens` · `useAnnounce` · `useStickToBottom` · `usePositioning` · `useVirtualList` · `useListboxNavigation` · `hasOpenSurface`                                                                                                                                                                                                                                          |
-| Chat, `/chat`         | `ChatThread` · `ChatMessage` · `PromptInput` · `PromptSuggestions` · `Prose` · `CodeBlock` · `ReasoningBlock` (+ `ReasoningText`) · `ToolCall` (+ `ToolCallSection`) · `TerminalOutput` · `SourceList` · `Citation` · `MessageActions` · `AppBar` · `ActionList` (+ `ActionListItem`) · `SegmentBar` · `Legend` · `DescriptionList`                                                                                                     |
-| Charts, `/charts`     | `LineChart` · `AreaChart` · `BarChart` · `ComposedChart` · `PieChart` · `ScatterPlot` · `Heatmap` · `BoxPlot` · `Histogram` · `RadarChart`                                                                                                                                                                                                                                                                                              |
-| Calendar, `/calendar` | `Calendar`                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Application (3.25)    | `FormGrid` (+ `FormGridItem`) · `FormDialog` · `ReadOnlyValue` · `RecordLink` (4.5) · `MoneyText` (3.26; `fraction`, `sign` 4.9) · `StatusBadge` · `StatusTabs` (`buildHref` 4.9, item `href` 4.10) · `BarList` (4.9) · `RecordHeader` · `NextStepBar` · formatters (`formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`, `formatPhone`, `formatPlate`, `formatIban`)                                        |
-| Commerce, `/commerce` | the storefront parts re-exported (3.25): `ProductCard` · `ProductRow` · `productColumns` · `AddToCart` · `DealerPrice` · `StockStatus` · `VehicleTypeList` · `VehicleTypeTile` · `PartNumberList` · `SpecTable` · `InstallmentTable` · `FavoriteToggle` · `SearchField` · `LogoPlate` · `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `CompareTray` · `ProductCarousel` · `MegaMenu` · `HeroSlider` · `Ticker` |
+| Group                 | Components                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Action                | `Button` · `IconButton` · `TextLink` · `Tooltip` · `Menu` · `ContextMenu` · `Popover`                                                                                                                                                                                                                                                                                                                                             |
+| Choice                | `Chip` · `ChipGroup` · `SegmentedControl` · `Select` · `Combobox` · `TreeSelect` · `Checkbox` · `Switch` · `Radio` · `RadioCard` · `RangeSlider` · `RatingInput` · `QuantityStepper` · `TableCheckbox`                                                                                                                                                                                                                            |
+| Input                 | `Input` · `PasswordInput` · `Textarea` · `TagInput` · `DateField` (+ `DateRange`) · `FileUpload` · `Field` · `ScaledInput` · `MoneyInput` · `QuantityInput` · `RateInput` · `PercentInput` · `BulkPasteInput` · `SignaturePad`                                                                                                                                                                                                    |
+| Typography            | `Heading` · `Text`                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Layout and surface    | `PageContainer` · `PageSection` · `Card` (+ `CardMedia`, `CardOverlay`, `CardBody`, `CardFooter`) · `SummaryCard` · `Panel` (+ `PanelForm`, `PanelRow`) · `TotalsList` · `PageHeader` · `SectionHeader` · `Tile` · `Directory` (+ `DirectoryGroup`, `DirectoryRow`, `DirectoryJump`) · `Carousel` · `HeroSlider` · `Gallery` · `ScrollArea` · `Disclosure` · `Accordion` · `Tabs`                                                 |
+| Feedback              | `Alert` · `Badge` · `StatusDot` · `CodeBadge` · `Kbd` · `EmptyState` · `Skeleton` (+ `SkeletonCard`, `SkeletonRows`, `SkeletonTable`) · `Spinner` · `Progress` · `Steps` · `Divider` · `Avatar` · `LogoPlate` · `Rating` · `Price` · `Stat` · `StatCard` · `CopyField` · `Breadcrumb` · `ToastHub` (+ `ToastPortal`) · `NotificationCenter`                                                                                       |
+| Brand surface         | `BrandSurface` (+ `BrandBlueprint`) · `Eyebrow` · `StatStrip`                                                                                                                                                                                                                                                                                                                                                                     |
+| Shell                 | `AppShell` (+ `AppShellNav`, `AppShellNavGroup`, `AppShellNavItem`; `layout="top"`) · `UserMenu` · `Ticker` · `UtilityBar` (+ `UtilityBarItem`)                                                                                                                                                                                                                                                                                   |
+| Modal                 | `Modal` · `Drawer` · `BottomSheet` · `ConfirmDialog` · `PromptDialog` · `CommandPalette` · `Tour` (+ `TourMotion`)                                                                                                                                                                                                                                                                                                                |
+| Data                  | `Table` (+ `TableScroller`) · `DataTable` (+ `DataTableRow`, `DataTableColumnMenu`) · `StatusCell` · `ExportActions` · `FilterBar` (+ `FilterBarField`) · `Pagination` · `Timeline`                                                                                                                                                                                                                                               |
+| Storefront            | `SortableList` · `CodeText` · `BrandLockup` · `StickyActionBar`; the other storefront parts are in `/commerce`                                                                                                                                                                                                                                                                                                                    |
+| Theme and hooks       | `UiProvider` · `UiThemeScript` · `useUi` · `useUiTheme` · `useUiTokens` · `useAnnounce` · `useStickToBottom` · `usePositioning` · `useVirtualList` · `useListboxNavigation` · `hasOpenSurface`                                                                                                                                                                                                                                    |
+| Chat, `/chat`         | `ChatThread` · `ChatMessage` · `PromptInput` · `PromptSuggestions` · `Prose` · `CodeBlock` · `ReasoningBlock` (+ `ReasoningText`) · `ToolCall` (+ `ToolCallSection`) · `TerminalOutput` · `SourceList` · `Citation` · `MessageActions` · `AppBar` · `ActionList` (+ `ActionListItem`) · `SegmentBar` · `Legend` · `DescriptionList`                                                                                               |
+| Charts, `/charts`     | `LineChart` · `AreaChart` · `BarChart` · `ComposedChart` · `PieChart` · `ScatterPlot` · `Heatmap` · `BoxPlot` · `Histogram` · `RadarChart`                                                                                                                                                                                                                                                                                        |
+| Calendar, `/calendar` | `Calendar`                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Application           | `FormGrid` (+ `FormGridItem`) · `FormDialog` · `ReadOnlyValue` · `RecordLink` · `MoneyText` · `StatusBadge` · `StatusTabs` · `BarList` · `RecordHeader` · `NextStepBar` · formatters (`formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`, `formatPhone`, `formatPlate`, `formatIban`)                                                                                                                 |
+| Commerce, `/commerce` | the storefront parts, re-exported: `ProductCard` · `ProductRow` · `productColumns` · `AddToCart` · `DealerPrice` · `StockStatus` · `VehicleTypeList` · `VehicleTypeTile` · `PartNumberList` · `SpecTable` · `InstallmentTable` · `FavoriteToggle` · `SearchField` · `LogoPlate` · `FacetSidebar` · `FacetSection` · `AppliedFilters` · `FilterToolbar` · `CompareTray` · `ProductCarousel` · `MegaMenu` · `HeroSlider` · `Ticker` |
 
-**Overflow on a narrow screen (3.2.1).** `Tabs` that do not fit fade out at
+**Overflow on a narrow screen.** `Tabs` that do not fit fade out at
 the edge they continue past, with a round scroll button there under a mouse
 (touch swipes; the buttons stay out of the tab order and away from screen
 readers), and the selected tab is scrolled into view, on the first paint too,
@@ -661,13 +640,18 @@ screen (no iOS zoom, a full touch target).
 
 `IconButton variant`: `ghost` · `secondary` · `outline` · `solid` · `accent` ·
 `danger`. `secondary` and `outline` are drawn exactly like the `Button` variants
-of the same name: the neutral frame and the cobalt frame. (Until 2.1 `outline`
-was the neutral frame; use `secondary` for that look.)
-`Badge tone`: `neutral` · `ink` · `info` · `danger`, each as `soft`, `solid` or
-`outline`. The palette has one status hue, red (3.0): a good state is `info`
-(cobalt), one that needs a look `ink` (the emphatic neutral). `StatusDot` and
-`Calendar` tones follow the same names; `Alert`, `Toast` and `Modal` keep
-`success` and `warning`, drawn in cobalt and ink and told apart by their icon.
+of the same name: the neutral frame and the cobalt frame.
+
+**Status tones** are the five roles of the design standard (TASARIM §7): `info`
+(in progress, open; cobalt), `warning` (waiting; amber), `success` (done, paid;
+green), `danger` (a problem, overdue; red) and `neutral` (passive, draft).
+`Badge tone` takes `neutral` · `info` · `warning` · `success` · `danger`, each as
+`soft`, `solid` or `outline`; `StatusBadge` and `StatusDot` take the same five;
+`Alert` and `Toast` take `info` · `success` · `warning` · `danger`, each with its
+icon; `Modal` takes `neutral` and the same four; `Progress` takes `brand` ·
+`success` · `warning` · `danger`; a `Calendar` event takes `neutral` · `primary`
+· `info` · `success` · `warning` · `danger`. The words always name the state:
+colour never carries it alone.
 
 ### The number of options picks the element
 
@@ -687,7 +671,7 @@ is one media query, exported as `SHEET_MEDIA_QUERY`:
 `(max-width: 640px) and (pointer: coarse)`. A narrow desktop window, an
 Electron window included, keeps the dropdown.
 
-### Form fields (2.2)
+### Form fields
 
 Every field component speaks `Field`'s contract, so a form library binds them
 the same way: spread `FieldChildProps` (`id`, `aria-invalid`,
@@ -706,7 +690,7 @@ are linked for a screen reader.
   `<id>-hint`) and a `ReactNode` label.
 - **`Checkbox`, `Switch`, `Radio`** take `error`: the message under the label,
   `aria-invalid` and the link. A passed `aria-describedby` is **merged** with
-  the error and the hint, each id once (until 2.1 it replaced the hint).
+  the error and the hint, each id once.
 - **Composites** take the four props of `FieldChildProps`. Where they land:
 
 | Component          | `id`                         | `aria-invalid` · `aria-describedby` | `required`                 |
@@ -726,14 +710,13 @@ are linked for a screen reader.
   and `TagInput`. The value stays focusable and readable (`aria-readonly` where
   the role has it); nothing changes it.
 - **`SegmentedControl` and `ChipGroup`** take a group-wide `isDisabled`.
-- **`TagInput`** takes `value` like every other field (`values` still works,
-  deprecated until 3.0) and `duplicateLabel` for the "already added"
-  announcement (or `labels.tagInput.duplicate`).
+- **`TagInput`** takes `value` like every other field (the deprecated `values`
+  still works) and `duplicateLabel` for the "already added" announcement (or
+  `labels.tagInput.duplicate`; without either it reads "`<value>` zaten ekli").
 - **`Button`** has no default `type`: inside a `<form>` a button without one
   submits, as in HTML. Write `type="button"` for every other button in a form.
-  The default becomes `"button"` in 3.0.
 
-### Notices, shortcuts and focus (2.3)
+### Notices, shortcuts and focus
 
 **Where the notices stand.** `ToastPortal` (and `ToastHub`) take a
 `placement` — `bottom-end` (the default), `bottom-start`, `bottom-center`,
@@ -745,8 +728,7 @@ application with a sidebar keeps the notices over its content:
 <ToastPortal placement="bottom-end" inset={{ inlineStart: 'var(--app-sidebar-width)' }} />
 ```
 
-`start` and `end` follow the writing direction. Until 2.2 the stack centred
-its notices below 1025px whatever the application wanted.
+`start` and `end` follow the writing direction.
 
 **Which surfaces own the keyboard.** `hasOpenSurface()` is true while a
 surface that takes the keyboard is open: a modal dialog (`Modal`, `Drawer`,
@@ -778,9 +760,9 @@ first back to the trigger; it closes in both cases.
 **Field heights.** `Combobox` takes `size="sm"`: at each size `Combobox`,
 `Select` and `Input` are one height (40px and 32px). The placeholder of an
 `isTechnical` input is drawn in the body font: it is an instruction, not code,
-and in monospace it was cut short in a narrow scan field.
+and in monospace it would be cut short in a narrow scan field.
 
-### Number fields: scaled integers (2.4)
+### Number fields: scaled integers
 
 `ScaledInput`, `MoneyInput`, `QuantityInput`, `RateInput` and `PercentInput`
 take and give a **scaled integer**, never a float: the integer types of the
@@ -808,7 +790,7 @@ data contract. `123450` with two decimal places is "1.234,50".
   `null` while the field is empty or holds a number still being typed ("-",
   "1.250.0"). Left with such a text, the field keeps it and marks itself
   `aria-invalid`.
-- **The grammar is the data contract's (§4.3)**: the comma is the
+- **The grammar is the data contract's**: the comma is the
   decimal point; with a comma, dots only group by three; without one, "1.250"
   is a thousand two hundred and fifty, "0.250" and "12.5" are decimals (the dot
   key of a number pad). Spaces and signs around the number are dropped, so a
@@ -823,19 +805,19 @@ data contract. `123450` with two decimal places is "1.234,50".
   `ref`, `size`, `prefix`/`suffix`, `disabled` and `readOnly` pass to the
   input. Right-aligned, tabular figures.
 - The scale is never guessed: `minorDigits` comes from the caller's currency table,
-  `unitDigits` from the unit. Display elsewhere is the application's
-  formatters' (`formatMoney`, `formatQuantity` …); `Price` stays a
-  display of an already formatted text.
-- **`Price` writes the lira sign first** (3.2.1), as `@handijitcom/tr`
-  `formatLira` does: `<Price value="2.649,57" currency="₺" />` reads
-  "₺2.649,57", a negative "-₺0,05", no space. Any other symbol or code stays
+  `unitDigits` from the unit. Display elsewhere goes through the formatters
+  (`formatMoney`, `formatNumber`, `formatPercent`; `@handijitcom/ui/format` on
+  the server); `Price` stays a display of an already formatted text.
+- **`Price` writes the lira sign first**, as `@handijitcom/tr` `formatLira`
+  does: `<Price value="2.649,57" currency="₺" />` reads "₺2.649,57", a negative
+  "−₺0,05" (the typographic minus), no space. Any other symbol or code stays
   after the amount ("2.649,57 TL" style). `currencyPosition="prefix" | "suffix"`
   overrides the default either way.
-- **`Price`'s discount badge is green** (4.6): `discountTone` (a `BadgeTone`, default
-  `success`), as in `@handijitcom/ui-native`. Red is for a problem only (TASARIM §7);
-  `discountTone="danger"` is the old look. `DealerPrice`'s discount badges are green too.
+- **`Price`'s discount badge is green**: `discountTone` (a `BadgeTone`, default
+  `success`), as in `@handijitcom/ui-native`; red is for a problem only (TASARIM §7).
+  `DealerPrice`'s discount badges are green too.
 
-### Parts portal components (3.1)
+### Parts portal components
 
 Dense data and ordering screens: every one is its own subpath
 (`@handijitcom/ui/gallery`, `/tree-select`, `/notification-center`,
@@ -871,8 +853,7 @@ ignores these props.
 
 **`DataTableColumnMenu`** (`@handijitcom/ui/data-table-column-menu`) is the
 column menu, a component of its own so that a table without one does not bundle
-`Popover`, `Checkbox` and `IconButton` (`DataTable` alone 2.85 kB gzip, with the
-menu 6.66 kB). Pass it as `columnMenu`; it is drawn in a toolbar above the
+`Popover`, `Checkbox` and `IconButton`. Pass it as `columnMenu`; it is drawn in a toolbar above the
 table and edits that table's `columnState`, controlled or not. Its texts come
 from `UiLabels.dataTable` (`columns`, `moveUp`, `moveDown`) or its `labels`
 prop. Outside a data-mode `DataTable` it draws nothing.
@@ -909,7 +890,7 @@ full-screen view (← → Home End, Escape, swipe, click to zoom).
 />
 ```
 
-`ratio` (4.12) sets the main image's box, width to height: `1.6` or `'16 / 10'`
+`ratio` sets the main image's box, width to height: `1.6` or `'16 / 10'`
 (the two forms `GalleryRatio` accepts). It is square (`1`) when omitted and the
 image is drawn `contain` inside it; the placeholder of an empty gallery takes the
 same box. `thumbnailRatio` sets the thumbnails' box: they keep their 64px height
@@ -934,7 +915,7 @@ nothing, so a ratio set on those variables in a stylesheet keeps working.
 their ancestors, which open). Each node is selected on its own; what a
 parent's selection means is the caller's.
 
-`isDropdown` (3.5) makes it a form field: the trigger of `Select` /
+`isDropdown` makes it a form field: the trigger of `Select` /
 `Combobox` (same sizes and states; the selected node's path, "Fren › Balata",
 or the chosen labels when multiple) opens the tree in a popover whose search
 box takes the focus; ↓ moves into the tree, Enter chooses and closes (single),
@@ -964,7 +945,7 @@ Escape closes, the focus returns to the trigger. Trigger props: `placeholder`,
 **`NotificationCenter`** — bell with an unread badge and a panel grouped by
 day (today, yesterday, then the date in `labels.locale`). Presentational:
 `items`, `onItemSelect`, `onMarkRead`, `onMarkAllRead`, optional `isOpen` /
-`onOpenChange`, `formatDay` / `formatTime`, and `unreadCount` (3.6) when
+`onOpenChange`, `formatDay` / `formatTime`, and `unreadCount` when
 `items` holds only the latest page: the true count drives the badge, the
 bell's label and "mark all read".
 
@@ -975,11 +956,11 @@ code per line. Quantities follow the data contract's grammar ("1.250" is
 1250, "2,00" is 2, "1,5" is refused). The parser is a plain function: on the
 server import it from `@handijitcom/ui`, not from the client subpath.
 
-### Application shell (3.2)
+### Application shell
 
 `AppShell` (`@handijitcom/ui/app-shell`) is the frame of a signed-in panel or
-desktop program: a 232px sidebar that collapses to a 56px icon rail, a sticky
-52px top bar and the content. Below the tablet width the sidebar becomes a
+desktop program: a 260px sidebar of 44px rows that collapses to a 64px icon
+rail, a sticky 72px top bar and the content. Below the tablet width the sidebar becomes a
 `Drawer` opened by a menu button. It is presentational and router-agnostic:
 links go through `UiProvider`'s `linkComponent` (Next's `Link`, an Electron
 router link), the current page comes from `currentPath`.
@@ -1034,26 +1015,26 @@ router link), the current page comes from `currentPath`.
 - **Parts.** `AppShellNavItem` and `AppShellNavGroup` also compose by hand
   (`<AppShellNav><AppShellNavItem … isActive /></AppShellNav>`); outside the
   shell nothing is collapsed. A link in the drawer closes it, the brand link
-  too (3.2.1).
+  too.
 - **Sidebar.** The column runs the page's full height; inside it the brand,
   the links and the toggle are a sticky, viewport-tall box (`100dvh`) whose
-  links scroll on their own (3.2.1). A brand link of an icon and a name
+  links scroll on their own. A brand link of an icon and a name
   (`<TextLink href="/"><Icon />Name</TextLink>`) gets a gap between the two.
-- **Lengths on `<html>`.** `--app-sidebar-width` (232px, 56px collapsed, 0
+- **Lengths on `<html>`.** `--app-sidebar-width` (260px, 64px collapsed, 0
   below the tablet width; plain CSS) for the notices:
   `<ToastPortal inset={{ inlineStart: 'var(--app-sidebar-width)' }} />`; and
   `--ui-header-height`, the top bar's measured height, so sticky components
   stop below it.
 - Labels: `appShell.skipToContent`, `navigation`, `openNavigation`,
-  `collapse`, `expand`, `badge`, `userMenu`, `more` (3.14) (provider or the
+  `collapse`, `expand`, `badge`, `userMenu`, `more` (provider or the
   `labels` prop).
 
-#### Top layout (3.14)
+#### Top layout
 
 `layout="top"` draws the same shell as a portal: a thin dark utility strip, a
 header row (brand, a search that takes the free width, actions), a horizontal
 menu row, an optional full-width announcement row, then the full-width content.
-`layout="side"` stays the default and is unchanged.
+`layout="side"` is the default.
 
 ```tsx
 <AppShell
@@ -1090,20 +1071,20 @@ menu row, an optional full-width announcement row, then the full-width content.
 - **Stickiness.** Above the tablet width the menu row sticks to the top; the
   utility strip and the header row scroll away. Below it the header row
   sticks (the strip scrolls out above it). `--ui-header-height` is the
-  measured height of whichever band sticks, so `DataTable` captions and
-  `DirectoryGroup` stop under it; `--app-sidebar-width` is `0` at every width.
-- **Utility strip.** Drawn with [`UtilityBar`](#utility-bar-315) (3.15): a
+  measured height of whichever band sticks, so sticky components
+  (`DirectoryGroup`, a capped `DataTable`) stop under it; `--app-sidebar-width`
+  is `0` at every width.
+- **Utility strip.** Drawn with [`UtilityBar`](#utility-bar): a
   `data-theme="dark"` island, so links and buttons in it draw the dark theme's
   tokens in both themes. Drawn only when `start` or `end` is given; fill it with
   `UtilityBarItem`s. `title`, `sidebarFooter` and the collapse props do not
   apply.
-- **Menu button.** Shown at the tablet width and below only, in both layouts
-  (3.15 fixed it showing on wide screens: `IconButton`'s own `display` won).
+- **Menu button.** Shown at the tablet width and below only, in both layouts.
 - **Accessibility.** The skip link, `header`, `nav` and `main` landmarks as in
   the side layout. Print hides the strip, the header, the menu row and the
   announcement.
 
-### Ticker, hero slider and export buttons (3.14)
+### Ticker, hero slider and export buttons
 
 Three generic pieces a top-layout page composes; every text comes from
 `UiProvider` labels (or the `labels` prop).
@@ -1114,7 +1095,7 @@ scrolls without end, for an announcement row.
 ```tsx
 <Ticker
   label="Notice" // a Badge at the start; it also names the region
-  tone="danger" // a Badge tone: neutral · ink · info · danger
+  tone="danger" // a Badge tone: neutral · info · warning · success · danger
   speed={60} // pixels a second
   interval={5000} // reduced motion: ms per notice
   items={[
@@ -1197,7 +1178,7 @@ Excel, PDF and Print buttons. UI only: it makes no file.
   the callback. `isDisabled` disables them all. Labels: `exportActions.label`,
   `copy`, `excel`, `pdf`, `print`.
 
-### Utility bar (3.15)
+### Utility bar
 
 **`UtilityBar`** (`@handijitcom/ui/utility-bar`) — the thin strip above a
 header: contact lines, short links, a language or theme switch. `AppShell
@@ -1239,9 +1220,9 @@ import UtilityBar, { UtilityBarItem } from '@handijitcom/ui/utility-bar';
 - Server-safe (no `'use client'`), takes a `ref` on its root. A dark strip
   keeps its colours from the dark theme's tokens, so it needs no app CSS.
 - An app that imports per-component CSS adds
-  `components/UtilityBar/style.css` (also for `AppShell`'s strip since 3.15).
+  `components/UtilityBar/style.css` (also for `AppShell`'s strip).
 
-### Guided tour (3.17)
+### Guided tour
 
 **`Tour`** (`@handijitcom/ui/tour`) — an onboarding walkthrough: the page is
 dimmed, a spotlight is cut around one element at a time and a card beside it
@@ -1281,15 +1262,17 @@ const steps: TourStep[] = [
 | `onClose(reason, index)`    | —       | `finish` (last step's button), `skip` (the skip button) or `escape`. The caller closes it. |
 | `labels`                    | —       | `next`, `back`, `finish`, `skip`, `progress(current, total)`; else `UiProvider`'s `tour`.  |
 
-| Step field            | Default  | What it does                                                                             |
-| --------------------- | -------- | ---------------------------------------------------------------------------------------- |
-| `id`                  | —        | Stable key; the card is drawn anew per step, so a screen reader reads it.                |
-| `target`              | —        | A CSS selector, a function returning the element, or `null` for a centred card.          |
-| `title`, `content`    | —        | The card's heading (it names the dialog) and its text.                                   |
-| `placement`           | `bottom` | The preferred side; the card turns to the opposite or another side when it does not fit. |
-| `spotlightPadding`    | `8`      | Room between the target and the hole's edge, px.                                         |
-| `isTargetInteractive` | `false`  | The target stays clickable through the hole; elsewhere the page is blocked.              |
-| `actionLabel`         | —        | This step's forward button text.                                                         |
+| Step field            | Default  | What it does                                                                                  |
+| --------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `id`                  | —        | Stable key; the card is drawn anew per step, so a screen reader reads it.                     |
+| `target`              | —        | A CSS selector, a function returning the element, or `null` for a centred card.               |
+| `title`, `content`    | —        | The card's heading (it names the dialog) and its text.                                        |
+| `placement`           | `bottom` | The preferred side; the card turns to the opposite or another side when it does not fit.      |
+| `spotlightPadding`    | `8`      | Room between the target and the hole's edge, px.                                              |
+| `isTargetInteractive` | `false`  | The target stays clickable through the hole; elsewhere the page is blocked.                   |
+| `actionLabel`         | —        | This step's forward button text.                                                              |
+| `onEnter`             | —        | Brings the step's screen up (a route); its target is then waited for (`TOUR_TARGET_WAIT_MS`). |
+| `animation`           | —        | A short loop beside the text (`TourMotion`): what the user does here.                         |
 
 - **A missing target is skipped.** A step whose element is not in the page or
   is hidden (`checkVisibility`) is passed over in the direction of travel and
@@ -1313,7 +1296,7 @@ const steps: TourStep[] = [
   opens is portalled above it. Hidden in print. An app that imports
   per-component CSS adds `components/Tour/style.css`.
 
-### Logo plate (3.16)
+### Logo plate
 
 **`LogoPlate`** (`@handijitcom/ui/logo-plate`) — a third-party image (a
 logo, a partner's mark) on a plate that stays light in both themes, so a dark
@@ -1341,11 +1324,10 @@ import LogoPlate from '@handijitcom/ui/logo-plate';
 - Server-safe (no `'use client'`). An app that imports per-component CSS adds
   `components/LogoPlate/style.css`.
 
-### Application parts of the design standard (3.25)
+### Application parts of the design standard
 
 The parts every Han Dijit program and panel builds its screens from (the design standard,
-TASARIM §3–§9; the page templates around them are `@handijitcom/app-kit`'s). Additive: nothing
-existing changes unless it is asked for.
+TASARIM §3–§9; the page templates around them are `@handijitcom/app-kit`'s).
 
 | Part                                             | What it is                                                                  | Rule it carries                                                                                                                                                                                                                                               |
 | ------------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1353,13 +1335,13 @@ existing changes unless it is asked for.
 | `FormDialog`                                     | a form in a dialog                                                          | width from the fields it holds (cells with a control: ≤ 4 → 480px, else 640px; > 7 warns in development), sticky title and footer, `[Vazgeç] [primary]`, Escape closes, a backdrop click does not, unsaved changes ask first (`isDirty`, `labels.formDialog`) |
 | `ReadOnlyValue`                                  | label + value as plain text                                                 | never a box or a disabled field; empty reads "–"; not counted as a field                                                                                                                                                                                      |
 | `StatusBadge tone`                               | the state of a record                                                       | five roles: `info` · `warning` · `success` · `danger` · `neutral`; the name is always written                                                                                                                                                                 |
-| `StatusTabs`                                     | a list's counted status tabs                                                | every tab shows its count; arrows move and select; with `href` on every tab (4.10, server-safe) or `buildHref` (4.9) links in a `nav`, `aria-current`                                                                                                         |
+| `StatusTabs`                                     | a list's counted status tabs                                                | every tab shows its count; arrows move and select; with `href` on every tab (server-safe) or `buildHref`, links in a `nav` with `aria-current`                                                                                                                |
 | `RecordHeader`                                   | a record page's head                                                        | human identity, status, one line of facts, the stage bar (`stages`, `currentStageId`), actions; sticky                                                                                                                                                        |
-| `TourMotion` (4.7)                               | a tour step's loop (TASARIM §11)                                            | click, drag, type, print; silent, 2–6 s, still with reduced motion; `TourStep.animation` puts it beside the text, `TourStep.onEnter` brings a step's screen up                                                                                                |
-| `RecordLink` (4.5)                               | a reference to another record (TASARIM §6)                                  | looks like a link, opens that record's page (`onOpen`); `ReadOnlyValue onOpen` draws its value as one                                                                                                                                                         |
-| `NextStepBar`                                    | the record's one next step                                                  | one primary whose label follows the state + the ⋯ menu (`labels.moreActions`), destructive items last; print (and `secondary`, two at most) visible beside the step (4.4)                                                                                     |
+| `TourMotion`                                     | a tour step's loop (TASARIM §11)                                            | click, drag, type, print; silent, 2–6 s, still with reduced motion; `TourStep.animation` puts it beside the text, `TourStep.onEnter` brings a step's screen up                                                                                                |
+| `RecordLink`                                     | a reference to another record (TASARIM §6)                                  | looks like a link, opens that record's page (`onOpen`); `ReadOnlyValue onOpen` draws its value as one                                                                                                                                                         |
+| `NextStepBar`                                    | the record's one next step                                                  | one primary whose label follows the state + the ⋯ menu (`labels.moreActions`), destructive items last; print (and `secondary`, two at most) visible beside the step                                                                                           |
 | `Button disabledReason`                          | a passive button that says why                                              | stays focusable (`aria-disabled`), the reason is its description and its hover/focus bubble; never clicks, never submits                                                                                                                                      |
-| `Modal size` `compact` · `standard` · `document` | 480 · 640 · 1040px                                                          | the design standard's dialog set; `sm`/`md`/`lg`/`xl` keep their widths. `isBackdropDismissable={false}` keeps a form open on a stray click                                                                                                                   |
+| `Modal size` `compact` · `standard` · `document` | 480 · 640 · 1040px                                                          | the design standard's dialog set beside the general `sm` · `md` · `lg` · `xl`. `isBackdropDismissable={false}` keeps a form open on a stray click                                                                                                             |
 
 ```tsx
 <FormDialog
@@ -1390,7 +1372,7 @@ existing changes unless it is asked for.
 text 14px (design's `tokens.css`), the medium primary button 44px, a `Table` row 52px. Controls
 keep 40px. Without the attribute nothing changes.
 
-**QA markers (3.26).** `data-qa-kind="money"` marks an amount (`MoneyText`, `Price`, an `isMoney` cell)
+**QA markers.** `data-qa-kind="money"` marks an amount (`MoneyText`, `Price`, an `isMoney` cell)
 and `data-qa-native` a control that opens an operating-system dialog (the file picker, print), for
 `@handijitcom/qa`.
 
@@ -1409,15 +1391,15 @@ and `data-qa-native` a control that opens an operating-system dialog (the file p
 
 An empty value reads `EMPTY_VALUE` ("–"); a value that does not parse is shown as given.
 
-**Status colours (design 3.25).** `success-*` and `warning-*` families and the `neutral-bg/-fg`
-role join `danger` and `info` (contrast-gated in both themes). `@include tint(success | warning |
-status-neutral)` in SCSS.
+**Status colours.** The five state roles (TASARIM §7) are the `info`, `success`, `warning` and
+`danger` families (`-bg -fg -line -solid -on-solid`) and the `neutral-bg/-fg` role, contrast-gated in
+both themes. In SCSS: `@include tint(info | success | warning | danger | status-neutral)`.
 
 **`@handijitcom/ui/commerce`.** The storefront and parts-catalogue components, re-exported by the
 package name (no second copy, no stylesheet of its own). They are also exported, deprecated, from the root;
 a program or a panel does not import them.
 
-### Signature pad (3.21)
+### Signature pad
 
 `SignaturePad` (`@handijitcom/ui/signature-pad`) takes a signature with a
 mouse, a pen or a finger (Pointer Events on a `<canvas>`, no library) and
@@ -1463,7 +1445,7 @@ const url = pad.current?.toDataURL({ background: '#fff' }); // string | null
 - **Texts:** `labels` is required (`label`, `hint`, `clear`, `undo`): the
   library writes no text of its own.
 
-### Totals (3.3.0)
+### Totals
 
 `TotalsList` (`@handijitcom/ui/totals-list`) is the "label → amount" list of a
 cart, an order or an invoice. `SummaryCard` is a link card and the chat
@@ -1496,22 +1478,21 @@ and one flag.
 ```
 
 - **Amounts.** Any node: a `Price` (a negative value keeps its minus in front
-  of the sign, "-₺1.248,00"), plain text, or an inline `Badge`. Amounts do not
+  of the sign, "−₺1.248,00"), plain text, or an inline `Badge`. Amounts do not
   wrap; a long label wraps at the start.
 - **Grand total.** `isTotal` sets the row in body size and semibold below a
   rule. Give its `Price` a larger `size` for more weight; usually one row has it.
 - A row never breaks across two printed pages.
 
-### Interface typography and discipline (3.7)
+### Interface typography and discipline
 
-The parts portal's review found the interface undisciplined: text sized by hand on every screen,
-cards the colour of the page, labels in mono capitals that broke onto two lines, a tab line 12px
-above its rule, a mega menu 70% empty. 3.7 fixes the causes in the system:
+The rules an interface built from these components keeps:
 
-- **Layers you can see.** The light page is a cool grey-blue (`#eef2f9`), 4.1 ΔE under the white
-  surface (it was 1.25); dark keeps its 4.1. A card separates by its fill. Inside a card a note is
-  `<Alert variant="inline">` — the tint without its frame, no border inside a border. Shadows are for
-  layers only: `shadow-2` menus and popovers, `shadow-3` dialogs; a card has none at rest.
+- **Layers you can see.** The page sits a step under the white surface (`#f4f6fb` in light; the
+  distance is gated in both themes) and a card separates by its fill and its 1px border. Inside a
+  card a note is `<Alert variant="inline">` — the tint without its frame, no border inside a border.
+  Shadows are for layers only: `shadow-2` menus and popovers, `shadow-3` dialogs; a card has none at
+  rest.
 - **One type scale.** `Heading` and `Text`; a page writes no raw `<h1>`–`<h6>` or sized `<p>`.
 - **Labels as written.** Overlines, table heads and group titles are 13px semibold in `text-2`,
   never forced capitals (`--ui-overline-transform` turns capitals back on for a brand that wants
@@ -1548,14 +1529,14 @@ above its rule, a mega menu 70% empty. 3.7 fixes the causes in the system:
 
 `Text` `variant`: `body` 15 · `small` 13 · `caption` 12 · `label` 13 medium `text-2` · `numeric`
 15 tabular, one line · `code` 13 mono. `weight`: `regular` · `medium` · `semibold`. `tone`:
-`default` · `secondary` · `tertiary` · `success` (cobalt) · `danger` · `inherit`. `as` picks the
+`default` · `secondary` · `tertiary` · `success` (green) · `danger` · `inherit`. `as` picks the
 element (`p` for `body` / `small`, `span` otherwise; `label` with `htmlFor`, `time` with `dateTime`).
 
 **KPIs: `StatCard`.** The one key-figure pattern: the label with its icon at the end, a one-line
 22px value in tabular figures (18px `size="sm"`), then the change and its context. The label and
-the context wrap, never cut (4.10); the value and its foot sit at the card's bottom, so stretched
-neighbouring cards line their values up whatever the label's length. `Stat`'s `card` variant draws
-a `StatCard`; `plain` and `inline` keep their layouts.
+the context wrap, never cut. In a grid the card spans three of the grid's rows (`subgrid`), so every
+value of a row sits on one baseline whatever the label or context length. `Stat`'s `card` variant
+draws a `StatCard`; `plain` and `inline` keep their layouts.
 
 ```tsx
 <StatCard
@@ -1605,7 +1586,7 @@ with one flat hover; counts and the selection count are plain secondary figures.
 **Summaries.** `TotalsList` for money totals; `DescriptionList` (`/chat`) takes
 `valueAlign="end"` to set values against the end edge in tabular figures.
 
-### Storefront search (3.9)
+### Storefront search
 
 `SearchField` is a header's search: a search field (icon, clear button, never a caret) in a GET
 `<form role="search">` that works without JavaScript — Enter loads `action?name=query` — with
@@ -1616,7 +1597,7 @@ Group labels use the label text style; the matched part of each label is set in 
 (`highlight`, the typed query by default; Turkish case rules). The component does not fetch: the
 app answers `onQueryChange` (debounced by `debounceMs`) with `groups` and `isLoading`.
 
-`variant="filled"` (4.6) draws a borderless field on the well's grey (`bg-inset`) instead of the
+`variant="filled"` draws a borderless field on the well's grey (`bg-inset`) instead of the
 bordered one (`outline`, the default). On focus it turns to the surface with the focus border and
 halo, so the focus is as visible as on the bordered field; the magnifier and the placeholder name
 it at rest.
@@ -1647,22 +1628,22 @@ it at rest.
 />
 ```
 
-### B2B product parts (3.8)
+### B2B product parts
 
 A parts catalogue's product in a grid, a list and a table, from the same parts — so a stock state, a
 price and the add-to-cart row look the same everywhere. Texts come from `labels.product`.
 
-| Part              | What it is                                                                                                                                    |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ProductCard`     | a grid card: 4:3 image (`contain`), brand + badges, name (2 lines), copyable part number, types, foot                                         |
-| `ProductRow`      | the same product on one line outside a table (equivalents, a phone cart): 40px image … add to cart; `note` (3.20) a muted line under the name |
-| `productColumns`  | the same columns for `DataTable`; with `signIn` stock and price merge into one visitor column                                                 |
-| `StockStatus`     | `available` (cobalt, filled dot) · `limited` (ink, ring) · `unavailable` (red) + words; warehouse tooltip                                     |
-| `VehicleTypeList` | compatible types on one line: the first `max` (2), then "+N", the whole list in the tooltip                                                   |
-| `AddToCart`       | the quantity box and the button on one row; `onAdd(quantity)`; `size="sm"` in a row                                                           |
-| `SpecTable`       | key → value specifications in two aligned columns, hairlines, no zebra                                                                        |
-| `PartNumberList`  | kind · brand · number (mono, copy button) in a table                                                                                          |
-| `StatusCell`      | the status rule: one primary badge per cell, any second state an icon with its words in a tooltip                                             |
+| Part              | What it is                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProductCard`     | a grid card: 4:3 image (`contain`), brand + badges, name (2 lines), copyable part number, types, foot                                  |
+| `ProductRow`      | the same product on one line outside a table (equivalents, a phone cart): 40px image … add to cart; `note` a muted line under the name |
+| `productColumns`  | the same columns for `DataTable`; with `signIn` stock and price merge into one visitor column                                          |
+| `StockStatus`     | `available` (green, filled dot) · `limited` (amber, ring) · `unavailable` (red, filled dot) + words; warehouse tooltip                 |
+| `VehicleTypeList` | compatible types on one line: the first `max` (2), then "+N", the whole list in the tooltip                                            |
+| `AddToCart`       | the quantity box and the button on one row; `onAdd(quantity)`; `size="sm"` in a row                                                    |
+| `SpecTable`       | key → value specifications in two aligned columns, hairlines, no zebra                                                                 |
+| `PartNumberList`  | kind · brand · number (mono, copy button) in a table                                                                                   |
+| `StatusCell`      | the status rule: one primary badge per cell, any second state an icon with its words in a tooltip                                      |
 
 Every card of a grid row is as tall as the row and its foot (stock, price, add to cart) sits at the
 bottom; the name keeps two lines of room, so part numbers, prices and buttons line up across the row.
@@ -1703,11 +1684,11 @@ bottom; the name keeps two lines of room, so part numbers, prices and buttons li
 />
 ```
 
-### B2B round 2 (3.10)
+### Dealer prices, instalments and the catalogue page
 
-The parts portal's second round: one price anatomy, card instalments, the favourite, vehicle
-pictures, the cart state, a wider table and the page layout. Texts come from `labels.product`,
-`labels.dealerPrice` and `labels.installments`.
+One price anatomy, card instalments, the favourite, vehicle pictures, the cart state, a wider table
+and the page layout. Texts come from `labels.product`, `labels.dealerPrice` and
+`labels.installments`.
 
 | Part                                                                                        | What it is                                                                                                                                                                                                                                                        |
 | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1779,7 +1760,7 @@ pictures, the cart state, a wider table and the page layout. Texts come from `la
   columns={productColumns({
     product: toRow, // { …, price: <DealerPrice size="sm" align="end" … />, preview: <img src={large} alt="" /> }
     listPrice: item => <s><Price value={item.list} size="inherit" /></s>,
-    discount: item => <Badge tone="danger" variant="solid">%{item.discount}</Badge>,
+    discount: item => <Badge tone="success" variant="solid">%{item.discount}</Badge>,
     favorite: item => <FavoriteToggle size="sm" isActive={item.isFavorite} onChange={…} productName={item.name} />,
     action: item => <AddToCart size="sm" quantityInCart={item.inCart} onAdd={…} />,
   })}
@@ -1800,21 +1781,21 @@ pictures, the cart state, a wider table and the page layout. Texts come from `la
 - **Row click and inner controls.** A click on a link, a button, a field, a quantity box, a toggle
   or anything inside `data-ui-row-ignore` never activates the row; neither does a click that ends
   a text selection (copying a part number).
-- **No border inside a border (3.12):** a `DataTable` (or `TableScroller`) directly in `Panel
-isFlush` or a `Card` drops its own frame — the container is the frame. Elsewhere pass
+- **No border inside a border:** a `DataTable` (or `TableScroller`) directly in `Panel isFlush`
+  or a `Card` drops its own frame — the container is the frame. Elsewhere pass
   `hasFrame={false}`: `<Panel title="Kalemler" isFlush><DataTable … /></Panel>` needs nothing,
   `<div className="my-framed-box"><DataTable hasFrame={false} … /></div>` asks for it.
-- **Quick view (3.11):** `Drawer size="xl"` is 960px wide (the window's width below that).
-- **Facet pictures (3.11):** `FacetOption.media` puts a picture before an option's label —
+- **Quick view:** `Drawer size="xl"` is 960px wide (the window's width below that).
+- **Facet pictures:** `FacetOption.media` puts a picture before an option's label —
   `options={types.map(type => ({ value: type.slug, label: type.name, count: type.count, media:
 <VehicleTypeTile name={type.name} src={type.imageUrl} size="xs" /> }))}`; the count stays at the
   end, the control centres on the row.
 - **The add-to-cart column is never cut.** `AddToCart size="sm"` is exactly its content's width
-  (3.11: `inline-size` and `min-inline-size: max-content`, nothing in it flexes), so a table
+  (`inline-size` and `min-inline-size: max-content`, nothing in it flexes), so a table
   column widens to the box and the button instead of clipping them; `productColumns` keeps the
   action column on one line and sticks it to the end edge.
 
-### Commerce building blocks (3.4)
+### Commerce building blocks
 
 A storefront's catalogue, product page and header. Each component has its own
 subpath (`/facet-sidebar`, `/facet-section`, `/applied-filters`,
@@ -1982,9 +1963,9 @@ it is the home link.
 />
 ```
 
-A logo that writes the name itself (a word mark) takes `isWordmark` (3.13):
+A logo that writes the name itself (a word mark) takes `isWordmark`:
 the mark keeps the proportions its `width` and `height` give it instead of the
-square slot, and the name is no longer drawn next to it but stays the
+square slot, and the name is not drawn next to it but stays the
 lockup's accessible name (and the link's). `logoDark` is the client's negative
 logo file for the dark theme: it follows `data-theme` (the root's or an
 island's) and the system setting like the tokens, and paper always prints
@@ -1992,7 +1973,7 @@ island's) and the system setting like the tokens, and paper always prints
 
 ```tsx
 <BrandLockup
-  name="Beta Otomotiv"
+  name="Yıldız Oto"
   href="/"
   isWordmark
   logo={<img src="/logo-black.svg" alt="" width={96} height={33} />}
@@ -2026,7 +2007,7 @@ controls it by hand). While shown it writes its height to
 </StickyActionBar>
 ```
 
-**Above the application's own bottom bar (4.12).** The bar sits on the bottom
+**Above the application's own bottom bar.** The bar sits on the bottom
 edge. When the application has a fixed bottom bar of its own (a tab bar on a
 phone), it writes that bar's height to `--ui-bottom-bar-height` on `<html>`, and
 the sticky bar stands on it, slides out below it, and `CompareTray` stands on
@@ -2073,8 +2054,8 @@ and compare as a link (`compareHref`) or an action (`onCompare`). Below
 section heading with "see all", arrows that page the rail, snap, responsive
 card counts (`itemsPerView`, default `{ base: 1.5, sm: 2.5, md: 3, lg: 4, xl: 5 }`
 — the fraction lets the next card peek), and ←/→/Home/End moving focus from
-card to card. Draws nothing without cards. `Carousel` itself gained the two
-options it needed: `itemsPerView` and `header`.
+card to card. Draws nothing without cards. `Carousel` takes the same
+`itemsPerView` and a `header`.
 
 ```tsx
 <ProductCarousel
@@ -2102,7 +2083,7 @@ section that opens in place.
 <MegaMenu items={categories} isDrawerOpen={isMenuOpen} onDrawerClose={closeMenu} />
 ```
 
-3.19: `hasOverflowMenu` keeps the bar on one row. The items that do not fit
+`hasOverflowMenu` keeps the bar on one row. The items that do not fit
 move, from the end, into a "More" dropdown (`labels.megaMenu.more`) that lists
 them as the drawer does: a link, or a section that opens in place. The widths
 are measured on a hidden copy of the bar and watched with a `ResizeObserver`;
@@ -2110,40 +2091,39 @@ are measured on a hidden copy of the bar and watched with a `ResizeObserver`;
 active mark when the current page is inside it. Without the prop the items
 wrap to a second line.
 
-**Smaller additions.**
+**More options.**
 
-| Component     | 3.4 option                                                                                                                                                   |
+| Component     | Option                                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `DataTable`   | `DataTableColumn.align` (`start` / `end` / `center`) and `isNumeric` (end-aligned, tabular figures, no wrap); the header's sort button follows the alignment |
-| `Gallery`     | `placeholder` (drawn in the image's place when there is no image; an empty gallery drew nothing) and `hasCounter` ("2 / 5" on the main image)                |
+| `Gallery`     | `placeholder` (drawn in the image's place when there is no image) and `hasCounter` ("2 / 5" on the main image)                                               |
 | `Steps`       | `mobileLayout="row"`: a checkout's steps stay on one line on a phone, only the current label written (the others are still read)                             |
 | `Table`       | `variant="spec"`: technical specifications — `th scope="row"` keys in the secondary colour, values in mono tabular figures                                   |
 | `AppShellNav` | `onClick` on an item without `href`: an action row ("Çıkış yap") with the link rows' metrics, for an account sidebar                                         |
 | `Carousel`    | `itemsPerView` and `header` (see `ProductCarousel`)                                                                                                          |
 | overlines     | `--ui-overline-font` sets the family of every overline at once                                                                                               |
 
-### Printing (3.3.0)
+### Printing
 
 The paper holds the page, not the screen's controls. Nothing to call: the
 rules are in each component's stylesheet under `@media print`.
 
-| Component                                                   | On paper                                                                                                                                                                                                       |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AppShell`                                                  | the sidebar, the top bar and the skip link are hidden; the content takes the full width without the frame's padding                                                                                            |
-| `Drawer` · `Modal` · `BottomSheet` · `Popover` · `ToastHub` | never printed, open or not (so the dialogs built on `Modal` too)                                                                                                                                               |
-| `DataTable`                                                 | every row; no scroll box, cap or sticky header/column; the header repeats on each page; rows never break across pages; no column menu or bulk bar; no sort arrows, and no column marked `isPrintHidden` (3.18) |
-| `ExportActions` (3.18)                                      | hidden: copying, saving and printing are screen actions                                                                                                                                                        |
-| `Heading` · `EmptyState` (3.18)                             | on a `BrandSurface` they are white on screen (`on-primary`, the surface's only text colour) and ink on paper                                                                                                   |
-| `Table`                                                     | no scroll box or sticky head; the header repeats; rows never break across pages                                                                                                                                |
-| `TotalsList`                                                | rows never break across pages                                                                                                                                                                                  |
-| every theme (`tokens.css`, 3.3.1)                           | light, whatever `data-theme` or the system says: a dark page printed with Ctrl/Cmd+P is dark text on white paper, with no print button of its own                                                              |
-| `BrandSurface` (3.3.1)                                      | no cobalt fill or imagery: a framed region with ink text; `Eyebrow`, the `ON_BRAND` button and a `brand` `StatStrip` on it print in page colours                                                               |
+| Component                                                   | On paper                                                                                                                                                                                                |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppShell`                                                  | the sidebar, the top bar and the skip link are hidden; the content takes the full width without the frame's padding                                                                                     |
+| `Drawer` · `Modal` · `BottomSheet` · `Popover` · `ToastHub` | never printed, open or not (so the dialogs built on `Modal` too)                                                                                                                                        |
+| `DataTable`                                                 | every row; no scroll box, cap or sticky header/column; the header repeats on each page; rows never break across pages; no column menu or bulk bar; no sort arrows, and no column marked `isPrintHidden` |
+| `ExportActions`                                             | hidden: copying, saving and printing are screen actions                                                                                                                                                 |
+| `Heading` · `EmptyState`                                    | on a `BrandSurface` they are white on screen (`on-brand-surface`, the surface's only text colour) and ink on paper                                                                                      |
+| `Table`                                                     | no scroll box or sticky head; the header repeats; rows never break across pages                                                                                                                         |
+| `TotalsList`                                                | rows never break across pages                                                                                                                                                                           |
+| every theme (`tokens.css`)                                  | light, whatever `data-theme` or the system says: a dark page printed with Ctrl/Cmd+P is dark text on white paper, with no print button of its own                                                       |
+| `BrandSurface`                                              | no cobalt fill or imagery: a framed region with ink text; `Eyebrow`, the `ON_BRAND` button and a `brand` `StatStrip` on it print in page colours                                                        |
 
 **A virtualized `DataTable` renders all of its rows while printing.** On
 `beforeprint` (or when the `print` media query starts to match) it turns its
 row window off and renders synchronously, so the pages are laid out with
-every row; `afterprint` brings the window back. The alternative, a "only the
-rows in view are printed" note, would have left the printout incomplete. Two
+every row; `afterprint` brings the window back. Two
 limits: a very long list makes a long render before the print dialog (it is
 what the paper needs), and a headless PDF renderer that switches to print
 media without firing `beforeprint` (e.g. `page.pdf()` in some setups) prints
@@ -2162,19 +2142,22 @@ the build with `skipLibCheck` off.
 
 ## Decisions the system carries
 
-**Cobalt, coral, ink.** The palette is three colours plus red for danger:
-cobalt is the primary action, the link, the selection, the focus ring and the
-brand surface; coral is the conversion button (`UIVariant.ACCENT` on `Button`,
-`variant="accent"` on `IconButton`) and appears nowhere else but the dot of the
-brand mark and code strings; ink (`#091122`) and its lightness steps are every
-neutral. There is no green, amber, violet, cyan or navy (3.0); a design test
-fails on any other hue. A success is cobalt and a warning ink, each with its
-icon and text. `colour-footprint.test.ts` turns a coral or brand-surface token
-in any other component's stylesheet into a failing test.
+**Cobalt, coral, ink and the status hues.** Cobalt is the primary action, the
+link, the selection, the focus ring and the brand surface; coral is the
+conversion button (`UIVariant.ACCENT` on `Button`, `variant="accent"` on
+`IconButton`) and appears nowhere else but the dot of the brand mark and code
+strings; ink (`#091122`) and its lightness steps are every neutral. A state uses
+the five status roles of the design standard (TASARIM §7): `info` (cobalt),
+`success` (green), `warning` (amber), `danger` (red) and `neutral`; green and
+amber mark states only, never a fill of the interface. The one gold is a
+favourited product's mark. A design test fails on any other hue, and
+`colour-footprint.test.ts` fails when a coral, brand-surface, gold, green or
+amber token appears in a component outside its allow-list.
 
-**The brand surface (3.0).** `BrandSurface` is the cobalt surface of a hero, a
-closing call, a sign-in side or a footer: `primary` with white on it, the same
-in both themes, needing no edge on either page:
+**The brand surface.** `BrandSurface` is the cobalt surface of a hero, a
+closing call, a sign-in side or a footer: `brand-surface` with white
+(`on-brand-surface`) on it, the same in both themes, needing no edge on either
+page:
 
 ```tsx
 import {
@@ -2222,9 +2205,9 @@ import { logos } from '@handijitcom/ui/design';
 - `StatStrip` (`page` or `brand`) is a list of value and label facts with thin
   dividers; `Eyebrow` is the mono capital label with its rules (`start` or
   `center`). The text is set in capitals by CSS, so give the page a `lang`.
-- **A brand or a proper name is never capitalised by CSS** (3.2.1). Under
+- **A brand or a proper name is never capitalised by CSS.** Under
   `lang="tr"` the browser writes "Mann-Filter" as "MANN-FİLTER". Capitals stay
-  the default (3.x is compatible); for a name pass `isUppercase={false}` to
+  the default; for a name pass `isUppercase={false}` to
   `Eyebrow`, `isEyebrowUppercase={false}` to `PageHeader`,
   `isOverlineUppercase={false}` to `SectionHeader`; in your own SCSS include
   the mixin `ui.overline-as-written` after `ui.overline`.
@@ -2271,11 +2254,16 @@ smaller; an invisible overlay keeps the area.
 ## Next.js App Router
 
 The package draws the `'use client'` boundary **inside itself, per file**:
-components without hooks (`Alert`, `Badge`, `BrandSurface`, `Button`, `Card`, `Chip`,
-`Divider`, `EmptyState`, `IconButton`, `Kbd`, `PageHeader`, `Panel`,
-`Progress`, `SectionHeader`, `Skeleton`, `StatusDot`, `SummaryCard`,
-`TextLink`, `Tile`) render as server components and send no JavaScript; the
-interactive ones carry their own directive. No thin `Client*` wrappers are
+components without hooks render as server components and send no JavaScript
+(`Alert`, `Badge`, `BarList`, `BrandLockup`, `BrandSurface`, `Button`, `Card`,
+`Chip`, `CodeText`, `Divider`, `EmptyState`, `Eyebrow`, `FormGrid`, `Heading`,
+`IconButton`, `Kbd`, `LogoPlate`, `MoneyInput`, `MoneyText`, `PageContainer`,
+`PageHeader`, `PageSection`, `Panel`, `PercentInput`, `ProductCard`,
+`ProductRow`, `Progress`, `QuantityInput`, `RateInput`, `ReadOnlyValue`,
+`RecordHeader`, `SectionHeader`, `Skeleton`, `SpecTable`, `Stat`, `StatCard`,
+`StatStrip`, `StatusBadge`, `StatusCell`, `StatusDot`, `StockStatus`,
+`SummaryCard`, `Text`, `TextLink`, `Tile`, `TotalsList`, `UtilityBar`,
+`VehicleTypeTile`); the interactive ones carry their own directive. No thin `Client*` wrappers are
 needed, and `UIVariant` / `UISize` can be imported on the server.
 
 ```ts
@@ -2388,8 +2376,11 @@ Labels come from the same provider, under `labels.chat`:
 
 JSON is re-indented with two spaces (values are kept as text: large numbers are
 not rounded) and blank lines at the edges are dropped; other languages keep
-their indentation. More than 30 languages are recognised; an unknown one is
-drawn plain. The token colours are design tokens (keyword `primary-text`,
+their indentation. 26 grammars are built in, under 56 names (TypeScript and
+JavaScript with JSX, JSON, shell, Python, Ruby, YAML, TOML, CSS with SCSS and
+Less, HTML, XML, SVG and Vue templates, Markdown, SQL, diff, GraphQL,
+Dockerfile, C, C++, C#, Java, Kotlin, Swift, Go, Rust, PHP); an unknown
+language is drawn plain. The token colours are design tokens (keyword `primary-text`,
 string and number `accent-text`, type `text` at medium weight), so they
 follow the theme and stay inside the measured text pairs. For Shiki-grade
 accuracy pass pre-highlighted HTML as `html` (its safety is yours).
@@ -2443,10 +2434,10 @@ Colours come from the data series of the design (`tone`: `chart-1` … `chart-6`
 
 ## Calendar: `@handijitcom/ui/calendar`
 
-The base of a scheduling screen (2.4): a **time grid** (days as
+The base of a scheduling screen: a **time grid** (days as
 columns, the drawn hours as rows; with `resources` a column per teacher, room
 or technician under every day) or a **month** of day cells. A separate entry,
-so the main entry's budget does not grow (5,9 kB gzip, `calendar.css` 2 kB).
+so the main entry does not carry it.
 
 ```tsx
 import '@handijitcom/ui/styles.css';
@@ -2457,8 +2448,8 @@ import { Calendar, type CalendarEvent } from '@handijitcom/ui/calendar';
 <Calendar
   label="Ders planı"
   days={week} // [{ date: '2026-11-09', label: 'Pazartesi 9 Kasım', shortLabel: 'Pzt 9', isToday, isOff }]
-  resources={rooms} // optional: [{ id: 'r1', label: 'Derslik 1', detail: '7 / 8', tone: 'ink' }]
-  bands={[{ label: 'Sabah', start: '08:00', end: '12:00' }]} // optional, 2.5
+  resources={rooms} // optional: [{ id: 'r1', label: 'Derslik 1', detail: '7 / 8', tone: 'warning' }]
+  bands={[{ label: 'Sabah', start: '08:00', end: '12:00' }]} // optional
   events={lessons} // [{ id, title, start: '2026-11-09T09:00', end: '2026-11-09T10:30', resourceId, tone, isCancelled, isLocked }]
   startTime="08:00"
   endTime="22:00"
@@ -2490,8 +2481,8 @@ import { Calendar, type CalendarEvent } from '@handijitcom/ui/calendar';
   event, Enter opens it, ⌘/Ctrl + arrows move it one slot or one column (month:
   a day or a week), ⌘/Ctrl ⇧ ↑ ↓ shorten or lengthen it. The new place is
   announced (`labels.calendar.moved`) and the focus follows the event.
-- **Resource headers and bands (2.5).** A resource's `detail` is a second
-  header line and its `tone` tints the header (Teknik Servis: `ink` at 80%
+- **Resource headers and bands.** A resource's `detail` is a second
+  header line and its `tone` tints the header (for example `warning` at 80%
   of the day's capacity — the percentage goes in `detail`, colour is never
   alone); `renderResource` draws the header instead. `bands` (`CalendarBand`:
   `{ label, start, end }`, `HH:MM`) draws named stretches of the day ("Sabah",
@@ -2502,7 +2493,7 @@ import { Calendar, type CalendarEvent } from '@handijitcom/ui/calendar';
 - **Colour is never alone**: `tone` tints an event; a cancelled one is struck
   through _and_ read as `labels.calendar.cancelled`; today is underlined and
   `aria-current="date"`.
-- **Budgets of the pilots**, measured in jsdom (`__tests__/calendar/performance.test.tsx`):
+- **Budgets**, measured in jsdom (`__tests__/calendar/performance.test.tsx`):
   a week of 500 lessons draws in ~40–100 ms (budget 300 ms); a day of 20
   technicians and 200 jobs in ~16–30 ms (budget 500 ms). No virtualisation:
   the grid is bounded by its days and hours.
@@ -2561,21 +2552,21 @@ npm run verify     # contrast → typecheck → lint → coverage → build → 
 npm run playground # component gallery → http://localhost:5273
 ```
 
-| Command                  |                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `npm run build`          | `build/`: main entry, `chat`, `charts` (ESM + CJS + `.d.ts` / `.d.cts` + CSS), `build/scss` |
-| `npm run test`           | Jest + Testing Library + `jest-axe`                                                         |
-| `npm run test:coverage`  | coverage gate over all of `src/`: lines 89 · statements 86 · functions 80 · branches 75     |
-| `npm run check:contrast` | WCAG contrast of the pairs the components draw, both themes (254 pairs)                     |
-| `npm run check:api`      | public API guard: four entries, four baselines (main 163 · chat 30 · charts 22 · SCSS 227)  |
-| `npm run check:types`    | the built declarations as a `nodenext` consumer sees them, ESM and CJS, `skipLibCheck` off  |
-| `npm run size`           | bundle budget (`size-limit`)                                                                |
-| `npm run exports`        | writes the `exports` map of `package.json` (`check:exports` verifies; last step of `build`) |
-| `npm run lint`           | ESLint (TypeScript) + stylelint (SCSS)                                                      |
-| `npm run format:check`   | Prettier over `src`, `playground`, `__tests__`                                              |
-| `npm run typecheck`      | `tsc --noEmit`                                                                              |
-| `npm run test:visual`    | visual regression (Playwright); NOT part of `verify`, see below                             |
-| `npm run test:device`    | iOS (WebKit) and Android (Chromium) behaviour guards                                        |
+| Command                  |                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run build`          | `build/`: the design tokens, the main entry, `chat`, `charts`, `calendar`, `commerce` (ESM + CJS + `.d.ts` / `.d.cts` + CSS), `build/scss` |
+| `npm run test`           | Jest + Testing Library + `jest-axe`                                                                                                        |
+| `npm run test:coverage`  | coverage gate over all of `src/`: lines 89 · statements 86 · functions 80 · branches 75                                                    |
+| `npm run check:contrast` | WCAG contrast of the pairs the components draw: light, dark and the flat surface                                                           |
+| `npm run check:api`      | public API guard: the exports of the main entry, `chat`, `charts`, `calendar`, `commerce` and the SCSS module against their baselines      |
+| `npm run check:types`    | the built declarations as a `nodenext` consumer sees them, ESM and CJS, `skipLibCheck` off                                                 |
+| `npm run size`           | bundle budget (`size-limit`)                                                                                                               |
+| `npm run exports`        | writes the `exports` map of `package.json` (`check:exports` verifies; last step of `build`)                                                |
+| `npm run lint`           | ESLint (TypeScript) + stylelint (SCSS)                                                                                                     |
+| `npm run format:check`   | Prettier over `src`, `playground`, `__tests__`                                                                                             |
+| `npm run typecheck`      | `tsc --noEmit`                                                                                                                             |
+| `npm run test:visual`    | visual regression (Playwright); NOT part of `verify`, see below                                                                            |
+| `npm run test:device`    | iOS (WebKit) and Android (Chromium) behaviour guards                                                                                       |
 
 ### What the guards protect
 
@@ -2584,10 +2575,11 @@ npm run playground # component gallery → http://localhost:5273
   TypeScript sources exists in the tokens of `src/design`; breakpoints
   and layers match it; no stylesheet declares an `--hd-*` property or carries
   a literal colour.
-- **Colour footprint** (`colour-footprint.test.ts`): coral and brand-surface
-  tokens are used only by the components on a justified allow-list, and the
-  removed roles (turquoise, success, warning, band, slate) cannot come back. A
-  design test fails on any hue outside cobalt, coral and danger red.
+- **Colour footprint** (`colour-footprint.test.ts`): coral, brand-surface,
+  gold (`favorite`) and the green / amber status tokens are used only by the
+  components on a justified allow-list, and role names outside the palette
+  (turquoise, band, slate) are refused. A design test fails on any hue outside cobalt, coral,
+  ink, the status hues (red, green, amber) and the favourite's gold.
 - **Contrast**: text ≥ 4.5:1, icons and the focus ring ≥ 3:1, measured on the
   values of the installed design package for every pair a component draws.
 - **Accessibility scan** (`__tests__/components/a11y.test.tsx`): every exported
@@ -2602,13 +2594,13 @@ npm run playground # component gallery → http://localhost:5273
   dropped name is **breaking** and surfaces as a build error at the consumer's
   next install. For a deliberate change: `npm run build`, then
   `node scripts/check-api.mjs --update`, and a line in the CHANGELOG.
-- **Bundle size**: budgets in `.size-limit.js` (3.10.0: whole main entry 81.4 kB, measured
-  80.94 kB; `styles.css` 41.4 kB, measured 41.04 kB gzip; per import, e.g. `DataTable` alone
-  4.33 kB, with `DataTableColumnMenu` 8.14 kB, `DealerPrice` 4.78 kB). When `size-limit` turns red, measure what was
-  added before raising a limit.
-- **Sub-entry boundary**: `chat` and `charts` import the main entry by PACKAGE
-  NAME only (`subentry-boundary.test.ts`); a relative path would bundle a
-  second copy of the provider context and the modal stack.
+- **Bundle size**: budgets in `.size-limit.js` for the main entry, `styles.css`,
+  each sub-entry and single imports (`Button` alone, `DataTable` alone and with
+  `DataTableColumnMenu` …). When `size-limit` turns red, measure what was added
+  before raising a limit.
+- **Sub-entry boundary**: `chat`, `charts`, `calendar` and `commerce` import the
+  main entry by PACKAGE NAME only (`subentry-boundary.test.ts`); a relative
+  path would bundle a second copy of the provider context and the modal stack.
 - **No fading with opacity**: any `opacity` other than `0` / `1` fails
   (`passive-opacity.test.ts`); a disabled state is drawn with tokens.
 - **Focus ring and motion scale**: stylelint rejects `outline` outside the
@@ -2621,9 +2613,9 @@ npm run test:device:install   # WebKit and Chromium binaries (once)
 npm run test:device           # ios (iPhone 14 · WebKit) + android (Pixel 7 · Chromium)
 ```
 
-The most expensive bugs of this repository were invisible on a desktop: a
-collapsed sheet body, a bottom bar under the keyboard. They are layout and
-paint bugs and can only be measured in a real layout engine. This run compares
+Layout and paint bugs of a phone (a collapsed sheet body, a bottom bar under
+the keyboard) are invisible on a desktop and can only be measured in a real
+layout engine. This run compares
 numbers (height, overflow, focus, computed style), not pixels, so it needs no
 reference files.
 

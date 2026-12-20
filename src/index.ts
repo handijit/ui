@@ -479,7 +479,10 @@ export {
 } from './components/SortableList';
 export { default as CodeText } from './components/CodeText';
 export { default as BrandLockup, type BrandLockupSize } from './components/BrandLockup';
-export { default as StickyActionBar } from './components/StickyActionBar';
+export {
+  default as StickyActionBar,
+  type StickyActionBarVariant,
+} from './components/StickyActionBar';
 export {
   default as CompareTray,
   type CompareTrayItem,

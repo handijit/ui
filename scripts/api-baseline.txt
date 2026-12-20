@@ -274,6 +274,7 @@ StatusTone
 StepItem
 Steps
 StickyActionBar
+StickyActionBarVariant
 StockBreakdownItem
 StockStatus
 StockTone

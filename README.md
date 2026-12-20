@@ -2009,6 +2009,18 @@ controls it by hand). While shown it writes its height to
 </StickyActionBar>
 ```
 
+**Stacked on a phone.** `variant="stacked"` keeps the row on a wider screen;
+on a phone the actions take the bar's full width under the info, each child a
+full-width row: a wide main action over its channels (pass the channels as one
+row of their own). `inline` (default) keeps one row everywhere.
+
+```tsx
+<StickyActionBar label="Kurulum talebi" isVisible variant="stacked">
+  <Button variant={UIVariant.ACCENT}>Program kurulumu talep edin</Button>
+  <div className="channels">{/* WhatsApp · Arayın */}</div>
+</StickyActionBar>
+```
+
 **Above the application's own bottom bar.** The bar sits on the bottom
 edge. When the application has a fixed bottom bar of its own (a tab bar on a
 phone), it writes that bar's height to `--ui-bottom-bar-height` on `<html>`, and

@@ -69,4 +69,21 @@
     flex-shrink: 0;
     margin-inline-start: auto;
   }
+
+  // A phone's stacked bar: the actions under the info, each child a full-width row.
+  &--stacked &__inner {
+    @include for-mobile {
+      flex-direction: column;
+      align-items: stretch;
+      gap: $space-2;
+    }
+  }
+
+  &--stacked &__actions {
+    @include for-mobile {
+      display: grid;
+      flex-shrink: 1;
+      margin-inline-start: 0;
+    }
+  }
 }

@@ -47,6 +47,22 @@ describe('bottom bars stand on the application’s own bottom bar', () => {
     );
   });
 
+  it('StickyActionBar stacked: a phone stacks the actions as full-width rows', () => {
+    const inner = declarationsOf(
+      'src/components/StickyActionBar/index.module.scss',
+      '.bar--stacked .bar__inner',
+    );
+    const actions = declarationsOf(
+      'src/components/StickyActionBar/index.module.scss',
+      '.bar--stacked .bar__actions',
+    );
+
+    expect(inner['flex-direction']).toBe('column');
+    expect(inner['align-items']).toBe('stretch');
+    expect(actions.display).toBe('grid');
+    expect(actions['margin-inline-start']).toBe('0');
+  });
+
   it('CompareTray: above both the application’s bar and the sticky action bar', () => {
     const tray = declarationsOf('src/components/CompareTray/index.module.scss', '.tray');
 

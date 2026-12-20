@@ -8,6 +8,15 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.15.0] - 2026-12-20
+
+### Added
+
+- **`StickyActionBar` `variant="stacked"`** (`StickyActionBarVariant`: `inline` · `stacked`). On a
+  phone the actions take the bar's full width under the info, each child a full-width row: a wide
+  main action over its channels. A wider screen keeps the one row. `inline` stays the default, so
+  existing bars draw as before.
+
 ## [4.14.0] - 2026-12-20
 
 ### Changed

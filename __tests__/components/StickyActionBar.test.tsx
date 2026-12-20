@@ -141,4 +141,20 @@ describe('StickyActionBar', () => {
     unmount();
     expect(document.documentElement.style.getPropertyValue('--ui-sticky-bar-height')).toBe('');
   });
+
+  it('marks the stacked variant and keeps the inline one by default', () => {
+    const { rerender } = render(
+      <StickyActionBar label="Satın al" isVisible testId="bar">
+        <button type="button">Ekle</button>
+      </StickyActionBar>,
+    );
+    expect(screen.getByTestId('bar').className).not.toMatch(/bar--stacked/);
+
+    rerender(
+      <StickyActionBar label="Satın al" isVisible variant="stacked" testId="bar">
+        <button type="button">Ekle</button>
+      </StickyActionBar>,
+    );
+    expect(screen.getByTestId('bar').className).toMatch(/bar--stacked/);
+  });
 });

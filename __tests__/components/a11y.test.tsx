@@ -1784,6 +1784,12 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         <Button variant={UIVariant.ACCENT}>Sepete ekle</Button>
       </StickyActionBar>
     ),
+    stacked: (
+      <StickyActionBar label="Kurulum talebi" isVisible variant="stacked">
+        <Button variant={UIVariant.ACCENT}>Program kurulumu talep edin</Button>
+        <Button variant={UIVariant.OUTLINE}>Arayın</Button>
+      </StickyActionBar>
+    ),
   },
   CompareTray: {
     default: (

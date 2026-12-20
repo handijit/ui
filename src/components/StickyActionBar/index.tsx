@@ -11,6 +11,8 @@ import styles from './index.module.scss';
 /** The custom property the bar writes on `<html>` while shown: its height, for what floats above it. */
 const STICKY_BAR_HEIGHT_PROPERTY = '--ui-sticky-bar-height';
 
+export type StickyActionBarVariant = 'inline' | 'stacked';
+
 type Props = {
   /** The actions (the add-to-cart button). */
   children: ReactNode;
@@ -27,6 +29,12 @@ type Props = {
   targetId?: string;
   /** Controlled visibility: overrides the observer; `true` keeps the bar always shown. */
   isVisible?: boolean;
+  /**
+   * `inline` (default): info and actions on one row everywhere. `stacked`: on a phone the actions
+   * take the bar's full width, each child a full-width row under the info (a wide main action over
+   * its channels); a wider screen keeps the row.
+   */
+  variant?: StickyActionBarVariant;
   onVisibilityChange?: (isVisible: boolean) => void;
   className?: string;
   testId?: string;
@@ -46,6 +54,7 @@ const StickyActionBar = ({
   targetRef,
   targetId,
   isVisible: controlledVisible,
+  variant = 'inline',
   onVisibilityChange,
   className,
   testId,
@@ -89,7 +98,12 @@ const StickyActionBar = ({
       role="region"
       aria-label={label}
       aria-hidden={!isVisible}
-      className={cx(styles.bar, isVisible && styles['bar--visible'], className)}
+      className={cx(
+        styles.bar,
+        isVisible && styles['bar--visible'],
+        variant === 'stacked' && styles['bar--stacked'],
+        className,
+      )}
       data-testid={testId}
     >
       <div className={styles.bar__inner}>

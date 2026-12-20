@@ -8,6 +8,12 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+### Added
+
+- **`LogoPlate`'s image box is public**: `--ui-logo-plate-height` and `--ui-logo-plate-max-width`,
+  set on the plate through `className`, draw the image at a size the app computes (logos of different
+  proportions at the same area). Documentation only; the plate already reads them.
+
 ## [4.15.0] - 2026-12-20
 
 ### Added

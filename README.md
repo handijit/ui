@@ -1322,6 +1322,11 @@ import LogoPlate from '@handijitcom/ui/logo-plate';
 
 - The image keeps its proportions up to a maximum width (96 · 128 · 176px)
   with `object-fit: contain`; the plate wraps it with a small inline padding.
+- The image's box is two custom properties of the plate, `--ui-logo-plate-height`
+  (the image's height) and `--ui-logo-plate-max-width`. An app sets them through
+  `className` to draw a logo at a size it computes: logos of different
+  proportions in a row or a grid, each covering the same area in plates of one
+  fixed size.
 - No image, no plate: what stands without `src` (a name, a dash) is the app's.
 - Server-safe (no `'use client'`). An app that imports per-component CSS adds
   `components/LogoPlate/style.css`.

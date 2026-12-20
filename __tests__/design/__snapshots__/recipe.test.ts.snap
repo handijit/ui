@@ -76,7 +76,7 @@ exports[`approved recipe should lock the complete colour set, additions included
     "bg-disabled": "#ecf0f6",
     "bg-inset": "#ecf0f6",
     "bg-overlay": "#ffffff",
-    "bg-page": "#f4f6fb",
+    "bg-page": "#ffffff",
     "bg-raised": "#fafbfe",
     "bg-surface": "#ffffff",
     "border": "#dee3ed",

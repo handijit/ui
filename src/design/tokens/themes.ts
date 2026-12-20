@@ -74,8 +74,8 @@ const accent = {
 const lightBorderControl = neutral(0.63, 0.029);
 
 /**
- * Light tertiary text (3.7): one step darker than ink 500 so it keeps 4.5:1 on the darker page
- * (4.71:1) and now also in the well (4.62:1); ink 500 would be 4.43:1 on the page.
+ * Light tertiary text: one step darker than ink 500 so it keeps 4.5:1 in the well (4.62:1), its
+ * darkest ground; 5.29:1 on the white page.
  */
 const lightTextThree = neutral(0.53, 0.032);
 
@@ -149,9 +149,9 @@ const statusTokens = (theme: 'light' | 'dark') =>
   }) as const;
 
 const light: Theme = {
-  // 4.0: the approved canvas's grounds — the page is ink 50 (#f4f6fb), a raised fill (a table
-  // head, a dialog's footer) ink 25.
-  'bg-page': ink[50],
+  // The light page is white like its cards (TASARIM §7): a card is separated by its border. A raised
+  // fill (a table head, a dialog's footer) is ink 25.
+  'bg-page': ink[0],
   'bg-surface': ink[0],
   'bg-raised': ink[25],
   'bg-inset': ink[100],

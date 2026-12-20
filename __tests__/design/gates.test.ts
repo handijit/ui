@@ -25,8 +25,6 @@ const DISTINCT = 10;
 const CONVERSION_APART = 8;
 // OKLab distance × 100 between the page and the surface on it.
 const LAYER_STEP = 4;
-/** The light page against white (ΔE ≈ 2.3). */
-const CANVAS_LIGHT_STEP = 2;
 
 const THEME_NAMES: ThemeName[] = ['light', 'dark'];
 const SURFACES: ColorToken[] = ['bg-page', 'bg-surface', 'bg-raised'];
@@ -189,14 +187,6 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
     expect(contrast(themes[theme]['on-brand-surface'], lit)).toBeGreaterThanOrEqual(TEXT);
   });
 
-  // A card separates from the page by its fill and its border. The light page (#f4f6fb) sits close
-  // to white, so the light step is held at that distance; the dark step is wider.
-  test('should keep the surface visibly apart from the page', () => {
-    expect(deltaE(themes[theme]['bg-page'], themes[theme]['bg-surface'])).toBeGreaterThanOrEqual(
-      theme === 'light' ? CANVAS_LIGHT_STEP : LAYER_STEP,
-    );
-  });
-
   test('should stand the brand surface out of the page without an edge', () => {
     expect(
       contrast(themes[theme]['brand-surface'], themes[theme]['bg-page']),
@@ -291,10 +281,25 @@ describe('accessibility gates: flat surface (light)', () => {
   });
 });
 
+describe('page and surface', () => {
+  // The light page is white like the card (TASARIM §7): the card's border separates them.
+  test('should separate a light card from the white page by its border', () => {
+    expect(themes.light['bg-page']).toBe(themes.light['bg-surface']);
+    expect(contrast(themes.light.border, themes.light['bg-page'])).toBeGreaterThanOrEqual(BORDER);
+  });
+
+  // In dark the card also sits a visible step above the page.
+  test('should keep the dark surface a step apart from the page', () => {
+    expect(deltaE(themes.dark['bg-page'], themes.dark['bg-surface'])).toBeGreaterThanOrEqual(
+      LAYER_STEP,
+    );
+  });
+});
+
 describe('gate helpers', () => {
   test('should report a failing pair in words', () => {
     expect(failures('light', [['text-disabled', 'bg-page', TEXT]])).toEqual([
-      'light: text-disabled on bg-page is 2.18:1, needs 4.5:1',
+      'light: text-disabled on bg-page is 2.36:1, needs 4.5:1',
     ]);
   });
 

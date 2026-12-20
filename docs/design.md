@@ -246,7 +246,7 @@ cyan or navy, and a test fails on any. Green and amber are status colours only
 
 | Custom property           | Light     | Dark      | Use                                                                    |
 | ------------------------- | --------- | --------- | ---------------------------------------------------------------------- |
-| `--hd-bg-page`            | `#f4f6fb` | `#080e1b` | Page background (ink 50 in light)                                      |
+| `--hd-bg-page`            | `#ffffff` | `#080e1b` | Page background (white like the cards in light)                        |
 | `--hd-bg-surface`         | `#ffffff` | `#0f1727` | Cards, panels, inputs                                                  |
 | `--hd-bg-raised`          | `#fafbfe` | `#172032` | A table head, a dialog's footer, hovered rows (ink 25 in light)        |
 | `--hd-bg-inset`           | `#ecf0f6` | `#040813` | Wells, code blocks, table headers                                      |
@@ -330,7 +330,7 @@ direct labels, markers or dash patterns.
 
 The brand surface is `brand-surface` (cobalt 600) with `on-brand-surface`
 (white, 5.03:1) on it, the same in both themes; it stands out of the page
-without an edge (4.65:1 on the light page, 3.83:1 on the dark one). It does not
+without an edge (5.03:1 on the light page, 3.83:1 on the dark one). It does not
 follow `primary`, which is a lighter cobalt in dark. `brand-surface-deep` is its
 one deeper step: cobalt 800, the light theme's pressed primary, 10.05:1 under
 white.
@@ -343,10 +343,10 @@ and never carries text.
 ### Flat surface
 
 A light-theme mode for a dense interface (a B2B portal, its desktop program):
-the page is white like its cards, and a card is separated from the page by the
-1px neutral grey `border` alone. Secondary grounds (a table head, a well, a
-hovered row) are neutral light greys, and every ink neutral becomes a grey of
-the same role, without the cobalt lean. Put the attribute on the root element:
+every ink neutral becomes a grey of the same role, without the cobalt lean. The
+page stays white like its cards, as in the default light theme, and a card is
+separated from it by the 1px neutral grey `border`. Secondary grounds (a table
+head, a well, a hovered row) are neutral light greys. Put the attribute on the root element:
 
 ```html
 <html lang="tr" data-surface="flat"></html>
@@ -377,8 +377,8 @@ A light island inside a flat root is flat; a dark island is dark. The default
 Every light-theme gate holds on it (`gates.test.ts`, and the library's contrast
 gate measures it as a third theme): `text-3` 5.02:1 on white and 4.69:1 on
 `bg-raised`, `border-control` 3.50:1 on white and 3.12:1 on `bg-inset`, `border`
-1.28:1 on white. The page/surface step of the default light theme does not
-apply: the hairline separates.
+1.28:1 on white. As in the default light theme, the hairline separates a card
+from the page.
 
 ### Effect tokens
 

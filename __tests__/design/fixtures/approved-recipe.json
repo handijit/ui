@@ -83,7 +83,7 @@
   },
   "themes": {
     "light": {
-      "bg-page": "#f4f6fb",
+      "bg-page": "#ffffff",
       "bg-surface": "#ffffff",
       "bg-raised": "#fafbfe",
       "bg-inset": "#ecf0f6",

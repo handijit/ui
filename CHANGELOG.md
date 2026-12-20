@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.14.0] - 2026-12-20
+
+### Changed
+
+- **The light page is white** (TASARIM §7). `bg-page` in the light theme `#f4f6fb` → `#ffffff`, the
+  same as `bg-surface`; a card is separated from the page by its `border` alone, as on the flat
+  surface. What a consumer sees: the grey ground behind cards, the content pane of `AppShell` and
+  every page background turns white in light; the sidebar, header and cards keep their borders. The
+  dark theme, `bg-raised`, `bg-inset` and every text and border colour are unchanged. The flat
+  surface (`data-surface="flat"`) now differs from the default light theme only in its neutral greys.
+  The gate that held the page a step under the surface applies to dark only; in light it checks that
+  `border` stays ≥ 1.25:1 on the page.
+
 ## [4.13.0] - 2026-12-20
 
 ### Changed

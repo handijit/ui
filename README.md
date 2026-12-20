@@ -1490,8 +1490,8 @@ and one flag.
 
 The rules an interface built from these components keeps:
 
-- **Layers you can see.** The page sits a step under the white surface (`#f4f6fb` in light; the
-  distance is gated in both themes) and a card separates by its fill and its 1px border. Inside a
+- **Layers you can see.** In light the page is white like its cards and a card separates by its 1px
+  border; in dark the page sits a gated step under the surface, plus the border. Inside a
   card a note is `<Alert variant="inline">` — the tint without its frame, no border inside a border.
   Shadows are for layers only: `shadow-2` menus and popovers, `shadow-3` dialogs; a card has none at
   rest.

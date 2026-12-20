@@ -265,7 +265,8 @@ Rules:
 | `Popover`, `Menu`, `Tooltip`, select lists, `Toast`, `MegaMenu` | `bg-overlay`            | `shadow-2`                                                      |
 | `Modal`, `Drawer`, `BottomSheet`, `CommandPalette`              | `bg-overlay`            | `shadow-3`                                                      |
 
-- Depth is the colour step between page and surface plus the border; a shadow says "this floats".
+- Depth is the border between page and surface (in dark also a colour step; the light page is white like
+  its cards); a shadow says "this floats".
   `shadow-1` is the contact shadow of a small raised element: a switch thumb, the selected segment or
   status tab, a sticky toolbar, a pressed card.
 - A floating layer sits on `bg-overlay`, never on `bg-surface`: in dark a shadow does not read, and

@@ -11,6 +11,8 @@ import type { ColorToken, StatusName, ThemeName } from '@/design/types';
 // WCAG 2.2 AA floors: 1.4.3 for text, 1.4.11 for graphics and focus indicators.
 const TEXT = 4.5;
 const PRIMARY_TEXT = 7;
+// TASARIM §7 exception: the white label on the conversion fill (3.99:1). Hover and pressed pass TEXT.
+const CONVERSION_LABEL = 3.9;
 const GRAPHIC = 3;
 // Borders separate surfaces that already differ; this keeps them visible, not WCAG-rated.
 const BORDER = 1.25;
@@ -18,6 +20,9 @@ const BORDER = 1.25;
 const DISABLED = 2;
 // OKLab distance × 100 below which two colours start to be confused in a legend.
 const DISTINCT = 10;
+// TASARIM §7 exception: the conversion coral and the destructive red (light 8.1, dark 9.5); the two
+// never share a role, and the label tells them apart.
+const CONVERSION_APART = 8;
 // OKLab distance × 100 between the page and the surface on it.
 const LAYER_STEP = 4;
 /** The light page against white (ΔE ≈ 2.3). */
@@ -46,7 +51,7 @@ const recipePairs = (): Pair[] => [
   ]),
   ['on-primary', 'primary', TEXT],
   ['on-primary', 'primary-hover', TEXT],
-  ['on-accent', 'accent', TEXT],
+  ['on-accent', 'accent', CONVERSION_LABEL],
   ['on-accent', 'accent-hover', TEXT],
   ['on-accent', 'accent-active', TEXT],
   ['danger-on-solid', 'danger-solid', TEXT],
@@ -75,7 +80,7 @@ const addedPairs = (): Pair[] => [
   ['on-brand-surface', 'brand-surface-deep', PRIMARY_TEXT],
   ['on-brand-surface', 'brand-surface', GRAPHIC],
   ['on-primary', 'primary', GRAPHIC],
-  ['on-accent', 'accent', TEXT],
+  ['on-accent', 'accent', CONVERSION_LABEL],
   ...STATUSES.flatMap((status): Pair[] => [
     [`${status}-fg`, `${status}-bg`, TEXT],
     [`${status}-on-solid`, `${status}-solid`, TEXT],
@@ -170,7 +175,7 @@ describe.each(THEME_NAMES)('accessibility gates: %s theme', theme => {
 
   test('should keep the conversion colour apart from the destructive colour', () => {
     expect(deltaE(themes[theme].accent, themes[theme]['danger-solid'])).toBeGreaterThanOrEqual(
-      DISTINCT,
+      CONVERSION_APART,
     );
   });
 

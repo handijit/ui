@@ -3,9 +3,9 @@
 exports[`approved recipe should lock the complete colour set, additions included 1`] = `
 {
   "dark": {
-    "accent": "#fb6041",
-    "accent-active": "#f05133",
-    "accent-hover": "#f99884",
+    "accent": "#e54728",
+    "accent-active": "#cf300c",
+    "accent-hover": "#d73817",
     "accent-soft": "#3f1a12",
     "accent-text": "#f9bdb0",
     "bg-disabled": "#172032",
@@ -41,7 +41,7 @@ exports[`approved recipe should lock the complete colour set, additions included
     "link-hover": "#adc6f7",
     "neutral-bg": "#172032",
     "neutral-fg": "#bac1d0",
-    "on-accent": "#091122",
+    "on-accent": "#ffffff",
     "on-brand-surface": "#ffffff",
     "on-primary": "#040813",
     "primary": "#4d7dff",
@@ -68,9 +68,9 @@ exports[`approved recipe should lock the complete colour set, additions included
     "warning-solid": "#a5600f",
   },
   "light": {
-    "accent": "#fb6041",
-    "accent-active": "#f05133",
-    "accent-hover": "#f99884",
+    "accent": "#e54728",
+    "accent-active": "#cf300c",
+    "accent-hover": "#d73817",
     "accent-soft": "#fdf5f2",
     "accent-text": "#b72e11",
     "bg-disabled": "#ecf0f6",
@@ -106,7 +106,7 @@ exports[`approved recipe should lock the complete colour set, additions included
     "link-hover": "#053dea",
     "neutral-bg": "#ecf0f6",
     "neutral-fg": "#3f495d",
-    "on-accent": "#091122",
+    "on-accent": "#ffffff",
     "on-brand-surface": "#ffffff",
     "on-primary": "#ffffff",
     "primary": "#2661fa",
@@ -138,7 +138,7 @@ exports[`approved recipe should lock the complete colour set, additions included
 exports[`approved recipe should lock the shadows and scrims 1`] = `
 {
   "dark": {
-    "brand-surface-accent-glow": "0 8px 24px -10px rgb(251 96 65 / 0.45)",
+    "brand-surface-accent-glow": "0 8px 24px -10px rgb(229 71 40 / 0.45)",
     "brand-surface-blueprint-fill-alpha": "0.16",
     "brand-surface-blueprint-hold": "70%",
     "brand-surface-blueprint-stroke-alpha": "0.4",
@@ -156,7 +156,7 @@ exports[`approved recipe should lock the shadows and scrims 1`] = `
     "shadow-color": "0 0 0",
   },
   "light": {
-    "brand-surface-accent-glow": "0 8px 24px -10px rgb(251 96 65 / 0.45)",
+    "brand-surface-accent-glow": "0 8px 24px -10px rgb(229 71 40 / 0.45)",
     "brand-surface-blueprint-fill-alpha": "0.16",
     "brand-surface-blueprint-hold": "70%",
     "brand-surface-blueprint-stroke-alpha": "0.4",

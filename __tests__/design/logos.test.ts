@@ -92,7 +92,7 @@ describe('renderLogoSvg', () => {
     expect(paths).toEqual([
       { fill: 'currentColor', data: logos[name].body },
       {
-        fill: 'var(--hd-logo-dot, var(--hd-accent, #fb6041))',
+        fill: 'var(--hd-logo-dot, var(--hd-accent, #e54728))',
         data: logos[name].dot,
       },
     ]);

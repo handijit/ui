@@ -8,6 +8,22 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.13.0] - 2026-12-20
+
+### Changed
+
+- **The conversion coral is one step darker and carries a white label** (TASARIM §7). `accent`
+  `#fb6041` → `#e54728` (the same coral hue, OKLCH lightness 0.62), `accent-hover` `#f99884` →
+  `#d73817` (hover now darkens), `accent-active` `#f05133` → `#cf300c`, `on-accent` ink `#091122` →
+  white `#ffffff`, in both themes. What a consumer sees: every `Button` `ACCENT` and `IconButton
+variant="accent"` has white text and icons on a slightly deeper coral; the logo's dot,
+  `BrandBlueprint`'s dot and `brand-surface-accent-glow` follow the new coral. Coral text
+  (`accent-text`), its tint (`accent-soft`) and the chart series are unchanged.
+- **Two recorded exceptions in the gates.** White on the resting coral is 3.99:1: the contrast gate
+  measures that one pair at 3.9:1 (`conversion` tier); hover (4.70:1) and pressed (5.15:1) stay at
+  4.5:1. The conversion coral and the destructive red are 8.1 ΔE apart in light and 9.5 in dark: that
+  pair is gated at 8 ΔE; the chart series keep 10.
+
 ## [4.12.1] - 2026-12-20
 
 ### Fixed

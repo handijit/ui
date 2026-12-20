@@ -2201,7 +2201,7 @@ import { logos } from '@handijitcom/ui/design';
   from `data-ui-brand-surface` (an application's own surface may carry it too).
 - **Coral once per view as an action:** the surface's one action is the
   `ACCENT` button, which glows softly there (`brand-surface-accent-glow`) and
-  nowhere else; coral on cobalt is 1.64:1, so its label (6.15:1) identifies it.
+  nowhere else; coral on cobalt is 1.26:1, so its white label (3.99:1) identifies it.
   A second action is `ON_BRAND`. The coral full stop and the mark's dot are the
   brand's punctuation. Opacity lives only in the surface's imagery.
 - `StatStrip` (`page` or `brand`) is a list of value and label facts with thin

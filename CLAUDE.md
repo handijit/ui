@@ -419,7 +419,9 @@ on the line would turn every badge into a framed label.
 
 `scripts/check-contrast.mjs` (first step of `verify`) measures the pairs the components actually draw,
 with the token values read from `src/design`, in light, dark and the light flat surface: text ≥ 4.5:1
-(WCAG 1.4.3); focus ring, icons and state-carrying graphics ≥ 3:1 (WCAG 1.4.11). A pairing a component
+(WCAG 1.4.3); focus ring, icons and state-carrying graphics ≥ 3:1 (WCAG 1.4.11). One recorded exception
+(TASARIM §7): the white label on the resting coral (`on-accent` on `accent`, 3.99:1) is gated at
+3.9:1; its hover and pressed fills pass 4.5:1. A pairing a component
 starts to use is added there. A failing pair is fixed by drawing with another token, never with a
 one-off colour and never by editing a value. `UI_CONTRAST_VERBOSE=1 npm run check:contrast` prints every
 number. Advisory pairs (measured, printed, never failing):

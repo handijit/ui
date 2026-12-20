@@ -269,10 +269,10 @@ cyan or navy, and a test fails on any. Green and amber are status colours only
 | `--hd-primary-text`       | `#053dea` | `#adc6f7` | Primary-coloured text: selected states, ghost and outline buttons      |
 | `--hd-link`               | `#053dea` | `#adc6f7` | A link: `primary-text` by default; a brand may override it             |
 | `--hd-link-hover`         | `#053dea` | `#adc6f7` | A hovered link: `primary-text` by default                              |
-| `--hd-accent`             | `#fb6041` | `#fb6041` | Conversion button fill                                                 |
-| `--hd-accent-hover`       | `#f99884` | `#f99884` | Accent fill, hovered                                                   |
-| `--hd-accent-active`      | `#f05133` | `#f05133` | Accent fill, pressed                                                   |
-| `--hd-on-accent`          | `#091122` | `#091122` | Text on the accent fill: ink in both themes                            |
+| `--hd-accent`             | `#e54728` | `#e54728` | Conversion button fill (coral 500 one step darker)                     |
+| `--hd-accent-hover`       | `#d73817` | `#d73817` | Accent fill, hovered (darker)                                          |
+| `--hd-accent-active`      | `#cf300c` | `#cf300c` | Accent fill, pressed                                                   |
+| `--hd-on-accent`          | `#ffffff` | `#ffffff` | Text and icons on the accent fill: white in both themes (3.99:1)       |
 | `--hd-accent-soft`        | `#fdf5f2` | `#3f1a12` | Tinted accent background                                               |
 | `--hd-accent-text`        | `#b72e11` | `#f9bdb0` | Accent-coloured text                                                   |
 | `--hd-focus`              | `#5487fa` | `#82a8f7` | Focus ring                                                             |
@@ -403,7 +403,7 @@ are the brand surface's imagery and, like the surface, the same in both themes.
 | `--hd-brand-surface-blueprint-hold`         | `70%`                                                                  | `70%`                                                             |
 | `--hd-brand-surface-blueprint-fill-alpha`   | `0.16`                                                                 | `0.16`                                                            |
 | `--hd-brand-surface-blueprint-stroke-alpha` | `0.4`                                                                  | `0.4`                                                             |
-| `--hd-brand-surface-accent-glow`            | `0 8px 24px -10px rgb(251 96 65 / 0.45)`                               | `0 8px 24px -10px rgb(251 96 65 / 0.45)`                          |
+| `--hd-brand-surface-accent-glow`            | `0 8px 24px -10px rgb(229 71 40 / 0.45)`                               | `0 8px 24px -10px rgb(229 71 40 / 0.45)`                          |
 
 `--hd-shadow-color` and `--hd-shadow-alpha` are the parts, for a shadow the three
 levels do not cover: `box-shadow: 0 8px 24px rgb(var(--hd-shadow-color) / var(--hd-shadow-alpha))`.
@@ -422,8 +422,8 @@ the logo; no new colour:
 
 Text on the brand surface is white only. White at 92% is already 4.50:1 on
 cobalt and falls below 4.5:1 over a glow, so there is no secondary text colour
-there: hierarchy comes from size and weight. Coral on cobalt is 1.64:1, so the
-coral button is identified by its label (`on-accent`, 6.15:1), not by its edge.
+there: hierarchy comes from size and weight. Coral on cobalt is 1.26:1, so the
+coral button is identified by its white label (`on-accent`, 3.99:1), not by its edge.
 
 Draw the layers as SVG (`<linearGradient>`, `<radialGradient>`, `<pattern>`,
 `<mask>`): SVG attributes cannot read custom properties, so the geometry is also
@@ -763,7 +763,7 @@ white). The order of the arguments does not matter.
 
 ```ts
 contrast('#ffffff', '#000000'); // 21
-contrast(themes.light['on-accent'], themes.light.accent); // 6.15…
+contrast(themes.light['on-accent'], themes.light.accent); // 3.99…
 ```
 
 Throws `TypeError` for anything that is not a hex colour, including a hex
@@ -781,7 +781,7 @@ difference and black to white is `100`. The palette keeps chart colours at least
 `10` apart. Throws `TypeError` like `contrast`.
 
 ```ts
-deltaE(themes.light.accent, themes.light['danger-solid']); // 14.8…
+deltaE(themes.light.accent, themes.light['danger-solid']); // 8.07…
 ```
 
 #### `oklchToHex(color)`
@@ -907,7 +907,7 @@ under the SIL Open Font License 1.1; the licence of each family is at
 | `horizontal` | `@handijitcom/ui/logos/horizontal.svg` | `0 0 6004.732 1109.971` |
 
 Each logo is two paths: the body, painted with `currentColor`, and the square
-dot, painted with `var(--hd-logo-dot, var(--hd-accent, #fb6041))`. Inline in the
+dot, painted with `var(--hd-logo-dot, var(--hd-accent, #e54728))`. Inline in the
 page, the logo therefore takes the text colour and the accent of the theme
 around it, and `--hd-logo-dot` overrides the dot alone:
 
@@ -1108,7 +1108,8 @@ Copy `build/design/tokens.css`, `build/design/fonts.css` and
 | `primary-text`, `accent-text` on `bg-page`, `bg-surface`, `bg-raised` and on their own `-soft`    | 4.5:1                   |
 | `link`, `link-hover` on `bg-page`, `bg-surface`, `bg-raised`                                      | 4.5:1                   |
 | `on-primary` on `primary`, `primary-hover`, `primary-active`                                      | 4.5:1                   |
-| `on-accent` on `accent`, `accent-hover`, `accent-active`                                          | 4.5:1                   |
+| `on-accent` on `accent-hover`, `accent-active`                                                    | 4.5:1                   |
+| `on-accent` on `accent` (white on the resting coral, TASARIM §7 exception)                        | 3.9:1                   |
 | `<status>-fg` on `<status>-bg`; `<status>-on-solid` on `<status>-solid`                           | 4.5:1                   |
 | `on-brand-surface` on `brand-surface`                                                             | 4.5:1                   |
 | `on-brand-surface` on `brand-surface-deep`                                                        | 7:1                     |
@@ -1122,7 +1123,7 @@ Copy `build/design/tokens.css`, `build/design/fonts.css` and
 | Any two chart colours                                                                             | 10 ΔE                   |
 | `favorite` on `bg-page`, `bg-surface`, `bg-raised`, `bg-overlay` (and on the flat grounds)        | 3:1                     |
 | Flat surface: every light pair above; `border` on the white page                                  | 1.25:1                  |
-| `accent` and `danger-solid`                                                                       | 10 ΔE                   |
+| `accent` and `danger-solid` (TASARIM §7 exception)                                                | 8 ΔE                    |
 
 Not guaranteed, by design:
 
@@ -1133,8 +1134,8 @@ Not guaranteed, by design:
   (50°–85°) in OKLCH; everything else is an ink neutral (chroma ≤ 0.045). The one
   exception is the `favorite` token's gold (65°–95°). There is no violet, cyan or
   navy.
-- Coral on cobalt is 1.64:1: the coral button on the brand surface is identified
-  by its label (6.15:1), and coral punctuation there is decoration.
+- Coral on cobalt is 1.26:1: the coral button on the brand surface is identified
+  by its white label (3.99:1), and coral punctuation there is decoration.
 - `border` is a hairline between surfaces, not a WCAG-rated indicator. Use
   `border-control` where an outline is what identifies a control. `border-strong`
   is a stronger hairline, 1.3:1 to 2.4:1, and is not rated either.

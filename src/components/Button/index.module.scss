@@ -340,8 +340,8 @@
 }
 
 // The brand surface (`BrandSurface`, or any element that carries `data-ui-brand-surface`): the
-// conversion button is the surface's one action, coral with its ink label (6.15:1), and glows
-// softly there. Coral on cobalt is 1.64:1, so the label, not the fill's edge, identifies it.
+// conversion button is the surface's one action, coral with its white label (3.99:1), and glows
+// softly there. Coral on cobalt is 1.26:1, so the label, not the fill's edge, identifies it.
 // Everywhere else every button is flat.
 :where([data-ui-brand-surface]) .button--accent:not(:disabled):not([data-ui-disabled]) {
   box-shadow: $brand-surface-accent-glow;

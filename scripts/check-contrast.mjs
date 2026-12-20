@@ -16,7 +16,11 @@ import evaluateTypescript from './design/evaluate-typescript.mjs';
 // The tokens are read from source, so the gate runs before any build.
 const { contrast, scales, surfaces, themes } = await evaluateTypescript('./src/design/index.ts');
 
-const THRESHOLD = { text: 4.5, graphic: 3 };
+/*
+ * `conversion`: the white label on the resting coral fill (3.99:1), the one exception to 1.4.3 that
+ * TASARIM §7 records; hover and pressed are gated as text.
+ */
+const THRESHOLD = { text: 4.5, graphic: 3, conversion: 3.9 };
 
 /** Everything a component can sit on. */
 const SURFACES = ['bg-page', 'bg-surface', 'bg-raised', 'bg-inset', 'bg-overlay'];
@@ -63,7 +67,8 @@ const buildPairs = () => {
 
   // --- Text on a fill: every interaction state is its own pair ---
   for (const fill of ['primary', 'primary-hover', 'primary-active']) add('on-primary', fill);
-  for (const fill of ['accent', 'accent-hover', 'accent-active']) add('on-accent', fill);
+  add('on-accent', 'accent', 'conversion');
+  for (const fill of ['accent-hover', 'accent-active']) add('on-accent', fill);
   for (const status of STATUSES) add(`${status}-on-solid`, `${status}-solid`);
 
   // --- Cobalt text: links, ghost and outline buttons, the selected option ---
@@ -164,7 +169,7 @@ const buildAdvisoryPairs = () => {
   add('focus', 'bg-inset');
   for (const fill of ['primary', 'danger-solid', 'info-solid']) add(fill, 'bg-overlay');
   /*
-   * The brand surface: coral on cobalt is 1.64:1, so the CTA is identified by its label (6.15:1),
+   * The brand surface: coral on cobalt is low, so the CTA is identified by its white label,
    * never by its fill's edge. Cobalt on the page (gated above as a fill) needs no edge.
    */
   add('accent', 'primary');

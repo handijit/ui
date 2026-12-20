@@ -53,12 +53,17 @@ const brandSurface = {
  */
 const link = (text: string) => ({ link: text, 'link-hover': text }) as const;
 
-/** The conversion colour and its ink are identical in both themes. */
+/**
+ * The conversion colour and its white label, identical in both themes (TASARIM §7). The fill is one
+ * step under coral 500 on the coral hue: white on it is 3.99:1, a deliberate exception to 4.5:1 for
+ * the conversion label only (gated at 3.9:1); a darker coral on this hue turns red and meets the
+ * destructive red. Hover and pressed darken further and pass 4.5:1.
+ */
 const accent = {
-  accent: coral[500],
-  'accent-hover': coral[400],
-  'accent-active': oklchToHex({ l: 0.65, c: 0.2, h: hues.coral }),
-  'on-accent': ink[950],
+  accent: oklchToHex({ l: 0.62, c: 0.2, h: hues.coral }),
+  'accent-hover': oklchToHex({ l: 0.58, c: 0.2, h: hues.coral }),
+  'accent-active': oklchToHex({ l: 0.56, c: 0.2, h: hues.coral }),
+  'on-accent': WHITE,
 } as const;
 
 /**

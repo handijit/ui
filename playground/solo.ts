@@ -4,6 +4,8 @@ export const SOLO_ONLY = [
   'BottomSheet',
   'ConfirmDialog',
   'PromptDialog',
+  /* Open on mount, so in the grid it covered every other scenario. */
+  'FormDialog',
   'Drawer',
   'CommandPalette',
   'ContextMenu',

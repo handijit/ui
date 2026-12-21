@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.1] - 2026-12-22
+
+### Fixed
+
+- **`BulkPasteInput`'s field is 16px on a phone.** It was 13px, so iOS Safari zoomed the page when the
+  field got focus and never zoomed back. The size on a desktop is the same.
+
 ## [4.18.0] - 2026-12-22
 
 ### Added

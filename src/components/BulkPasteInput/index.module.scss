@@ -11,6 +11,11 @@
 .field textarea {
   font-family: $font-mono;
   font-size: $font-size-code;
+
+  // iOS Safari zooms into a focused field smaller than 16px and never zooms back.
+  @media (max-width: #{$breakpoint-sm}), (hover: none) and (pointer: coarse) {
+    font-size: $font-size-control;
+  }
 }
 
 .summary {
@@ -64,9 +69,5 @@
     max-width: 24ch;
     font-family: $font-mono;
     font-size: $font-size-code;
-  }
-
-  &__reason {
-    color: inherit;
   }
 }

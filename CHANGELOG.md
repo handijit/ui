@@ -8,11 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.15.1] - 2026-12-22
+
 ### Added
 
 - **`LogoPlate`'s image box is public**: `--ui-logo-plate-height` and `--ui-logo-plate-max-width`,
   set on the plate through `className`, draw the image at a size the app computes (logos of different
   proportions at the same area). Documentation only; the plate already reads them.
+
+### Fixed
+
+- **`StatusTabs` is a row of its own**, as wide as its tabs. The strip was `inline-flex`: two strips in
+  a plain block stood side by side on one line, and in a grid or a column the grey track stretched over
+  the empty width. The space around it stays the page's (16px, TASARIM "Bloklar birbirine değmez").
 
 ## [4.15.0] - 2026-12-20
 

@@ -7,7 +7,10 @@
   @include hide-scrollbar;
 
   position: relative;
-  display: inline-flex;
+  // A row of its own, as wide as its tabs: an inline strip shared a line with the block before it, and a
+  // grid or a column stretched its track over the empty width.
+  display: flex;
+  width: fit-content;
   max-width: 100%;
   gap: calc(#{$space-1} + 2px);
   padding: $space-1;

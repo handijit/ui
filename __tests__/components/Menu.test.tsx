@@ -127,10 +127,113 @@ describe('Menu — fare ve klavye ayrımı', () => {
     const onSelect = jest.fn();
     setup([{ id: 'archive', label: 'Arşivle', onSelect, isDisabled: true }]);
 
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Arşivle' }));
+
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+});
+
+/* 4.17: a menu whose items are all passive did not open at all: a dead button (TASARIM §8). */
+describe('Menu — passive items', () => {
+  const REASONED: MenuItem[] = [
+    {
+      id: 'invoice',
+      label: 'Fatura kes',
+      onSelect: noop,
+      isDisabled: true,
+      disabledReason: 'Önce iş tamamlanmalı',
+    },
+    {
+      id: 'delete',
+      label: 'Sil',
+      onSelect: noop,
+      isDisabled: true,
+      isDanger: true,
+      disabledReason: 'Faturalı kayıt silinmez',
+    },
+  ];
+
+  it('opens when every item is passive, focus on the first, each reason read', async () => {
+    setup(REASONED);
+    await openMenu();
+
+    const [first, last] = screen.getAllByRole('menuitem');
+    expect(first).toHaveFocus();
+    expect(first).toHaveAccessibleName('Fatura kes');
+    expect(first).toHaveAccessibleDescription('Önce iş tamamlanmalı');
+    expect(first).toHaveAttribute('aria-disabled', 'true');
+    expect(last).toHaveAccessibleDescription('Faturalı kayıt silinmez');
+    expect(screen.getByText('Önce iş tamamlanmalı')).toBeVisible();
+  });
+
+  it('opens from the keyboard at either end and moves over the passive items', () => {
+    const { trigger } = setup(REASONED);
+
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'ArrowUp' });
+    const menu = screen.getByRole('menu');
+    expect(screen.getByRole('menuitem', { name: 'Sil' })).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(screen.getByRole('menuitem', { name: 'Fatura kes' })).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 's' });
+    expect(screen.getByRole('menuitem', { name: 'Sil' })).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('opens and takes focus when the passive items give no reason', async () => {
+    setup(REASONED.map(({ disabledReason: _, ...item }) => item));
+    await openMenu();
+
+    expect(screen.getByRole('menuitem', { name: 'Fatura kes' })).toHaveFocus();
+  });
+
+  it('starts on the first ENABLED item; the arrows reach a passive one with a reason', async () => {
+    setup([REASONED[0], { id: 'copy', label: 'Kopyala', onSelect: noop }]);
+    const menu = await openMenu();
+    expect(screen.getByRole('menuitem', { name: 'Kopyala' })).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(screen.getByRole('menuitem', { name: 'Fatura kes' })).toHaveFocus();
+  });
+
+  it('a clicked passive item runs nothing, keeps the menu open and the arrows go on from it', async () => {
+    const onSelect = jest.fn();
+    setup([
+      { ...REASONED[0], onSelect },
+      { id: 'copy', label: 'Kopyala', onSelect: noop },
+      { id: 'export', label: 'Dışa aktar', onSelect: noop },
+    ]);
+    const menu = await openMenu();
+    fireEvent.keyDown(menu, { key: 'End' });
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Fatura kes' }));
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(menu).toBeInTheDocument();
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(screen.getByRole('menuitem', { name: 'Kopyala' })).toHaveFocus();
+  });
+
+  it('ignores the reason of an enabled item', async () => {
+    setup([{ id: 'copy', label: 'Kopyala', onSelect: noop, disabledReason: 'Neden' }]);
+    await openMenu();
+
+    expect(screen.queryByText('Neden')).not.toBeInTheDocument();
+    expect(screen.getByRole('menuitem')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('has nothing to open without items', async () => {
+    setup([]);
     await userEvent.click(screen.getByRole('button', { name: 'Eylemler' }));
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-    expect(onSelect).not.toHaveBeenCalled();
   });
 });
 

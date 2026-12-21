@@ -203,6 +203,25 @@ describe('NextStepBar', () => {
     expect(remove).toHaveBeenCalledTimes(1);
   });
 
+  it('says why a visible action is passive (4.17)', () => {
+    render(
+      <NextStepBar
+        actions={[
+          {
+            id: 'print',
+            label: 'Yazdır',
+            onSelect: jest.fn(),
+            isDisabled: true,
+            disabledReason: 'Belge henüz kesilmedi',
+          },
+        ]}
+      />,
+    );
+    const print = screen.getByRole('button', { name: 'Yazdır' });
+    expect(print).toHaveAttribute('aria-disabled', 'true');
+    expect(print).toHaveAccessibleDescription('Belge henüz kesilmedi');
+  });
+
   // TASARIM §6: print is never only in "Diğer işlemler".
   it('draws a print action as a visible button beside the step, never only in the menu', async () => {
     const print = jest.fn();

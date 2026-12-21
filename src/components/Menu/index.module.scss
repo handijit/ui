@@ -83,7 +83,8 @@
     background-color: $state-hover;
   }
 
-  &:disabled {
+  /* Every passive item carries `aria-disabled`, the ones that take focus are not `disabled`. */
+  &[aria-disabled='true'] {
     color: $text-3;
     cursor: not-allowed;
   }
@@ -91,8 +92,8 @@
   &--danger {
     color: $danger-fg;
 
-    &:hover:not(:disabled),
-    &:focus-visible {
+    &:hover:not([aria-disabled='true']),
+    &:focus-visible:not([aria-disabled='true']) {
       background-color: $danger-bg;
     }
   }
@@ -112,5 +113,12 @@
   display: inline-flex;
   flex-shrink: 0;
   font-size: $icon-sm;
+  color: $text-2;
+}
+
+/* Why an item is passive (`disabledReason`), on its own line under the label. */
+.menu__reason {
+  display: block;
+  font-size: $font-size-caption;
   color: $text-2;
 }

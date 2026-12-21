@@ -57,11 +57,29 @@ describe('ContextMenu — açılış ve konum', () => {
     expect(screen.getByRole('menuitem', { name: 'Kopyala' })).toHaveFocus();
   });
 
-  it('etkin öğe yoksa açılmaz', () => {
+  it('opens when every item is passive, focus on the first one (4.17)', () => {
     setup(
       { x: 10, y: 10 },
-      { items: [{ id: 'a', label: 'Pasif', onSelect: noop, isDisabled: true }] },
+      {
+        items: [
+          {
+            id: 'a',
+            label: 'Pasif',
+            onSelect: noop,
+            isDisabled: true,
+            disabledReason: 'Seçim boş',
+          },
+        ],
+      },
     );
+
+    const item = screen.getByRole('menuitem', { name: 'Pasif' });
+    expect(item).toHaveFocus();
+    expect(item).toHaveAccessibleDescription('Seçim boş');
+  });
+
+  it('öğe yoksa açılmaz', () => {
+    setup({ x: 10, y: 10 }, { items: [] });
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });

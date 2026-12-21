@@ -241,6 +241,18 @@ test.describe('menü açılışında odak', () => {
     await expect(page.getByRole('menuitem', { name: 'Kopyala' })).toBeFocused();
   });
 
+  test('the arrows reach a passive item that says why (4.17)', async ({ page }) => {
+    await page.goto('/?theme=light&solo=Menu');
+    await page.getByRole('button', { name: 'Eylemler' }).click();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+
+    const item = page.getByRole('menuitem', { name: 'Arşivle' });
+    await expect(item).toBeFocused();
+    await expect(item).toHaveAccessibleDescription('Açık iş emri var');
+    await expect(page.getByText('Açık iş emri var')).toBeVisible();
+  });
+
   test('ContextMenu açılınca odak İLK öğede', async ({ page }) => {
     await page.goto('/?theme=light&solo=ContextMenu');
 

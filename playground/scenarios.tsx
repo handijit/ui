@@ -1999,7 +1999,13 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         items={[
           { id: 'copy', label: 'Kopyala', onSelect: noop },
           { id: 'export', label: 'Dışa aktar', onSelect: noop },
-          { id: 'archive', label: 'Arşivle', onSelect: noop, isDisabled: true },
+          {
+            id: 'archive',
+            label: 'Arşivle',
+            onSelect: noop,
+            isDisabled: true,
+            disabledReason: 'Açık iş emri var',
+          },
           { id: 'delete', label: 'Sil', onSelect: noop, isDanger: true },
         ]}
       />

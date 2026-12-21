@@ -8,6 +8,22 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.17.0] - 2026-12-22
+
+### Added
+
+- **`MenuItem.disabledReason`** (`Menu`, `ContextMenu`, `UserMenu`, `NextStepBar`): why a passive item
+  cannot run now (TASARIM §8). The reason is drawn under the label and read as the item's description;
+  the arrow keys reach the item, a click runs nothing and leaves the menu open. `NextStepBar` passes it
+  to the actions it draws as visible buttons.
+
+### Fixed
+
+- **`Menu` and `ContextMenu` open when every item is passive.** The trigger did nothing, so the user
+  saw neither the actions nor why they cannot run. Focus goes to the first item (the last one on
+  ArrowUp) and returns to the trigger. With an enabled item the menu still opens on it, and a passive
+  item without a reason is still skipped. A menu without items does not open.
+
 ## [4.16.0] - 2026-12-22
 
 ### Added

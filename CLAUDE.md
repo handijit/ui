@@ -597,6 +597,8 @@ number. Advisory pairs (measured, printed, never failing):
   (`--ui-toast-inset-*`); `ToastPortal` waits for the mount.
 - **`CommandPalette`:** `onSelect` runs after the `<dialog>` has closed and focus has returned; `hotkey`
   (`'mod+k'`) + `onOpen` open and close it, and do nothing while another modal surface is open.
+- **`Menu` items:** a passive item carries `disabledReason` (`aria-disabled`, reached by the arrows); a menu
+  whose items are all passive still opens, focus on its first item.
 - **`ContextMenu`:** shares `MenuSurface` with `Menu`; opens below-right of the point, flipped and clamped
   to the viewport; a `<span hidden>` finds the nearest open `<dialog>` as portal target; the `header`
   sits outside `role="menu"`, linked by `aria-describedby`; focus returns to the element focused before

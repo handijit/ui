@@ -989,6 +989,22 @@ const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         ]}
       />
     ),
+    passive: (
+      <ContextMenu
+        point={{ x: 40, y: 40 }}
+        onClose={() => {}}
+        label="Kayıt eylemleri"
+        items={[
+          {
+            id: 'invoice',
+            label: 'Fatura kes',
+            onSelect: () => {},
+            isDisabled: true,
+            disabledReason: 'Önce iş tamamlanmalı',
+          },
+        ]}
+      />
+    ),
   },
   ToastHub: {
     default: <ToastHub />,

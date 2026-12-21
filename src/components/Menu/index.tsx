@@ -33,6 +33,12 @@ export type MenuItem = {
   icon?: ReactNode;
   onSelect: () => void;
   isDisabled?: boolean;
+  /**
+   * Why the action cannot run now ("Önce iş tamamlanmalı"), 4.17 (TASARIM §8: a passive action
+   * always says why). With `isDisabled` the item is reached by the arrow keys, the reason is drawn
+   * under its label and read as its description. Ignored while the item is enabled.
+   */
+  disabledReason?: string;
   /** Geri alınamaz eylem: yıkıcı tonda çizilir. */
   isDanger?: boolean;
 };
@@ -49,9 +55,20 @@ type Props = {
   testId?: string;
 };
 
+const indexesOf = (items: MenuItem[], test: (item: MenuItem) => boolean): number[] =>
+  items.map((item, index) => (test(item) ? index : -1)).filter(index => index >= 0);
+
 /** Pasif olmayan seçeneklerin dizinleri. */
-const enabledIndexes = (items: MenuItem[]): number[] =>
-  items.map((item, index) => (item.isDisabled ? -1 : index)).filter(index => index >= 0);
+const enabledIndexes = (items: MenuItem[]): number[] => indexesOf(items, item => !item.isDisabled);
+
+/**
+ * The items the keyboard reaches (4.17): the enabled ones and the passive ones that say why. When
+ * there is none (every item passive, no reason given) all are reached: an open menu holds focus.
+ */
+const reachableIndexes = (items: MenuItem[]): number[] => {
+  const reachable = indexesOf(items, item => !item.isDisabled || Boolean(item.disabledReason));
+  return reachable.length > 0 ? reachable : items.map((_, index) => index);
+};
 
 type SurfaceProps = {
   id: string;
@@ -96,11 +113,14 @@ const MenuSurface = ({
   const surfaceRef = useRef<HTMLDivElement>(null);
   /* Harfe atlama tamponu: art arda basilan harfler tek bir arama olur. */
   const typedRef = useRef({ text: '', at: 0 });
-  const enabled = enabledIndexes(items);
+  const reachable = reachableIndexes(items);
 
-  const [activeIndex, setActiveIndex] = useState(() =>
-    initial === 'first' ? enabled[0] : enabled[enabled.length - 1],
-  );
+  /* The menu opens on an ENABLED item; on a passive one only when there is no other. */
+  const [activeIndex, setActiveIndex] = useState(() => {
+    const enabled = enabledIndexes(items);
+    const candidates = enabled.length > 0 ? enabled : reachable;
+    return initial === 'first' ? candidates[0] : candidates[candidates.length - 1];
+  });
 
   const positioning = usePositioning(anchorRef, surfaceRef, { side, align, offset, isOpen: true });
 
@@ -139,9 +159,9 @@ const MenuSurface = ({
   }, [ownerRef, onClose]);
 
   const step = (offsetBy: number) => {
-    const position = enabled.indexOf(activeIndex);
-    const next = (position + offsetBy + enabled.length) % enabled.length;
-    setActiveIndex(enabled[next]);
+    const position = reachable.indexOf(activeIndex);
+    const next = (position + offsetBy + reachable.length) % reachable.length;
+    setActiveIndex(reachable[next]);
   };
 
   /** Harfe atlama: 500 ms içinde basılan harfler tek bir arama. */
@@ -150,7 +170,7 @@ const MenuSurface = ({
     const buffer = now - typedRef.current.at > 500 ? key : typedRef.current.text + key;
     typedRef.current = { text: buffer, at: now };
 
-    const match = enabled.find(index =>
+    const match = reachable.find(index =>
       items[index].label.toLocaleLowerCase('tr').startsWith(buffer.toLocaleLowerCase('tr')),
     );
 
@@ -171,12 +191,12 @@ const MenuSurface = ({
 
       case 'Home':
         event.preventDefault();
-        setActiveIndex(enabled[0]);
+        setActiveIndex(reachable[0]);
         break;
 
       case 'End':
         event.preventDefault();
-        setActiveIndex(enabled[enabled.length - 1]);
+        setActiveIndex(reachable[reachable.length - 1]);
         break;
 
       case 'Escape':
@@ -203,42 +223,66 @@ const MenuSurface = ({
 
   if (!portal.container) return null;
 
-  const buttons = items.map((item, index) => (
-    <button
-      key={item.id}
-      type="button"
-      role="menuitem"
-      data-index={index}
-      /* DONEN `tabindex`: menu Tab sirasinda TEK durak. */
-      tabIndex={index === activeIndex ? 0 : -1}
-      disabled={item.isDisabled}
-      className={cx(styles.menu__item, item.isDanger && styles['menu__item--danger'])}
-      onClick={() => {
-        item.onSelect();
-        onClose();
-      }}
-      /*
-       * ⚠ `onMouseEnter` KALDIRILDI. Eskiden fare bir ogenin uzerine
-       * geldiginde `setActiveIndex` cagriliyordu; asagidaki etki de
-       * `activeIndex` degisince `.focus()` cagirdigi icin sonuc
-       * **farenin klavye odagini calmasi** oluyordu: kullanici ok
-       * tuslariyla gezinirken imlecin durdugu yer ya da menunun
-       * imlecin altinda kaymasi odagi geri firlatiyordu.
-       *
-       * Kaldirilan yorumun gerekcesi "iki ayri vurgu kullaniciyi
-       * sasirtiyordu" idi; o sorun VURGULARI AYIRARAK cozuldu:
-       * hover = arka plan, klavye odagi = halka (`index.module.scss`).
-       * Ikisi artik farkli sey soyluyor, cakismiyor.
-       */
-    >
-      {item.icon && (
-        <span className={styles.menu__icon} aria-hidden>
-          {item.icon}
-        </span>
-      )}
-      {item.label}
-    </button>
-  ));
+  const buttons = items.map((item, index) => {
+    const reason = item.isDisabled ? item.disabledReason : undefined;
+    const labelId = `${id}-${index}-label`;
+    const reasonId = `${id}-${index}-reason`;
+
+    return (
+      <button
+        key={item.id}
+        type="button"
+        role="menuitem"
+        data-index={index}
+        /* DONEN `tabindex`: menu Tab sirasinda TEK durak. */
+        tabIndex={index === activeIndex ? 0 : -1}
+        /* A `disabled` button takes no focus: the ones the keyboard reaches are `aria-disabled`. */
+        disabled={item.isDisabled && !reachable.includes(index)}
+        aria-disabled={item.isDisabled || undefined}
+        aria-labelledby={reason ? labelId : undefined}
+        aria-describedby={reason ? reasonId : undefined}
+        className={cx(styles.menu__item, item.isDanger && styles['menu__item--danger'])}
+        onClick={() => {
+          if (item.isDisabled) {
+            /* The click has focused it: the arrows go on from here. */
+            setActiveIndex(index);
+            return;
+          }
+          item.onSelect();
+          onClose();
+        }}
+        /*
+         * ⚠ `onMouseEnter` KALDIRILDI. Eskiden fare bir ogenin uzerine
+         * geldiginde `setActiveIndex` cagriliyordu; asagidaki etki de
+         * `activeIndex` degisince `.focus()` cagirdigi icin sonuc
+         * **farenin klavye odagini calmasi** oluyordu: kullanici ok
+         * tuslariyla gezinirken imlecin durdugu yer ya da menunun
+         * imlecin altinda kaymasi odagi geri firlatiyordu.
+         *
+         * Kaldirilan yorumun gerekcesi "iki ayri vurgu kullaniciyi
+         * sasirtiyordu" idi; o sorun VURGULARI AYIRARAK cozuldu:
+         * hover = arka plan, klavye odagi = halka (`index.module.scss`).
+         * Ikisi artik farkli sey soyluyor, cakismiyor.
+         */
+      >
+        {item.icon && (
+          <span className={styles.menu__icon} aria-hidden>
+            {item.icon}
+          </span>
+        )}
+        {reason ? (
+          <span>
+            <span id={labelId}>{item.label}</span>
+            <span id={reasonId} className={styles.menu__reason}>
+              {reason}
+            </span>
+          </span>
+        ) : (
+          item.label
+        )}
+      </button>
+    );
+  });
 
   const surface = {
     ref: surfaceRef,
@@ -303,15 +347,16 @@ const Menu = ({
   /* Acilisin hangi uca odaklanacagi; `null` = kapali. */
   const [opening, setOpening] = useState<'first' | 'last' | null>(null);
   const isOpen = opening !== null;
-  const enabled = enabledIndexes(items);
+  const hasItems = items.length > 0;
 
   const open = useCallback(
     (target: 'first' | 'last') => {
-      if (enabled.length === 0) return;
+      /* 4.17: passive items open too, a button that does nothing is not an answer (TASARIM §8). */
+      if (!hasItems) return;
       restoreRef.current = captureFocus();
       setOpening(target);
     },
-    [enabled],
+    [hasItems],
   );
 
   const close = useCallback(() => {
@@ -437,7 +482,7 @@ const ContextMenuBase = ({
    * konumdan cozulur — modalin icindeki menu govdeye portallanirsa ust katmanin ALTINDA kalirdi.
    */
   const ownerRef = useRef<HTMLSpanElement>(null);
-  const isOpen = point !== null && enabledIndexes(items).length > 0;
+  const isOpen = point !== null && items.length > 0;
 
   const x = point?.x ?? 0;
   const y = point?.y ?? 0;

@@ -127,6 +127,7 @@ const NextStepBar: FC<Props> = ({
             size={UISize.MEDIUM}
             className={styles.bar__more}
             disabled={item.isDisabled}
+            disabledReason={item.disabledReason}
             startIcon={item.icon}
             onClick={item.onSelect}
           >

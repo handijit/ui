@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 
+import { axe } from '@tests/support/axe';
+
 import Avatar from '@/components/Avatar';
 import EmptyState from '@/components/EmptyState';
 
@@ -23,8 +25,31 @@ describe('EmptyState — boş ile yüklenemedi', () => {
       <EmptyState tone="error" title="Hata" description="Açıklama" />,
     );
 
-    expect(empty.querySelector('h3')).toBeInTheDocument();
-    expect(error.querySelector('h3')).toBeInTheDocument();
+    const shape = (root: HTMLElement) =>
+      [...(root.firstElementChild?.children ?? [])].map(node => node.tagName);
+    expect(shape(empty)).toEqual(['P', 'P']);
+    expect(shape(error)).toEqual(shape(empty));
+  });
+
+  /* 4.18: the title was always an `h3`; right under a page's `h1` it skipped a level. */
+  it.each(['empty', 'error'] as const)('under an h1 skips no heading level (%s)', async tone => {
+    const { container } = render(
+      <main>
+        <h1>Müşteriler</h1>
+        <EmptyState tone={tone} title="Kayıt yok" description="Süzgeci genişletin" />
+      </main>,
+    );
+
+    expect(await axe(container)).toHaveNoViolations();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+  });
+
+  it.each([2, 3, 4] as const)('is a level %i heading when asked, looking the same', level => {
+    render(<EmptyState title="Sayfa yüklenemedi" headingLevel={level} />);
+
+    expect(screen.getByRole('heading', { level, name: 'Sayfa yüklenemedi' })).toHaveClass(
+      'empty__title',
+    );
   });
 });
 

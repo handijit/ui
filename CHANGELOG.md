@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.0] - 2026-12-22
+
+### Added
+
+- **`EmptyState headingLevel`** (`2 | 3 | 4`): the title as a heading, for a place where it names a
+  section or the whole page (an error or a not-found page).
+
+### Fixed
+
+- **`EmptyState`'s title skips no heading level.** It was always an `h3`, so right under a page's `h1`
+  axe reported `heading-order`. Without `headingLevel` it is a `<p>`; the look is the same. A test that
+  finds the title by the `heading` role, or a page whose only heading it is, passes `headingLevel`.
+
 ## [4.17.1] - 2026-12-22
 
 ### Fixed

@@ -10,19 +10,23 @@ export type CalendarColumn = {
   label: string;
 };
 
-/** An event as drawn in one column (time grid) or one day cell (month). */
+/** An event as drawn in one column (time grid), one day cell (month) or one row (timeline). */
 export type PlacedEvent = {
   /** `<id>@<column>`: a multi-day event is drawn once per day it covers. */
   key: string;
   event: CalendarEvent;
+  /** The index of its column, day cell or row. */
   column: number;
-  /** The drawn stretch, clipped to the visible hours (time grid). */
+  /**
+   * The drawn stretch, clipped to the visible hours (time grid). Timeline: the event's own
+   * stretch in minutes from the first day's midnight, not clipped.
+   */
   startMin: number;
   endMin: number;
   /** Side-by-side position among overlapping events: lane `lane` of `lanes`. */
   lane: number;
   lanes: number;
-  /** Starts and ends on the same day inside the drawn hours, not locked: it can be moved. */
+  /** Not locked and (outside the timeline) inside one day's drawn hours: it can be moved. */
   isMovable: boolean;
 };
 
@@ -59,7 +63,14 @@ const isSameDay = (event: CalendarEvent) => dateOf(event.start) === dateOf(event
  * overlap one another directly or through a neighbour; every member is as wide as the cluster has
  * lanes, and each takes the first lane that is free at its start.
  */
-const assignLanes = (items: PlacedEvent[]): void => {
+export const assignLanes = (
+  items: PlacedEvent[],
+  /* A zero-length event still holds its lane for a minute: two at 09:00 sit side by side. */
+  stretchOf: (item: PlacedEvent) => readonly [start: number, end: number] = item => [
+    item.startMin,
+    Math.max(item.endMin, item.startMin + 1),
+  ],
+): void => {
   items.sort((a, b) => a.startMin - b.startMin || b.endMin - a.endMin);
 
   let cluster: PlacedEvent[] = [];
@@ -73,12 +84,11 @@ const assignLanes = (items: PlacedEvent[]): void => {
   };
 
   for (const item of items) {
-    if (item.startMin >= clusterEnd) close();
+    const [start, laneEnd] = stretchOf(item);
+    if (start >= clusterEnd) close();
 
-    const free = laneEnds.findIndex(end => end <= item.startMin);
+    const free = laneEnds.findIndex(end => end <= start);
     item.lane = free === -1 ? laneEnds.length : free;
-    /* A zero-length event still holds its lane for a minute: two at 09:00 sit side by side. */
-    const laneEnd = Math.max(item.endMin, item.startMin + 1);
     laneEnds[item.lane] = laneEnd;
     clusterEnd = Math.max(clusterEnd, laneEnd);
     cluster.push(item);

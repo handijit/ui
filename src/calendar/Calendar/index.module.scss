@@ -3,7 +3,11 @@
 
 // The calendar. Sizes the application may override on the root or above it:
 // `--ui-calendar-hour-height` (one hour of the time grid), `--ui-calendar-column-min` (the
-// narrowest column before the grid scrolls sideways), `--ui-calendar-gutter` (the hours column).
+// narrowest column before the grid scrolls sideways), `--ui-calendar-gutter` (the hours column),
+// `--ui-calendar-resource-width` (the timeline's resource column), `--ui-calendar-timeline-height`
+// (the tallest its scroll box grows).
+$calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
+
 .calendar {
   position: relative;
   display: flex;
@@ -313,6 +317,68 @@
     height: 6px;
     cursor: ns-resize;
   }
+
+  // The timeline: a bar on the days, in the lane of its row.
+  &--timeline {
+    position: absolute;
+    inset-block-start: calc(0.25rem + var(--ui-calendar-lane) * 2.25rem);
+    inset-inline-start: var(--ui-calendar-start);
+    justify-content: center;
+    width: var(--ui-calendar-length);
+    height: 2rem;
+    // `clip`, not `hidden`: the title sticks to the scroll box, not to the bar.
+    overflow: clip;
+  }
+
+  // The title of a bar that begins behind the resource column slides along with the scroll.
+  &--timeline &__body {
+    position: sticky;
+    inset-inline-start: calc(#{$calendar-resource-width} + #{$space-2});
+  }
+
+  &--timeline &__handle {
+    inset-block: 0;
+    inset-inline: auto 0;
+    width: 8px;
+    height: auto;
+    cursor: ew-resize;
+  }
+
+  // The event goes on outside the drawn days: that end has no edge.
+  &--from-before {
+    border-inline-start-style: none;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  &--to-after {
+    border-inline-end-style: none;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+// Preparation, waiting, maintenance: the tint of its tone, hatched, under the events. It catches
+// no click: the slot under it is still selected.
+.background {
+  position: absolute;
+  inset-inline: 0;
+  overflow: hidden;
+  padding: 2px $space-2;
+  font-size: $font-size-caption;
+  line-height: $leading-snug;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    color-mix(in srgb, currentcolor 14%, transparent) 6px 7px
+  );
+  pointer-events: none;
+
+  &__title {
+    @include truncate;
+
+    display: block;
+  }
 }
 
 // Where a dragged event will land: a dashed cobalt outline with the new time.
@@ -339,6 +405,158 @@
     @include truncate;
 
     font-weight: $weight-regular;
+  }
+
+  &--timeline {
+    inset-block: 0.25rem;
+    inset-inline: var(--ui-calendar-start) auto;
+    justify-content: center;
+    width: var(--ui-calendar-length);
+    height: auto;
+    white-space: nowrap;
+  }
+}
+
+// --- Timeline -------------------------------------------------------------
+
+// Bounded by itself: a box as tall as its rows would draw every one of them.
+.scroller--timeline {
+  max-height: var(--ui-calendar-timeline-height, 75dvh);
+  // An event focused with the keyboard stops beside the sticky header and column, not under them.
+  scroll-padding-block-start: 3.5rem;
+  scroll-padding-inline-start: $calendar-resource-width;
+  isolation: isolate;
+}
+
+.timeline {
+  --ui-calendar-track: repeat(var(--ui-calendar-columns), minmax(0, 1fr));
+
+  display: grid;
+  grid-template-columns: $calendar-resource-width minmax(0, 1fr);
+  min-width: calc(
+    #{$calendar-resource-width} + var(--ui-calendar-columns) * var(--ui-calendar-column-min, 2.5rem)
+  );
+
+  // Above the sticky resource column, which is above the bars.
+  .headers {
+    z-index: 3;
+  }
+
+  .corner {
+    z-index: 4;
+  }
+
+  // A day is narrow: its name and its number stand on two lines.
+  .header {
+    padding: $space-1 2px;
+    line-height: $leading-snug;
+    white-space: normal;
+
+    > [aria-hidden] {
+      display: inline-block;
+      width: min-content;
+    }
+  }
+}
+
+.lines {
+  position: relative;
+  grid-column: 1 / -1;
+}
+
+// The days once behind all rows, not a cell per row and day.
+.days {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: $calendar-resource-width 0;
+  display: grid;
+  grid-template-columns: var(--ui-calendar-track);
+}
+
+.day {
+  border-inline-start: 1px solid $border;
+
+  &--off {
+    background-color: $bg-raised;
+  }
+
+  // Today: a cobalt line down the rows from its underlined header.
+  &--today {
+    background-color: $primary-soft;
+    border-inline-start: 2px solid $primary;
+  }
+}
+
+.group {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  background-color: $bg-raised;
+  border-block-end: 1px solid $border;
+
+  &__label {
+    @include truncate;
+
+    position: sticky;
+    inset-inline-start: 0;
+    padding-inline: $space-2;
+    font-size: $font-size-caption;
+    font-weight: $weight-semibold;
+    color: $text-2;
+  }
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: $calendar-resource-width minmax(0, 1fr);
+  border-block-end: 1px solid $border;
+
+  &__head {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+    padding-inline: $space-2;
+    font-size: $font-size-small;
+    line-height: $leading-snug;
+    border: 0;
+    border-inline-end: 1px solid $border;
+
+    // Without a tone; a toned header is its tint.
+    &:not([data-tone]) {
+      background-color: $bg-surface;
+      color: $text-2;
+    }
+  }
+
+  &__label {
+    @include truncate;
+
+    font-weight: $weight-semibold;
+  }
+
+  &__head:not([data-tone]) &__label {
+    color: $text;
+  }
+
+  &__track {
+    position: relative;
+  }
+
+  .background {
+    inset-block: 0;
+    inset-inline: var(--ui-calendar-start) auto;
+    display: grid;
+    align-content: center;
+    width: var(--ui-calendar-length);
+    border-block: 0;
   }
 }
 

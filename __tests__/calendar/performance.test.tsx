@@ -103,4 +103,43 @@ describe('Calendar — the budgets of the pilots', () => {
     expect(screen.getAllByRole('button')).toHaveLength(200);
     expect(elapsed).toBeLessThan(500);
   });
+
+  /* The rental program: "300 araç, 31 gün, 300 ms". Only the rows near the visible ones are drawn. */
+  it('a month of 300 vehicles and 1,800 rentals draws within 300 ms', () => {
+    const month: CalendarDay[] = Array.from({ length: 31 }, (_, index) => ({
+      date: `2026-12-${String(index + 1).padStart(2, '0')}`,
+      label: `${index + 1} Aralık`,
+    }));
+    const fleet = Array.from({ length: 300 }, (_, index) => ({
+      id: `v${index}`,
+      label: `Araç ${index}`,
+      group: `Sınıf ${Math.floor(index / 50)}`,
+    }));
+    const rentals: CalendarEvent[] = Array.from({ length: 1800 }, (_, index) => ({
+      id: `k${index}`,
+      title: `Kiralama ${index}`,
+      start: `${month[(index % 6) * 5].date}T10:00`,
+      end: `${month[(index % 6) * 5 + 3].date}T09:00`,
+      resourceId: `v${Math.floor(index / 6)}`,
+    }));
+    const draw = () =>
+      render(
+        <UiProvider labels={LABELS}>
+          <Calendar
+            label="Kiralama takvimi"
+            view="timeline"
+            days={month}
+            resources={fleet}
+            events={rentals}
+            onEventChange={() => {}}
+          />
+        </UiProvider>,
+      );
+
+    draw().unmount();
+    const elapsed = measure(draw);
+
+    expect(screen.getAllByRole('button').length).toBeLessThan(300);
+    expect(elapsed).toBeLessThan(300);
+  });
 });

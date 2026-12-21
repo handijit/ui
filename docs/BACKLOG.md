@@ -22,7 +22,10 @@ closed finding is deleted.
 ## Calendar
 
 - **No edge auto-scroll while dragging.** An event dragged towards the bottom of a scrolled time
-  grid stops at the visible edge; the keyboard move (⌘ ↓) reaches every hour.
+  grid stops at the visible edge; the keyboard move (⌘ ↓) reaches every hour. The timeline the same:
+  the wheel scrolls it under a drag, the keyboard reaches every row and day.
+- **The timeline's pointer and arrows read left to right.** Under `dir="rtl"` its bars run from the
+  right, and a drag goes the other way (the month's drag has the same limit).
 - **No "now" line and no all-day row.** A due-date calendar (day, week and month views of items
   that carry only a date) cannot use the time grid: a zero-length item at `T00:00` is never drawn
   in the day or the week (it is before the default `startTime` of 08:00, and there is no all-day
@@ -31,8 +34,8 @@ closed finding is deleted.
   day as `selectedDate`, and the day's list with its total beside the calendar, which holds every
   item of that day. Closes with an all-day row on top of the time grid (events whose `start` and
   `end` are `T00:00` of a day), drawn and reached with the keyboard like the month's cells.
-- **A multi-day event is drawn but never moved**, in both views (moving it needs day arithmetic,
-  which belongs to the caller). Closes when a program needs it: the caller would pass the new end.
+- **A multi-day event is drawn but never moved in the time grid and the month**; the timeline moves
+  it. Closes when a program needs it there.
 - **`Calendar` always asks for `Calendar.cancelled`.** An application with no cancelled event still
   gets the "missing text" warning. Closes by resolving the label only when an event is cancelled
   (or lazily in `EventBlock`).

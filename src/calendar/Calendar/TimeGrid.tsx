@@ -10,10 +10,12 @@ import {
 
 import { cx } from '../../helpers/class-name.helper';
 import type { CalendarColumn, PlacedBand, PlacedEvent } from '../core/layout';
-import { clamp, timeRange, toTime, toWall } from '../core/time';
+import { clamp, minutesOf, timeRange, toTime, toWall } from '../core/time';
 import type { CalendarDay, CalendarEvent, CalendarResource, CalendarSlot } from '../core/types';
 import type { DragPreview } from '../core/useCalendarDrag';
 
+import BackgroundBlock from './BackgroundBlock';
+import DayHeader from './DayHeader';
 import EventBlock, { type EventHandlers } from './EventBlock';
 import styles from './index.module.scss';
 
@@ -24,6 +26,8 @@ type Props = {
   columns: readonly CalendarColumn[];
   bands: readonly PlacedBand[];
   placed: readonly (readonly PlacedEvent[])[];
+  /** The background stretches of each column. */
+  backgrounds: readonly (readonly PlacedEvent[])[];
   rangeStart: number;
   rangeEnd: number;
   slotMinutes: number;
@@ -40,24 +44,6 @@ type Props = {
   onSlotSelect?: (slot: CalendarSlot) => void;
   onExternalDrop?: (drop: CalendarSlot & { data: string }) => void;
 };
-
-/** The header of a day: the short text shown, the full name read. */
-const DayHeader = ({ day, span }: { day: CalendarDay; span: number }) => (
-  <div
-    className={cx(styles.header, day.isToday && styles['header--today'])}
-    style={{ gridColumn: `span ${span}` }}
-    aria-current={day.isToday ? 'date' : undefined}
-  >
-    {day.shortLabel ? (
-      <>
-        <span aria-hidden>{day.shortLabel}</span>
-        <span className={styles.srOnly}>{day.label}</span>
-      </>
-    ) : (
-      day.label
-    )}
-  </div>
-);
 
 /** The header of a resource column: its label and detail, tinted by its tone. */
 const ResourceHeader = ({
@@ -94,6 +80,7 @@ const TimeGrid = ({
   columns,
   bands,
   placed,
+  backgrounds,
   rangeStart,
   rangeEnd,
   slotMinutes,
@@ -229,6 +216,17 @@ const TimeGrid = ({
                     height: share(band.endMin - band.startMin),
                   }}
                   aria-hidden
+                />
+              ))}
+              {backgrounds[column.index].map(item => (
+                <BackgroundBlock
+                  key={item.key}
+                  event={item.event}
+                  when={timeRange(minutesOf(item.event.start), minutesOf(item.event.end))}
+                  style={{
+                    top: percent(item.startMin),
+                    height: share(item.endMin - item.startMin),
+                  }}
                 />
               ))}
               {placed[column.index].map(item => (

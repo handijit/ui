@@ -11,7 +11,9 @@ import {
 
 import { cx } from '../../helpers/class-name.helper';
 import type { PlacedEvent } from '../core/layout';
+import type { CalendarView } from '../core/moves';
 import { minutesOf, timeRange, toTime } from '../core/time';
+import { drawnStretch } from '../core/timeline';
 import type { CalendarEvent } from '../core/types';
 
 import styles from './index.module.scss';
@@ -25,31 +27,50 @@ export type EventHandlers = {
 
 type Props = {
   item: PlacedEvent;
-  view: 'time' | 'month';
+  view: CalendarView;
   /** The one event of the calendar in the tab order (roving `tabindex`). */
   isActive: boolean;
   /** Being dragged: the source keeps its place, marked, while the preview travels. */
   isDragSource: boolean;
-  /** Can be resized with the pointer (time grid, movable, a change handler given). */
+  /** Can be resized with the pointer (not in the month, movable, a change handler given). */
   isResizable: boolean;
-  /** Time grid: the drawn hours, for the position in the column. */
+  /** The drawn hours (time grid) or days (timeline), for the position in the column or row. */
   rangeStart: number;
   rangeLength: number;
-  /** The day (and resource) of the column, read after the event. */
+  /** Timeline: the days and times it covers, read after its title and shown on hover. */
+  when?: string;
+  /** The day (and resource) of the column, or the resource of the row, read after the event. */
   columnLabel: string;
   cancelledLabel: string;
   renderEvent?: (event: CalendarEvent) => ReactNode;
   handlers: EventHandlers;
 };
 
-/** Percentages of the column for the time grid; the month cell lists its events instead. */
-const placement = (item: PlacedEvent, rangeStart: number, rangeLength: number): CSSProperties =>
-  ({
+/** Shares of the column (time grid) or of the row (timeline); the month cell lists its events. */
+const placement = (
+  view: CalendarView,
+  item: PlacedEvent,
+  rangeStart: number,
+  rangeLength: number,
+): CSSProperties | undefined => {
+  if (view === 'month') return undefined;
+
+  if (view === 'timeline') {
+    const [start, end] = drawnStretch(item, rangeLength);
+    return {
+      '--ui-calendar-start': `${(start / rangeLength) * 100}%`,
+      '--ui-calendar-length': `${((end - start) / rangeLength) * 100}%`,
+      '--ui-calendar-lane': item.lane,
+    } as CSSProperties;
+  }
+
+  return {
     '--ui-calendar-top': `${((item.startMin - rangeStart) / rangeLength) * 100}%`,
     '--ui-calendar-height': `${((item.endMin - item.startMin) / rangeLength) * 100}%`,
     '--ui-calendar-lane': item.lane,
     '--ui-calendar-lanes': item.lanes,
-  }) as CSSProperties;
+  } as CSSProperties;
+};
 
 /**
  * One event: a button (Enter opens it), its time and its body, the day of its column read after
@@ -64,6 +85,7 @@ const EventBlock = ({
   isResizable,
   rangeStart,
   rangeLength,
+  when,
   columnLabel,
   cancelledLabel,
   renderEvent,
@@ -85,8 +107,11 @@ const EventBlock = ({
         event.isCancelled && styles['event--cancelled'],
         item.isMovable && styles['event--movable'],
         isDragSource && styles['event--dragging'],
+        /* Goes on outside the drawn days: that end is open. */
+        view === 'timeline' && item.startMin < rangeStart && styles['event--from-before'],
+        view === 'timeline' && item.endMin > rangeLength && styles['event--to-after'],
       )}
-      style={view === 'time' ? placement(item, rangeStart, rangeLength) : undefined}
+      style={placement(view, item, rangeStart, rangeLength)}
       tabIndex={isActive ? 0 : -1}
       data-key={item.key}
       onPointerDown={pointerEvent => handlers.onPointerDown(item, pointerEvent, false)}
@@ -95,8 +120,14 @@ const EventBlock = ({
       onFocus={() => handlers.onFocus(item)}
     >
       {event.isCancelled && <span className={styles.srOnly}>{`${cancelledLabel}: `}</span>}
-      <span className={styles.event__time}>{time}</span>
-      <span className={styles.event__body}>{renderEvent ? renderEvent(event) : event.title}</span>
+      {when === undefined && <span className={styles.event__time}>{time}</span>}
+      <span
+        className={styles.event__body}
+        title={when === undefined ? undefined : `${event.title}, ${when}`}
+      >
+        {renderEvent ? renderEvent(event) : event.title}
+      </span>
+      {when !== undefined && <span className={styles.srOnly}>{`, ${when}`}</span>}
       <span className={styles.srOnly}>{`, ${columnLabel}`}</span>
       {isResizable && (
         <span

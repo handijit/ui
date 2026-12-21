@@ -265,6 +265,7 @@ describe('Calendar — time grid', () => {
       start: '2026-11-09T09:00',
       end: '2026-11-09T10:00',
       resourceId: 't2',
+      fromResourceId: 't1',
     });
     expect(eventButton(/İngilizce/)).toHaveFocus();
     expect(eventButton(/İngilizce/)).toHaveAccessibleName(/Ayşe/);
@@ -605,6 +606,72 @@ describe('Calendar — time grid', () => {
     expect(container.querySelector('.time')).not.toHaveClass('time--bands');
   });
 
+  it('draws a background stretch in its resource: read, never a button, no lane, its slot still free', () => {
+    const { container } = wrap(
+      <Calendar
+        label="Gün planı"
+        days={DAYS.slice(0, 1)}
+        resources={[
+          { id: 't1', label: 'Ali' },
+          { id: 't2', label: 'Ayşe' },
+        ]}
+        events={[
+          { ...EVENTS[0], resourceId: 't1' },
+          {
+            id: 'w',
+            title: 'Bekleme',
+            start: '2026-11-09T09:30',
+            end: '2026-11-09T11:00',
+            resourceId: 't1',
+            isBackground: true,
+          },
+          {
+            id: 'm',
+            title: 'Bakım',
+            start: '2026-11-09T18:00',
+            end: '2026-11-09T22:00',
+            resourceId: 't2',
+            isBackground: true,
+            tone: 'warning',
+          },
+        ]}
+        onEventChange={() => {}}
+      />,
+    );
+
+    expect(screen.getAllByRole('button')).toEqual([eventButton(/İngilizce/)]);
+    /* The waiting overlaps the lesson: the lesson keeps the whole column. */
+    expect(eventButton(/İngilizce/).style.getPropertyValue('--ui-calendar-lanes')).toBe('1');
+    const [waiting, repair] = [...container.querySelectorAll<HTMLElement>('.background')];
+    expect(waiting).toHaveTextContent('09:30–11:00 Bekleme');
+    expect(waiting).toHaveClass('event--neutral');
+    expect(waiting.parentElement).toHaveAccessibleName('Pazartesi 9 Kasım, Ali');
+    expect(waiting.style.top).toBe('12.5%');
+    /* Clipped to the drawn hours. */
+    expect(repair).toHaveClass('event--warning');
+    expect(Number.parseFloat(repair.style.height)).toBeCloseTo((120 / 720) * 100, 3);
+  });
+
+  it('two copies of one event on two resources: the change says which one moved', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    wrap(
+      <Controlled
+        days={DAYS.slice(0, 1)}
+        resources={['t1', 't2', 't3'].map(id => ({ id, label: id }))}
+        initial={['t1', 't2'].map(resourceId => ({ ...EVENTS[0], resourceId }))}
+        onChange={onChange}
+        isRefusing
+      />,
+    );
+
+    act(() => eventButton(/t2/).focus());
+    await user.keyboard('{Meta>}{ArrowRight}{/Meta}');
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'a', fromResourceId: 't2', resourceId: 't3' }),
+    );
+  });
+
   it('has no axe violation', async () => {
     const { container } = wrap(
       <Calendar
@@ -643,6 +710,19 @@ const DUES: CalendarEvent[] = [
 
 describe('Calendar — month', () => {
   afterEach(() => jest.restoreAllMocks());
+
+  it('leaves the background stretches out', () => {
+    wrap(
+      <Calendar
+        label="Vade takvimi"
+        view="month"
+        days={DAYS}
+        events={[{ ...EVENTS[0], isBackground: true }, EVENTS[1]]}
+      />,
+    );
+    expect(screen.getAllByRole('button')).toEqual([eventButton(/Matematik/)]);
+    expect(screen.queryByText('İngilizce')).toBeNull();
+  });
 
   it('lists the first events of a day, the rest behind "+N"; the day opens its list', async () => {
     const user = userEvent.setup();

@@ -14,15 +14,27 @@ export type CalendarEvent = {
   title: string;
   /** Local wall clock, `YYYY-MM-DDTHH:MM`. */
   start: string;
-  /** Local wall clock, exclusive. An event that ends on a later day is drawn but not moved. */
+  /**
+   * Local wall clock, exclusive. An event that ends on a later day is moved in the timeline only;
+   * the time grid and the month draw it.
+   */
   end: string;
-  /** The column it belongs to when the calendar has resources. */
+  /**
+   * The column (timeline: the row) it belongs to when the calendar has resources. An event that
+   * holds two resources comes twice, with the same `id` and each `resourceId`.
+   */
   resourceId?: string;
   tone?: CalendarEventTone;
   /** Drawn struck through with the "cancelled" text read before it. */
   isCancelled?: boolean;
   /** Not moved or resized (a past lesson, a closed job); still opened. */
   isLocked?: boolean;
+  /**
+   * A stretch under the events, not one of them: preparation, waiting, maintenance. Hatched and
+   * read, never focused, opened or moved; it takes no lane, and the slot under it is still
+   * selected and dropped on. Its default tone is `neutral`. The month does not draw it.
+   */
+  isBackground?: boolean;
 };
 
 export type CalendarDay = {
@@ -42,7 +54,7 @@ export type CalendarDay = {
 
 export type CalendarResource = {
   id: string;
-  /** The column header ("Ali Yılmaz", "Derslik 2"). */
+  /** The column (timeline: row) header ("Ali Yılmaz", "Derslik 2"). */
   label: string;
   /** A second header line under the label ("6 / 8 iş", "%85 dolu") (2.5). */
   detail?: string;
@@ -51,6 +63,11 @@ export type CalendarResource = {
    * the only signal — say why in `detail` (or in `renderResource`).
    */
   tone?: CalendarEventTone;
+  /**
+   * Timeline: the heading its row stands under ("Ekonomi", "Suit"). The rows of one group are
+   * drawn together, the groups in the order they first appear.
+   */
+  group?: string;
 };
 
 /**
@@ -72,10 +89,16 @@ export type CalendarEventChange = {
   id: string;
   start: string;
   end: string;
+  /** The resource it lands on. */
   resourceId?: string;
+  /** The resource it was moved from: with `id`, which copy of an event on two resources moved. */
+  fromResourceId?: string;
 };
 
-/** An empty stretch of a column: a click on it, or something dropped on it from outside. */
+/**
+ * An empty stretch of a column (timeline: a whole day of a row, midnight to midnight): a click on
+ * it, or something dropped on it from outside.
+ */
 export type CalendarSlot = {
   start: string;
   end: string;

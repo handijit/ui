@@ -4,18 +4,27 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 
 import type { PlacedEvent } from './layout';
 import { type CalendarTarget, type MoveBounds, targetOf } from './moves';
+import { MINUTES_PER_DAY } from './time';
 
 /** A press that travels less than this is a click, not a drag (px). */
 const DRAG_THRESHOLD = 4;
 
 const WEEK = 7;
 
-type Origin = { item: PlacedEvent; isResize: boolean; x: number; y: number; isStarted: boolean };
+type Origin = {
+  item: PlacedEvent;
+  isResize: boolean;
+  x: number;
+  y: number;
+  /** Where the grid began at the press: it may be scrolled sideways under the pointer. */
+  left: number;
+  isStarted: boolean;
+};
 
 export type DragPreview = { key: string; isResize: boolean; target: CalendarTarget };
 
 /**
- * POINTER DRAG of an event: move it (the body) or stretch it (the bottom handle), snapped to the
+ * POINTER DRAG of an event: move it (the body) or stretch it (the handle at its end), snapped to the
  * slot, with a preview while the pointer travels and `Escape` to give up.
  *
  * The listeners go on `window` for the length of one drag, not on the event's element: the
@@ -28,7 +37,7 @@ const useCalendarDrag = ({
   bounds,
   onDrop,
 }: {
-  /** The element whose box is the grid of columns (time) or of day cells (month). */
+  /** The element whose box is the grid of columns (time), day cells (month) or rows × days. */
   bodyRef: RefObject<HTMLElement | null>;
   bounds: MoveBounds;
   onDrop: (item: PlacedEvent, target: CalendarTarget) => void;
@@ -68,6 +77,16 @@ const useCalendarDrag = ({
       return targetOf(origin.item, origin.isResize, delta, columnAt(event.clientX, box), current);
     }
 
+    if (current.view === 'timeline') {
+      const dayWidth = (box.width * MINUTES_PER_DAY) / current.rangeEnd;
+      const travelled = event.clientX - box.left - (origin.x - origin.left);
+      const delta = Math.round(travelled / dayWidth) * MINUTES_PER_DAY;
+      const row = (current.rowAt as (share: number) => number)(
+        (event.clientY - box.top) / box.height,
+      );
+      return targetOf(origin.item, origin.isResize, delta, row, current);
+    }
+
     const rows = Math.ceil(current.columnCount / WEEK);
     const column = Math.floor(((event.clientX - box.left) / box.width) * WEEK);
     const row = Math.floor(((event.clientY - box.top) / box.height) * rows);
@@ -91,6 +110,7 @@ const useCalendarDrag = ({
         isResize,
         x: event.clientX,
         y: event.clientY,
+        left: (bodyRef.current as HTMLElement).getBoundingClientRect().left,
         isStarted: false,
       };
 

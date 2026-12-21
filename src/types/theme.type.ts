@@ -462,6 +462,11 @@ export type UiLabels = Partial<{
      * arasında gezinin, Enter ile açın; ⌘ ve oklarla taşıyın, ⌘ ⇧ ↑ ↓ ile kısaltıp uzatın."
      */
     instructions: string;
+    /**
+     * The same for the timeline, whose time runs sideways, e.g. "Oklarla gezinin, Enter ile açın;
+     * ⌘ ve oklarla taşıyın, ⌘ ⇧ ← → ile kısaltıp uzatın." Without it `instructions` is read.
+     */
+    timelineInstructions: string;
     /** Read before a cancelled event's title ("İptal"): the strike-through is not read. */
     cancelled: string;
     /** The rest of a month cell's events, e.g. `count => '+' + count + ' daha'`. */

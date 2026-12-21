@@ -8,6 +8,23 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.16.0] - 2026-12-22
+
+### Added
+
+- **`Calendar` `view="timeline"`** (`@handijitcom/ui/calendar`): resources as rows, consecutive days
+  as columns, an event one bar over the days it covers, placed by the hour. Rows under the headings
+  of `CalendarResource.group`, overlapping bars on lanes, a sticky resource column and day header, a
+  line on today, a click on an empty day (`onSlotSelect`), drops from outside, moving by day and row
+  and stretching by day with the pointer and the keyboard. Rows are virtualised.
+- **`CalendarEvent.isBackground`**: preparation, waiting or maintenance hatched under the events of
+  the time grid and the timeline; read, never focused, opened, moved or counted as an overlap.
+- **`CalendarEventChange.fromResourceId`**, in every view: the resource the event was moved from.
+  With `id` it names the copy that moved when one event stands on two resources. A test that
+  compares the whole change object sees the new field.
+- **`labels.calendar.timelineInstructions`**: the timeline's keys; `instructions` is read without it.
+- `--ui-calendar-resource-width` and `--ui-calendar-timeline-height`.
+
 ## [4.15.1] - 2026-12-22
 
 ### Added

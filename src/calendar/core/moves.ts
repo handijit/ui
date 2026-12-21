@@ -1,10 +1,10 @@
 import type { CalendarColumn, PlacedEvent } from './layout';
-import { clamp, toWall } from './time';
-import type { CalendarDay, CalendarEventChange } from './types';
+import { clamp, fromAxis, MINUTES_PER_DAY, toWall } from './time';
+import type { CalendarDay, CalendarEventChange, CalendarResource } from './types';
 
-export type CalendarView = 'time' | 'month';
+export type CalendarView = 'time' | 'month' | 'timeline';
 
-/** Where a moved or resized event lands: a column (or day cell) and its minutes. */
+/** Where a moved or resized event lands: a column (day cell, row) and its minutes. */
 export type CalendarTarget = { column: number; startMin: number; endMin: number };
 
 export type MoveBounds = {
@@ -13,6 +13,37 @@ export type MoveBounds = {
   rangeStart: number;
   rangeEnd: number;
   slotMinutes: number;
+  /** Timeline: the row at a share (0–1) of the rows' height. */
+  rowAt?: (share: number) => number;
+};
+
+/**
+ * The timeline moves and stretches by whole days and keeps the times of day. A moved event stays
+ * in sight by some part; a stretched one ends after its start and inside the drawn days.
+ */
+const timelineTarget = (
+  item: PlacedEvent,
+  isResize: boolean,
+  deltaMinutes: number,
+  row: number,
+  { rangeStart, rangeEnd, columnCount }: MoveBounds,
+): CalendarTarget => {
+  const { startMin, endMin } = item;
+  const daysIn = (minutes: number) => minutes / MINUTES_PER_DAY;
+  const fewest = Math.floor(daysIn((isResize ? startMin : rangeStart) - endMin)) + 1;
+  const most = isResize
+    ? Math.floor(daysIn(rangeEnd - endMin))
+    : Math.ceil(daysIn(rangeEnd - startMin)) - 1;
+  const delta =
+    clamp(daysIn(deltaMinutes), Math.min(fewest, 0), Math.max(most, 0)) * MINUTES_PER_DAY;
+
+  return isResize
+    ? { column: item.column, startMin, endMin: endMin + delta }
+    : {
+        column: clamp(row, 0, columnCount - 1),
+        startMin: startMin + delta,
+        endMin: endMin + delta,
+      };
 };
 
 /**
@@ -31,6 +62,9 @@ export const targetOf = (
     return column < 0 || column >= bounds.columnCount
       ? undefined
       : { column, startMin: item.startMin, endMin: item.endMin };
+
+  if (bounds.view === 'timeline')
+    return timelineTarget(item, isResize, deltaMinutes, column, bounds);
 
   if (isResize) {
     const shortest = Math.min(item.startMin + bounds.slotMinutes, bounds.rangeEnd);
@@ -62,6 +96,7 @@ export const changeOf = (
   view: CalendarView,
   columns: readonly CalendarColumn[],
   days: readonly CalendarDay[],
+  rows: readonly CalendarResource[] = [],
 ): CalendarEventChange | undefined => {
   const isSame =
     target.column === item.column &&
@@ -69,14 +104,25 @@ export const changeOf = (
     target.endMin === item.endMin;
   if (isSame) return undefined;
 
+  const { id, resourceId: fromResourceId } = item.event;
+  if (view === 'timeline')
+    return {
+      id,
+      start: fromAxis(target.startMin, days[0].date),
+      end: fromAxis(target.endMin, days[0].date),
+      resourceId: rows[target.column].id,
+      fromResourceId,
+    };
+
   const column = view === 'time' ? columns[target.column] : undefined;
   const date = column ? column.day.date : days[target.column].date;
 
   return {
-    id: item.event.id,
+    id,
     start: toWall(date, target.startMin),
     end: toWall(date, target.endMin),
-    resourceId: column?.resource?.id ?? item.event.resourceId,
+    resourceId: column?.resource?.id ?? fromResourceId,
+    fromResourceId,
   };
 };
 
@@ -84,6 +130,17 @@ export type ArrowKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
 
 export const isArrowKey = (key: string): key is ArrowKey =>
   key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight';
+
+const TRANSPOSED: Record<ArrowKey, ArrowKey> = {
+  ArrowLeft: 'ArrowUp',
+  ArrowRight: 'ArrowDown',
+  ArrowUp: 'ArrowLeft',
+  ArrowDown: 'ArrowRight',
+};
+
+/** The timeline is the time grid turned on its side: its time runs along ← →, its rows ↑ ↓. */
+export const gridKey = (view: CalendarView, key: ArrowKey): ArrowKey =>
+  view === 'timeline' ? TRANSPOSED[key] : key;
 
 /**
  * The event an arrow key moves the focus to: ↑ ↓ the previous and next in the same column (or

@@ -399,6 +399,8 @@ export const LABELS: UiLabels = {
   calendar: {
     instructions:
       'Oklarla etkinlikler arasında gezinin, Enter ile açın; ⌘ ve oklarla taşıyın, ⌘ ⇧ ↑ ↓ ile kısaltıp uzatın.',
+    timelineInstructions:
+      'Oklarla kayıtlar arasında gezinin, Enter ile açın; ⌘ ve oklarla taşıyın, ⌘ ⇧ ← → ile kısaltıp uzatın.',
     cancelled: 'İptal',
     more: count => `+${count} daha`,
     moved: (title, when) => `${title} taşındı: ${when}`,
@@ -635,6 +637,117 @@ const DUES: CalendarEvent[] = [
   },
   { id: 'd4', title: 'Senet 12', start: '2026-11-12T00:00', end: '2026-11-12T00:00' },
   { id: 'd5', title: 'Elektrik', start: '2026-11-12T00:00', end: '2026-11-12T00:00' },
+];
+
+/* Boya: uygulama ve yıkama ustada ve koltukta, bekleme yalnız ustanın sütununda arka plan. */
+const STEPS: CalendarEvent[] = [
+  ...['r1', 'r2'].flatMap(resourceId => [
+    {
+      id: 'boya',
+      title: 'Boya — uygulama',
+      start: '2026-11-09T09:30',
+      end: '2026-11-09T10:30',
+      resourceId,
+    },
+    {
+      id: 'yikama',
+      title: 'Yıkama',
+      start: '2026-11-09T11:30',
+      end: '2026-11-09T12:00',
+      resourceId,
+    },
+  ]),
+  {
+    id: 'bekleme',
+    title: 'Bekleme',
+    start: '2026-11-09T10:30',
+    end: '2026-11-09T11:30',
+    resourceId: 'r1',
+    isBackground: true,
+  },
+  {
+    id: 'kesim',
+    title: 'Saç kesimi',
+    start: '2026-11-09T10:45',
+    end: '2026-11-09T11:15',
+    resourceId: 'r1',
+    tone: 'info',
+  },
+];
+
+/* Zaman çizelgesi: Kasım'ın ilk iki haftası, kiralık araçlar; bir bakım, bir çakışma, taşan kira. */
+const FLEET_DAYS = MONTH_DAYS.slice(7, 21);
+
+const FLEET = [
+  { id: 'v1', label: '34 ABC 123', detail: 'Fiat Egea', group: 'Ekonomi' },
+  { id: 'v2', label: '34 DEF 456', detail: 'Renault Clio', group: 'Ekonomi' },
+  {
+    id: 'v3',
+    label: '34 GHJ 789',
+    detail: 'Muayene 3 gün',
+    group: 'Orta',
+    tone: 'warning' as const,
+  },
+  { id: 'v4', label: '34 KLM 012', detail: 'Toyota Corolla', group: 'Orta' },
+];
+
+const RENTALS: CalendarEvent[] = [
+  {
+    id: 'k1',
+    title: 'Ahmet Yılmaz',
+    start: '2026-10-30T10:00',
+    end: '2026-11-05T10:00',
+    resourceId: 'v1',
+  },
+  {
+    id: 'k2',
+    title: 'Ayşe Kaya',
+    start: '2026-11-05T14:00',
+    end: '2026-11-09T11:00',
+    resourceId: 'v1',
+    tone: 'info',
+  },
+  {
+    id: 'k3',
+    title: 'Mehmet Demir',
+    start: '2026-11-03T09:00',
+    end: '2026-11-08T18:00',
+    resourceId: 'v2',
+    tone: 'danger',
+  },
+  {
+    id: 'k4',
+    title: 'Zeynep Çelik',
+    start: '2026-11-06T09:00',
+    end: '2026-11-12T09:00',
+    resourceId: 'v2',
+    tone: 'danger',
+  },
+  {
+    id: 'k5',
+    title: 'Bakımda',
+    start: '2026-11-04T08:00',
+    end: '2026-11-06T18:00',
+    resourceId: 'v3',
+    isBackground: true,
+  },
+  {
+    id: 'k6',
+    title: 'Can Şahin',
+    start: '2026-11-11T09:00',
+    end: '2026-11-20T09:00',
+    resourceId: 'v3',
+    tone: 'success',
+  },
+  {
+    id: 'k7',
+    title: 'Elif Arslan',
+    start: '2026-11-02T09:00',
+    end: '2026-11-04T09:00',
+    resourceId: 'v4',
+    isCancelled: true,
+    tone: 'neutral',
+  },
 ];
 
 const MONTHLY = [
@@ -2999,6 +3112,32 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         startTime="08:00"
         endTime="20:00"
         onEventChange={noop}
+      />
+    ),
+    steps: (
+      <Calendar
+        label="Gün planı — adımlı randevu"
+        days={WEEK_DAYS.slice(0, 1)}
+        resources={[
+          { id: 'r1', label: 'Ali Yılmaz' },
+          { id: 'r2', label: 'Koltuk 2' },
+        ]}
+        events={STEPS}
+        startTime="09:00"
+        endTime="13:00"
+        onEventChange={noop}
+      />
+    ),
+    timeline: (
+      <Calendar
+        label="Kiralama takvimi"
+        view="timeline"
+        days={FLEET_DAYS}
+        resources={FLEET}
+        events={RENTALS}
+        onEventChange={noop}
+        onEventOpen={noop}
+        onSlotSelect={noop}
       />
     ),
     month: (

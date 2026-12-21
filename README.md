@@ -2455,8 +2455,9 @@ Colours come from the data series of the design (`tone`: `chart-1` … `chart-6`
 
 The base of a scheduling screen: a **time grid** (days as
 columns, the drawn hours as rows; with `resources` a column per teacher, room
-or technician under every day) or a **month** of day cells. A separate entry,
-so the main entry does not carry it.
+or technician under every day), a **month** of day cells or a **timeline**
+(resources as rows, days as columns). A separate entry, so the main entry does
+not carry it.
 
 ```tsx
 import '@handijitcom/ui/styles.css';
@@ -2488,12 +2489,15 @@ import { Calendar, type CalendarEvent } from '@handijitcom/ui/calendar';
   `maxEventsPerDay` (3; the rest behind "+N" → `onDaySelect`) and
   `selectedDate`.
 - **Controlled.** A drop, a stretch or a keyboard move calls `onEventChange`
-  with `{ id, start, end, resourceId }`; the move stands when `events` carries
+  with `{ id, start, end, resourceId, fromResourceId }`; the move stands when `events` carries
   it. A refused move (a conflict) is simply not applied: say why in a toast.
-  Without `onEventChange` the calendar only shows and opens.
+  Without `onEventChange` the calendar only shows and opens. An event on two
+  resources comes twice, with one `id` and each `resourceId`; `id` and
+  `fromResourceId` say which copy moved.
 - **Pointer.** Drag the body to move (snapped to `slotMinutes`, into another
   column), the bottom edge to stretch; a preview shows where it lands, `Escape`
-  gives up. A multi-day or `isLocked` event is drawn but not moved.
+  gives up. An `isLocked` event is drawn but not moved, nor is a multi-day one
+  outside the timeline.
   `onExternalDrop` takes a drop from outside (an unassigned job), with its
   `text/plain` drag data.
 - **Keyboard.** One event is in the tab order; ← ↑ → ↓ go to the neighbouring
@@ -2509,16 +2513,67 @@ import { Calendar, type CalendarEvent } from '@handijitcom/ui/calendar';
   across the columns, under the events; clipped to the drawn hours, they catch
   no click or drop. The band labels are visual only (the hours column is
   `aria-hidden`); every event's name already carries its time.
+- **Background stretches.** An event with `isBackground` (preparation, waiting,
+  maintenance) is hatched under the others with its title and read with its
+  time. It is never focused, opened or moved, takes no lane beside an event it
+  overlaps, and the slot under it is still selected and dropped on: whether a
+  booking may stand there is the caller's rule. `neutral` unless it has a
+  `tone`; the month does not draw it.
 - **Colour is never alone**: `tone` tints an event; a cancelled one is struck
   through _and_ read as `labels.calendar.cancelled`; today is underlined and
   `aria-current="date"`.
 - **Budgets**, measured in jsdom (`__tests__/calendar/performance.test.tsx`):
   a week of 500 lessons draws in ~40–100 ms (budget 300 ms); a day of 20
-  technicians and 200 jobs in ~16–30 ms (budget 500 ms). No virtualisation:
-  the grid is bounded by its days and hours.
+  technicians and 200 jobs in ~16–30 ms (budget 500 ms). No virtualisation of
+  these two: the grid is bounded by its days and hours. The timeline's is below.
 - Sizes are component variables: `--ui-calendar-hour-height` (3rem),
   `--ui-calendar-column-min` (7rem), `--ui-calendar-gutter` (3.5rem; 4.75rem
   with `bands`).
+
+### Timeline: resources over days
+
+`view="timeline"` draws vehicles, rooms or cages as rows and a week, two weeks
+or a month of days as columns; an event is one bar from its start to its end.
+
+```tsx
+<Calendar
+  label="Kiralama takvimi"
+  view="timeline"
+  days={twoWeeks} // consecutive days, as many as the range has
+  resources={fleet} // [{ id: 'v1', label: '34 ABC 123', detail: 'Fiat Egea', group: 'Ekonomi' }]
+  events={rentals} // [{ id, title, start: '2026-11-05T14:00', end: '2026-11-09T11:00', resourceId }]
+  onEventChange={change => move(change)}
+  onEventOpen={id => openRental(id)}
+  onSlotSelect={slot => newRental(slot)} // { start: '2026-11-10T00:00', end: '2026-11-11T00:00', resourceId }
+/>
+```
+
+- **Bars stand by the hour**: a car back at 10:00 and out again at 14:00 shows
+  both on one lane of that day. A bar is drawn at least half a day long;
+  overlapping ones go under each other and the row grows. An event that begins
+  before or ends after the drawn days has that end open and moves with its
+  whole length.
+- **Rows** stand under the heading of their `group`, the groups in the order
+  they first appear; `detail`, `tone` and `renderResource` as in the time grid.
+  An event without a drawn resource is not drawn. The days stay on top and the
+  resources on the left; today is a line down the rows.
+- **Moves are whole days** and keep the times of day: drag to another day or
+  row, drag the bar's end to stretch it. Keyboard: ← → along the row, ↑ ↓ to
+  the next row with a bar, ⌘/Ctrl ← → a day, ⌘/Ctrl ↑ ↓ a row, ⌘/Ctrl ⇧ ← →
+  shorter or longer. `labels.calendar.timelineInstructions` reads these keys;
+  without it `instructions` is read.
+- **A click on an empty day** (`onSlotSelect`) and a drop from outside are for
+  the pointer; the keyboard way is the application's own "new" button.
+- `bands`, `startTime`, `endTime`, `slotMinutes`, `weekdays` and
+  `maxEventsPerDay` belong to the other views.
+- **Virtualised rows**: only those near the visible ones are in the document
+  (and the row of the event in the tab order). The box is at most
+  `--ui-calendar-timeline-height` (75dvh) tall and scrolls inside. 300 rows ×
+  31 days with 1,800 events reach the first paint in 18–45 ms in Chromium
+  (71–80 ms with the CPU slowed four times); the test holds the budget of 300 ms
+  in jsdom.
+- Sizes: `--ui-calendar-resource-width` (10rem, at most 30vw),
+  `--ui-calendar-column-min` (2.5rem here).
 
 ## SCSS API: `@handijitcom/ui/scss`
 

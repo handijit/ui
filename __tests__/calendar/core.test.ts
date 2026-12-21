@@ -255,10 +255,17 @@ describe('targetOf and changeOf', () => {
       start: '2026-11-09T10:00',
       end: '2026-11-09T11:00',
       resourceId: 'r2',
+      fromResourceId: 'x',
     });
     expect(
       changeOf(item, { column: 2, startMin: 540, endMin: 600 }, 'time', columns, DAYS),
-    ).toEqual({ id: 'a', start: '2026-11-11T09:00', end: '2026-11-11T10:00', resourceId: 'x' });
+    ).toEqual({
+      id: 'a',
+      start: '2026-11-11T09:00',
+      end: '2026-11-11T10:00',
+      resourceId: 'x',
+      fromResourceId: 'x',
+    });
     expect(changeOf(item, { column: 0, startMin: 540, endMin: 600 }, 'time', columns, DAYS)).toBe(
       undefined,
     );

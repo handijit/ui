@@ -8,6 +8,15 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.17.1] - 2026-12-22
+
+### Fixed
+
+- **A long `FormDialog` keeps its buttons whole.** The dialog stops at 85% of the window, but the panel
+  inside kept `Modal`'s 90%: past that height the footer was cut (39px at 1280×800, 49px at 390×700).
+  The panel now inherits the dialog's limit, so a `max-height` set through `className` on any `Modal`
+  holds too; only the body scrolls.
+
 ## [4.17.0] - 2026-12-22
 
 ### Added

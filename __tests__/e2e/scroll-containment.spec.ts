@@ -100,3 +100,35 @@ for (const { component, scroller } of CASES)
     expect(result.scrolledAncestors, `${component}: etiket ataları kaydırdı`).toBe(false);
     expect(result.ownScrolled, `${component}: etiketi kab göstermedi`).toBe(true);
   });
+
+/*
+ * 4.17.1: `FormDialog` caps the dialog at 85dvh while the panel inside kept its own 90dvh; on a long
+ * form the panel overflowed and the footer's buttons were cut. jsdom has no layout: measured here.
+ */
+test.describe('a long form in a dialog', () => {
+  test('keeps the footer inside the dialog, the body scrolls', async ({ page }) => {
+    await page.goto('/?theme=light&solo=FormDialog');
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('form').evaluate(form => {
+      const filler = document.createElement('div');
+      filler.style.height = '2000px';
+      form.append(filler);
+    });
+
+    const box = await dialog.evaluate(element => {
+      const footer = element.querySelector('button[type="submit"]')!.parentElement!;
+      const scrollers = [element, ...element.querySelectorAll('*')].filter(
+        each =>
+          each.scrollHeight > each.clientHeight + 1 &&
+          ['auto', 'scroll'].includes(getComputedStyle(each).overflowY),
+      );
+      return {
+        hidden: footer.getBoundingClientRect().bottom - element.getBoundingClientRect().bottom,
+        scrollers: scrollers.length,
+        isDialogScrolling: scrollers.includes(element),
+      };
+    });
+    expect(box.hidden, 'the footer is cut by the dialog').toBeLessThanOrEqual(1);
+    expect(box).toMatchObject({ scrollers: 1, isDialogScrolling: false });
+  });
+});

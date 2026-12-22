@@ -8,6 +8,22 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.8] - 2026-12-22
+
+### Fixed
+
+- **`StatusTabs`: the chosen tab is always wholly in view.** On a page with more tabs than fit, the last ones
+  ("Kurallar") stood cut in half when chosen, and nothing said that more tabs follow. The strip brings the chosen
+  tab into view on the first paint, when another is chosen, when a count arrives and when the window changes; an
+  edge that hides tabs fades and carries a round button; a mouse wheel over the strip scrolls it, then the page.
+  Reduced motion scrolls at once.
+- `Tabs` shares that strip: it too follows a count that arrives and a narrower window, and keeps the chosen tab
+  clear of the edge button, not only of the fade.
+- **`Button` keeps its text on one line in a narrow column** ("Tahsil / et"): `text-wrap: balance` after
+  `white-space: nowrap` turned wrapping on again, because both write `text-wrap-mode`. It is `text-wrap-style` now,
+  and a test keeps the pair out of every stylesheet.
+- `StatusTabs` draws one box around its `tablist` (or `nav`): `className` is on the box, `testId` on the list.
+
 ## [4.18.7] - 2026-12-22
 
 ### Fixed

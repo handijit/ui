@@ -70,12 +70,14 @@ describe('IconButtons laid over content win over `.iconButton`', () => {
     expect(declarationsOf(rules, '.stage:focus-within .arrow').opacity).toBe('1');
   });
 
-  it('Tabs: the scroll buttons sit over the bar at two classes', () => {
-    const rules = rulesOf('src/components/Tabs/index.module.scss');
+  it('Tabs and StatusTabs: the scroll buttons sit over their strip at two classes', () => {
+    const rules = rulesOf('src/components/ScrollStrip/index.module.scss');
 
-    expect(singleClassPositions(rules, 'tabs__scroll')).toEqual([]);
-    expect(declarationsOf(rules, '.tabs__bar > .tabs__scroll').position).toBe('absolute');
-    expect(declarationsOf(rules, '.tabs__list')['mask-image']).toContain('--ui-tabs-fade-end');
+    expect(singleClassPositions(rules, 'scrollStrip__button')).toEqual([]);
+    expect(declarationsOf(rules, '.scrollStrip > .scrollStrip__button').position).toBe('absolute');
+    expect(declarationsOf(rules, '.scrollStrip__list')['mask-image']).toContain(
+      '--ui-strip-fade-end',
+    );
   });
 });
 

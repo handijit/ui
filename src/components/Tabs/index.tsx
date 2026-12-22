@@ -12,11 +12,10 @@ import {
 } from 'react';
 
 import { isDefined } from '@handijitcom/utils';
-import { ChevronLeft, ChevronRight } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
-import { scrollIntoInlineView } from '../../helpers/scroll.helper';
-import IconButton from '../IconButton';
+import { stripKey } from '../../helpers/scroll.helper';
+import ScrollStrip from '../ScrollStrip';
 
 import styles from './index.module.scss';
 
@@ -68,9 +67,6 @@ type Props = {
   testId?: string;
 };
 
-/** Width (px) of the edge fade over a strip that scrolls; the selected tab is kept clear of it. */
-const EDGE_FADE = 24;
-
 /**
  * Sekmeler. One mark for the selected tab: a 2px straight line under it (`nav-indicator`, 3.7).
  * @example <Tabs variant="card" size="lg" isEveryPanelRendered isHashSynced items={[{ id: 'specs', label: 'Teknik özellikler', content: <SpecTable … /> }]} />
@@ -98,7 +94,6 @@ const Tabs: FC<Props> = ({
   const activeIndex = items.findIndex(item => item.id === activeId);
   /* Manuel kipte ODAKLANAN sekme ile SECILI sekme ayrisir. */
   const [focusIndex, setFocusIndex] = useState(activeIndex < 0 ? 0 : activeIndex);
-  const listRef = useRef<HTMLDivElement>(null);
   const active = items[activeIndex] ?? items[0];
 
   /*
@@ -112,52 +107,6 @@ const Tabs: FC<Props> = ({
     /* Secim degistiginde odak da ona hizalanir. */
     setFocusIndex(activeIndex < 0 ? 0 : activeIndex);
   }, [activeIndex]);
-
-  /*
-   * SECILI SEKME GORUNURE KAYDIRILIR — yalnizca SERIT kayar (3.2.1).
-   * ⚠ 3.2.0'a dek `scrollIntoView` kullaniliyordu ve mount'ta atlaniyordu: o cagri SAYFAYI da
-   * kaydiriyordu (ekranin altindaki bir serit ilk boyamada sayfayi asagi cekiyordu). Seridin kendi
-   * `scrollLeft`i sayfaya dokunmaz; secili sekme ilk boyamada da gorunur, solmanin altinda kalmaz.
-   */
-  useEffect(() => {
-    const list = listRef.current;
-    scrollIntoInlineView(list, list?.querySelector('[aria-selected="true"]'), EDGE_FADE);
-  }, [activeId]);
-
-  /* Hangi ucta gizli sekme var: solma ve kaydirma dugmesi YALNIZCA o uca cizilir. */
-  const [hiddenEdges, setHiddenEdges] = useState({ start: false, end: false });
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-
-    const measure = () => {
-      /* RTL'de `scrollLeft` negatif; onemli olan baslangica UZAKLIK. 1 px kesirli yerlesim payi. */
-      const offset = Math.abs(list.scrollLeft);
-      const start = offset > 1;
-      const end = offset + list.clientWidth < list.scrollWidth - 1;
-      setHiddenEdges(prev => (prev.start === start && prev.end === end ? prev : { start, end }));
-    };
-
-    measure();
-    list.addEventListener('scroll', measure, { passive: true });
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-    observer?.observe(list);
-
-    return () => {
-      list.removeEventListener('scroll', measure);
-      observer?.disconnect();
-    };
-  }, [items]);
-
-  /** Seridi bir ekranin ucte ikisi kadar kaydirir; `direction` 1 sona, -1 basa dogru. */
-  const scrollBy = (direction: 1 | -1) => {
-    const list = listRef.current;
-    if (!list) return;
-
-    const isRtl = getComputedStyle(list).direction === 'rtl';
-    list.scrollLeft += direction * (isRtl ? -1 : 1) * Math.round((list.clientWidth * 2) / 3);
-  };
 
   const select = (id: string) => {
     if (!isControlled) setUncontrolledId(id);
@@ -226,34 +175,6 @@ const Tabs: FC<Props> = ({
   const hasPanelOf = (item: TabItem) =>
     isEveryPanelRendered ? isDefined(item.content) : item.id === active.id && hasPanel;
 
-  /*
-   * Kaydirma dugmeleri FARE icin (dokunmatikte CSS gizler, parmak seridi kaydirir). Klavye ok
-   * tuslariyla gezer ve secili sekme kendiliginden gorunur: dugmeler sekme sirasina girmez ve ekran
-   * okuyucudan gizlidir.
-   */
-  const scrollButton = (direction: 1 | -1) => (
-    <IconButton
-      icon={
-        direction < 0 ? (
-          <ChevronLeft aria-hidden className={styles.tabs__scrollIcon} />
-        ) : (
-          <ChevronRight aria-hidden className={styles.tabs__scrollIcon} />
-        )
-      }
-      label=""
-      size="sm"
-      variant="secondary"
-      shape="round"
-      tabIndex={-1}
-      aria-hidden
-      className={cx(
-        styles.tabs__scroll,
-        styles[`tabs__scroll--${direction < 0 ? 'start' : 'end'}`],
-      )}
-      onClick={() => scrollBy(direction)}
-    />
-  );
-
   return (
     <div
       className={cx(
@@ -264,50 +185,42 @@ const Tabs: FC<Props> = ({
       )}
       data-testid={testId}
     >
-      <div
+      <ScrollStrip
         className={styles.tabs__bar}
-        data-fade-start={hiddenEdges.start ? '' : undefined}
-        data-fade-end={hiddenEdges.end ? '' : undefined}
+        listClassName={styles.tabs__list}
+        ariaLabel={ariaLabel}
+        contentKey={stripKey(active.id, items)}
+        onKeyDown={handleKeyDown}
       >
-        <div
-          ref={listRef}
-          className={styles.tabs__list}
-          role="tablist"
-          aria-label={ariaLabel}
-          onKeyDown={handleKeyDown}
-        >
-          {items.map(item => {
-            const isActive = item.id === active.id;
+        {items.map(item => {
+          const isActive = item.id === active.id;
 
-            return (
-              <button
-                key={item.id}
-                id={`${baseId}-tab-${item.id}`}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                /* ⚠ YALNIZCA SECILI SEKMEDE. */
-                aria-controls={hasPanelOf(item) ? `${baseId}-panel-${item.id}` : undefined}
-                // Yalnızca seçili sekme sekme sırasında; gezinme ok tuşlarıyla.
-                /*
-                 * Donen `tabindex` ODAKLANANI izler: manuel kipte secili sekme ile odaklanan sekme
-                 * ayri ve Tab'in geri donecegi yer odaklanan olmali.
-                 */
-                tabIndex={
-                  (isManualActivation ? items[safeFocusIndex]?.id === item.id : isActive) ? 0 : -1
-                }
-                className={cx(styles.tabs__tab, isActive && styles['tabs__tab--active'])}
-                onClick={() => select(item.id)}
-              >
-                <span className={styles.tabs__label}>{item.label}</span>
-                {isDefined(item.count) && <span className={styles.tabs__count}>{item.count}</span>}
-              </button>
-            );
-          })}
-        </div>
-        {hiddenEdges.start && scrollButton(-1)}
-        {hiddenEdges.end && scrollButton(1)}
-      </div>
+          return (
+            <button
+              key={item.id}
+              id={`${baseId}-tab-${item.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              /* ⚠ YALNIZCA SECILI SEKMEDE. */
+              aria-controls={hasPanelOf(item) ? `${baseId}-panel-${item.id}` : undefined}
+              // Yalnızca seçili sekme sekme sırasında; gezinme ok tuşlarıyla.
+              /*
+               * Donen `tabindex` ODAKLANANI izler: manuel kipte secili sekme ile odaklanan sekme
+               * ayri ve Tab'in geri donecegi yer odaklanan olmali.
+               */
+              tabIndex={
+                (isManualActivation ? items[safeFocusIndex]?.id === item.id : isActive) ? 0 : -1
+              }
+              className={cx(styles.tabs__tab, isActive && styles['tabs__tab--active'])}
+              onClick={() => select(item.id)}
+            >
+              <span className={styles.tabs__label}>{item.label}</span>
+              {isDefined(item.count) && <span className={styles.tabs__count}>{item.count}</span>}
+            </button>
+          );
+        })}
+      </ScrollStrip>
 
       {(isEveryPanelRendered ? items : [active]).filter(hasPanelOf).map(item => (
         <div

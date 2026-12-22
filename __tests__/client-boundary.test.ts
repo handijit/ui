@@ -195,7 +195,7 @@ describe('StatusTabs from a server component (4.10)', () => {
 
     const html = renderToStaticMarkup(createElement(StatusTabs, props));
 
-    expect(html).toMatch(/^<nav aria-label="Rapor türleri"/);
+    expect(html).toMatch(/^<div class="[^"]*"><nav class="[^"]*" aria-label="Rapor türleri"/);
     expect(html).toContain('href="/panel/raporlar?tur=satis" aria-current="page"');
     expect(html).toContain('href="/panel/raporlar"');
   });

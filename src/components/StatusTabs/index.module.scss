@@ -4,19 +4,18 @@
 // The approved canvas: a segmented strip — the tabs on an inset track, the chosen one a
 // raised surface with its count on the cobalt tint.
 .tabs {
-  @include hide-scrollbar;
-
-  position: relative;
   // A row of its own, as wide as its tabs: an inline strip shared a line with the block before it, and a
   // grid or a column stretched its track over the empty width.
-  display: flex;
   width: fit-content;
   max-width: 100%;
-  gap: calc(#{$space-1} + 2px);
-  padding: $space-1;
-  overflow-x: auto;
   border-radius: $radius-md;
   background-color: $bg-inset;
+
+  &__list {
+    gap: calc(#{$space-1} + 2px);
+    padding: $space-1;
+    border-radius: inherit;
+  }
 
   &__tab {
     @include focus-ring;

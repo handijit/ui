@@ -3,8 +3,10 @@
 import { type FC, type KeyboardEvent, memo, useRef } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
+import { stripKey } from '../../helpers/scroll.helper';
 import type { UiLinkExtraProps } from '../../types/link.type';
 import UiLink from '../Link';
+import ScrollStrip from '../ScrollStrip';
 
 import styles from './index.module.scss';
 
@@ -102,7 +104,15 @@ const StatusTabs: FC<Props> = ({
   /* Link mode: `buildHref` (4.9) or each tab's own `href` (4.10); `onChange` means buttons. */
   if (buildHref || !onChange)
     return (
-      <nav aria-label={ariaLabel} className={cx(styles.tabs, className)} data-testid={testId}>
+      <ScrollStrip
+        as="nav"
+        ariaLabel={ariaLabel}
+        contentKey={stripKey(activeId, items)}
+        isWheelScrolled
+        className={cx(styles.tabs, className)}
+        listClassName={styles.tabs__list}
+        testId={testId}
+      >
         {items.map(item => {
           const isActive = item.id === activeId;
           return (
@@ -118,7 +128,7 @@ const StatusTabs: FC<Props> = ({
             </UiLink>
           );
         })}
-      </nav>
+      </ScrollStrip>
     );
 
   const select = onChange;
@@ -144,12 +154,14 @@ const StatusTabs: FC<Props> = ({
   };
 
   return (
-    <div
-      ref={listRef}
-      role="tablist"
-      aria-label={ariaLabel}
+    <ScrollStrip
+      listRef={listRef}
+      ariaLabel={ariaLabel}
+      contentKey={stripKey(activeId, items)}
+      isWheelScrolled
       className={cx(styles.tabs, className)}
-      data-testid={testId}
+      listClassName={styles.tabs__list}
+      testId={testId}
       onKeyDown={move}
     >
       {items.map(item => {
@@ -170,7 +182,7 @@ const StatusTabs: FC<Props> = ({
           </button>
         );
       })}
-    </div>
+    </ScrollStrip>
   );
 };
 

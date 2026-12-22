@@ -121,8 +121,8 @@ describe('Tabs — a strip that does not fit', () => {
     const scrollIntoView = jest.spyOn(Element.prototype, 'scrollIntoView');
     render(<Tabs items={ITEMS} ariaLabel="Ürün" defaultTabId="alternatives" />);
 
-    /* 700 - (320 - 24): clear of the 24px fade. */
-    expect(geometry.scrollLeft).toBe(404);
+    /* 700 - (320 - 40): clear of the edge button. */
+    expect(geometry.scrollLeft).toBe(420);
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });

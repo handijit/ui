@@ -21,7 +21,7 @@
   // overflowing (TASARIM §1: everything on screen is complete); a dense toolbar keeps one line by
   // setting `--ui-button-wrap: nowrap`.
   text-align: center;
-  text-wrap: balance;
+  text-wrap-style: balance;
   cursor: pointer;
   text-decoration: none;
 

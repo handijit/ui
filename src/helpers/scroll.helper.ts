@@ -40,3 +40,9 @@ export const scrollIntoInlineView = (
   if (before < 0) container.scrollLeft += before;
   else if (after > 0) container.scrollLeft += after;
 };
+
+/** What a strip of tabs shows, as one value: the chosen tab, the names and the counts. */
+export const stripKey = (
+  activeId: string,
+  items: readonly { id: string; label: string; count?: number | null }[],
+): string => [activeId, ...items.map(item => `${item.label} ${item.count ?? ''}`)].join('\n');

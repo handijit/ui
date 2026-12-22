@@ -1,4 +1,4 @@
-import { type ReactElement, useState } from 'react';
+import { type CSSProperties, type ReactElement, type ReactNode, useState } from 'react';
 
 import {
   ArrowRepeat,
@@ -15,6 +15,7 @@ import {
   ZoomIn,
 } from 'react-bootstrap-icons';
 
+import { LABELS as TEST_LABELS } from '../__tests__/fixtures/labels';
 import { logos } from '../src/design';
 import {
   Accordion,
@@ -266,136 +267,10 @@ const INSTALLMENT_FAMILIES = [
   },
 ];
 
+/** The tests' full set, so no control is drawn (or photographed) without its name. */
 export const LABELS: UiLabels = {
-  tour: {
-    next: 'İleri',
-    back: 'Geri',
-    finish: 'Bitir',
-    skip: 'Turu geç',
-    progress: (current, total) => `${current} / ${total}`,
-  },
-  close: 'Kapat',
+  ...TEST_LABELS,
   notifications: 'Bildirimler',
-  cancel: 'Vazgeç',
-  submit: 'Kaydet',
-  loading: 'Yükleniyor',
-  required: 'zorunlu',
-  filters: 'Filtreler',
-  breadcrumb: 'Yol',
-  directoryJump: 'Harfe atla',
-  selectPlaceholder: 'Seçin',
-  newTab: '(yeni sekmede açılır)',
-  locale: 'tr-TR',
-  currency: 'TL',
-  product: {
-    addToCart: 'Sepete ekle',
-    quantity: 'Adet',
-    vehicleTypes: 'Uyumlu araç tipleri',
-    moreVehicleTypes: count => `${count} araç tipi daha`,
-    image: 'Görsel',
-    partNumber: 'Parça no',
-    name: 'Ürün',
-    brand: 'Marka',
-    stock: 'Stok',
-    price: 'Net fiyat',
-    access: 'Fiyat ve stok',
-    action: 'Sepete ekle',
-    numberType: 'Tür',
-    number: 'Numara',
-    inCart: count => `Sepette ${count}`,
-    removeFromCart: 'Sepetten çıkar',
-    added: 'Sepete eklendi',
-    favorite: 'Favorilere ekle',
-    listPrice: 'Liste',
-    discount: 'İskonto',
-    favoriteColumn: 'Favori',
-  },
-  facets: {
-    title: 'Filtreler',
-    clearAll: 'Tümünü temizle',
-    clear: 'Temizle',
-    apply: 'Sonuçları göster',
-    applyRange: 'Uygula',
-    showMore: count => `${count} seçenek daha`,
-    showLess: 'Daha az göster',
-    search: title => `${title} içinde ara`,
-    noMatch: term => `“${term}” için sonuç yok`,
-    selected: count => `${count} seçili`,
-  },
-  dealerPrice: {
-    vatExcluded: 'KDV hariç',
-    vatIncluded: 'KDV dahil',
-    list: 'Liste',
-    breakdown: 'İskonto dökümü',
-  },
-  installments: {
-    family: 'Kart',
-    count: 'Taksit',
-    countValue: count => `${count} taksit`,
-    single: 'Tek çekim',
-    monthly: 'Aylık',
-    total: 'Toplam',
-    best: 'En uygun',
-    empty: 'Bu tutar için taksit seçeneği yok',
-    loading: 'Taksitler yükleniyor',
-  },
-  combobox: {
-    searchPlaceholder: 'Ara',
-    emptyMessage: 'Sonuç yok',
-    loadingMessage: 'Aranıyor',
-    clearLabel: 'Temizle',
-  },
-  pagination: { label: 'Sayfalar', previous: 'Önceki', next: 'Sonraki' },
-  quantity: { label: 'Adet', decrease: 'Azalt', increase: 'Artır' },
-  range: { min: 'En az', max: 'En çok' },
-  dataTable: {
-    empty: 'Kayıt yok',
-    loading: 'Yükleniyor',
-    columns: 'Sütunlar',
-    moveUp: column => `${column} sütununu öne al`,
-    moveDown: column => `${column} sütununu geri al`,
-  },
-  gallery: {
-    thumbnails: 'Görseller',
-    thumbnail: (index, total) => `Görsel ${index} / ${total}`,
-    previous: 'Önceki görsel',
-    next: 'Sonraki görsel',
-    fullscreen: 'Tam ekran',
-    zoomIn: 'Yakınlaştır',
-    zoomOut: 'Uzaklaştır',
-  },
-  treeSelect: { search: 'Kategori ara', empty: 'Eşleşen kategori yok' },
-  notificationCenter: {
-    trigger: unread => (unread ? `Bildirimler, ${unread} okunmamış` : 'Bildirimler'),
-    title: 'Bildirimler',
-    markAllRead: 'Tümünü okundu işaretle',
-    markRead: 'Okundu işaretle',
-    empty: 'Bildirim yok',
-    unread: 'Okunmamış',
-    today: 'Bugün',
-    yesterday: 'Dün',
-  },
-  appShell: {
-    skipToContent: 'İçeriğe atla',
-    navigation: 'Ana menü',
-    openNavigation: 'Menüyü aç',
-    collapse: 'Kenar çubuğunu daralt',
-    expand: 'Kenar çubuğunu genişlet',
-    badge: count => `${count} yeni`,
-    userMenu: 'Hesap',
-  },
-  bulkPaste: {
-    summary: count => `${count} satır okundu`,
-    invalidSummary: count => `${count} satır okunamadı`,
-    line: line => `Satır ${line}`,
-    missingCode: 'Kod yok',
-    invalidQuantity: 'Adet okunamadı',
-  },
-  copyField: {
-    copy: value => `${value} kopyala`,
-    copied: value => `${value} kopyalandı`,
-    announcement: 'Kopyalandı',
-  },
   calendar: {
     instructions:
       'Oklarla etkinlikler arasında gezinin, Enter ile açın; ⌘ ve oklarla taşıyın, ⌘ ⇧ ↑ ↓ ile kısaltıp uzatın.',
@@ -405,17 +280,6 @@ export const LABELS: UiLabels = {
     more: count => `+${count} daha`,
     moved: (title, when) => `${title} taşındı: ${when}`,
   },
-  rating: {
-    srLabel: (value, count) => `5 üzerinden ${value}${count ? ` — ${count} değerlendirme` : ''}`,
-    starCount: star => `${star} yıldız`,
-    scale: { 1: 'Çok kötü', 2: 'Kötü', 3: 'Orta', 4: 'İyi', 5: 'Çok iyi' },
-  },
-  formDialog: {
-    discardTitle: 'Değişiklikler kaydedilmesin mi?',
-    discardDescription: 'Girdiğiniz bilgiler kaybolur.',
-    discardConfirm: 'Kaydetmeden kapat',
-  },
-  moreActions: 'Diğer işlemler',
 };
 
 const StatusTabsDemo = () => {
@@ -905,6 +769,28 @@ const NOTIFICATIONS = [
   { id: '1', title: 'Siparişiniz kargoya verildi', date: new Date(), description: 'SP-1042' },
   { id: '2', title: 'Fiyat listesi güncellendi', date: Date.now() - 86_400_000, isRead: true },
 ];
+
+/**
+ * A box a `position: fixed` surface docks to instead of the window (`transform` makes it the
+ * containing block): without it the bars sat over every other section of the grid.
+ */
+const FixedFrame = ({ children }: { children: ReactNode }) => (
+  <div
+    style={
+      {
+        position: 'relative',
+        transform: 'translate(0)',
+        overflow: 'hidden',
+        width: 'min(720px, calc(100vw - 90px))',
+        height: 200,
+        /* Each frame holds one bar: the tray is not lifted by a bar in another frame. */
+        '--ui-sticky-bar-height': '0px',
+      } as CSSProperties
+    }
+  >
+    {children}
+  </div>
+);
 
 export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   UiProvider: {
@@ -1642,7 +1528,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
             Projenizi konuşalım
             <span style={{ color: 'var(--hd-accent)' }}>.</span>
           </h2>
-          <p style={{ margin: 0, maxWidth: '52ch', color: 'var(--hd-on-primary)' }}>
+          <p style={{ margin: 0, maxWidth: '52ch' }}>
             Yazılı teklif bir iş günü içinde gelir; fiyat ve takvim baştan bellidir.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -2447,8 +2333,14 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   SkeletonProductRow: { default: <SkeletonProductRow count={3} /> },
   SkeletonProductDetail: { default: <SkeletonProductDetail /> },
   SkeletonStatCard: {
-    default: (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+    rowWide: (
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: 16,
+        }}
+      >
         <SkeletonStatCard count={3} />
       </div>
     ),
@@ -3591,6 +3483,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   AppShell: {
     default: (
       <AppShell
+        testId="solo-surface"
         brand={<strong>Han Dijit</strong>}
         navigation={<AppShellNav sections={SHELL_SECTIONS} currentPath="/panel/orders" />}
         title="Siparişler"
@@ -3705,7 +3598,8 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
             id: 'one',
             image: { src: HERO_IMAGE, alt: '' },
             href: '#bir',
-            content: <h2>Yeni sezon</h2>,
+            /* The picture is light in both themes, so the text over it is dark in both. */
+            content: <h2 style={{ color: '#0f172a' }}>Yeni sezon</h2>,
           },
           { id: 'two', image: { src: HERO_IMAGE, alt: 'İkinci slayt' } },
         ]}
@@ -3923,41 +3817,49 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
   StickyActionBar: {
     visible: (
-      <StickyActionBar
-        label="Sepete ekle"
-        isVisible
-        info={<strong>Fren balatası · ₺1.240,00</strong>}
-      >
-        <Button variant={UIVariant.ACCENT}>Sepete ekle</Button>
-      </StickyActionBar>
+      <FixedFrame>
+        <StickyActionBar
+          label="Sepete ekle"
+          isVisible
+          info={<strong>Fren balatası · ₺1.240,00</strong>}
+        >
+          <Button variant={UIVariant.ACCENT}>Sepete ekle</Button>
+        </StickyActionBar>
+      </FixedFrame>
     ),
     stacked: (
-      <StickyActionBar
-        label="Kurulum talebi"
-        isVisible
-        variant="stacked"
-        info={<strong>Teknik Servis Takip Programı</strong>}
-      >
-        <Button variant={UIVariant.ACCENT}>Program kurulumu talep edin</Button>
-        <Button variant={UIVariant.OUTLINE}>Arayın</Button>
-      </StickyActionBar>
+      <FixedFrame>
+        <StickyActionBar
+          label="Kurulum talebi"
+          isVisible
+          variant="stacked"
+          info={<strong>Teknik Servis Takip Programı</strong>}
+        >
+          <Button variant={UIVariant.ACCENT}>Program kurulumu talep edin</Button>
+          <Button variant={UIVariant.OUTLINE}>Arayın</Button>
+        </StickyActionBar>
+      </FixedFrame>
     ),
   },
   CompareTray: {
     default: (
-      <CompareTray
-        max={4}
-        items={[
-          { id: 'a', label: 'Bosch fren balatası' },
-          { id: 'b', label: 'Febi fren balatası' },
-        ]}
-        onRemove={noop}
-        onClear={noop}
-        compareHref="#karsilastir"
-      />
+      <FixedFrame>
+        <CompareTray
+          max={4}
+          items={[
+            { id: 'a', label: 'Bosch fren balatası' },
+            { id: 'b', label: 'Febi fren balatası' },
+          ]}
+          onRemove={noop}
+          onClear={noop}
+          compareHref="#karsilastir"
+        />
+      </FixedFrame>
     ),
     waiting: (
-      <CompareTray max={4} items={[{ id: 'a', label: 'Bosch fren balatası' }]} onRemove={noop} />
+      <FixedFrame>
+        <CompareTray max={4} items={[{ id: 'a', label: 'Bosch fren balatası' }]} onRemove={noop} />
+      </FixedFrame>
     ),
   },
   ProductCarousel: {

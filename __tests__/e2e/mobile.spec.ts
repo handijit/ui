@@ -85,6 +85,20 @@ test.describe('kaydırma kutusu — kenar solması', () => {
   });
 });
 
+/* The brand column is a wide row's: on a phone it stood alone under the action, in a column of its own. */
+test('ProductRow dar ekranda markayı GİZLER, stok yazısı kesilmez', async ({ page }) => {
+  await openGallery(page);
+
+  const row = page.locator('[data-gallery="ProductRow"] li').first();
+  await expect(row).toBeVisible();
+  await expect(row.getByText('IVECO')).toBeHidden();
+
+  const stock = row.getByText('Son 3 adet');
+  expect(await stock.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(
+    ROUNDING,
+  );
+});
+
 for (const name of SOLO_ONLY)
   test(`${name} görünen alanın içinde durur`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -1,6 +1,11 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
+// Before the row's parts: a part that hides itself on a phone wins over the `display` written here.
+.truncate {
+  @include text-truncate;
+}
+
 // One product on one line, in the columns of the product table. Every text cell is one line
 // with an ellipsis; numbers sit at the end.
 .row {
@@ -148,10 +153,6 @@
 
     @include focus-ring;
   }
-}
-
-.truncate {
-  @include text-truncate;
 }
 
 // Table columns (`productColumns`): fixed where the content is fixed, the name takes the rest.

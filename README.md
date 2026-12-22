@@ -1145,6 +1145,8 @@ page.
 
 - Each slide is a `<picture>`: `narrowSrc` up to 640px, `src` above, `alt` on
   the `<img>`. The first image loads eagerly, the others lazily.
+- `content` takes the theme's text colour and the picture does not change with
+  the theme: give the text the colour its picture needs.
 - Arrows, dots, ←/→ (turned round in a right-to-left page) and a swipe. A
   swipe never follows the slide's link.
 - Autoplay (`isAutoplay`, on by default) with a pause button; it also holds

@@ -7,6 +7,9 @@ const THEMES = ['light', 'dark'] as const;
 for (const theme of THEMES) {
   test.describe(`${theme} tema`, () => {
     test('ızgara', async ({ page }) => {
+      /* One test shoots every section (over 160): the default 30s is one page's. */
+      test.setTimeout(180_000);
+
       await page.goto(`/?theme=${theme}`);
 
       await page.evaluate(() => document.fonts.ready);

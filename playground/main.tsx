@@ -1,10 +1,10 @@
-import { StrictMode } from 'react';
+import { Fragment, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { SURFACE_ATTRIBUTE, THEME_ATTRIBUTE } from '@handijitcom/ui/design';
 
 import { UiProvider, LABELS, SCENARIOS } from './scenarios';
-import { SOLO_ONLY } from './solo';
+import { SOLO_ONLY, WHOLE_WINDOW } from './solo';
 
 /* The design tokens and fonts first — exactly what an application does — then the library's globals. */
 import '@handijitcom/ui/tokens.css';
@@ -68,8 +68,14 @@ const Gallery = () => (
   </UiProvider>
 );
 
+const Window = () => (
+  <UiProvider labels={LABELS}>
+    {entries.flatMap(([, states]) =>
+      Object.entries(states).map(([state, element]) => <Fragment key={state}>{element}</Fragment>),
+    )}
+  </UiProvider>
+);
+
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <StrictMode>
-    <Gallery />
-  </StrictMode>,
+  <StrictMode>{solo && WHOLE_WINDOW.includes(solo) ? <Window /> : <Gallery />}</StrictMode>,
 );

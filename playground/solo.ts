@@ -12,3 +12,6 @@ export const SOLO_ONLY = [
   /* 3.2: a whole-window frame (`min-height: 100dvh`, sticky sidebar). */
   'AppShell',
 ] as const;
+
+/** Drawn without the gallery's frame: these are the window, so a heading above pushes them out. */
+export const WHOLE_WINDOW: readonly string[] = ['AppShell'];

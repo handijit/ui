@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.2] - 2026-12-22
+
+### Fixed
+
+- **`ProductRow` hides the brand on a phone.** The rule was there, but the ellipsis class came later in
+  the stylesheet and showed it again: the brand stood under the action in a column of its own, and the
+  stock text beside it was cut ("Son …").
+
 ## [4.18.1] - 2026-12-22
 
 ### Fixed

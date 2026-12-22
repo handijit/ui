@@ -5,6 +5,8 @@ export default {
   testEnvironment: 'jsdom',
   /* Whole components are drawn; a machine that builds other packages beside this is slow, not wrong. */
   testTimeout: 180_000,
+  /* The caller may hold the workers down ("3") on a busy machine; unset is Jest's own count. */
+  ...(process.env.JEST_MAX_WORKERS ? { maxWorkers: Number(process.env.JEST_MAX_WORKERS) } : {}),
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   roots: ['<rootDir>/src', '<rootDir>/__tests__'],
   moduleNameMapper: {

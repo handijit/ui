@@ -2474,7 +2474,7 @@ import { Calendar, type CalendarEvent } from '@handijitcom/ui/calendar';
   days={week} // [{ date: '2026-11-09', label: 'Pazartesi 9 Kasım', shortLabel: 'Pzt 9', isToday, isOff }]
   resources={rooms} // optional: [{ id: 'r1', label: 'Derslik 1', detail: '7 / 8', tone: 'warning' }]
   bands={[{ label: 'Sabah', start: '08:00', end: '12:00' }]} // optional
-  events={lessons} // [{ id, title, start: '2026-11-09T09:00', end: '2026-11-09T10:30', resourceId, tone, isCancelled, isLocked }]
+  events={lessons} // [{ id, title, start: '2026-11-09T09:00', end: '2026-11-09T10:30', resourceId, tone, isCancelled, isLocked, isAllDay }]
   startTime="08:00"
   endTime="22:00"
   slotMinutes={15}
@@ -2501,7 +2501,7 @@ import { Calendar, type CalendarEvent } from '@handijitcom/ui/calendar';
 - **Pointer.** Drag the body to move (snapped to `slotMinutes`, into another
   column), the bottom edge to stretch; a preview shows where it lands, `Escape`
   gives up. An `isLocked` event is drawn but not moved, nor is a multi-day one
-  outside the timeline.
+  outside the timeline. An `isAllDay` event (a due date) has no time in the month.
   `onExternalDrop` takes a drop from outside (an unassigned job), with its
   `text/plain` drag data.
 - **Keyboard.** One event is in the tab order; ← ↑ → ↓ go to the neighbouring

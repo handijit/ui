@@ -24,6 +24,8 @@ export type CalendarEvent = {
    * holds two resources comes twice, with the same `id` and each `resourceId`.
    */
   resourceId?: string;
+  /** Has no hour of its own (a due date): the month neither draws nor reads its time. */
+  isAllDay?: boolean;
   tone?: CalendarEventTone;
   /** Drawn struck through with the "cancelled" text read before it. */
   isCancelled?: boolean;

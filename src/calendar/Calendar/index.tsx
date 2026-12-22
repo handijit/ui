@@ -242,10 +242,12 @@ const Calendar = ({
   const tabbableKey = tabbable?.key;
 
   /** Where an event stands, for the announcement of its move. */
-  const placeText = (item: PlacedEvent) =>
-    isTimeline
-      ? `${rows[item.column].label}, ${stretchText(item, days, formatDate)}`
-      : `${(view === 'time' ? columns : days)[item.column].label}, ${timeRange(item.startMin, item.endMin)}`;
+  const placeText = (item: PlacedEvent) => {
+    if (isTimeline) return `${rows[item.column].label}, ${stretchText(item, days, formatDate)}`;
+    const { label: place } = (view === 'time' ? columns : days)[item.column];
+    if (view === 'month' && item.event.isAllDay) return place;
+    return `${place}, ${timeRange(item.startMin, item.endMin)}`;
+  };
 
   /* The latest props for the stable handlers the memoised events hold. */
   const latest = useRef({

@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.19.0] - 2026-12-22
+
+### Added
+
+- **`CalendarEvent.isAllDay`**: a record without an hour of its own (a due date) shows no "00:00" in the month view;
+  neither its button nor the announcement of its move reads one. The other views, and an event without it, are as
+  before.
+
 ## [4.18.10] - 2026-12-22
 
 ### Fixed

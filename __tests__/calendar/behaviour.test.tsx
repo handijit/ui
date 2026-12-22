@@ -724,6 +724,39 @@ describe('Calendar — month', () => {
     expect(screen.queryByText('İngilizce')).toBeNull();
   });
 
+  it('an all-day event has no time, drawn, read or announced; the others keep theirs', async () => {
+    const user = userEvent.setup();
+    const onEventChange = jest.fn();
+    const events = [
+      {
+        ...DUES[0],
+        title: 'Kira',
+        isAllDay: true,
+        start: '2026-11-05T00:00',
+        end: '2026-11-05T00:00',
+      },
+      DUES[1],
+    ];
+    wrap(
+      <Calendar
+        label="Vade takvimi"
+        view="month"
+        days={MONTH}
+        events={events}
+        onEventChange={onEventChange}
+      />,
+    );
+    const due = screen.getByRole('button', { name: /Kira/ });
+    expect(due).toHaveAccessibleName('Kira , 5 Kasım');
+    expect(due).not.toHaveTextContent('00:00');
+    expect(screen.getByRole('button', { name: /01:00/ })).toBeInTheDocument();
+
+    act(() => due.focus());
+    await user.keyboard('{Control>}{ArrowRight}{/Control}');
+    expect(onEventChange).toHaveBeenCalledTimes(1);
+    expect(document.body).not.toHaveTextContent('00:00');
+  });
+
   it('lists the first events of a day, the rest behind "+N"; the day opens its list', async () => {
     const user = userEvent.setup();
     const onDaySelect = jest.fn();

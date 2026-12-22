@@ -65,4 +65,15 @@ describe('focusFirstInvalid', () => {
     expect(focusFirstInvalid(document.createElement('form'))).toBe(false);
     form.remove();
   });
+
+  it('goes to the tab stop of an invalid group, whose box takes no focus', () => {
+    const form = document.createElement('form');
+    form.innerHTML =
+      '<div role="radiogroup" aria-invalid="true"><button tabindex="-1">A</button><button tabindex="0">B</button></div><input aria-invalid="true">';
+    document.body.append(form);
+
+    expect(focusFirstInvalid(form)).toBe(true);
+    expect(document.activeElement?.textContent).toBe('B');
+    form.remove();
+  });
 });

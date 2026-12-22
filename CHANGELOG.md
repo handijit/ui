@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.3] - 2026-12-22
+
+### Fixed
+
+- **`FormDialog` moves the focus to an invalid `ChipGroup` or `RadioGroup`.** The group's box carries
+  `aria-invalid` but takes no focus, so after a refused save the focus stayed where it was;
+  `focusFirstInvalid` now goes to the group's tab stop.
+
 ## [4.18.2] - 2026-12-22
 
 ### Fixed

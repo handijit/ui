@@ -56,14 +56,22 @@ const isMainActionKey = (event: KeyLike): boolean => {
   return isOneLineField(event.target);
 };
 
+/** The control the Tab key stops at inside a group. */
+const TAB_STOP = ['button', 'input', 'select', 'textarea', '[tabindex]']
+  .map(control => `${control}:not(:disabled):not([tabindex="-1"])`)
+  .join(',');
+
 /**
  * Moves the focus to the first field marked invalid (`aria-invalid="true"`) inside `root`, after
- * a failed save shows its errors. Returns whether one was found.
+ * a failed save shows its errors. A group (`ChipGroup`, `RadioGroup`) carries the mark on its box,
+ * which takes no focus: the focus goes to its tab stop. Returns whether one was found.
  */
 const focusFirstInvalid = (root: ParentNode | null | undefined): boolean => {
   const field = root?.querySelector<HTMLElement>('[aria-invalid="true"]');
   if (!field) return false;
   field.focus();
+  if (field.ownerDocument.activeElement !== field)
+    field.querySelector<HTMLElement>(TAB_STOP)?.focus();
   return true;
 };
 

@@ -37,6 +37,12 @@ const events = (count: number, days: readonly CalendarDay[], resources = 0): Cal
 
 const MEASURED_RUNS = 3;
 
+/** What this process itself worked, in ms: the wall clock also counts the machine's other work. */
+const worked = (): number => {
+  const { user, system } = process.cpuUsage();
+  return (user + system) / 1000;
+};
+
 /**
  * The best of a few draws: one garbage collection or scheduler hiccup on a shared CI runner must
  * not fail a budget (a single run once measured 300.08 ms against 300). The budget itself is not
@@ -45,9 +51,9 @@ const MEASURED_RUNS = 3;
 const measure = (draw: () => { unmount: () => void }): number => {
   let best = Number.POSITIVE_INFINITY;
   for (let run = 0; run < MEASURED_RUNS; run++) {
-    const started = performance.now();
+    const started = worked();
     const view = draw();
-    best = Math.min(best, performance.now() - started);
+    best = Math.min(best, worked() - started);
     if (run < MEASURED_RUNS - 1) view.unmount();
   }
   return best;

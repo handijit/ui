@@ -48,6 +48,20 @@ const renderField = (props: Partial<React.ComponentProps<typeof SearchField>> = 
 const field = () => screen.getByRole('combobox', { name: 'Parça ara' });
 
 describe('SearchField (3.9)', () => {
+  it('forgets the highlighted place when other suggestions come (4.18.7)', () => {
+    const onSelect = jest.fn();
+    const onSubmit = jest.fn((_query: string, event: React.FormEvent) => event.preventDefault());
+    const props = { label: 'Parça ara', onSelect, onSubmit };
+    const { rerender } = render(<SearchField {...props} groups={GROUPS} />);
+    fireEvent.change(field(), { target: { value: 'far' } });
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    expect(field()).toHaveAttribute('aria-activedescendant');
+    rerender(<SearchField {...props} groups={GROUPS.slice(2)} />);
+    expect(field()).not.toHaveAttribute('aria-activedescendant');
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it('is a search landmark with a GET form, a search field and no panel while empty', async () => {
     renderField({ placeholder: 'Parça no, ürün' });
 

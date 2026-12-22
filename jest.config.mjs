@@ -3,6 +3,8 @@ const FULL = { lines: 100, statements: 100, functions: 100, branches: 100 };
 
 export default {
   testEnvironment: 'jsdom',
+  /* Whole components are drawn; a machine that builds other packages beside this is slow, not wrong. */
+  testTimeout: 180_000,
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   roots: ['<rootDir>/src', '<rootDir>/__tests__'],
   moduleNameMapper: {

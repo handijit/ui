@@ -25,7 +25,7 @@ import { named } from '../../helpers/component.helper';
 import { assignRef } from '../../helpers/ref.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { matchesSearch } from '../../helpers/text.helper';
-import useAsyncSearch from '../../hooks/useAsyncSearch';
+import useAnsweredSearch from '../../hooks/useAnsweredSearch';
 import useListboxNavigation from '../../hooks/useListboxNavigation';
 import usePortalSurface from '../../hooks/usePortalSurface';
 import usePositioning from '../../hooks/usePositioning';
@@ -48,6 +48,16 @@ import styles from './index.module.scss';
  * `@handijitcom/ui/components/Combobox` yolundan aliyordu…
  */
 export type { ComboboxLabels, ComboboxOption, ComboboxProps } from '../../types/combobox.type';
+
+/**
+ * What the user asked of a list that was not there yet: the first row (Enter), or the row they
+ * pointed at (`value`), of the answer to `term`.
+ */
+type Wish = { term: string; value: string | null };
+
+const matches = (option: ComboboxOption, needle: string): boolean =>
+  matchesSearch(option.label, needle) ||
+  (option.description ? matchesSearch(option.description, needle) : false);
 
 /** Aranabilir seçim kutusu. `ref` reaches the trigger (2.2): the element to focus for an error. */
 const ComboboxBase = <T extends string>(
@@ -139,11 +149,7 @@ const ComboboxBase = <T extends string>(
     if (onSearch || query.trim() === '') return options;
 
     const needle = query.trim();
-    return options.filter(
-      option =>
-        matchesSearch(option.label, needle) ||
-        (option.description ? matchesSearch(option.description, needle) : false),
-    );
+    return options.filter(option => matches(option, needle));
   }, [options, query, onSearch]);
 
   const selectedOption = options.find(option => option.value === value) ?? null;
@@ -156,11 +162,39 @@ const ComboboxBase = <T extends string>(
   // Değer null kalıyorsa ("Satır ekle" seçicisi) hatırlanan etiket yoktur: alan hep boş görünür.
   const displayLabel = selectedOption?.label ?? (value === null ? null : cachedLabel);
 
-  useAsyncSearch(query, isOpen, onSearch, SEARCH_DEBOUNCE_MS);
+  const term = query.trim();
+  const listKey = useMemo(
+    () => (onSearch ? options.map(option => `${option.value}\n${option.label}`).join('\n') : ''),
+    [options, onSearch],
+  );
+  const { isAnswered, isCertain, askNow } = useAnsweredSearch({
+    term: query,
+    isActive: isOpen,
+    onSearch,
+    isLoading,
+    listKey,
+    delayMs: SEARCH_DEBOUNCE_MS,
+  });
+  /*
+   * The row Enter takes: the selected one until something is typed, then the first row found. A
+   * form keeps its chosen record on top of a list that does not hold it; that row is no answer.
+   */
+  const firstIndex =
+    onSearch && term !== ''
+      ? visibleOptions.findIndex(option => option.value !== value || matches(option, term))
+      : Math.max(
+          options.findIndex(option => option.value === value),
+          0,
+        );
+  const [wish, setWish] = useState<Wish | null>(null);
+  /* The highlighted row was reached with the arrows: the user means that one, not the first. */
+  const hasMoved = useRef(false);
 
   const close = useCallback(() => {
     setOpenMode(null);
     setQuery('');
+    setWish(null);
+    hasMoved.current = false;
   }, []);
 
   const open = useCallback(() => {
@@ -239,10 +273,7 @@ const ComboboxBase = <T extends string>(
     useListboxNavigation<HTMLUListElement>({
       count: visibleOptions.length,
       isOpen,
-      initialIndex: Math.max(
-        options.findIndex(option => option.value === value),
-        0,
-      ),
+      initialIndex: Math.max(firstIndex, 0),
       onSelect: index => {
         const option = visibleOptions[index];
         if (option) selectOption(option);
@@ -250,6 +281,38 @@ const ComboboxBase = <T extends string>(
       /* Odagi geri vermek kapanisi izleyen etkinin isi (bkz. `wasOpenRef`). */
       onClose: close,
     });
+
+  /* A new answer is read from its first row. */
+  useEffect(() => {
+    if (!onSearch || !isOpen) return;
+    hasMoved.current = false;
+    setActiveIndex(Math.max(firstIndex, 0));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list changes
+  }, [listKey]);
+
+  /* The answer came: the wish is granted if it has the row, and dropped if it does not. */
+  useEffect(() => {
+    if (wish === null || !isAnswered) return;
+    const option =
+      wish.value === null
+        ? visibleOptions[firstIndex]
+        : visibleOptions.find(each => each.value === wish.value);
+    if (option && (isCertain || wish.value !== null || matches(option, wish.term))) {
+      setWish(null);
+      selectOption(option);
+    } else if (isCertain) setWish(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `selectOption` is new on every render
+  }, [wish, isAnswered, isCertain, visibleOptions, firstIndex]);
+
+  /** Takes a row that is seen, or remembers it until the typed text is answered. */
+  const press = (option: ComboboxOption<T>) => {
+    if (isAnswered) {
+      selectOption(option);
+      return;
+    }
+    setWish({ term, value: option.value });
+    askNow();
+  };
 
   /* SANALLASTIRMA — ve UC kosulu birden. */
   const hasDescriptions = visibleOptions.some(option => Boolean(option.description));
@@ -275,7 +338,29 @@ const ComboboxBase = <T extends string>(
     scrollRef.current = node;
   };
 
-  const handleInputKeyDown = handleKeyDown;
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) hasMoved.current = true;
+    if (event.key !== 'Enter' || !onSearch || term === '') {
+      handleKeyDown(event);
+      return;
+    }
+    /*
+     * A barcode reader is a fast hand too: its Enter comes before the answer to the code, while
+     * the rows of the text before it are still drawn (4.18.7).
+     */
+    const active = visibleOptions[activeIndex];
+    if (
+      isAnswered &&
+      (hasMoved.current || (isCertain ? firstIndex >= 0 : active && matches(active, term)))
+    ) {
+      handleKeyDown(event);
+      return;
+    }
+    event.preventDefault();
+    if (isAnswered && isCertain) return;
+    setWish({ term, value: hasMoved.current ? (active?.value ?? null) : null });
+    askNow();
+  };
 
   /*
    * Olculen ariza: `handleKeyDown` YALNIZCA arama girdisine bagliydi
@@ -297,7 +382,7 @@ const ComboboxBase = <T extends string>(
      * filtered list (3.4.1). The sheet never moves the focus by itself.
      */
     if (!isSearchHidden && openMode === 'popover') inputRef.current?.focus({ preventScroll: true });
-    handleKeyDown(event);
+    handleInputKeyDown(event);
   };
 
   /*
@@ -347,9 +432,12 @@ const ComboboxBase = <T extends string>(
         aria-label={text.search}
         onChange={event => {
           setQuery(event.target.value);
+          setWish(null);
+          hasMoved.current = false;
           setActiveIndex(0);
         }}
         onKeyDown={handleInputKeyDown}
+        onBlur={() => setWish(null)}
       />
       {isLoading && <Spinner size="sm" label="" />}
     </div>
@@ -364,6 +452,7 @@ const ComboboxBase = <T extends string>(
         ref={attachList}
         id={listboxId}
         role="listbox"
+        aria-busy={!isAnswered || undefined}
         className={cx(styles.combobox__list, isSheet && styles['combobox__list--sheet'])}
       >
         {/*
@@ -407,7 +496,7 @@ const ComboboxBase = <T extends string>(
                * the focus on `<body>` — a blur before the choice even arrived.
                */
               onMouseDown={event => event.preventDefault()}
-              onClick={() => selectOption(option)}
+              onClick={() => press(option)}
             >
               <span className={styles.combobox__optionText}>
                 <span className={styles.combobox__optionLabel} title={option.label}>

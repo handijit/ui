@@ -33,7 +33,11 @@ export type DataTableColumn<T = unknown> = {
   key: string;
   /** Başlık hücresinin içeriği. */
   label?: ReactNode;
-  /** Görsel başlığı olmayan sütunun erişilebilir adı (eylem sütunu gibi). */
+  /**
+   * Görsel başlığı olmayan sütunun erişilebilir adı (eylem sütunu gibi). A column with only this name
+   * holds a row's buttons (4.18.7): it is as wide as they are and sits at the `end`, unless
+   * `align` or the `className`'s width says otherwise.
+   */
   srLabel?: string;
   /** Sıralanabilir sütunun yönü (`aria-sort`). */
   ariaSort?: 'ascending' | 'descending';
@@ -99,6 +103,10 @@ type StickyLayout = {
 
 const NO_STICKY: StickyLayout = { offsets: {}, start: 0, end: 0 };
 
+/** A column of a row's buttons: it has a name for a screen reader and no heading (4.18.7). */
+const isActions = (column: DataTableColumn<never>): boolean =>
+  column.srLabel !== undefined && (column.label === undefined || column.label === null);
+
 /** The alignment and figure classes of a column's header and cells (3.4). */
 const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<string>): string => {
   const side = stickySide(column);
@@ -108,7 +116,10 @@ const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<strin
     side && styles.sticky,
     side === 'end' && styles['sticky--end'],
     side && edgeKeys.has(column.key) && styles['sticky--edge'],
-    styles[`cell--${column.align ?? (column.isNumeric || column.isMoney ? 'end' : 'start')}`],
+    styles[
+      `cell--${column.align ?? (column.isNumeric || column.isMoney || isActions(column) ? 'end' : 'start')}`
+    ],
+    isActions(column) && styles['cell--actions'],
     (column.isNumeric || column.isMoney) && styles['cell--numeric'],
     column.isPrintHidden && styles['cell--print-hidden'],
   );

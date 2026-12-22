@@ -12,13 +12,13 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    limit: '100 kB',
+    limit: '102 kB',
     gzip: true,
   },
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    limit: '48.8 kB',
+    limit: '49 kB',
     gzip: true,
   },
   {

@@ -186,6 +186,10 @@ const SearchField = ({
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
+  /* Other suggestions are other rows: the highlighted place would mean one never looked at (4.18.7). */
+  const entriesKey = entries.map(({ item }) => item.id).join('\n');
+  useEffect(() => setActiveIndex(-1), [entriesKey]);
+
   /* A press outside the field and its panel closes the panel. */
   useEffect(() => {
     if (!isOpen) return;

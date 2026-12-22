@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.7] - 2026-12-22
+
+### Fixed
+
+- **`Combobox`: Enter takes a row of the answer to what was typed, never of the list before it.** With
+  `onSearch`, a fast hand or a barcode reader pressed Enter before the answer came and got the first row of the
+  old list: another customer, another product. Enter now waits for that text's answer (it asks at once, without the
+  typing pause) and takes its first row, or nothing when nothing is found. Typing on, Escape, Tab or leaving the
+  field drops the wish. A press on a row of the old list takes it only if the answer has it too. The record a form
+  keeps on top of the list is not taken for the answer.
+- `Combobox`'s contract is written on `onSearch`: give `isLoading`, on from the reported text until the options of
+  the last one are in. Without it Enter takes a first row only when the row carries what was typed.
+- **`SearchField` forgets the highlighted place when other suggestions come**, so Enter opens none that was not
+  looked at.
+- **`DataTable`: a row's buttons sit at the end of the row.** A column with an `srLabel` and no `label` took a share
+  of the width, so its buttons floated in the middle of the row. It is now as wide as they are and aligned to
+  the `end`; an explicit `align`, or a width in the column's `className`, still wins.
+- The size budgets are 102 kB for the whole entry (knowing whether a list answers what was typed takes 0.7 kB)
+  and 49 kB for the whole stylesheet.
+
 ## [4.18.6] - 2026-12-22
 
 ### Fixed

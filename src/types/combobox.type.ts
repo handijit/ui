@@ -44,6 +44,12 @@ export type ComboboxProps<T extends string> = {
   /**
    * Verilirse arama sunucuda yapılır: bileşen listeyi kendisi filtrelemez, yazılanı 300 ms bekleyip
    * buraya bildirir.
+   *
+   * Enter belongs to the text typed (4.18.7): it waits for that text's answer and takes its first
+   * row, never a row of the list before it. The answer is known by `isLoading`, so give it: it
+   * turns on in the update `onSearch` makes and stays on until the options of the LAST reported text are
+   * in (an answer that comes late must not replace them). Without it Enter takes a first row only
+   * when the row carries what was typed.
    */
   onSearch?: (query: string) => void;
   isLoading?: boolean;

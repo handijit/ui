@@ -401,6 +401,17 @@ thead .sticky {
   }
 }
 
+// A row's buttons: as wide as they are, in one line. `:where` leaves the last word to the
+// column's own class.
+:where(.table .cell--actions) {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+.table .cell--actions > * {
+  flex-wrap: nowrap;
+}
+
 .table .cell--numeric {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

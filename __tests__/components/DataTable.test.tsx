@@ -64,6 +64,24 @@ describe('DataTable durum öncelikleri', () => {
 });
 
 describe('DataTable sütun sözleşmesi', () => {
+  it("a column of a row's buttons is as wide as they are and sits at the end (4.18.7)", () => {
+    const columns: DataTableColumn<{ id: string }>[] = [
+      { key: 'name', label: 'Ad', render: row => row.id },
+      { key: 'pick', srLabel: 'Seç', align: 'center', render: () => 'pick' },
+      { key: 'both', label: 'Durum', srLabel: 'Durum', render: () => 'both' },
+      { key: 'actions', srLabel: 'İşlemler', render: () => 'actions' },
+    ];
+    render(<DataTable columns={columns} rows={[{ id: 'a' }]} getRowKey={row => row.id} />);
+    const classOf = (text: string) => screen.getByRole('cell', { name: text }).className;
+
+    expect(classOf('actions')).toContain('cell--actions');
+    expect(classOf('actions')).toContain('cell--end');
+    expect(classOf('pick')).toContain('cell--center');
+    expect(classOf('pick')).not.toContain('cell--end');
+    expect(classOf('both')).not.toContain('cell--actions');
+    expect(screen.getByRole('columnheader', { name: 'İşlemler' }).className).toContain('cell--end');
+  });
+
   it('durum satırının `colSpan`ı sütun sayısından türer', () => {
     const { container } = render(<DataTable columns={COLUMNS} {...LABELS} />);
 

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
+import { act, render, screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import Tooltip from '@/components/Tooltip';
@@ -18,13 +18,22 @@ const trigger = () => screen.getByRole('button', { name: 'Öğe' });
 
 describe('Tooltip', () => {
   it('fare üzerine gelince GECİKMEYLE açılır', async () => {
-    renderTooltip({ openDelay: 200 });
+    jest.useFakeTimers();
+    try {
+      const user = userEvent.setup({ advanceTimers: () => undefined, delay: null });
+      renderTooltip({ openDelay: 200 });
 
-    await userEvent.hover(trigger());
+      await user.hover(trigger());
+      act(() => jest.advanceTimersByTime(199));
 
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(LABEL);
+      act(() => jest.advanceTimersByTime(1));
+
+      expect(screen.getByRole('tooltip')).toHaveTextContent(LABEL);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('klavye odağında GECİKMESİZ açılır', async () => {

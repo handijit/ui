@@ -105,6 +105,7 @@ const FacetSidebar = ({
           */}
           {canClear && (
             <Button
+              type="button"
               variant={UIVariant.GHOST}
               size={UISize.XSMALL}
               className={styles.sidebar__clear}
@@ -133,6 +134,7 @@ const FacetSidebar = ({
             <div className={styles.footer}>
               {onClearAll && (
                 <Button
+                  type="button"
                   variant={UIVariant.SECONDARY}
                   disabled={activeCount === 0}
                   onClick={onClearAll}
@@ -140,7 +142,7 @@ const FacetSidebar = ({
                   {clearAllText}
                 </Button>
               )}
-              <Button variant={UIVariant.PRIMARY} onClick={onApply ?? close}>
+              <Button type="button" variant={UIVariant.PRIMARY} onClick={onApply ?? close}>
                 {resolveLabel(
                   'FacetSidebar.applyLabel',
                   applyLabel ?? labelProps?.apply,

@@ -84,7 +84,12 @@ const MoreMenu = ({ label, items }: { label: string; items: MenuItem[] }) => (
     align="end"
     items={items}
     trigger={
-      <Button variant={UIVariant.SECONDARY} size={UISize.MEDIUM} className={styles.bar__more}>
+      <Button
+        type="button"
+        variant={UIVariant.SECONDARY}
+        size={UISize.MEDIUM}
+        className={styles.bar__more}
+      >
         {label}
       </Button>
     }
@@ -122,6 +127,7 @@ const NextStepBar: FC<Props> = ({
         )}
         {visible.map(item => (
           <Button
+            type="button"
             key={item.id}
             variant={UIVariant.SECONDARY}
             size={UISize.MEDIUM}
@@ -136,6 +142,7 @@ const NextStepBar: FC<Props> = ({
         ))}
         {step && (
           <Button
+            type="button"
             variant={UIVariant.PRIMARY}
             size={UISize.MEDIUM}
             className={styles.bar__step}

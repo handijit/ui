@@ -111,6 +111,7 @@ const FilterToolbar = <TSort extends string = string>({
     >
       {onFilterClick && (
         <Button
+          type="button"
           variant={UIVariant.SECONDARY}
           size={UISize.SMALL}
           startIcon={<FunnelFill aria-hidden />}

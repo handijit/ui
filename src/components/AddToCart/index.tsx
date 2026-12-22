@@ -157,6 +157,7 @@ const AddToCart = ({
         </span>
       ) : (
         <Button
+          type="button"
           variant={UIVariant.PRIMARY}
           size={BUTTON_SIZE[size]}
           isLoading={isLoading}

@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.4] - 2026-12-22
+
+### Fixed
+
+- **No component's own button submits the form around it.** `AddToCart`, `AppliedFilters`, `Combobox`,
+  `CompareTray`, `ConfirmDialog`, `ExportActions`, `FacetSection`, `FacetSidebar`, `FilterToolbar`,
+  `NextStepBar`, `NotificationCenter`, `Pagination`, `Tour` and the cancel buttons of `FormDialog` and
+  `PromptDialog` drew a `Button` without a `type`, which HTML submits: inside a form, turning a page or
+  removing a filter saved the form. Lint refuses a button that does not say its type. `Button` itself is
+  unchanged: without a `type` it still submits, as HTML's does.
+- **A `Combobox` whose value stays null shows its placeholder after a pick.** One that adds a row and is
+  not itself filled kept the name of the last one picked.
+
 ## [4.18.3] - 2026-12-22
 
 ### Fixed

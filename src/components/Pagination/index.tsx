@@ -203,6 +203,7 @@ const Pagination: FC<Props> = ({
                 </UiLink>
               ) : (
                 <Button
+                  type="button"
                   variant={UIVariant.SECONDARY}
                   size={UISize.SMALL}
                   className={cx(

@@ -153,7 +153,8 @@ const ComboboxBase = <T extends string>(
     else if (value === null) setCachedLabel(null);
   }, [selectedOption, value]);
 
-  const displayLabel = selectedOption?.label ?? cachedLabel;
+  // Değer null kalıyorsa ("Satır ekle" seçicisi) hatırlanan etiket yoktur: alan hep boş görünür.
+  const displayLabel = selectedOption?.label ?? (value === null ? null : cachedLabel);
 
   useAsyncSearch(query, isOpen, onSearch, SEARCH_DEBOUNCE_MS);
 
@@ -507,7 +508,7 @@ const ComboboxBase = <T extends string>(
       {/*
         TEMİZLEME DÜĞMESİ TETİKLEYİCİNİN İÇİNDE DEĞİL, KARDEŞİ.
 
-        Önce `<button>`ın içinde `role="button" tabIndex={0}` taşıyan bir
+        Önce `<button type="button">`ın içinde `role="button" tabIndex={0}` taşıyan bir
         `<span>` olarak duruyordu; dosyadaki yorum "DOM'da kardeş" diyordu ama
         kod öyle değildi. Eksen taraması bunu `nested-interactive` olarak
         bildirdi ve sonucu somut: iç içe etkileşimli öğede ekran okuyucular

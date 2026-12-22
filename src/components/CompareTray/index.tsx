@@ -135,7 +135,7 @@ const CompareTray = ({
 
         <div className={styles.tray__actions}>
           {onClear && (
-            <Button variant={UIVariant.GHOST} size={UISize.SMALL} onClick={onClear}>
+            <Button type="button" variant={UIVariant.GHOST} size={UISize.SMALL} onClick={onClear}>
               {resolveLabel('CompareTray.labels.clear', labelProps?.clear, text?.clear)}
             </Button>
           )}

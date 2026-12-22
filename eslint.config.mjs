@@ -45,6 +45,16 @@ export default [
       '@typescript-eslint/no-explicit-any': 'error',
       'react/jsx-key': 'error',
       'react/self-closing-comp': 'error',
+      /* The same rule as `handijit/button-has-type` of `@handijitcom/config`, whose presets this package does not use. */
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'JSXOpeningElement[name.name=/^[Bb]utton$/]:not(:has(> JSXAttribute[name.name=/^(type|href)$/]))',
+          message:
+            'Without a `type` a button submits the form around it: write type="button", or type="submit" when that is what it does.',
+        },
+      ],
     },
   },
   {

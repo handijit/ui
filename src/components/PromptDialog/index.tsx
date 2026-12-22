@@ -135,6 +135,7 @@ const PromptDialog: FC<Props> = ({
       footer={
         <>
           <Button
+            type="button"
             variant={UIVariant.SECONDARY}
             size={UISize.MEDIUM}
             onClick={onClose}

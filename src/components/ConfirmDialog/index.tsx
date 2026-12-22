@@ -114,6 +114,7 @@ const ConfirmDialog: FC<Props> = ({
             olmali. Ekranda mobilde `column-reverse` ile alta duser.
           */}
           <Button
+            type="button"
             variant={UIVariant.SECONDARY}
             size={UISize.MEDIUM}
             onClick={onClose}
@@ -122,6 +123,7 @@ const ConfirmDialog: FC<Props> = ({
             {resolveLabel('ConfirmDialog.cancelLabel', cancelLabel, labels?.cancel)}
           </Button>
           <Button
+            type="button"
             variant={KIND_VARIANT[resolvedVariant]}
             size={UISize.MEDIUM}
             onClick={handleConfirm}

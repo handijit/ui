@@ -145,6 +145,7 @@ const ExportActions = ({
           />
         ) : (
           <Button
+            type="button"
             key={kind}
             variant={UIVariant.SECONDARY}
             size={size === 'sm' ? UISize.SMALL : UISize.MEDIUM}

@@ -355,6 +355,7 @@ const FacetSection = ({
 
               {canFold && mode !== 'range' && (
                 <Button
+                  type="button"
                   variant={UIVariant.GHOST}
                   size={UISize.XSMALL}
                   className={styles.facet__more}
@@ -380,6 +381,7 @@ const FacetSection = ({
       </Disclosure>
       {canClear && (
         <Button
+          type="button"
           variant={UIVariant.GHOST}
           size={UISize.XSMALL}
           className={styles.facet__clear}

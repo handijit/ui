@@ -178,6 +178,7 @@ const Button = /*#__PURE__*/ forwardRef<HTMLButtonElement, Props>(
 
     return (
       <button
+        type={rest.type}
         ref={ref}
         className={classNames}
         disabled={disabled || isLoading}

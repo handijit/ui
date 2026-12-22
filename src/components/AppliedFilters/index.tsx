@@ -115,6 +115,7 @@ const AppliedFilters = ({
 
       {onClearAll && (
         <Button
+          type="button"
           variant={UIVariant.GHOST}
           size={UISize.SMALL}
           startIcon={<XCircleFill aria-hidden />}

@@ -213,6 +213,7 @@ const FormDialog: FC<Props> = ({
           <>
             {footerNote !== undefined && <span className={styles.dialog__note}>{footerNote}</span>}
             <Button
+              type="button"
               variant={UIVariant.SECONDARY}
               size={UISize.MEDIUM}
               onClick={requestClose}

@@ -185,7 +185,12 @@ const NotificationCenter = ({
       <div className={styles.header}>
         <p className={styles.heading}>{title}</p>
         {unread > 0 && onMarkAllRead && (
-          <Button variant={UIVariant.GHOST} size={UISize.SMALL} onClick={onMarkAllRead}>
+          <Button
+            type="button"
+            variant={UIVariant.GHOST}
+            size={UISize.SMALL}
+            onClick={onMarkAllRead}
+          >
             {resolveLabel('NotificationCenter.labels.markAllRead', text.markAllRead)}
           </Button>
         )}

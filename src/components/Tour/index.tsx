@@ -493,6 +493,7 @@ const Tour = ({
             {resolveFormatter('Tour.labels.progress', text.progress, current, total)}
           </span>
           <Button
+            type="button"
             variant={UIVariant.GHOST}
             size={UISize.XSMALL}
             className={styles.tour__skip}
@@ -517,11 +518,17 @@ const Tour = ({
         </div>
         <div className={styles.tour__footer}>
           {previousIndex >= 0 && (
-            <Button variant={UIVariant.SECONDARY} size={UISize.SMALL} onClick={goBack}>
+            <Button
+              type="button"
+              variant={UIVariant.SECONDARY}
+              size={UISize.SMALL}
+              onClick={goBack}
+            >
               {resolveLabel('Tour.labels.back', text.back)}
             </Button>
           )}
           <Button
+            type="button"
             ref={forwardRef}
             data-tour-forward=""
             variant={UIVariant.PRIMARY}

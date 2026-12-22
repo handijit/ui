@@ -142,3 +142,18 @@ describe('Combobox seçim', () => {
     expect(screen.getByText('İstanbul')).toBeInTheDocument();
   });
 });
+
+describe('Combobox whose value stays null', () => {
+  beforeEach(useDesktopViewport);
+
+  it('shows its placeholder again after a pick ("add a row")', async () => {
+    const onChange = jest.fn();
+    render(<Combobox options={OPTIONS} value={null} onChange={onChange} labels={LABELS} />);
+
+    await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
+    await userEvent.click(screen.getByText('İzmir'));
+
+    expect(onChange).toHaveBeenCalledWith('izmir');
+    expect(screen.getByRole('combobox')).toHaveTextContent(LABELS.placeholder);
+  });
+});

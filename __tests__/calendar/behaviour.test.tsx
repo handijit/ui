@@ -726,26 +726,26 @@ describe('Calendar — month', () => {
 
   it('an all-day event has no time, drawn, read or announced; the others keep theirs', async () => {
     const user = userEvent.setup();
-    const onEventChange = jest.fn();
-    const events = [
-      {
-        ...DUES[0],
-        title: 'Kira',
-        isAllDay: true,
-        start: '2026-11-05T00:00',
-        end: '2026-11-05T00:00',
-      },
-      DUES[1],
-    ];
-    wrap(
-      <Calendar
-        label="Vade takvimi"
-        view="month"
-        days={MONTH}
-        events={events}
-        onEventChange={onEventChange}
-      />,
-    );
+    const Dues = () => {
+      const [events, setEvents] = useState<CalendarEvent[]>([
+        { ...DUES[0], isAllDay: true, start: '2026-11-05T00:00', end: '2026-11-05T00:00' },
+        DUES[1],
+      ]);
+      return (
+        <Calendar
+          label="Vade takvimi"
+          view="month"
+          days={MONTH}
+          events={events}
+          onEventChange={({ id, start, end }) =>
+            setEvents(current =>
+              current.map(event => (event.id === id ? { ...event, start, end } : event)),
+            )
+          }
+        />
+      );
+    };
+    wrap(<Dues />);
     const due = screen.getByRole('button', { name: /Kira/ });
     expect(due).toHaveAccessibleName('Kira , 5 Kasım');
     expect(due).not.toHaveTextContent('00:00');
@@ -753,7 +753,7 @@ describe('Calendar — month', () => {
 
     act(() => due.focus());
     await user.keyboard('{Control>}{ArrowRight}{/Control}');
-    expect(onEventChange).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(liveRegion()).toHaveTextContent('Kira taşındı: 6 Kasım'));
     expect(document.body).not.toHaveTextContent('00:00');
   });
 

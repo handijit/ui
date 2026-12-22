@@ -22,9 +22,10 @@ const useLineWindow = (
   const [range, setRange] = useState({ from: 0, to: UNMEASURED });
 
   const measure = useCallback(() => {
-    /* Called from the timeline's own effects and scroll: both elements are there. */
-    const { scrollTop, clientHeight } = scrollerRef.current as HTMLElement;
-    const drawn = (bodyRef.current as HTMLElement).getBoundingClientRect().height;
+    /* A late scroll or resize call comes after the timeline has gone. */
+    if (!scrollerRef.current || !bodyRef.current) return;
+    const { scrollTop, clientHeight } = scrollerRef.current;
+    const drawn = bodyRef.current.getBoundingClientRect().height;
     const isMeasured = clientHeight > 0 && drawn > 0;
     const scale = isMeasured ? height / drawn : 0;
     const from = (Math.floor((scrollTop * scale) / STEP) - 1) * STEP;

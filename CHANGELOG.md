@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.19.1] - 2026-12-22
+
+### Fixed
+
+- `Calendar`'s timeline: a scroll or resize call that comes just after the screen has been left measures nothing; it
+  threw "Cannot destructure property 'scrollTop'".
+
 ## [4.19.0] - 2026-12-22
 
 ### Added

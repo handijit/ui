@@ -8,6 +8,18 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.20.0] - 2026-12-22
+
+### Added
+
+- **`FormDialog` `size="document"` (1040px):** for a form whose lines are a table of several columns, which 640px cuts.
+  It is never chosen by itself; the widths taken from the number of fields are as before.
+
+### Fixed
+
+- **`Tour`: a menu item below the visible part of a side bar is scrolled to.** A target in a fixed or sticky layer was
+  never scrolled for; where the layer has its own scroll, that box moves now, the page does not.
+
 ## [4.19.2] - 2026-12-22
 
 ### Fixed

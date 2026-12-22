@@ -181,16 +181,40 @@ export const isInFixedLayer = (element: Element): boolean => {
 };
 
 /**
+ * A fixed layer with its own scroll (4.20; a side menu longer than the screen): that box alone is
+ * scrolled until the target is in its middle; the page behind it stays.
+ */
+const revealInFixedLayer = (element: Element, behavior: ScrollBehavior): void => {
+  for (let node = element.parentElement; node && isInFixedLayer(node); node = node.parentElement) {
+    const isScroller = /auto|scroll/.test(getComputedStyle(node).overflowY);
+    if (!isScroller || node.scrollHeight <= node.clientHeight) continue;
+
+    const box = node.getBoundingClientRect();
+    const rect = element.getBoundingClientRect();
+    if (rect.top < box.top || rect.bottom > box.bottom) {
+      const top = rect.top - box.top - (node.clientHeight - rect.height) / 2;
+      node.scrollBy({ top, behavior });
+    }
+    return;
+  }
+};
+
+/**
  * Brings the target into the part of the screen the card does not cover: below the sticky header
  * (`--ui-header-height`) and above `bottomInset` (the docked card on a phone). Nothing moves when
- * it is already there or sits in a fixed layer. A target taller than the free room is aligned at
- * its top.
+ * it is already there; in a fixed layer only the layer's own scroll moves. A target taller than the
+ * free room is aligned at its top.
  */
 export const revealTarget = (
   element: Element,
   { isReducedMotion, bottomInset = 0 }: { isReducedMotion: boolean; bottomInset?: number },
 ): void => {
-  if (isInFixedLayer(element) || typeof element.scrollIntoView !== 'function') return;
+  const behavior = isReducedMotion ? 'auto' : 'smooth';
+  if (isInFixedLayer(element)) {
+    revealInFixedLayer(element, behavior);
+    return;
+  }
+  if (typeof element.scrollIntoView !== 'function') return;
 
   const header =
     Number.parseFloat(
@@ -208,7 +232,7 @@ export const revealTarget = (
   element.scrollIntoView({
     block: isTall || bottomInset > 0 ? 'start' : 'center',
     inline: 'nearest',
-    behavior: isReducedMotion ? 'auto' : 'smooth',
+    behavior,
   });
   style.scrollMarginTop = previous;
 };

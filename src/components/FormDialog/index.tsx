@@ -26,7 +26,6 @@ import Modal from '../Modal';
 
 import styles from './index.module.scss';
 
-/** The two form widths of TASARIM §4: 480px for 1–4 fields, 640px for 5–7. */
 /**
  * 4.7.1: the test id of the "Değişiklikler silinsin mi?" question a dirty form asks on close. A
  * check that closes dialogs (`@handijitcom/qa`) answers it by its confirm button; Escape on it
@@ -34,7 +33,11 @@ import styles from './index.module.scss';
  */
 export const FORM_DISCARD_TEST_ID = 'ui-form-discard';
 
-export type FormDialogSize = 'compact' | 'standard';
+/**
+ * The form widths of TASARIM §4: 480px for 1–4 fields, 640px for 5–7. `document` (4.20, 1040px) is
+ * never chosen by itself: it is for a form whose lines are a table of several columns.
+ */
+export type FormDialogSize = 'compact' | 'standard' | 'document';
 
 /** A form of more fields than this belongs on a page or in a wizard (TASARIM §4). */
 export const FORM_DIALOG_MAX_FIELDS = 7;
@@ -109,7 +112,7 @@ type Props = {
   error?: ReactNode;
   /**
    * The width, chosen from the number of fields when left out (≤ 4 → 480px, else 640px). Pass it
-   * only with a reason written beside it (TASARIM §4).
+   * only with a reason written beside it (TASARIM §4): `document` (1040px) for a table of lines.
    */
   size?: FormDialogSize;
   className?: string;

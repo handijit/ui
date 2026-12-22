@@ -229,6 +229,39 @@ describe('revealTarget', () => {
     expect(docked.scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
   });
 
+  it('scrolls the box of a fixed layer that has its own scroll, never the page', () => {
+    const menu = (box: DOMRect, height = 1000) => {
+      const { element, scroll } = setup(
+        box,
+        '<div style="position: sticky"><div id="menu" style="overflow-y: auto"><p><i id="t"></i></p></div></div>',
+      );
+      const scroller = document.getElementById('menu') as HTMLElement;
+      scroller.getBoundingClientRect = () => rect(100, 0, 200, 600);
+      Object.defineProperty(scroller, 'clientHeight', { value: 600 });
+      Object.defineProperty(scroller, 'scrollHeight', { value: height });
+      const scrollBy = jest.fn();
+      scroller.scrollBy = scrollBy;
+      return { element, scroll, scrollBy };
+    };
+
+    const under = menu(rect(780, 0, 200, 40));
+    revealTarget(under.element, { isReducedMotion: true });
+    expect(under.scrollBy).toHaveBeenCalledWith({ top: 400, behavior: 'auto' });
+    expect(under.scroll).not.toHaveBeenCalled();
+
+    const above = menu(rect(60, 0, 200, 40));
+    revealTarget(above.element, { isReducedMotion: false });
+    expect(above.scrollBy).toHaveBeenCalledWith({ top: -320, behavior: 'smooth' });
+
+    const seen = menu(rect(300, 0, 200, 40));
+    revealTarget(seen.element, { isReducedMotion: true });
+    expect(seen.scrollBy).not.toHaveBeenCalled();
+
+    const short = menu(rect(780, 0, 200, 40), 600);
+    revealTarget(short.element, { isReducedMotion: true });
+    expect(short.scrollBy).not.toHaveBeenCalled();
+  });
+
   it('does not scroll for a target in a fixed layer or without scrollIntoView', () => {
     const fixed = setup(
       rect(900, 0, 100, 40),

@@ -512,10 +512,10 @@ describe('FormDialog', () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('8 fields'));
   });
 
-  it('keeps a size it is given', () => {
-    renderDialog({ size: 'standard' }, 1);
+  it.each(['standard', 'document'] as const)('keeps the %s size it is given', size => {
+    renderDialog({ size }, 1);
 
-    expect(screen.getByTestId('dialog').className).toContain('modal--standard');
+    expect(screen.getByTestId('dialog').className).toContain(`modal--${size}`);
   });
 
   it('submits from the primary and from Enter in a field', async () => {

@@ -78,19 +78,12 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
 .resource {
   @include truncate;
 
-  padding: $space-2 $space-2;
+  padding: $space-2;
   font-size: $font-size-small;
   font-weight: $weight-semibold;
   text-align: center;
   color: $text-2;
   border-inline-start: 1px solid $border;
-}
-
-// Today is marked by weight and an underline as well as cobalt — colour is never alone.
-.header--today {
-  color: $primary-text;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .resource {
@@ -158,7 +151,7 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
 
     // The first hour sits on the top edge: drawn under it, not cut by the header.
     &:first-child {
-      translate: 0 0;
+      translate: none;
     }
   }
 
@@ -207,7 +200,12 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
   border-inline-start: 1px solid $border;
   background-image: linear-gradient(to bottom, $border 1px, transparent 1px);
   background-size: 100% calc(var(--ui-calendar-hour-height, 3rem) * var(--ui-calendar-slot-ratio));
+}
 
+// A day off, in the three views.
+.column,
+.day,
+.cell {
   &--off {
     background-color: $bg-raised;
   }
@@ -219,7 +217,6 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0;
   min-width: 0;
   overflow: hidden;
   padding: 2px $space-2;
@@ -231,8 +228,9 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
   cursor: pointer;
   // A drag must not select the text it passes over.
   user-select: none;
+  // Its colours are its tone's, always one of the six below.
+  border: 1px solid;
 
-  @include tint(neutral);
   @include focus-ring($focus, 1px);
 
   &--primary {
@@ -269,6 +267,7 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
     width: calc(100% / var(--ui-calendar-lanes) - 2px);
     height: var(--ui-calendar-height);
     min-height: 1.25rem;
+    container-type: size;
   }
 
   // The month: a one-line row of the day cell.
@@ -303,10 +302,24 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
     font-weight: $weight-semibold;
   }
 
+  &__text,
   &__body {
     @include truncate;
 
     max-width: 100%;
+  }
+
+  // Lays nothing out itself, until the event of a time grid is too short for two lines.
+  &__text {
+    display: contents;
+  }
+
+  // A short event: the time and the title share one line, the title cut where it must be.
+  &--time &__text {
+    @container (height < 2.1rem) {
+      display: block;
+      flex: none;
+    }
   }
 
   // The bottom edge stretches the event; the whole width, a few pixels tall, the resize cursor.
@@ -476,10 +489,6 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
 .day {
   border-inline-start: 1px solid $border;
 
-  &--off {
-    background-color: $bg-raised;
-  }
-
   // Today: a cobalt line down the rows from its underlined header.
   &--today {
     background-color: $primary-soft;
@@ -600,10 +609,6 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
   border-block-start: 1px solid $border;
   border-inline-start: 1px solid $border;
 
-  &--off {
-    background-color: $bg-raised;
-  }
-
   // A day of the neighbouring month: its number quieter (the text says which day it is).
   &--outside &__day {
     color: $text-3;
@@ -635,13 +640,6 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
       color: $primary-text;
       font-weight: $weight-semibold;
     }
-
-    &--today {
-      color: $primary-text;
-      font-weight: $weight-semibold;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
   }
 
   &__more {
@@ -656,4 +654,13 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
     @include interactive-surface;
     @include focus-ring($focus, 1px);
   }
+}
+
+// Today is marked by weight and an underline as well as cobalt — colour is never alone.
+.header--today,
+.cell__day--today {
+  color: $primary-text;
+  font-weight: $weight-semibold;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

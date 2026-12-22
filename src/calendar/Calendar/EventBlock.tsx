@@ -120,14 +120,16 @@ const EventBlock = ({
       onFocus={() => handlers.onFocus(item)}
     >
       {event.isCancelled && <span className={styles.srOnly}>{`${cancelledLabel}: `}</span>}
-      {when === undefined && !(view === 'month' && event.isAllDay) && (
-        <span className={styles.event__time}>{time}</span>
-      )}
-      <span
-        className={styles.event__body}
-        title={when === undefined ? undefined : `${event.title}, ${when}`}
-      >
-        {renderEvent ? renderEvent(event) : event.title}
+      <span className={styles.event__text}>
+        {when === undefined && !(view === 'month' && event.isAllDay) && (
+          <span className={styles.event__time}>{time}</span>
+        )}{' '}
+        <span
+          className={styles.event__body}
+          title={when === undefined ? undefined : `${event.title}, ${when}`}
+        >
+          {renderEvent ? renderEvent(event) : event.title}
+        </span>
       </span>
       {when !== undefined && <span className={styles.srOnly}>{`, ${when}`}</span>}
       <span className={styles.srOnly}>{`, ${columnLabel}`}</span>

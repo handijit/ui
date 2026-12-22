@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.19.2] - 2026-12-22
+
+### Fixed
+
+- **`Calendar`'s time grid: a short event shows its title.** Where two lines do not fit (under an hour at the default
+  hour height), the time and the title share one line; only the time was seen. Taller events, the month and the
+  timeline are as before.
+
 ## [4.19.1] - 2026-12-22
 
 ### Fixed

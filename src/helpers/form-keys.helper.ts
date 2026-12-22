@@ -57,9 +57,7 @@ const isMainActionKey = (event: KeyLike): boolean => {
 };
 
 /** The control the Tab key stops at inside a group. */
-const TAB_STOP = ['button', 'input', 'select', 'textarea', '[tabindex]']
-  .map(control => `${control}:not(:disabled):not([tabindex="-1"])`)
-  .join(',');
+const TAB_STOP = ':is(button,input,[tabindex]):not([tabindex="-1"],:disabled)';
 
 /**
  * Moves the focus to the first field marked invalid (`aria-invalid="true"`) inside `root`, after
@@ -70,8 +68,7 @@ const focusFirstInvalid = (root: ParentNode | null | undefined): boolean => {
   const field = root?.querySelector<HTMLElement>('[aria-invalid="true"]');
   if (!field) return false;
   field.focus();
-  if (field.ownerDocument.activeElement !== field)
-    field.querySelector<HTMLElement>(TAB_STOP)?.focus();
+  if (document.activeElement !== field) field.querySelector<HTMLElement>(TAB_STOP)?.focus();
   return true;
 };
 

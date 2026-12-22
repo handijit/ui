@@ -67,6 +67,7 @@ const BottomSheet = ({
   const titleId = useId();
   /* Yigindaki yerimiz: */
   const tokenRef = useRef<symbol | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   /* Panel GORUNEN alana yaslanir: klavye ve adres cubugu altinda kalmaz. */
   useSheetViewport();
@@ -80,7 +81,7 @@ const BottomSheet = ({
   /* ODAK GERI DONUSU ve KIPSEL YIGIN. */
   useEffect(() => {
     const restoreFocus = captureFocus();
-    const { token, pop } = pushModal();
+    const { token, pop } = pushModal({ dialog: dialogRef.current });
     tokenRef.current = token;
 
     return () => {
@@ -105,6 +106,7 @@ const BottomSheet = ({
   const setDialogRef = useCallback((node: HTMLDialogElement | null) => {
     if (!node || node.open) return;
 
+    dialogRef.current = node;
     node.showModal();
 
     /*

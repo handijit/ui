@@ -118,7 +118,7 @@ const CommandPalette = ({
     setQuery('');
     setActiveIndex(0);
 
-    const { token, pop } = pushModal();
+    const { token, pop } = pushModal({ dialog });
     tokenRef.current = token;
 
     return () => {

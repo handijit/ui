@@ -22,8 +22,9 @@ import {
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
-import { hasOpenSurface, subscribeModalStack } from '../../helpers/focus.helper';
+import { hasOpenSurface, subscribeModalStack, topDialog } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
+import { showTopLayer } from '../../helpers/portal.helper';
 import useDismissOnEscape from '../../hooks/useDismissOnEscape';
 import { useUi } from '../../theme/context';
 import IconButton from '../IconButton';
@@ -277,7 +278,25 @@ const ToastHub = ({
     };
   }, []);
 
-  const handleDismiss = useCallback((id: number) => dismiss(id), []);
+  /*
+   * 4.18.9: a pressed notice goes with the focus in it. The focus returns to where it came from, so
+   * typing goes on in the dialog's field; an action that moved it elsewhere is left alone.
+   */
+  const stackRef = useRef<HTMLDivElement>(null);
+  const cameFromRef = useRef<HTMLElement | null>(null);
+  const isReturningRef = useRef(false);
+
+  const handleDismiss = useCallback((id: number) => {
+    isReturningRef.current = stackRef.current?.contains(document.activeElement) === true;
+    dismiss(id);
+  }, []);
+
+  useEffect(() => {
+    if (!isReturningRef.current) return;
+    isReturningRef.current = false;
+    if (document.activeElement === document.body && cameFromRef.current?.isConnected)
+      cameFromRef.current.focus({ preventScroll: true });
+  }, [toasts]);
 
   /*
    * Escape en YENI bildirimi kapatir: yigilmis bildirimleri tek tek kapatmanin klavyeyle tek yolu
@@ -285,8 +304,8 @@ const ToastHub = ({
    */
   const dismissLatest = useCallback(() => {
     const latest = toasts.at(-1);
-    if (latest) dismiss(latest.id);
-  }, [toasts]);
+    if (latest) handleDismiss(latest.id);
+  }, [handleDismiss, toasts]);
 
   /*
    * Gecici kayit: bildirim klavyeyi ALMAZ. Kipsel sayildiginda bildirim ekranda durdugu 4-8 saniye
@@ -300,12 +319,39 @@ const ToastHub = ({
     () => false,
   );
 
-  /* HIDRASYON: `isClient()` RENDER İÇİNDE OKUNAMAZ */
-  const [isMounted, setIsMounted] = useState(false);
+  /*
+   * 4.18.9: an open `<dialog>` leaves everything outside it inert and under its blurred backdrop, a
+   * notice in the body too. The stack stands in one element of its own, which moves into the dialog
+   * opened last and above it (`popover`), and back: a notice keeps its time, for it is not drawn again.
+   * HIDRASYON: `isClient()` RENDER İÇİNDE OKUNAMAZ, hence the state.
+   */
+  const dialog = useSyncExternalStore(subscribeModalStack, topDialog, () => null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
 
-  useEffect(() => setIsMounted(true), []);
+  useEffect(() => {
+    const element = document.createElement('div');
+    element.className = styles.host ?? '';
+    setHost(element);
+    return () => element.remove();
+  }, []);
 
-  if (!isMounted) return null;
+  useEffect(() => {
+    if (!host) return;
+    if (!dialog) {
+      document.body.append(host);
+      return;
+    }
+
+    dialog.append(host);
+    host.setAttribute('popover', 'manual');
+    const hide = showTopLayer(host);
+    return () => {
+      hide();
+      host.removeAttribute('popover');
+    };
+  }, [dialog, host]);
+
+  if (!host) return null;
 
   const [placedEdge, align] = placement.split('-') as [
     'top' | 'bottom',
@@ -329,7 +375,13 @@ const ToastHub = ({
         align !== 'end' && styles[`hub--${align}`],
         className,
       )}
+      ref={stackRef}
       style={insetStyle(inset)}
+      onFocus={event => {
+        const from = event.relatedTarget;
+        if (from instanceof HTMLElement && !event.currentTarget.contains(from))
+          cameFromRef.current = from;
+      }}
       role="region"
       aria-label={resolveLabel('ToastHub.regionLabel', regionLabel, labels?.notifications)}
       aria-live="polite"
@@ -344,7 +396,7 @@ const ToastHub = ({
         />
       ))}
     </div>,
-    document.body,
+    host,
   );
 };
 

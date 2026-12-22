@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 
-import { FormDialog, UiProvider, ToastPortal, toast } from '../../src';
+import { FormDialog, Modal, UiProvider, ToastPortal, toast } from '../../src';
 import { LABELS } from '../fixtures/labels';
 
 const renderPortal = () =>
@@ -262,5 +262,102 @@ describe('ToastHub — placement and inset (2.3)', () => {
     renderHub({ regionLabel: 'Uyarılar', className: 'app-toasts' });
 
     expect(screen.getByRole('region', { name: 'Uyarılar' })).toHaveClass('app-toasts');
+  });
+
+  describe('while a dialog is open', () => {
+    const inDialogs = (first: boolean, second: boolean, onClose = jest.fn()) => (
+      <UiProvider labels={LABELS}>
+        <ToastPortal />
+        <Modal isOpen={first} onClose={onClose} title="Ödeme">
+          <input aria-label="Tutar" />
+        </Modal>
+        <Modal isOpen={second} onClose={onClose} title="Emin misiniz">
+          <button type="button">Evet</button>
+        </Modal>
+      </UiProvider>
+    );
+    const region = () => screen.getByRole('region', { name: LABELS.notifications });
+
+    it('the notice stands in the dialog opened last, and goes back to the page', () => {
+      const { rerender } = render(inDialogs(false, false));
+      act(() => {
+        toast.error('Kayıtlı değil');
+      });
+      expect(region().closest('dialog')).toBeNull();
+      const notice = screen.getByRole('alert');
+
+      rerender(inDialogs(true, false));
+      expect(region().closest('dialog')).toBe(screen.getByRole('dialog', { name: 'Ödeme' }));
+      expect(region().parentElement).toHaveAttribute('popover', 'manual');
+      expect(screen.getByLabelText('Tutar')).toHaveFocus();
+
+      rerender(inDialogs(true, true));
+      expect(region().closest('dialog')).toBe(screen.getByRole('dialog', { name: 'Emin misiniz' }));
+
+      rerender(inDialogs(true, false));
+      expect(region().closest('dialog')).toBe(screen.getByRole('dialog', { name: 'Ödeme' }));
+
+      rerender(inDialogs(false, false));
+      expect(region().closest('dialog')).toBeNull();
+      expect(region().parentElement).not.toHaveAttribute('popover');
+      // The same element all along: it was moved, not drawn again.
+      expect(screen.getByRole('alert')).toBe(notice);
+    });
+
+    it('its button works and the dialog stays', async () => {
+      const onClose = jest.fn();
+      const onClick = jest.fn();
+      render(inDialogs(true, false, onClose));
+      act(() => {
+        toast.success('Kaydedildi', { action: { label: 'Yazdır', onClick } });
+      });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Yazdır' }));
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      // Typing goes on where it was.
+      expect(screen.getByLabelText('Tutar')).toHaveFocus();
+    });
+
+    it('leaves the focus where its action put it', async () => {
+      render(inDialogs(true, false));
+      const close = screen.getByRole('button', { name: LABELS.close });
+      act(() => {
+        toast.success('Kaydedildi', { action: { label: 'Göster', onClick: () => close.focus() } });
+      });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Göster' }));
+
+      expect(close).toHaveFocus();
+    });
+
+    it('keeps the time it has left', () => {
+      jest.useFakeTimers();
+      const { rerender } = render(inDialogs(false, false));
+      act(() => {
+        toast.success('Kaydedildi');
+      });
+      act(() => jest.advanceTimersByTime(3_000));
+      rerender(inDialogs(true, false));
+      act(() => jest.advanceTimersByTime(1_100));
+
+      expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
+    });
+
+    it('is not lost with a dialog that is taken away while open', () => {
+      const { rerender } = render(inDialogs(true, false));
+      act(() => {
+        toast.success('Kaydedildi');
+      });
+      rerender(
+        <UiProvider labels={LABELS}>
+          <ToastPortal />
+        </UiProvider>,
+      );
+
+      expect(screen.getByText('Kaydedildi')).toBeInTheDocument();
+    });
   });
 });

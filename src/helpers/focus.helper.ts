@@ -185,7 +185,12 @@ export const focusableWithin = (container: ParentNode): HTMLElement[] => [
  * 4–8 saniye boyunca ⌘K ve uygulamanın kısayolları ölüydü (masaüstü programı, `hasOpenDialog()`
  * geçici çözümü).
  */
-type StackEntry = { token: symbol; isTransient: boolean; isNotice: boolean };
+type StackEntry = {
+  token: symbol;
+  isTransient: boolean;
+  isNotice: boolean;
+  dialog: HTMLDialogElement | null;
+};
 
 const modalStack: StackEntry[] = [];
 
@@ -212,15 +217,21 @@ export type SurfaceOptions = {
    * stack does. Above an open dialog it closed first, and the dialog needed a second press.
    */
   isNotice?: boolean;
+  /** 4.18.9: the surface's `<dialog>`, opened by `showModal()`: what is outside it is inert and under its backdrop. */
+  dialog?: HTMLDialogElement | null;
 };
 
 /** Yığına katılır; dönen fonksiyon çıkarır. */
-export const pushModal = ({ isTransient = false, isNotice = false }: SurfaceOptions = {}): {
+export const pushModal = ({
+  isTransient = false,
+  isNotice = false,
+  dialog = null,
+}: SurfaceOptions = {}): {
   token: symbol;
   pop: () => void;
 } => {
   const token = Symbol('ui-modal');
-  modalStack.push({ token, isTransient, isNotice });
+  modalStack.push({ token, isTransient, isNotice, dialog });
   notifyStack();
 
   return {
@@ -238,6 +249,10 @@ export const pushModal = ({ isTransient = false, isNotice = false }: SurfaceOpti
 /** Verilen panel yığının EN ÜSTÜNDE mi; a notice stands under every other surface. */
 export const isTopModal = (token: symbol): boolean =>
   (modalStack.findLast(entry => !entry.isNotice) ?? modalStack.at(-1))?.token === token;
+
+/** The `<dialog>` opened last, or null: the one place a notice is seen and pressed while it is open. */
+export const topDialog = (): HTMLDialogElement | null =>
+  modalStack.findLast(entry => entry.dialog !== null)?.dialog ?? null;
 
 /** `hasOpenSurface` seçenekleri. */
 export type OpenSurfaceQuery = {

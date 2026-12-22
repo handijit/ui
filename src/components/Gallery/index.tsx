@@ -217,7 +217,7 @@ const Gallery = ({
 
     const restoreFocus = captureFocus();
     if (!dialog.open) dialog.showModal();
-    const { token, pop } = pushModal();
+    const { token, pop } = pushModal({ dialog });
 
     const handleCancel = (event: Event) => {
       event.preventDefault();

@@ -8,6 +8,15 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.9] - 2026-12-22
+
+### Fixed
+
+- **A notice is read and pressed while a dialog is open.** It stood in the page, so an open `Modal`, `Drawer`,
+  `BottomSheet`, `CommandPalette` or full-screen `Gallery` left it under the blurred backdrop, its button dead.
+  The stack moves into the dialog opened last, above its backdrop, and back to the page when that closes; the
+  notice keeps the time it has left, and the focus of a pressed notice returns to the field it came from.
+
 ## [4.18.8] - 2026-12-22
 
 ### Fixed

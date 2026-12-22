@@ -149,7 +149,10 @@ const NextStepBar: FC<Props> = ({
             isLoading={step.isLoading}
             disabled={step.isDisabled}
             disabledReason={step.disabledReason}
-            onClick={step.onClick}
+            // The second press of a double click lands on the step that has just taken its place.
+            onClick={event => {
+              if (event.detail < 2) step.onClick();
+            }}
             testId={step.testId}
           >
             {step.label}

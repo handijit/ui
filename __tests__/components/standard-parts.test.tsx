@@ -203,6 +203,23 @@ describe('NextStepBar', () => {
     expect(remove).toHaveBeenCalledTimes(1);
   });
 
+  it('takes a double click as one press: the next step stands in its place by then (4.22.1)', async () => {
+    const steps: string[] = [];
+    const Visit = () => {
+      const [label, setLabel] = useState('Geldi');
+      const press = () => {
+        steps.push(label);
+        setLabel('Başlat');
+      };
+      return <NextStepBar step={{ label, onClick: press }} />;
+    };
+    render(<Visit />);
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Geldi' }));
+    expect(steps).toEqual(['Geldi']);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Başlat' }));
+    expect(steps).toEqual(['Geldi', 'Başlat']);
+  });
+
   it('says why a visible action is passive (4.17)', () => {
     render(
       <NextStepBar

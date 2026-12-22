@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.1] - 2026-12-22
+
+### Fixed
+
+- **`NextStepBar`:** the second press of a double click is not taken as a press of its own. The label follows the
+  record's state, so a double click on "Geldi" ran "Geldi" and then "Başlat", which stood in its place by then.
+
 ## [4.22.0] - 2026-12-22
 
 ### Added

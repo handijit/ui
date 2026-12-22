@@ -26,6 +26,11 @@ export type CalendarEvent = {
   resourceId?: string;
   /** Has no hour of its own (a due date): the month neither draws nor reads its time. */
   isAllDay?: boolean;
+  /**
+   * `renderEvent` writes the time itself, beside the name ("10:00 Ayşe Yılmaz"; 4.21): the time grid
+   * and the month leave their own out, so that a short event has room for a second line.
+   */
+  isTimeInBody?: boolean;
   tone?: CalendarEventTone;
   /** Drawn struck through with the "cancelled" text read before it. */
   isCancelled?: boolean;

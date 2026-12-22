@@ -97,6 +97,15 @@ const EventBlock = ({
       ? timeRange(minutesOf(event.start), minutesOf(event.end))
       : toTime(minutesOf(event.start));
 
+  const body = (
+    <span
+      className={styles.event__body}
+      title={when === undefined ? undefined : `${event.title}, ${when}`}
+    >
+      {renderEvent ? renderEvent(event) : event.title}
+    </span>
+  );
+
   return (
     <button
       type="button"
@@ -120,17 +129,17 @@ const EventBlock = ({
       onFocus={() => handlers.onFocus(item)}
     >
       {event.isCancelled && <span className={styles.srOnly}>{`${cancelledLabel}: `}</span>}
-      <span className={styles.event__text}>
-        {when === undefined && !(view === 'month' && event.isAllDay) && (
-          <span className={styles.event__time}>{time}</span>
-        )}{' '}
-        <span
-          className={styles.event__body}
-          title={when === undefined ? undefined : `${event.title}, ${when}`}
-        >
-          {renderEvent ? renderEvent(event) : event.title}
+      {/* Without the time the body stands alone, its lines its own. */}
+      {event.isTimeInBody && when === undefined ? (
+        body
+      ) : (
+        <span className={styles.event__text}>
+          {when === undefined && !(view === 'month' && event.isAllDay) && (
+            <span className={styles.event__time}>{time}</span>
+          )}{' '}
+          {body}
         </span>
-      </span>
+      )}
       {when !== undefined && <span className={styles.srOnly}>{`, ${when}`}</span>}
       <span className={styles.srOnly}>{`, ${columnLabel}`}</span>
       {isResizable && (

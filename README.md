@@ -2474,7 +2474,7 @@ import { Calendar, type CalendarEvent } from '@handijitcom/ui/calendar';
   days={week} // [{ date: '2026-11-09', label: 'Pazartesi 9 Kasım', shortLabel: 'Pzt 9', isToday, isOff }]
   resources={rooms} // optional: [{ id: 'r1', label: 'Derslik 1', detail: '7 / 8', tone: 'warning' }]
   bands={[{ label: 'Sabah', start: '08:00', end: '12:00' }]} // optional
-  events={lessons} // [{ id, title, start: '2026-11-09T09:00', end: '2026-11-09T10:30', resourceId, tone, isCancelled, isLocked, isAllDay }]
+  events={lessons} // [{ id, title, start: '2026-11-09T09:00', end: '2026-11-09T10:30', resourceId, tone, isCancelled, isLocked, isAllDay, isTimeInBody }]
   startTime="08:00"
   endTime="22:00"
   slotMinutes={15}

@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.21.0] - 2026-12-22
+
+### Added
+
+- **`CalendarEvent.isTimeInBody`:** the time grid and the month leave this event's time out, for a `renderEvent` that
+  writes it beside the name ("10:00 Ayşe Yılmaz") so that a short event has room for a second line.
+
 ## [4.20.0] - 2026-12-22
 
 ### Added

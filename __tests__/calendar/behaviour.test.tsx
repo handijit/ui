@@ -506,6 +506,32 @@ describe('Calendar — time grid', () => {
     expect(screen.queryByText(/Gece/)).toBeNull();
   });
 
+  it.each(['time', 'month'] as const)('leaves the time to the body in the %s view', view => {
+    const draw = (isTimeInBody?: boolean) => (
+      <Calendar
+        label="Ders planı"
+        view={view}
+        days={DAYS}
+        events={[
+          {
+            id: 'a',
+            title: 'İngilizce',
+            start: '2026-11-09T10:00',
+            end: '2026-11-09T10:25',
+            isTimeInBody,
+          },
+        ]}
+        renderEvent={event => `10.00 ${event.title}`}
+      />
+    );
+    const { unmount } = wrap(draw(true));
+    expect(screen.getByRole('button', { name: /İngilizce/ })).not.toHaveTextContent('10:00');
+    unmount();
+
+    wrap(draw());
+    expect(screen.getByRole('button', { name: /İngilizce/ })).toHaveTextContent('10:00');
+  });
+
   it('a resource header shows its detail and its tone; renderResource draws it instead', () => {
     const { container, rerender } = wrap(
       <Calendar

@@ -87,14 +87,22 @@
 
   // The reason of a passive button, a bubble above it on hover and keyboard focus (the
   // `Tooltip` look). The button's `::after` is its tap target, so the bubble is `::before`.
+  // It is laid out only while it is asked for, and on the window, not in the button's boxes
+  // (4.18.10): a row's last button made its table scroll sideways and the table cut the bubble.
+  &--reasoned {
+    anchor-name: --ui-reason;
+    anchor-scope: --ui-reason;
+  }
+
   &--reasoned::before {
-    content: attr(data-reason);
-    position: absolute;
-    bottom: calc(100% + #{$space-2});
-    left: 50%;
+    position: fixed;
+    position-anchor: --ui-reason;
+    position-area: top;
+    position-try: flip-block;
     z-index: $z-tooltip;
+    margin: $space-2;
     width: max-content;
-    max-width: min(280px, calc(100vw - #{$space-6}));
+    max-width: 280px;
     padding: $space-2 $space-3;
     border: 1px solid $border;
     border-radius: $radius-xs;
@@ -107,14 +115,19 @@
     white-space: normal;
     text-align: start;
     pointer-events: none;
-    opacity: 0;
-    transform: translateX(-50%);
-    transition: opacity $duration-fast $ease-standard;
+
+    // A browser without anchors: above the button, inside its boxes.
+    @supports not (position-area: top) {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      translate: -50%;
+    }
   }
 
   &--reasoned:hover::before,
   &--reasoned:focus-visible::before {
-    opacity: 1;
+    content: attr(data-reason);
   }
 
   &--loading {

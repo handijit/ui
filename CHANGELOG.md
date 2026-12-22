@@ -8,6 +8,24 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.10] - 2026-12-22
+
+### Fixed
+
+- **A passive `Button` with a `disabledReason` no longer makes its table scroll sideways.** The reason's bubble was
+  laid out in the button while nobody saw it, so a row's last button widened the table and its shadow said that
+  more columns follow; shown, it was cut at the table's edge. It is laid out only on hover and focus now, on the
+  window instead of in the button (CSS anchor positioning), and turns to the side that has room. A browser without
+  anchors draws it above the button, as before.
+- **`Combobox` with `onSearch` no longer loses a choice when the user moves on fast.** Since 4.18.7 a pressed row
+  waited for the answer to the typed text, and leaving the search box dropped it without a word. A row that is seen
+  and pressed, or reached with the arrows, is taken at once. Only "type and Enter" waits for the answer: it is now
+  taken also when the user has gone on with Tab or a press on another field, and the focus stays where they went.
+  The panel does not stand over the next field meanwhile. Typing on, Escape, and opening or closing the field drop
+  what Enter asked for.
+- **`FormDialog` brings an `error` that belongs to no field into view.** In a long form it stood below the fold and
+  the save looked as if it had done nothing. With an invalid field the focus goes there, as before.
+
 ## [4.18.9] - 2026-12-22
 
 ### Fixed

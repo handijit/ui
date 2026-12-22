@@ -49,12 +49,6 @@ import styles from './index.module.scss';
  */
 export type { ComboboxLabels, ComboboxOption, ComboboxProps } from '../../types/combobox.type';
 
-/**
- * What the user asked of a list that was not there yet: the first row (Enter), or the row they
- * pointed at (`value`), of the answer to `term`.
- */
-type Wish = { term: string; value: string | null };
-
 const matches = (option: ComboboxOption, needle: string): boolean =>
   matchesSearch(option.label, needle) ||
   (option.description ? matchesSearch(option.description, needle) : false);
@@ -137,7 +131,13 @@ const ComboboxBase = <T extends string>(
    * sayfada.
    */
   const [openMode, setOpenMode] = useState<'popover' | 'sheet' | null>(null);
-  const isOpen = openMode !== null;
+  /*
+   * The user pressed Enter and went on to the next field before the answer came: the panel is gone,
+   * the search still runs and its row is taken without calling the focus back (4.18.10).
+   */
+  const [hasLeft, setHasLeft] = useState(false);
+  const shownMode = hasLeft ? null : openMode;
+  const isOpen = shownMode !== null;
   const [query, setQuery] = useState('');
 
   // Sunucu araması sırasında seçili kayıt listeden düşebilir; etiketi hatırlarız ki tetikleyici yer
@@ -169,7 +169,7 @@ const ComboboxBase = <T extends string>(
   );
   const { isAnswered, isCertain, askNow } = useAnsweredSearch({
     term: query,
-    isActive: isOpen,
+    isActive: openMode !== null,
     onSearch,
     isLoading,
     listKey,
@@ -186,16 +186,24 @@ const ComboboxBase = <T extends string>(
           options.findIndex(option => option.value === value),
           0,
         );
-  const [wish, setWish] = useState<Wish | null>(null);
+  /** The text whose answer's first row Enter asked for, before that answer was there. */
+  const [wish, setWish] = useState<string | null>(null);
   /* The highlighted row was reached with the arrows: the user means that one, not the first. */
   const hasMoved = useRef(false);
 
   const close = useCallback(() => {
     setOpenMode(null);
+    setHasLeft(false);
     setQuery('');
     setWish(null);
     hasMoved.current = false;
   }, []);
+
+  /** Going on to another field: what Enter asked for is kept, the panel is not. */
+  const leave = useCallback(() => {
+    if (wish === null) close();
+    else setHasLeft(true);
+  }, [wish, close]);
 
   const open = useCallback(() => {
     if (isDisabled || isReadOnly) return;
@@ -205,6 +213,8 @@ const ComboboxBase = <T extends string>(
      * Panel acilinca etkin secenek SECILI olan olur (kancanin `initialIndex`i); kullanici listeyi
      * bastan taramak zorunda kalmaz.
      */
+    setHasLeft(false);
+    setWish(null);
     setQuery('');
   }, [isDisabled, isReadOnly]);
 
@@ -215,17 +225,17 @@ const ComboboxBase = <T extends string>(
    * yapilan `mousedown` "disari" sayilir ve panel…
    */
   useEffect(() => {
-    if (openMode !== 'popover') return;
+    if (shownMode !== 'popover') return;
 
     const handlePointerDown = (event: globalThis.MouseEvent) => {
       const target = event.target as Node;
       if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) return;
-      close();
+      leave();
     };
 
     document.addEventListener('mousedown', handlePointerDown);
     return () => document.removeEventListener('mousedown', handlePointerDown);
-  }, [openMode, close]);
+  }, [shownMode, leave]);
 
   const selectOption = (option: ComboboxOption<T>) => {
     if (option.isDisabled) return;
@@ -234,10 +244,12 @@ const ComboboxBase = <T extends string>(
     close();
   };
 
-  /* Kapaninca odak TETIKLEYICIYE doner. */
+  /* Kapaninca odak TETIKLEYICIYE doner; the page moved it elsewhere: it stays there. */
   const wasOpenRef = useRef(false);
+  const isFocusElsewhere = useRef(false);
   useEffect(() => {
-    if (wasOpenRef.current && !isOpen) triggerRef.current?.focus();
+    if (wasOpenRef.current && !isOpen && !isFocusElsewhere.current) triggerRef.current?.focus();
+    isFocusElsewhere.current = false;
     wasOpenRef.current = isOpen;
   }, [isOpen]);
 
@@ -246,14 +258,14 @@ const ComboboxBase = <T extends string>(
   const positioning = usePositioning(triggerRef, panelRef, {
     side: 'bottom',
     align: 'start',
-    isOpen: isOpen && openMode === 'popover',
+    isOpen: shownMode === 'popover',
   });
 
   /*
    * Panel BODY'e (ya da icinde bulundugu acik `<dialog>`a) portallanir; gerekce
    * `hooks/usePortalSurface.ts`.
    */
-  const portal = usePortalSurface(openMode === 'popover', triggerRef, panelRef);
+  const portal = usePortalSurface(shownMode === 'popover', triggerRef, panelRef);
 
   /*
    * The search box takes the focus ONLY in the desktop panel — and only once the panel is SHOWN.
@@ -264,7 +276,7 @@ const ComboboxBase = <T extends string>(
    * `Popover` and `Menu`, this waits for `isPositioned`, and it is declared AFTER the effect of
    * `usePortalSurface` that opens the top layer.
    */
-  const isPanelShown = openMode === 'popover' && positioning.isPositioned;
+  const isPanelShown = shownMode === 'popover' && positioning.isPositioned;
   useEffect(() => {
     if (isPanelShown) inputRef.current?.focus({ preventScroll: true });
   }, [isPanelShown]);
@@ -290,34 +302,29 @@ const ComboboxBase = <T extends string>(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list changes
   }, [listKey]);
 
-  /* The answer came: the wish is granted if it has the row, and dropped if it does not. */
+  /* The answer came: the wish is granted if it has a row, and dropped if it does not. */
   useEffect(() => {
     if (wish === null || !isAnswered) return;
-    const option =
-      wish.value === null
-        ? visibleOptions[firstIndex]
-        : visibleOptions.find(each => each.value === wish.value);
-    if (option && (isCertain || wish.value !== null || matches(option, wish.term))) {
-      setWish(null);
+    const option = visibleOptions[firstIndex];
+    if (option && !option.isDisabled && (isCertain || matches(option, wish))) {
+      const focused = document.activeElement;
+      isFocusElsewhere.current =
+        shownMode === 'popover' &&
+        focused !== document.body &&
+        !rootRef.current?.contains(focused) &&
+        !panelRef.current?.contains(focused);
       selectOption(option);
-    } else if (isCertain) setWish(null);
+    } else if (isCertain) {
+      if (hasLeft) close();
+      else setWish(null);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `selectOption` is new on every render
   }, [wish, isAnswered, isCertain, visibleOptions, firstIndex]);
-
-  /** Takes a row that is seen, or remembers it until the typed text is answered. */
-  const press = (option: ComboboxOption<T>) => {
-    if (isAnswered) {
-      selectOption(option);
-      return;
-    }
-    setWish({ term, value: option.value });
-    askNow();
-  };
 
   /* SANALLASTIRMA — ve UC kosulu birden. */
   const hasDescriptions = visibleOptions.some(option => Boolean(option.description));
   const isVirtual =
-    openMode === 'popover' && !hasDescriptions && visibleOptions.length > VIRTUAL_THRESHOLD;
+    shownMode === 'popover' && !hasDescriptions && visibleOptions.length > VIRTUAL_THRESHOLD;
 
   const { scrollRef, range, scrollToIndex } = useVirtualList(visibleOptions.length, {
     rowHeight: OPTION_HEIGHT,
@@ -340,25 +347,31 @@ const ComboboxBase = <T extends string>(
 
   const handleInputKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) hasMoved.current = true;
+    if (event.key === 'Tab' && wish !== null) {
+      /* The default move goes on. */
+      leave();
+      return;
+    }
     if (event.key !== 'Enter' || !onSearch || term === '') {
       handleKeyDown(event);
       return;
     }
     /*
      * A barcode reader is a fast hand too: its Enter comes before the answer to the code, while
-     * the rows of the text before it are still drawn (4.18.7).
+     * the rows of the text before it are still drawn (4.18.7). A row reached with the arrows was
+     * seen, as a pressed one is: it is taken at once.
      */
     const active = visibleOptions[activeIndex];
     if (
-      isAnswered &&
-      (hasMoved.current || (isCertain ? firstIndex >= 0 : active && matches(active, term)))
+      active &&
+      (hasMoved.current || (isAnswered && (isCertain ? firstIndex >= 0 : matches(active, term))))
     ) {
       handleKeyDown(event);
       return;
     }
     event.preventDefault();
     if (isAnswered && isCertain) return;
-    setWish({ term, value: hasMoved.current ? (active?.value ?? null) : null });
+    setWish(term);
     askNow();
   };
 
@@ -381,7 +394,8 @@ const ComboboxBase = <T extends string>(
      * open, the key is sent on to the box — a typed letter lands in it, arrows and Enter work on the
      * filtered list (3.4.1). The sheet never moves the focus by itself.
      */
-    if (!isSearchHidden && openMode === 'popover') inputRef.current?.focus({ preventScroll: true });
+    if (!isSearchHidden && shownMode === 'popover')
+      inputRef.current?.focus({ preventScroll: true });
     handleInputKeyDown(event);
   };
 
@@ -390,8 +404,8 @@ const ComboboxBase = <T extends string>(
    * the clear button AND the panel. Focus moving between them, or into the open sheet, is not a
    * blur.
    */
-  const openModeRef = useRef(openMode);
-  openModeRef.current = openMode;
+  const openModeRef = useRef(shownMode);
+  openModeRef.current = shownMode;
   const handleBlur = (event: FocusEvent<HTMLElement>) => {
     if (!onBlur || openModeRef.current === 'sheet') return;
     const next = event.relatedTarget;
@@ -404,6 +418,7 @@ const ComboboxBase = <T extends string>(
   };
 
   const clearSelection = () => {
+    if (hasLeft) close();
     onChange(null);
     setCachedLabel(null);
   };
@@ -437,7 +452,6 @@ const ComboboxBase = <T extends string>(
           setActiveIndex(0);
         }}
         onKeyDown={handleInputKeyDown}
-        onBlur={() => setWish(null)}
       />
       {isLoading && <Spinner size="sm" label="" />}
     </div>
@@ -496,7 +510,7 @@ const ComboboxBase = <T extends string>(
                * the focus on `<body>` — a blur before the choice even arrived.
                */
               onMouseDown={event => event.preventDefault()}
-              onClick={() => press(option)}
+              onClick={() => selectOption(option)}
             >
               <span className={styles.combobox__optionText}>
                 <span className={styles.combobox__optionLabel} title={option.label}>
@@ -618,7 +632,7 @@ const ComboboxBase = <T extends string>(
       )}
 
       {/* Masaüstü: tetikleyiciye yapışan panel — DOM'da kökün değil portalın içinde. */}
-      {openMode === 'popover' &&
+      {shownMode === 'popover' &&
         portal.container &&
         createPortal(
           <div
@@ -649,7 +663,7 @@ const ComboboxBase = <T extends string>(
         tetikleyiciyle klavyenin arasına hapsoluyordu. Arama `toolbar`
         yuvasında: başlığın altında sabit kalır, liste altında kayar.
       */}
-      {openMode === 'sheet' && (
+      {shownMode === 'sheet' && (
         <BottomSheet
           title={label ?? labels.placeholder}
           closeLabel={labels.closeLabel ?? config?.close}

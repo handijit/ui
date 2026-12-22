@@ -7,6 +7,7 @@ import { DESKTOP, mockViewport } from '@tests/support/viewport';
 
 const LABELS = {
   placeholder: 'Müşteri',
+  clearLabel: 'Temizle',
   searchPlaceholder: 'Ara',
   emptyMessage: 'Bulunamadı',
   loadingMessage: 'Aranıyor…',
@@ -64,6 +65,7 @@ const Field = ({
         labels={LABELS}
         label="Müşteri"
         onSearch={setQuery}
+        isClearable
         {...(kind === 'loading' ? { isLoading: answer.query !== query } : {})}
       />
       <button type="button">Sonraki</button>
@@ -165,47 +167,139 @@ describe('Combobox: Enter belongs to what was typed', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it.each(['Escape', 'Tab'])('forgets the wish on %s and takes no old row', key => {
+  it('forgets the wish on Escape and takes no old row', () => {
     const onChange = jest.fn();
     render(<Field onChange={onChange} delays={{ Derya: 500 }} />);
     open();
     scan('Derya');
-    press(key);
+    press('Escape');
     pass(3_000);
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
-  it('forgets the wish when the focus leaves', () => {
+  it('forgets the wish when the field is closed by its own trigger', () => {
     const onChange = jest.fn();
     render(<Field onChange={onChange} delays={{ Derya: 500 }} />);
     open();
     scan('Derya');
-    fireEvent.blur(box());
+    fireEvent.click(screen.getByRole('combobox', { name: 'Müşteri' }));
     pass(3_000);
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('a press on a row of the old list takes it only if the answer has it', () => {
+  describe('a user who goes on to the next field', () => {
+    const next = () => screen.getByRole('button', { name: 'Sonraki' });
+    /** What a browser does: the key or the press first, then the focus moves. */
+    const leave = {
+      'with Tab': () => {
+        press('Tab');
+        act(() => next().focus());
+      },
+      'with a press': () => {
+        fireEvent.mouseDown(next());
+        act(() => next().focus());
+      },
+      'by a focus the page moves': () => act(() => next().focus()),
+    };
+    const ways = Object.entries(leave);
+
+    it.each(ways)('keeps the row pressed before the answer (%s)', (_name, go) => {
+      const onChange = jest.fn();
+      render(<Field onChange={onChange} delays={{ Fatma: 500 }} />);
+      open();
+      type('Fatma');
+      const row = screen.getByRole('option', { name: 'Derya Öztürk' });
+      fireEvent.mouseDown(row);
+      fireEvent.click(row);
+      if (screen.queryByRole('listbox')) go();
+      else act(() => next().focus());
+      pass(3_000);
+      expect(onChange.mock.calls).toEqual([['derya']]);
+      expect(next()).toHaveFocus();
+    });
+
+    it.each(ways)('has the answer to Enter and keeps the focus (%s)', (_name, go) => {
+      const onChange = jest.fn();
+      render(<Field onChange={onChange} delays={{ Derya: 500 }} />);
+      open();
+      scan('Derya');
+      go();
+      expect(next()).toHaveFocus();
+      pass(3_000);
+      expect(onChange.mock.calls).toEqual([['derya']]);
+      expect(next()).toHaveFocus();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it.each(ways)('gets nothing when nothing is found, then or later (%s)', (_name, go) => {
+      const onChange = jest.fn();
+      render(<Field onChange={onChange} delays={{ Zeynep: 500 }} />);
+      open();
+      scan('Zeynep');
+      go();
+      pass(3_000);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(next()).toHaveFocus();
+    });
+
+    it('sees no panel over the next field while the answer is awaited', () => {
+      render(<Field onChange={jest.fn()} delays={{ Derya: 500 }} />);
+      open();
+      scan('Derya');
+      leave['with Tab']();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(screen.getByRole('combobox', { name: 'Müşteri' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+    });
+
+    it('takes the wish back by opening the field again', () => {
+      const onChange = jest.fn();
+      render(<Field onChange={onChange} delays={{ Derya: 900 }} />);
+      open();
+      scan('Derya');
+      leave['with Tab']();
+      fireEvent.click(screen.getByRole('combobox', { name: 'Müşteri' }));
+      expect(box()).toHaveValue('');
+      pass(3_000);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getAllByRole('option')).toHaveLength(ALL.length);
+    });
+
+    it('takes the wish back by clearing the field', () => {
+      const onChange = jest.fn();
+      render(<Field onChange={onChange} delays={{ Derya: 900 }} chosen={FATMA} />);
+      open();
+      scan('Derya');
+      leave['with Tab']();
+      fireEvent.click(screen.getByRole('button', { name: 'Temizle' }));
+      pass(3_000);
+      expect(onChange.mock.calls).toEqual([[null]]);
+    });
+
+    it('leaves nothing behind when Enter was not pressed', () => {
+      const onChange = jest.fn();
+      render(<Field onChange={onChange} delays={{ Derya: 500 }} />);
+      open();
+      type('Derya');
+      leave['with Tab']();
+      pass(3_000);
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
+  it('a press on a row that is seen takes it at once, whatever the answer', () => {
     const onChange = jest.fn();
     render(<Field onChange={onChange} />);
     open();
     type('Derya');
     fireEvent.click(screen.getByRole('option', { name: 'Ayşe Yılmaz' }));
+    expect(onChange.mock.calls).toEqual([['ayse']]);
     pass(1_000);
-    expect(onChange).not.toHaveBeenCalled();
-    type('Fatma');
-    fireEvent.click(screen.getByRole('option', { name: 'Derya Öztürk' }));
-    fireEvent.click(screen.getByRole('option', { name: 'Derya Öztürk' }));
-    pass(1_000);
-    expect(onChange).not.toHaveBeenCalled();
-    type('');
-    pass(1_000);
-    type('Derya');
-    fireEvent.click(screen.getByRole('option', { name: 'Derya Öztürk' }));
-    expect(onChange).not.toHaveBeenCalled();
-    pass(1_000);
-    expect(onChange.mock.calls).toEqual([['derya']]);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
   it('the row reached with the arrows is the one Enter means', () => {
@@ -215,8 +309,9 @@ describe('Combobox: Enter belongs to what was typed', () => {
     type('a');
     press('ArrowDown');
     press('Enter');
-    pass(1_000);
     expect(onChange.mock.calls).toEqual([['derya']]);
+    pass(1_000);
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it('the choice a form puts on top of the answer is not the answer', () => {

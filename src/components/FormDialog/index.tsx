@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
   memo,
   type ReactNode,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -16,6 +17,7 @@ import UISize from '../../enums/ui-size.enum';
 import UIVariant from '../../enums/ui-variant.enum';
 import { cx } from '../../helpers/class-name.helper';
 import { focusFirstInvalid, isMainActionKey } from '../../helpers/form-keys.helper';
+import { scrollIntoViewIfPossible } from '../../helpers/scroll.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 import Button from '../Button';
@@ -144,6 +146,7 @@ const FormDialog: FC<Props> = ({
   const { labels } = useUi();
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<FormDialogSize>('compact');
   const [isAsking, setIsAsking] = useState(false);
 
@@ -174,7 +177,10 @@ const FormDialog: FC<Props> = ({
      * goes to the first invalid field, so Enter again does not land on the same mistake blindly.
      */
     const focusProblem = () => {
-      setTimeout(() => focusFirstInvalid(formRef.current), 0);
+      setTimeout(() => {
+        if (!focusFirstInvalid(formRef.current))
+          scrollIntoViewIfPossible(errorRef.current, { block: 'nearest' });
+      }, 0);
     };
     let result: void | Promise<void>;
     try {
@@ -185,6 +191,15 @@ const FormDialog: FC<Props> = ({
     // An awaited save draws its errors when it settles; its rejection stays the caller's to see.
     if (result instanceof Promise) void result.finally(focusProblem);
   };
+
+  /*
+   * 4.18.10: an `error` that belongs to no field stands under the last one, in a long form below the
+   * fold: the save looked as if it did nothing. It comes later than `onSubmit` returns.
+   */
+  useEffect(() => {
+    if (error && !formRef.current?.querySelector('[aria-invalid="true"]'))
+      scrollIntoViewIfPossible(errorRef.current, { block: 'nearest' });
+  }, [error]);
 
   /*
    * 4.8: Enter in a one-line field submits natively (the footer's submit button belongs to the
@@ -245,7 +260,7 @@ const FormDialog: FC<Props> = ({
         >
           {children}
           {error && (
-            <div className={styles.dialog__error} role="alert">
+            <div ref={errorRef} className={styles.dialog__error} role="alert">
               {error}
             </div>
           )}

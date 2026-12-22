@@ -709,6 +709,56 @@ describe('FormDialog and the Enter rule (4.8, TASARIM §5)', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  describe('a refusal that belongs to no field, below the fold of a long form', () => {
+    const seen = jest.fn();
+    beforeEach(() => {
+      seen.mockClear();
+      Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
+        seen(this.textContent);
+      };
+    });
+    afterEach(() => {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    });
+
+    const Refused = ({ isInvalid = false }: { isInvalid?: boolean }) => {
+      const [error, setError] = useState<string>();
+      return (
+        <UiProvider labels={LABELS}>
+          <FormDialog
+            isOpen
+            onClose={jest.fn()}
+            title="Randevu ver"
+            submitLabel="Kaydet"
+            // The caller answers later and gives no promise back.
+            onSubmit={() => void setTimeout(() => setError('Bu saat dolu.'), 20)}
+            error={error}
+          >
+            <Input aria-label="Saat" aria-invalid={isInvalid && error !== undefined} />
+          </FormDialog>
+        </UiProvider>
+      );
+    };
+
+    it('is brought into view, again on the same refusal', async () => {
+      render(<Refused />);
+      await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+      await screen.findByText('Bu saat dolu.');
+      await waitFor(() => expect(seen.mock.calls).toEqual([['Bu saat dolu.']]));
+      await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+      await waitFor(() => expect(seen).toHaveBeenCalledTimes(2));
+    });
+
+    it('leaves the view to the first invalid field when there is one', async () => {
+      render(<Refused isInvalid />);
+      await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+      await screen.findByText('Bu saat dolu.');
+      await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+      await waitFor(() => expect(screen.getByRole('textbox', { name: 'Saat' })).toHaveFocus());
+      expect(seen).not.toHaveBeenCalled();
+    });
+  });
+
   it('a refused save moves the focus to the first invalid field', async () => {
     const user = userEvent.setup();
     renderDialog(jest.fn(), true);

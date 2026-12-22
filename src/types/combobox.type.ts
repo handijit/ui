@@ -50,6 +50,10 @@ export type ComboboxProps<T extends string> = {
    * turns on in the update `onSearch` makes and stays on until the options of the LAST reported text are
    * in (an answer that comes late must not replace them). Without it Enter takes a first row only
    * when the row carries what was typed.
+   *
+   * A row that is seen and pressed, or reached with the arrows, is taken at once. What Enter asked
+   * for is taken when its answer comes, also after the user went on to another field; the focus
+   * stays there. Typing on, Escape, opening or closing the field drops it.
    */
   onSearch?: (query: string) => void;
   isLoading?: boolean;

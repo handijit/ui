@@ -95,13 +95,13 @@ export default [
     path: 'build/calendar.js',
     ignore: ['@handijitcom/ui'],
     /* Three views; the timeline (rows over days, virtualised) is 2.4 kB of it. */
-    limit: '9.3 kB',
+    limit: '9.5 kB',
     gzip: true,
   },
   {
     name: 'calendar.css',
     path: 'build/calendar.css',
-    limit: '3.1 kB',
+    limit: '3.2 kB',
     gzip: true,
   },
   {

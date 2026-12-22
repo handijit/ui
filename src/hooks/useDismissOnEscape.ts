@@ -20,17 +20,19 @@ import { isTopModal, pushModal, type SurfaceOptions } from '../helpers/focus.hel
 const useDismissOnEscape = (
   isActive: boolean,
   onDismiss: () => void,
-  { isTransient = false }: SurfaceOptions = {},
+  { isTransient = false, isNotice = false }: SurfaceOptions = {},
 ): void => {
   useEffect(() => {
     if (!isActive) return;
 
-    const { token, pop } = pushModal({ isTransient });
+    const { token, pop } = pushModal({ isTransient, isNotice });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       /* Yığının en üstünde değilsek tuş bizim değil. */
       if (!isTopModal(token)) return;
+      /* A screen's own handler (a wizard's cancel) took the key: the notice leaves it. */
+      if (isNotice && event.defaultPrevented) return;
       /*
        * Yüzey bu tuş vuruşunda kapanır ve gerçek tarayıcıda React onu sonraki dinleyiciler koşmadan
        * yığından düşürür: onlara kalan tek kanıt bu işaret.
@@ -44,7 +46,7 @@ const useDismissOnEscape = (
       document.removeEventListener('keydown', handleKeyDown);
       pop();
     };
-  }, [isActive, onDismiss, isTransient]);
+  }, [isActive, onDismiss, isTransient, isNotice]);
 };
 
 export default useDismissOnEscape;

@@ -292,7 +292,7 @@ const ToastHub = ({
    * Gecici kayit: bildirim klavyeyi ALMAZ. Kipsel sayildiginda bildirim ekranda durdugu 4-8 saniye
    * boyunca ⌘K ve uygulama kisayollari olu kaliyordu (`hasOpenSurface`).
    */
-  useDismissOnEscape(toasts.length > 0, dismissLatest, { isTransient: true });
+  useDismissOnEscape(toasts.length > 0, dismissLatest, { isTransient: true, isNotice: true });
 
   const isSurfaceOpen = useSyncExternalStore(
     subscribeModalStack,

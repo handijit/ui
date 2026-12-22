@@ -170,7 +170,7 @@ export default [
     name: 'only DealerPrice',
     path: 'build/index.js',
     import: '{ DealerPrice }',
-    limit: '5 kB',
+    limit: '5.1 kB',
     gzip: true,
   },
   {

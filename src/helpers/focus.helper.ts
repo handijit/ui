@@ -185,7 +185,7 @@ export const focusableWithin = (container: ParentNode): HTMLElement[] => [
  * 4–8 saniye boyunca ⌘K ve uygulamanın kısayolları ölüydü (masaüstü programı, `hasOpenDialog()`
  * geçici çözümü).
  */
-type StackEntry = { token: symbol; isTransient: boolean };
+type StackEntry = { token: symbol; isTransient: boolean; isNotice: boolean };
 
 const modalStack: StackEntry[] = [];
 
@@ -207,15 +207,20 @@ export const subscribeModalStack = (listener: () => void): (() => void) => {
 export type SurfaceOptions = {
   /** Klavyeyi sahiplenmeyen yüzey (bildirim, araç ipucu): `Escape` sırasında var, `hasOpenSurface()`ta yok. */
   isTransient?: boolean;
+  /**
+   * 4.18.6: a notice, which the user did not open: it takes `Escape` only when nothing else on the
+   * stack does. Above an open dialog it closed first, and the dialog needed a second press.
+   */
+  isNotice?: boolean;
 };
 
 /** Yığına katılır; dönen fonksiyon çıkarır. */
-export const pushModal = ({ isTransient = false }: SurfaceOptions = {}): {
+export const pushModal = ({ isTransient = false, isNotice = false }: SurfaceOptions = {}): {
   token: symbol;
   pop: () => void;
 } => {
   const token = Symbol('ui-modal');
-  modalStack.push({ token, isTransient });
+  modalStack.push({ token, isTransient, isNotice });
   notifyStack();
 
   return {
@@ -230,8 +235,9 @@ export const pushModal = ({ isTransient = false }: SurfaceOptions = {}): {
   };
 };
 
-/** Verilen panel yığının EN ÜSTÜNDE mi. */
-export const isTopModal = (token: symbol): boolean => modalStack.at(-1)?.token === token;
+/** Verilen panel yığının EN ÜSTÜNDE mi; a notice stands under every other surface. */
+export const isTopModal = (token: symbol): boolean =>
+  (modalStack.findLast(entry => !entry.isNotice) ?? modalStack.at(-1))?.token === token;
 
 /** `hasOpenSurface` seçenekleri. */
 export type OpenSurfaceQuery = {

@@ -34,6 +34,32 @@ describe('useDismissOnEscape', () => {
     pop();
   });
 
+  it('a notice leaves Escape to a surface opened before it, and takes it when alone', () => {
+    const closeNotice = jest.fn();
+    const closeSurface = jest.fn();
+    const surface = renderHook(() => useDismissOnEscape(true, closeSurface));
+    renderHook(() => useDismissOnEscape(true, closeNotice, { isTransient: true, isNotice: true }));
+
+    press('Escape');
+    expect(closeSurface).toHaveBeenCalledTimes(1);
+    expect(closeNotice).not.toHaveBeenCalled();
+
+    surface.unmount();
+    press('Escape');
+    expect(closeNotice).toHaveBeenCalledTimes(1);
+  });
+
+  it('a notice leaves the key a screen took', () => {
+    const closeNotice = jest.fn();
+    renderHook(() => useDismissOnEscape(true, closeNotice, { isTransient: true, isNotice: true }));
+
+    const event = createEvent.keyDown(document.body, { key: 'Escape' });
+    event.preventDefault();
+    fireEvent(document.body, event);
+
+    expect(closeNotice).not.toHaveBeenCalled();
+  });
+
   it('kapalıyken dinlemez', () => {
     const onDismiss = jest.fn();
     renderHook(() => useDismissOnEscape(false, onDismiss));

@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.6] - 2026-12-22
+
+### Fixed
+
+- **Escape goes to the open dialog before a notice.** A notice drawn over an open drawer, dialog or menu took
+  the key first, and what the user wanted to close needed a second press. A notice now takes Escape only when
+  no other surface is open and the screen (a wizard's cancel) has not taken it.
+
 ## [4.18.5] - 2026-12-22
 
 ### Fixed

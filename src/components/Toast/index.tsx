@@ -244,7 +244,7 @@ const ToastItem = ({ toast: record, closeLabel, onDismiss }: ItemProps) => {
 };
 
 type HubProps = {
-  /** Kapatma düğmelerinin erişilebilir adı. */
+  /** The close buttons' accessible name. Default `labels.closeNotification`, then `labels.close`. */
   closeLabel?: string;
   /**
    * Yığının erişilebilir adı ("Bildirimler").
@@ -391,7 +391,12 @@ const ToastHub = ({
         <ToastItem
           key={record.id}
           toast={record}
-          closeLabel={resolveLabel('ToastHub.closeLabel', closeLabel, labels?.close)}
+          closeLabel={resolveLabel(
+            'ToastHub.closeLabel',
+            closeLabel,
+            labels?.closeNotification,
+            labels?.close,
+          )}
           onDismiss={handleDismiss}
         />
       ))}

@@ -37,6 +37,11 @@ export type UiLabels = Partial<{
    * "bölge" diye okunur.
    */
   notifications: string;
+  /**
+   * The close button of a notification ("Bildirimi kapat"). `ToastHub` (4.22). A notification is drawn
+   * inside the open dialog, whose own button is already `close`; without it `close` is used.
+   */
+  closeNotification: string;
   /** Vazgeçme eylemi. `ConfirmDialog`, `PromptDialog`. */
   cancel: string;
   /** Kaydetme/gönderme eylemi. `PromptDialog`. */

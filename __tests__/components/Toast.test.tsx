@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 
@@ -34,6 +34,34 @@ describe('Toast', () => {
     });
 
     expect(screen.getByRole('status')).toHaveTextContent('Adres kaydedildi');
+  });
+
+  it("its close button does not carry the name of the open dialog's", () => {
+    const text = 'Adres kaydedildi';
+    const { unmount } = render(
+      <UiProvider labels={{ ...LABELS, closeNotification: 'Bildirimi kapat' }}>
+        <Modal isOpen onClose={() => undefined} title="Belge">
+          Fiş
+        </Modal>
+        <ToastPortal />
+      </UiProvider>,
+    );
+    act(() => {
+      toast.success(text);
+    });
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getAllByRole('button', { name: 'Kapat' })).toHaveLength(1);
+    fireEvent.click(dialog.getByRole('button', { name: 'Bildirimi kapat' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    unmount();
+
+    // Without a word of its own it is still named.
+    renderPortal();
+    act(() => toast.clear());
+    act(() => {
+      toast.success(text);
+    });
+    expect(screen.getByRole('button', { name: LABELS.close })).toBeInTheDocument();
   });
 
   it('kuyruk GÖRÜNÜR TAVANI aşmaz', () => {

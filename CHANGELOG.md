@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.0] - 2026-12-22
+
+### Added
+
+- **`labels.closeNotification`:** the name of a notification's close button ("Bildirimi kapat"). A notification is drawn
+  inside the open dialog since 4.18.9, where a second "Kapat" does not say what it closes. Without it `labels.close` is
+  used as before.
+
 ## [4.21.0] - 2026-12-22
 
 ### Added

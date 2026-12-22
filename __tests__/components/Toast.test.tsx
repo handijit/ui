@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 
@@ -11,6 +11,10 @@ const renderPortal = () =>
       <ToastPortal />
     </UiProvider>,
   );
+
+/** jsdom has no `PointerEvent`: a mouse event of the name carries the place. */
+const point = (target: Element, name: string, clientX: number, clientY: number) =>
+  fireEvent(target, new MouseEvent(name, { bubbles: true, clientX, clientY }));
 
 beforeEach(() => {
   act(() => toast.clear());
@@ -59,6 +63,46 @@ describe('Toast', () => {
       jest.advanceTimersByTime(4_000);
     });
 
+    expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
+  });
+
+  it('closes in time under a pointer that rests where it appeared', () => {
+    jest.useFakeTimers();
+    renderPortal();
+    act(() => {
+      toast.success('Kaydedildi');
+    });
+    const notice = screen.getByRole('status');
+
+    /* What a browser sends when the notice is drawn under the pointer that pressed "Kaydet". */
+    point(notice, 'pointerover', 900, 700);
+    point(notice, 'pointermove', 900, 700);
+    act(() => {
+      jest.advanceTimersByTime(4_000);
+    });
+
+    expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
+  });
+
+  it('waits while the pointer moves over it, and goes on when it leaves', () => {
+    jest.useFakeTimers();
+    renderPortal();
+    act(() => {
+      toast.success('Kaydedildi');
+    });
+    const notice = screen.getByRole('status');
+
+    point(notice, 'pointerover', 900, 700);
+    point(notice, 'pointermove', 902, 700);
+    act(() => {
+      jest.advanceTimersByTime(10_000);
+    });
+    expect(screen.getByText('Kaydedildi')).toBeInTheDocument();
+
+    point(notice, 'pointerout', 0, 0);
+    act(() => {
+      jest.advanceTimersByTime(4_000);
+    });
     expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
   });
 

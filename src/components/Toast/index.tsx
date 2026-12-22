@@ -159,6 +159,8 @@ const ToastItem = ({ toast: record, closeLabel, onDismiss }: ItemProps) => {
   const [isPaused, setIsPaused] = useState(false);
   const remainingRef = useRef(duration);
   const startedRef = useRef(0);
+  /** Where the pointer was when the notice met it; null while it is elsewhere. */
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (duration === 0 || isPaused) return;
@@ -186,10 +188,20 @@ const ToastItem = ({ toast: record, closeLabel, onDismiss }: ItemProps) => {
       role={tone === 'danger' ? 'alert' : 'status'}
       /*
        * Fare uzerindeyken sayac DURUR: kullanici bildirimi okuyor ya da icindeki eylemi tiklamaya
-       * gidiyor.
+       * gidiyor. A notice drawn under a pointer that rests (the one that pressed "Kaydet") is not being
+       * read: only a pointer that moves stops the time.
        */
-      onPointerEnter={() => setIsPaused(true)}
-      onPointerLeave={() => setIsPaused(false)}
+      onPointerEnter={event => {
+        pointerRef.current = { x: event.clientX, y: event.clientY };
+      }}
+      onPointerMove={event => {
+        const met = pointerRef.current;
+        if (met !== null && (met.x !== event.clientX || met.y !== event.clientY)) setIsPaused(true);
+      }}
+      onPointerLeave={() => {
+        pointerRef.current = null;
+        setIsPaused(false);
+      }}
       /* Klavye odagi da duraklatir: */
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}

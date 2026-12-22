@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.18.5] - 2026-12-22
+
+### Fixed
+
+- **A notice closes in time under a pointer that rests.** One drawn where the user has just pressed "Save"
+  never closed: the pointer over it stopped its time without having moved. Only a moving pointer stops it now.
+
 ## [4.18.4] - 2026-12-22
 
 ### Fixed

@@ -737,6 +737,24 @@ const DUES: CalendarEvent[] = [
 describe('Calendar — month', () => {
   afterEach(() => jest.restoreAllMocks());
 
+  it.each([
+    ['below the edge of a short pane is scrolled to', 150, 100],
+    ['in sight leaves the month at its first week', 400, 0],
+  ])("today's week %s", (_name, paneHeight, scrolled) => {
+    // Two weeks of 100 px under 30 px of weekday names; today is in the second.
+    jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(paneHeight);
+    jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100);
+    jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.getAttribute('aria-label') === '12 Kasım' ? 130 : 30;
+    });
+    const days = MONTH.map(day => ({ ...day, isToday: day.date === '2026-11-12' }));
+    wrap(<Calendar label="Vade takvimi" view="month" days={days} events={[]} />);
+    const pane = screen.getByRole('group', { name: '12 Kasım' }).parentElement?.parentElement;
+    expect(pane?.scrollTop).toBe(scrolled);
+  });
+
   it('leaves the background stretches out', () => {
     wrap(
       <Calendar

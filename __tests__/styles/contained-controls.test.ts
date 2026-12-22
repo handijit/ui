@@ -73,3 +73,17 @@ describe('a Popover contains its content', () => {
     );
   });
 });
+
+/*
+ * The month (4.22.2): given less height than its weeks need, the grid was cut at the pane's edge and
+ * the last weeks could not be reached. It scrolls, and the weekday names stay over it.
+ */
+describe('the month of a Calendar in a short pane', () => {
+  const calendar = rulesOf('src/calendar/Calendar/index.module.scss');
+
+  it('scrolls its weeks under the weekday names', () => {
+    expect(calendar.get('.month')).toMatch(/overflow: auto/);
+    expect(calendar.get('.weekdays')).toMatch(/position: sticky/);
+    expect(calendar.get('.cells')).toMatch(/flex: 1 0 auto/);
+  });
+});

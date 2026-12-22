@@ -572,17 +572,27 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
 // --- Month ----------------------------------------------------------------
 
 .month {
+  position: relative;
   display: flex;
   flex-direction: column;
   border: 1px solid $border;
   border-radius: $radius-sm;
   background-color: $bg-surface;
-  overflow: hidden;
+  // Where the page gives it less than its weeks need, the weeks scroll under the weekday names.
+  min-height: 0;
+  overflow: auto;
+
+  @include custom-scrollbar;
 }
 
 .weekdays {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  flex: none;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  background-color: $bg-surface;
   border-block-end: 1px solid $border;
 
   span {
@@ -597,6 +607,7 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
 .cells {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  flex: 1 0 auto;
   grid-template-rows: repeat(var(--ui-calendar-rows), minmax(6rem, 1fr));
 }
 

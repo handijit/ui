@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.2] - 2026-12-23
+
+### Fixed
+
+- **`Calendar` month:** in a pane shorter than its weeks the grid was cut and the last weeks could not be reached. The
+  weeks scroll under the weekday names, which stay, and the month opens with today's week in sight.
+
 ## [4.22.1] - 2026-12-22
 
 ### Fixed

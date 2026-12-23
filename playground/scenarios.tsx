@@ -1,6 +1,7 @@
 import {
   type ComponentProps,
   type CSSProperties,
+  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
   useEffect,
@@ -87,6 +88,7 @@ import {
   UiProvider,
   UiThemeScript,
   IconButton,
+  isMainActionKey,
   Input,
   MoneyInput,
   Kbd,
@@ -419,6 +421,57 @@ const NoticesOverDialog = () => {
     </Modal>
   );
 };
+
+/** `?solo=FormDialog&enter=dialog|form|bare|keys`: what Enter saves in a number field. */
+const EnterSaves = ({ kind }: { kind: string }) => {
+  const [count, setCount] = useState(1);
+  const [weight, setWeight] = useState<number | null>(50_000);
+  const [saves, setSaves] = useState<string[]>([]);
+  /* Reads what was last drawn, as an application's handler does. */
+  const save = () => setSaves([...saves, `${count}/${weight}`]);
+
+  const fields = (
+    <>
+      <QuantityStepper label="Adet" value={count} onChange={setCount} max={500} />
+      <QuantityInput
+        aria-label="Ağırlık"
+        value={weight}
+        onChange={setWeight}
+        unitDigits={3}
+        min={20_000}
+      />
+    </>
+  );
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (kind === 'keys' && isMainActionKey(event)) save();
+  };
+
+  return (
+    <>
+      {kind === 'dialog' ? (
+        <FormDialog isOpen onClose={noop} title="Kalem ekle" submitLabel="Kaydet" onSubmit={save}>
+          {fields}
+        </FormDialog>
+      ) : kind === 'form' ? (
+        <form
+          onSubmit={event => {
+            event.preventDefault();
+            save();
+          }}
+        >
+          {fields}
+          <Button type="submit">Kaydet</Button>
+        </form>
+      ) : (
+        <div onKeyDown={onKeyDown}>{fields}</div>
+      )}
+      <output data-testid="saves">{saves.join(' ')}</output>
+      <output data-testid="count">{count}</output>
+    </>
+  );
+};
+
+const ENTER_KIND = new URLSearchParams(window.location.search).get('enter');
 
 const TourDemo = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -4067,7 +4120,9 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   FormDialog: {
-    default: (
+    default: ENTER_KIND ? (
+      <EnterSaves kind={ENTER_KIND} />
+    ) : (
       <FormDialog isOpen onClose={noop} title="Müşteri ekle" submitLabel="Kaydet" onSubmit={noop}>
         {CUSTOMER_FORM}
       </FormDialog>

@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ComponentProps, useState } from 'react';
 
 import QuantityStepper from '@/components/QuantityStepper';
+import { isMainActionKey } from '@/helpers/form-keys.helper';
 import UiProvider from '@/theme/UiProvider';
 import { LABELS } from '@tests/fixtures/labels';
 
@@ -164,5 +165,67 @@ describe('QuantityStepper digits follow max', () => {
 
     expect(onChange).not.toHaveBeenCalled();
     expect(box()).toHaveValue('7');
+  });
+});
+
+describe('QuantityStepper in a form', () => {
+  const Form = ({ onSave }: { onSave: (value: number) => void }) => {
+    const [value, setValue] = useState(1);
+
+    return (
+      <UiProvider labels={LABELS}>
+        <form
+          onSubmit={event => {
+            event.preventDefault();
+            onSave(value);
+          }}
+        >
+          <QuantityStepper value={value} onChange={setValue} />
+          <button type="submit">Kaydet</button>
+        </form>
+      </UiProvider>
+    );
+  };
+
+  it('Enter submits once, with the number just typed', async () => {
+    const onSave = jest.fn();
+    const user = userEvent.setup();
+    render(<Form onSave={onSave} />);
+
+    await user.clear(box());
+    await user.type(box(), '25{Enter}');
+
+    expect(onSave.mock.calls).toEqual([[25]]);
+  });
+
+  it('a handler above the box reads the number just typed', async () => {
+    const onSave = jest.fn();
+    const user = userEvent.setup();
+    const Above = () => {
+      const [value, setValue] = useState(1);
+      return (
+        <UiProvider labels={LABELS}>
+          <div onKeyDown={event => isMainActionKey(event) && onSave(value)}>
+            <QuantityStepper value={value} onChange={setValue} />
+          </div>
+        </UiProvider>
+      );
+    };
+    render(<Above />);
+
+    await user.clear(box());
+    await user.type(box(), '25{Enter}');
+
+    expect(onSave.mock.calls).toEqual([[25]]);
+  });
+
+  it('an Enter of an input method is left to it', () => {
+    const onChange = jest.fn();
+    render(<Stepper onChange={onChange} />);
+
+    fireEvent.change(box(), { target: { value: '25' } });
+    fireEvent.keyDown(box(), { key: 'Enter', isComposing: true });
+
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

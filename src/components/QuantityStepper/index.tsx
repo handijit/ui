@@ -5,6 +5,7 @@ import { type CSSProperties, type FC, memo, useState } from 'react';
 import { DashLg, PlusLg } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
+import { commitOnEnter } from '../../helpers/form-keys.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 
@@ -145,13 +146,11 @@ const QuantityStepper: FC<Props> = ({
             event.preventDefault();
             setDraft(null);
             onChange(event.key === 'Home' ? min : max);
-            return;
           }
-
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            commit((event.target as HTMLInputElement).value);
-          }
+        }}
+        /* Enter's own action goes on (4.22.6): it submits the form with the number just typed. */
+        onKeyDownCapture={event => {
+          if (!isReadOnly) commitOnEnter(event, () => commit(event.currentTarget.value));
         }}
         inputMode="numeric"
         disabled={isDisabled}

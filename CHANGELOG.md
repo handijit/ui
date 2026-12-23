@@ -8,6 +8,16 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.6] - 2026-12-23
+
+### Fixed
+
+- **Enter in a `QuantityStepper` saves the form it stands in, with the number just typed.** It took the number and
+  stopped there. A number out of range is brought into it first, as when the box is left. Outside a form nothing
+  changes; `AddToCart` and a cart line inside a `<form>` now submit that form on Enter, as every one-line field does.
+- **A `ScaledInput` (`MoneyInput`, `QuantityInput`, `RateInput`, `PercentInput`) under its `min` is raised before Enter
+  saves.** A handler above the field, and Ctrl/Cmd+Enter in a `FormDialog`, read the value as it was typed.
+
 ## [4.22.5] - 2026-12-23
 
 ### Fixed

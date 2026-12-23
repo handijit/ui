@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom';
+
 /*
  * The Enter rule of every form (TASARIM §5): Enter in a one-line field runs the
  * form's main action (İleri in a wizard, Kaydet on its last step, the primary of a dialog); in a
@@ -56,6 +58,17 @@ const isMainActionKey = (event: KeyLike): boolean => {
   return isOneLineField(event.target);
 };
 
+/**
+ * Enter in a field that keeps what is typed to itself until it is left: `commit` runs and is drawn
+ * before the key's default action and before any bubbling handler, so the form that Enter submits
+ * reads the new value. Called from `onKeyDownCapture`: React picks the bubbling handlers after the
+ * capture phase, from what was last drawn.
+ */
+const commitOnEnter = (event: KeyLike, commit: () => void): void => {
+  if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing) return;
+  flushSync(commit);
+};
+
 /** The control the Tab key stops at inside a group. */
 const TAB_STOP = ':is(button,input,[tabindex]):not([tabindex="-1"],:disabled)';
 
@@ -72,4 +85,4 @@ const focusFirstInvalid = (root: ParentNode | null | undefined): boolean => {
   return true;
 };
 
-export { focusFirstInvalid, isMainActionKey, isOneLineField };
+export { commitOnEnter, focusFirstInvalid, isMainActionKey, isOneLineField };

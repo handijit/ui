@@ -15,6 +15,7 @@ import {
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { commitOnEnter } from '../../helpers/form-keys.helper';
 import { assignRef } from '../../helpers/ref.helper';
 import {
   cleanScaledText,
@@ -105,7 +106,7 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
       className,
       onFocus,
       onBlur,
-      onKeyDown,
+      onKeyDownCapture,
       'aria-invalid': ariaInvalid,
       ...rest
     },
@@ -183,9 +184,9 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
           commit();
           onBlur?.(event);
         }}
-        onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-          if (event.key === 'Enter') commit();
-          onKeyDown?.(event);
+        onKeyDownCapture={(event: KeyboardEvent<HTMLInputElement>) => {
+          commitOnEnter(event, commit);
+          onKeyDownCapture?.(event);
         }}
       />
     );

@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.3] - 2026-12-23
+
+### Fixed
+
+- **`Calendar` day and week:** an event's title was cut in its first line however tall the event was. It takes as many
+  lines as fit under the time and is cut in the last. An event of half an hour looks as before, and so does one whose
+  body is the application's own (`isTimeInBody`).
+
 ## [4.22.2] - 2026-12-23
 
 ### Fixed

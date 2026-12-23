@@ -8,14 +8,19 @@ import { compile } from 'sass';
 
 const ROOT = join(__dirname, '..', '..');
 
-/** The declarations of every top-level rule of a compiled stylesheet, by selector. */
+/**
+ * The declarations of every top-level rule of a compiled stylesheet, by selector; a rule of several
+ * selectors counts for each.
+ */
 const rulesOf = (path: string): Map<string, string> => {
   const css = compile(join(ROOT, path), { loadPaths: [join(ROOT, 'src/styles')] })
     .css.replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/@(?:media|supports)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
   const rules = new Map<string, string>();
   for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    rules.set(selectors.trim(), `${rules.get(selectors.trim()) ?? ''}${body}`);
+    for (const selector of selectors.split(',').map(part => part.trim())) {
+      rules.set(selector, `${rules.get(selector) ?? ''}${body}`);
+    }
   }
   return rules;
 };

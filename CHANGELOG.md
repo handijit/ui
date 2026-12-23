@@ -8,6 +8,16 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.5] - 2026-12-23
+
+### Fixed
+
+- **A `ReadOnlyValue` of several lines keeps the space of a single line.** Its text stood 6px under its label and
+  touched the next one, while a one-line value beside it had the height of a control. One line is drawn as before.
+- **An `isAutoSize` `Textarea` that opens with a text shows it.** In a dialog it was measured before the dialog had
+  opened: it stayed at its least height and hid the rest without a scrollbar. It is measured again when its width
+  changes.
+
 ## [4.22.4] - 2026-12-23
 
 ### Fixed

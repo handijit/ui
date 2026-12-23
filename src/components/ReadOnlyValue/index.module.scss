@@ -2,7 +2,8 @@
 @use '../../styles/mixins' as *;
 
 // Laid out like a field (the approved canvas): the label, 6px, and the value on a control's
-// 40px line, so it reads level with the field beside it.
+// 40px line, so it reads level with the field beside it; a longer one keeps the line's space above
+// and below, so several in a column stand evenly.
 .readOnly {
   display: flex;
   flex-direction: column;
@@ -16,7 +17,9 @@
   &__value {
     display: flex;
     align-items: center;
+    box-sizing: border-box;
     min-height: 40px;
+    padding-block: $space-2;
     color: $neutral-fg;
     font-size: $font-size-body;
     line-height: $leading-normal;

@@ -74,7 +74,7 @@ const Textarea = /*#__PURE__*/ forwardRef<HTMLTextAreaElement, Props>(
      * OLCUM BOYAMADAN ONCE: `useEffect` ile alan bir kare boyunca eski yuksekligiyle cizilip sonra
      * ziplyordu.
      */
-    useLayoutEffect(() => {
+    const measure = useCallback(() => {
       const node = innerRef.current;
       if (!isAutoSize || !node) return;
 
@@ -85,7 +85,23 @@ const Textarea = /*#__PURE__*/ forwardRef<HTMLTextAreaElement, Props>(
 
       node.style.height = `${Math.min(node.scrollHeight, max)}px`;
       node.style.overflowY = node.scrollHeight > max ? 'auto' : 'hidden';
-    }, [isAutoSize, maxRows, value, length]);
+    }, [isAutoSize, maxRows]);
+    useLayoutEffect(measure, [measure, value, length]);
+
+    // A field in a dialog that is still closed has no size to measure, and a narrower one wraps
+    // into more lines: measured again whenever its width changes.
+    useLayoutEffect(() => {
+      const node = innerRef.current;
+      if (!isAutoSize || !node || typeof ResizeObserver === 'undefined') return undefined;
+      let width = node.clientWidth;
+      const observer = new ResizeObserver(() => {
+        if (node.clientWidth === width) return;
+        width = node.clientWidth;
+        measure();
+      });
+      observer.observe(node);
+      return () => observer.disconnect();
+    }, [isAutoSize, measure]);
 
     const isNearLimit = maxLength !== undefined && length >= maxLength * 0.9;
 

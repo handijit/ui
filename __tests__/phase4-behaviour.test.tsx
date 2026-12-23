@@ -185,4 +185,36 @@ describe('Textarea — otomatik büyüme', () => {
     fireEvent.change(node, { target: { value: 'x' } });
     expect(node.style.overflowY).toBeDefined();
   });
+
+  it('is measured again when it gets a width: a dialog opens after its fields are drawn', () => {
+    const globals = globalThis as unknown as Record<string, unknown>;
+    const before = globals.ResizeObserver;
+    const disconnect = jest.fn();
+    let resized = () => {};
+    globals.ResizeObserver = class {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      observe = () => {};
+      disconnect = disconnect;
+    };
+    const { unmount } = wrap(<Textarea value="uzun" isAutoSize maxRows={5} onChange={() => {}} />);
+    const node = screen.getByRole('textbox') as HTMLTextAreaElement;
+    expect(node.style.height).toBe('0px');
+    let height = 60;
+    Object.defineProperty(node, 'scrollHeight', { get: () => height });
+    resized();
+    expect(node.style.height).toBe('0px');
+    Object.defineProperty(node, 'clientWidth', { value: 400 });
+    resized();
+    expect(node.style.height).toBe('60px');
+    expect(node.style.overflowY).toBe('hidden');
+    height = 900;
+    resized();
+    expect(node.style.height).toBe('60px');
+
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    globals.ResizeObserver = before;
+  });
 });

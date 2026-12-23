@@ -7,7 +7,6 @@ import {
   type PointerEvent,
   type ReactNode,
   useCallback,
-  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -23,9 +22,8 @@ import {
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
-import { captureFocus, isTopModal, pushModal } from '../../helpers/focus.helper';
 import { resolveFormatter, resolveLabel } from '../../helpers/label.helper';
-import useScrollLock from '../../hooks/useScrollLock';
+import useModalDialog from '../../hooks/useModalDialog';
 import { useUi } from '../../theme/context';
 import type { Formatter } from '../../types/theme.type';
 import IconButton from '../IconButton';
@@ -162,7 +160,6 @@ const Gallery = ({
   const [innerIndex, setInnerIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const thumbsRef = useRef<HTMLUListElement>(null);
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
   /* A swipe ends with a click on the same element: that click must not open the viewer. */
@@ -210,30 +207,7 @@ const Gallery = ({
     setIsZoomed(false);
   }, []);
 
-  /* The viewer is a modal `<dialog>`, opened and closed like `Modal`. */
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!isFullscreen || !dialog) return;
-
-    const restoreFocus = captureFocus();
-    if (!dialog.open) dialog.showModal();
-    const { token, pop } = pushModal({ dialog });
-
-    const handleCancel = (event: Event) => {
-      event.preventDefault();
-      if (isTopModal(token)) close();
-    };
-    dialog.addEventListener('cancel', handleCancel);
-
-    return () => {
-      dialog.removeEventListener('cancel', handleCancel);
-      if (dialog.open) dialog.close();
-      pop();
-      restoreFocus();
-    };
-  }, [isFullscreen, close]);
-
-  useScrollLock(isFullscreen);
+  const [dialogRef] = useModalDialog({ isOpen: isFullscreen, onClose: close });
 
   if (total === 0)
     return placeholder ? (

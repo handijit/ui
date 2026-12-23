@@ -1,28 +1,14 @@
 'use client';
 
-import {
-  memo,
-  type MouseEvent,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-} from 'react';
+import { memo, type ReactNode, useId } from 'react';
 
 import { XLg } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
-import {
-  captureFocus,
-  focusDialogContent,
-  type FocusTarget,
-  isTopModal,
-  pushModal,
-} from '../../helpers/focus.helper';
+import { focusDialogContent, type FocusTarget } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
-import useScrollLock from '../../hooks/useScrollLock';
+import useModalDialog from '../../hooks/useModalDialog';
 import useSheetViewport from '../../hooks/useSheetViewport';
 import { useUi } from '../../theme/context';
 import IconButton from '../IconButton';
@@ -70,44 +56,13 @@ const Drawer = ({
   testId,
 }: Props) => {
   const { labels } = useUi();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  /* Yigindaki yerimiz: */
-  const tokenRef = useRef<symbol | null>(null);
-  /* Acilis etkisi yalnizca `isOpen`a bagli; hedef her cizimde guncel okunur. */
-  const initialFocusRef = useRef(initialFocus);
-  initialFocusRef.current = initialFocus;
+  const [dialogRef, handleBackdropClick] = useModalDialog({
+    isOpen,
+    onClose,
+    /* Not the close button but the first meaningful element, or `initialFocus`. */
+    onShow: dialog => focusDialogContent(dialog, initialFocus, `.${styles.drawer__close}`),
+  });
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (!isOpen) {
-      if (dialog.open) dialog.close();
-      return;
-    }
-
-    const restoreFocus = captureFocus();
-    if (!dialog.open) dialog.showModal();
-
-    focusDialogContent(dialog, initialFocusRef.current, `.${styles.drawer__close}`);
-
-    const { token, pop } = pushModal({ dialog });
-    tokenRef.current = token;
-
-    return () => {
-      /*
-       * Siralama ZORUNLU (`CommandPalette` gibi): kipsel pencere acikken disaridaki oge odak ALAMAZ.
-       * Pencere once kapanir, sonra odak acan ogeye doner.
-       */
-      if (dialog.open) dialog.close();
-      pop();
-      tokenRef.current = null;
-      restoreFocus();
-    };
-  }, [isOpen]);
-
-  useScrollLock(isOpen);
 
   /*
    * ⚠ GÖRSEL GÖRÜNÜM ALANI TAKİBİ — `BottomSheet` ve `Modal` bunu zaten yapıyordu, `Drawer`
@@ -116,28 +71,6 @@ const Drawer = ({
    * (yalnızca `showModal()`/`close()` `isOpen`e bağlı)…
    */
   useSheetViewport(isOpen);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleCancel = (event: Event) => {
-      event.preventDefault();
-      if (tokenRef.current && !isTopModal(tokenRef.current)) return;
-      onClose();
-    };
-
-    dialog.addEventListener('cancel', handleCancel);
-    return () => dialog.removeEventListener('cancel', handleCancel);
-  }, [onClose]);
-
-  const handleBackdropClick = useCallback(
-    (event: MouseEvent<HTMLDialogElement>) => {
-      // Hedef dialog'un KENDISI ise perdeye tiklanmistir; panel degil.
-      if (event.target === dialogRef.current) onClose();
-    },
-    [onClose],
-  );
 
   return (
     <dialog

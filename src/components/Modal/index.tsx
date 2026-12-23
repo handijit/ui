@@ -1,27 +1,13 @@
 'use client';
 
-import {
-  memo,
-  type MouseEvent,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-} from 'react';
+import { memo, type ReactNode, useId } from 'react';
 
 import { XLg } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
-import {
-  captureFocus,
-  focusDialogContent,
-  type FocusTarget,
-  isTopModal,
-  pushModal,
-} from '../../helpers/focus.helper';
+import { focusDialogContent, type FocusTarget } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
-import useScrollLock from '../../hooks/useScrollLock';
+import useModalDialog from '../../hooks/useModalDialog';
 import { useUi } from '../../theme/context';
 import IconButton from '../IconButton';
 
@@ -84,97 +70,22 @@ const Modal = ({
   tone = 'neutral',
   size = 'md',
   isDismissable = true,
-  isBackdropDismissable = isDismissable,
+  isBackdropDismissable,
   initialFocus,
   className,
   testId,
 }: Props) => {
   const { labels } = useUi();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  /* Yigindaki yerimiz: */
-  const tokenRef = useRef<symbol | null>(null);
-  /* Acilis etkisi yalnizca `isOpen`a bagli; hedef her cizimde guncel okunur. */
-  const initialFocusRef = useRef(initialFocus);
-  initialFocusRef.current = initialFocus;
+  const [dialogRef, handleBackdropClick] = useModalDialog({
+    isOpen,
+    onClose,
+    /* Not the close button but the first meaningful element, or `initialFocus`. */
+    onShow: dialog => focusDialogContent(dialog, initialFocus, `.${styles.modal__close}`),
+    isDismissable,
+    isBackdropDismissable,
+  });
   const titleId = useId();
   const descriptionId = useId();
-
-  /* ACILIS: `showModal()` + odak + yigina katilma. */
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (!isOpen) {
-      if (dialog.open) dialog.close();
-      return;
-    }
-
-    const restoreFocus = captureFocus();
-    if (!dialog.open) dialog.showModal();
-
-    /*
-     * Odak KAPATMA DUGMESINE degil ilk anlamli ogeye (ya da `initialFocus`a). `showModal()` DOM
-     * sirasindaki ilk odaklanabilir ogeye gidiyor ve o neredeyse her zaman basliktaki kapatma dugmesi.
-     * Ilk oge bir metin alaniysa odak YALNIZCA dokunmatik cihazda geri alinir (ekran klavyesi
-     * kullanici istemeden aciliyordu); masaustunde alan odakta kalir (bkz. `helpers/focus.helper`).
-     */
-    focusDialogContent(dialog, initialFocusRef.current, `.${styles.modal__close}`);
-
-    const { token, pop } = pushModal({ dialog });
-    tokenRef.current = token;
-
-    return () => {
-      /*
-       * Siralama ZORUNLU (`CommandPalette` gibi): kipsel pencere acikken disaridaki oge odak ALAMAZ.
-       * Pencere once kapanir, sonra odak acan ogeye doner.
-       */
-      if (dialog.open) dialog.close();
-      pop();
-      tokenRef.current = null;
-      restoreFocus();
-    };
-  }, [isOpen]);
-
-  /*
-   * Arka plan kaydirmasi kilitlenir. `showModal()` arka plani etkilesime kapatir ama kaydirmayi her
-   * tarayicida engellemiyor: kullanici pencereyi…
-   */
-  useScrollLock(isOpen);
-
-  /*
-   * Escape'i tarayici isliyor ama React durumu bundan haberdar olmuyor; `cancel` olayi yakalanmazsa
-   * pencere kapanip `isOpen` true kaliyor ve bir daha…
-   */
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleCancel = (event: Event) => {
-      /*
-       * Varsayilan HER ZAMAN engellenir: kapanis karari React'te veriliyor ve tarayicinin pencereyi
-       * kendi basina kapatmasi durumu `isOpen: true` birakiyordu.
-       */
-      event.preventDefault();
-      if (!isDismissable) return;
-
-      /* Yalnizca EN USTTEKI panel kapanir. */
-      if (tokenRef.current && !isTopModal(tokenRef.current)) return;
-
-      onClose();
-    };
-
-    dialog.addEventListener('cancel', handleCancel);
-    return () => dialog.removeEventListener('cancel', handleCancel);
-  }, [onClose, isDismissable]);
-
-  const handleBackdropClick = useCallback(
-    (event: MouseEvent<HTMLDialogElement>) => {
-      if (!isDismissable || !isBackdropDismissable) return;
-      // Hedef dialog'un KENDISI ise arka plana tiklanmistir; panel degil.
-      if (event.target === dialogRef.current) onClose();
-    },
-    [isDismissable, isBackdropDismissable, onClose],
-  );
 
   return (
     <dialog

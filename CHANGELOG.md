@@ -20,6 +20,11 @@ README of the 1.0.0 tarball.
   of a wide dialog, and over a drawer's at every width. It keeps its place when nothing is under it, else moves to the
   middle or the other side, and on a phone stands under the dialog's header.
 
+### Changed
+
+- `Modal`, `Drawer`, `CommandPalette` and the viewer of `Gallery` open, close and give the focus back through one
+  internal hook (`useModalDialog`); they behave as before.
+
 ## [4.22.3] - 2026-12-23
 
 ### Fixed

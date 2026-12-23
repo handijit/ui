@@ -16,9 +16,9 @@ import { Search } from 'react-bootstrap-icons';
 import { cx } from '../../helpers/class-name.helper';
 import { scrollIntoViewIfPossible } from '../../helpers/scroll.helper';
 import { named } from '../../helpers/component.helper';
-import { captureFocus, hasOpenSurface, isTopModal, pushModal } from '../../helpers/focus.helper';
+import { hasOpenSurface } from '../../helpers/focus.helper';
 import { matchesSearch } from '../../helpers/text.helper';
-import useScrollLock from '../../hooks/useScrollLock';
+import useModalDialog from '../../hooks/useModalDialog';
 import Kbd from '../Kbd';
 
 import styles from './index.module.scss';
@@ -72,9 +72,7 @@ const CommandPalette = ({
 }: Props) => {
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const tokenRef = useRef<symbol | null>(null);
   /*
    * Secilen komut palet KAPANDIKTAN ve odak geri verildikten SONRA calisir. Once calistiginda komutun
    * actigi pencere, paletin odak iadesiyle odagini kaybediyordu (tuketici bunu
@@ -96,43 +94,25 @@ const CommandPalette = ({
     );
   }, [items, query]);
 
-  useScrollLock(isOpen);
+  const [dialogRef, handleBackdropClick] = useModalDialog({
+    isOpen,
+    onClose,
+    onShow: () => {
+      /*
+       * Arama kutusu ACILIR ACILMAZ odaklanir: paletin tek amaci yazmak. `preventScroll` — odaklanan
+       * kutu ust katmanda ve iOS sayfayi kaydirmaya calisiyordu.
+       */
+      inputRef.current?.focus({ preventScroll: true });
+      setQuery('');
+      setActiveIndex(0);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (!isOpen) {
-      if (dialog.open) dialog.close();
-      return;
-    }
-
-    const restoreFocus = captureFocus();
-    if (!dialog.open) dialog.showModal();
-
-    /*
-     * Arama kutusu ACILIR ACILMAZ odaklanir: paletin tek amaci yazmak. `preventScroll` — odaklanan
-     * kutu ust katmanda ve iOS sayfayi kaydirmaya calisiyordu.
-     */
-    inputRef.current?.focus({ preventScroll: true });
-    setQuery('');
-    setActiveIndex(0);
-
-    const { token, pop } = pushModal({ dialog });
-    tokenRef.current = token;
-
-    return () => {
-      /* Siralama ZORUNLU: kipsel pencere acikken disaridaki oge odak alamaz. */
-      if (dialog.open) dialog.close();
-      pop();
-      tokenRef.current = null;
-      restoreFocus();
-
-      const pending = pendingRef.current;
-      pendingRef.current = null;
-      pending?.();
-    };
-  }, [isOpen]);
+      return () => {
+        const pending = pendingRef.current;
+        pendingRef.current = null;
+        pending?.();
+      };
+    },
+  });
 
   /* Kisayol: palet kapaliyken acar, acikken kapatir; baska bir yuzey acikken dokunmaz. */
   useEffect(() => {
@@ -168,26 +148,12 @@ const CommandPalette = ({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [hotkey, isOpen, onClose, onOpen]);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleCancel = (event: Event) => {
-      event.preventDefault();
-      if (tokenRef.current && !isTopModal(tokenRef.current)) return;
-      onClose();
-    };
-
-    dialog.addEventListener('cancel', handleCancel);
-    return () => dialog.removeEventListener('cancel', handleCancel);
-  }, [onClose]);
-
   /* Etkin komut gorunur alanin disina cikmamali. */
   useEffect(() => {
     scrollIntoViewIfPossible(dialogRef.current?.querySelector(`[data-index="${activeIndex}"]`), {
       block: 'nearest',
     });
-  }, [activeIndex]);
+  }, [activeIndex, dialogRef]);
 
   const run = (item: CommandItem) => {
     pendingRef.current = item.onSelect;
@@ -236,7 +202,7 @@ const CommandPalette = ({
       className={cx(styles.palette, className)}
       aria-label={label}
       data-testid={testId}
-      onClick={event => event.target === dialogRef.current && onClose()}
+      onClick={handleBackdropClick}
     >
       <div className={styles.palette__search}>
         <Search aria-hidden className={styles.palette__searchIcon} />

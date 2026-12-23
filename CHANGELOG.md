@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.8] - 2026-12-24
+
+### Fixed
+
+- **A neutral `StatusBadge` stays visible in a hovered table row.** The row's hover fill is the badge's own grey, so
+  "Onay gerekmez" lost its pill under the pointer; there it now stands on the page's surface, in both themes.
+
 ## [4.22.7] - 2026-12-23
 
 ### Fixed

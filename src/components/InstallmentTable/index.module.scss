@@ -57,6 +57,8 @@
   }
 
   tbody tr:hover {
+    --ui-status-neutral-bg: initial;
+
     background-color: transparent;
   }
 

@@ -57,4 +57,21 @@ describe('hover yüzeyleri', () => {
     expect(input).toContain('--ui-input-prefix-width');
     expect(input).toContain('--ui-input-suffix-width');
   });
+
+  /*
+   * A hovered table row is filled with the neutral status badge's own grey, so the badge disappeared
+   * ("Onay gerekmez", 2026-12-24): the row names another ground for it. A row whose fill is not that
+   * grey puts the badge's own back.
+   */
+  it('the neutral status badge stays visible in a hovered table row', () => {
+    const badge = blockOf(read('src/components/StatusBadge/index.module.scss'), '.status--neutral');
+    const table = blockOf(read('src/styles/_mixins.scss'), '@mixin data-table');
+
+    expect(badge).toContain('background-color: var(--ui-status-neutral-bg, #{$neutral-bg})');
+    expect(table).toMatch(/tbody tr:hover \{\s*--ui-status-neutral-bg: #\{\$bg-surface\};/);
+    for (const other of ['DataTable', 'InstallmentTable', 'Table'])
+      expect(read(`src/components/${other}/index.module.scss`)).toContain(
+        '--ui-status-neutral-bg: initial;',
+      );
+  });
 });

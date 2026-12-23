@@ -109,6 +109,8 @@
   }
 
   &--row-hover tbody tr:hover > td {
+    --ui-status-neutral-bg: initial;
+
     background-color: $bg-raised;
   }
 

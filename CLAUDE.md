@@ -594,7 +594,8 @@ number. Advisory pairs (measured, printed, never failing):
   The prop is `scaleDigits`. The four fixed-scale fields are server-drawable wrappers of the client
   `ScaledInput`.
 - **`ToastHub` / `ToastPortal`:** `placement` (six; `bottom-end` at every width) and `inset`
-  (`--ui-toast-inset-*`); `ToastPortal` waits for the mount.
+  (`--ui-toast-inset-*`); `ToastPortal` waits for the mount. Over an open dialog the stack is at the top
+  and `useClearOfDialog` keeps it off the buttons of the dialog's `header` and `footer`.
 - **`CommandPalette`:** `onSelect` runs after the `<dialog>` has closed and focus has returned; `hotkey`
   (`'mod+k'`) + `onOpen` open and close it, and do nothing while another modal surface is open.
 - **`Menu` items:** a passive item carries `disabledReason` (`aria-disabled`, reached by the arrows); a menu

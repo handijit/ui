@@ -140,6 +140,7 @@ const Histogram = ({
       description={description}
       containerRef={containerRef}
       width={width}
+      isFixed={fixedWidth !== undefined}
       height={height}
       plot={plot}
       underlay={index => {

@@ -228,6 +228,7 @@ const RadarChart = ({
       description={description}
       containerRef={containerRef}
       width={width}
+      isFixed={fixedWidth !== undefined}
       height={height}
       plot={plot}
       overlay={index => {

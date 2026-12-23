@@ -8,6 +8,18 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.4] - 2026-12-23
+
+### Fixed
+
+- **Charts follow their box both ways.** The measured width was written on the drawing and counted as its content: in
+  a box sized by its content a chart stayed at the narrowest width it ever had, and in a grid or flex column it did
+  not narrow with the column and stuck out of it. A chart without `width` now asks its container for 640px at most
+  and nothing at least. A chart given a `width` is unchanged.
+- **A notice never covers the buttons of the open dialog.** At the end of a 1280px window it lay over the close button
+  of a wide dialog, and over a drawer's at every width. It keeps its place when nothing is under it, else moves to the
+  middle or the other side, and on a phone stands under the dialog's header.
+
 ## [4.22.3] - 2026-12-23
 
 ### Fixed

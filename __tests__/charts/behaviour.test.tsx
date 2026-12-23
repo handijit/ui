@@ -58,6 +58,17 @@ const line = (props: Partial<Parameters<typeof LineChart>[0]> = {}) => (
   />
 );
 
+describe('ChartFrame: the width', () => {
+  /* The layout itself is measured in `e2e/charts.spec.ts`. */
+  it('counts as content only when the caller gave it', () => {
+    const { container, rerender } = wrap(line());
+    expect(container.querySelector('.chart__canvas--measured')).toBeNull();
+
+    rerender(<UiProvider labels={LABELS}>{line({ width: undefined })}</UiProvider>);
+    expect(container.querySelector('.chart__canvas--measured')).not.toBeNull();
+  });
+});
+
 describe('ChartFrame — klavye', () => {
   it('oklar öğeleri gezer, Home/End uçlara gider, Escape vurguyu kaldırır', () => {
     wrap(line());

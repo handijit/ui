@@ -25,6 +25,7 @@ import { named } from '../../helpers/component.helper';
 import { hasOpenSurface, subscribeModalStack, topDialog } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { showTopLayer } from '../../helpers/portal.helper';
+import useClearOfDialog from '../../hooks/useClearOfDialog';
 import useDismissOnEscape from '../../hooks/useDismissOnEscape';
 import { useUi } from '../../theme/context';
 import IconButton from '../IconButton';
@@ -351,6 +352,8 @@ const ToastHub = ({
     };
   }, [dialog, host]);
 
+  useClearOfDialog(stackRef, host && dialog, toasts);
+
   if (!host) return null;
 
   const [placedEdge, align] = placement.split('-') as [
@@ -359,7 +362,8 @@ const ToastHub = ({
   ];
   /*
    * 4.3: while a dialog (or another surface that owns the keyboard) is open, a bottom stack moves
-   * to the top: at 1280×800 it covered the dialog's footer buttons (oto-servis pilot).
+   * to the top: at 1280×800 it covered the dialog's footer buttons (oto-servis pilot). There it keeps
+   * clear of the dialog's close button (`useClearOfDialog`).
    */
   const edge = isSurfaceOpen ? 'top' : placedEdge;
 

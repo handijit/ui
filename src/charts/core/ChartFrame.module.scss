@@ -9,6 +9,14 @@
 .chart__canvas {
   position: relative;
   width: 100%;
+
+  // The box as its container sees it: 640px wide at most, nothing at least. The measured width on
+  // the drawing is no content: it kept a box sized by its content at the narrowest width it ever
+  // had, and a grid or flex column at the widest.
+  &--measured {
+    display: grid;
+    grid-template-columns: minmax(0, 640px);
+  }
 }
 
 .chart__svg {

@@ -730,7 +730,10 @@ application with a sidebar keeps the notices over its content:
 <ToastPortal placement="bottom-end" inset={{ inlineStart: 'var(--app-sidebar-width)' }} />
 ```
 
-`start` and `end` follow the writing direction.
+`start` and `end` follow the writing direction. While a dialog is open the
+stack stands at the window's top and never covers the dialog's close button or
+its footer: it moves to the middle, to the other side, or under the dialog's
+header.
 
 **Which surfaces own the keyboard.** `hasOpenSurface()` is true while a
 surface that takes the keyboard is open: a modal dialog (`Modal`, `Drawer`,

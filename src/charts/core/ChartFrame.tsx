@@ -29,6 +29,8 @@ export type ChartFrameProps = {
   description?: string;
   containerRef: RefObject<HTMLDivElement | null>;
   width: number;
+  /** The caller gave the width; otherwise it is the box's and must not count as its content. */
+  isFixed: boolean;
   height: number;
   /** Ağır çizim — BELLEĞE ALINMIŞ öğe; üzerine gelindiğinde yeniden çizilmez. */
   plot: ReactNode;
@@ -79,6 +81,7 @@ const ChartFrame = ({
   description,
   containerRef,
   width,
+  isFixed,
   height,
   plot,
   overlay,
@@ -211,7 +214,11 @@ const ChartFrame = ({
 
   return (
     <figure className={cx(styles.chart, className)} data-testid={testId}>
-      <div ref={containerRef} className={styles.chart__canvas} style={{ blockSize: height }}>
+      <div
+        ref={containerRef}
+        className={cx(styles.chart__canvas, !isFixed && styles['chart__canvas--measured'])}
+        style={{ blockSize: height }}
+      >
         <svg
           className={styles.chart__svg}
           width={width}

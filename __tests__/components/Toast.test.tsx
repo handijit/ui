@@ -389,3 +389,96 @@ describe('ToastHub — placement and inset (2.3)', () => {
     });
   });
 });
+
+/* The real layout is measured in `e2e/notices.spec.ts`; here the boxes are given. */
+describe('a notice over an open dialog', () => {
+  const box = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
+
+  /** A window of 1280px: the notice is 420px wide, placed by the stack's `align-items`. */
+  const layOut = (closeBox: DOMRect, noticeWidth = 420) => {
+    const stackOf = (node: Element) => node.closest<HTMLElement>('[role="region"]');
+    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.matches('dialog header button') ? closeBox : box(0, 0, 0, 0);
+    });
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(noticeWidth);
+    jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(56);
+    jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(16);
+    jest.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const side = stackOf(this)?.style.alignItems;
+      const room = 1280 - noticeWidth;
+      return side === 'flex-start' ? 16 : side === 'center' ? room / 2 : room - 16;
+    });
+  };
+
+  const show = () => {
+    const view = render(
+      <UiProvider labels={LABELS}>
+        <ToastPortal />
+        <Modal isOpen onClose={() => {}} title="Aşı karnesi" />
+      </UiProvider>,
+    );
+    act(() => {
+      toast.success('Kaydedildi');
+    });
+    return { ...view, stack: screen.getByRole('region', { name: LABELS.notifications }) };
+  };
+
+  const topOf = (stack: HTMLElement) => stack.style.top;
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('keeps its place when no button of the dialog is under it', () => {
+    layOut(box(700, 40, 32, 32));
+    const { stack } = show();
+    expect(stack.style.alignItems).toBe('');
+    expect(topOf(stack)).toBe('');
+  });
+
+  it('goes to the middle when it would cover the close button', () => {
+    layOut(box(1106, 40, 32, 32));
+    expect(show().stack.style.alignItems).toBe('center');
+  });
+
+  it('goes to the other side when the middle covers it too', () => {
+    layOut(box(840, 40, 32, 32));
+    expect(show().stack.style.alignItems).toBe('flex-start');
+  });
+
+  it('stands under the header when it is as wide as the window', () => {
+    layOut(box(1200, 40, 32, 32), 1248);
+    const { stack } = show();
+    expect(stack.style.alignItems).toBe('');
+    expect(topOf(stack)).toBe('72px');
+  });
+
+  it('is placed again when the window changes, and goes home with the dialog', () => {
+    layOut(box(1106, 40, 32, 32));
+    const { stack, rerender } = show();
+    expect(stack.style.alignItems).toBe('center');
+
+    layOut(box(700, 40, 32, 32));
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(stack.style.alignItems).toBe('');
+
+    layOut(box(1200, 40, 32, 32), 1248);
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(topOf(stack)).toBe('72px');
+
+    rerender(
+      <UiProvider labels={LABELS}>
+        <ToastPortal />
+        <Modal isOpen={false} onClose={() => {}} title="Aşı karnesi" />
+      </UiProvider>,
+    );
+    expect(topOf(stack)).toBe('');
+  });
+});

@@ -1,4 +1,11 @@
-import { type CSSProperties, type ReactElement, type ReactNode, useState } from 'react';
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useState,
+} from 'react';
 
 import {
   ArrowRepeat,
@@ -371,6 +378,47 @@ const TOUR_STEPS: TourStep[] = [
   },
   { id: 'done', target: null, title: 'Hazırsınız', content: 'Tur bitti.', actionLabel: 'Başla' },
 ];
+
+/**
+ * `?solo=ToastHub&dialog=<size|drawer>&lines=<n>&notices=<n>`: a dialog of that size with notices
+ * over it, for `e2e/notices.spec.ts`. Without `dialog` it draws nothing.
+ */
+const NoticesOverDialog = () => {
+  const params = new URLSearchParams(window.location.search);
+  const dialog = params.get('dialog');
+  const notices = Number(params.get('notices') ?? 1);
+  const [isOpen, setIsOpen] = useState(true);
+
+  useEffect(() => {
+    if (!dialog) return;
+    toast.clear();
+    for (let index = 0; index < notices; index += 1)
+      toast.success('Aşı kaydedildi; 23.12.2027 günü Aşı ve takip listesine düşer.', {
+        duration: 0,
+      });
+  }, [dialog, notices]);
+
+  if (!dialog) return null;
+
+  const body = Array.from({ length: Number(params.get('lines') ?? 1) }, (_, index) => (
+    <p key={index}>Satır {index + 1}</p>
+  ));
+  const footer = (
+    <>
+      <Button variant={UIVariant.SECONDARY}>Kapat</Button>
+      <Button>Yazdır</Button>
+    </>
+  );
+  const shared = { isOpen, onClose: () => setIsOpen(false), title: 'Aşı karnesi', footer };
+
+  return dialog === 'drawer' ? (
+    <Drawer {...shared}>{body}</Drawer>
+  ) : (
+    <Modal {...shared} size={dialog as ComponentProps<typeof Modal>['size']}>
+      {body}
+    </Modal>
+  );
+};
 
 const TourDemo = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -1926,6 +1974,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     example: (
       <>
         <ToastHub />
+        <NoticesOverDialog />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Button variant={UIVariant.SECONDARY} onClick={() => toast.success('Adres kaydedildi')}>
             Başarı

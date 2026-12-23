@@ -67,11 +67,11 @@ describe('hover yüzeyleri', () => {
     const badge = blockOf(read('src/components/StatusBadge/index.module.scss'), '.status--neutral');
     const table = blockOf(read('src/styles/_mixins.scss'), '@mixin data-table');
 
-    expect(badge).toContain('background-color: var(--ui-status-neutral-bg, #{$neutral-bg})');
-    expect(table).toMatch(/tbody tr:hover \{\s*--ui-status-neutral-bg: #\{\$bg-surface\};/);
-    for (const other of ['DataTable', 'InstallmentTable', 'Table'])
+    expect(badge).toContain('background-color: var(--ui-neutral-bg, #{$neutral-bg})');
+    expect(table).toMatch(/tbody tr:hover \{\s*--ui-neutral-bg: #\{\$bg-surface\};/);
+    for (const other of ['InstallmentTable', 'Table'])
       expect(read(`src/components/${other}/index.module.scss`)).toContain(
-        '--ui-status-neutral-bg: initial;',
+        '--ui-neutral-bg: initial;',
       );
   });
 });

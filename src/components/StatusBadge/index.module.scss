@@ -32,10 +32,11 @@
 }
 
 .status--neutral {
-  @include tint(status-neutral);
-
-  // A hovered or active table row is filled with the badge's own grey: the row names another ground.
-  background-color: var(--ui-status-neutral-bg, #{$neutral-bg});
+  // A hovered table row is filled with the badge's own grey (`tint(status-neutral)`): the row names
+  // another ground.
+  background-color: var(--ui-neutral-bg, #{$neutral-bg});
+  border: 1px solid;
+  color: $neutral-fg;
 }
 
 @media (forced-colors: active) {

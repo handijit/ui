@@ -78,9 +78,6 @@
 
 .row--active,
 .row--active:hover {
-  // Its fill is not a hovered row's: the badge keeps its own grey here.
-  --ui-status-neutral-bg: initial;
-
   background-color: $primary-soft;
 
   td:first-child {

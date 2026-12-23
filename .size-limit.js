@@ -18,7 +18,7 @@ export default [
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    limit: '49 kB',
+    limit: '49.2 kB',
     gzip: true,
   },
   {

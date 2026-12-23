@@ -66,7 +66,10 @@ type Props = {
   brand?: ReactNode;
   /** The sidebar's navigation, usually `<AppShellNav>`; drawn again in the narrow-window drawer. */
   navigation: ReactNode;
-  /** Above the collapse toggle: help, version, a theme switch. */
+  /**
+   * Above the collapse toggle: settings, help, version. Drawn again under the navigation in the
+   * narrow-window drawer: nothing else leads there once the sidebar is gone.
+   */
   sidebarFooter?: ReactNode;
   /** The top bar's start: the page title or a `Breadcrumb`. */
   title?: ReactNode;
@@ -293,6 +296,7 @@ const AppShell = ({
             </div>
           )}
           {navigation}
+          {sidebarFooter && <div className={styles['shell__drawer-footer']}>{sidebarFooter}</div>}
         </AppShellContext.Provider>
       )}
     </Drawer>

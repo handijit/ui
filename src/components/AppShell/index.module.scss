@@ -273,6 +273,11 @@ $item-font-size: var(--hd-type-title-5-size);
 
     margin-block-end: $space-3;
   }
+
+  // Settings and Help continue the drawer's list, as they do the column's.
+  &__drawer-footer {
+    margin-block-start: $space-3;
+  }
 }
 
 .nav {

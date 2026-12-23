@@ -258,6 +258,26 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  /* 4.22.7: with the sidebar gone, its foot (Settings, Help) had no way in. */
+  it('draws the foot of the sidebar in the drawer; a link there closes it', async () => {
+    renderShell({
+      sidebarFooter: (
+        <AppShellNav
+          label="Program"
+          sections={[
+            { id: 'program', items: [{ id: 'settings', label: 'Ayarlar', href: '#/ayarlar' }] },
+          ]}
+        />
+      ),
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menüyü aç' }));
+    const drawer = screen.getByRole('dialog', { name: 'Ana menü' });
+    await userEvent.click(within(drawer).getByRole('link', { name: 'Ayarlar' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   /* 3.2.1: the brand (a link home) left the drawer open over the page it opened. */
   it('following the brand link in the drawer closes it; a click beside the link does not', async () => {
     renderShell({

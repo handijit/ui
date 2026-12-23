@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.7] - 2026-12-23
+
+### Fixed
+
+- **`AppShell`'s drawer has the sidebar's foot.** In a narrow window (the tablet width and below) the drawer drew the
+  brand and the navigation only, so what stands in `sidebarFooter`, Settings and Help in a program, could not be
+  reached from the menu. A link there closes the drawer like any other.
+
 ## [4.22.6] - 2026-12-23
 
 ### Fixed

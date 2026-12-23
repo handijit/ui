@@ -258,23 +258,39 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  /* 4.22.7: with the sidebar gone, its foot (Settings, Help) had no way in. */
-  it('draws the foot of the sidebar in the drawer; a link there closes it', async () => {
+  /*
+   * 4.22.7: with the sidebar gone, its foot (Settings, Help) had no way in. Whatever the sidebar leads
+   * to, the drawer does: a new part of the sidebar that is left out of it fails here.
+   */
+  it('the drawer leads everywhere the sidebar does, its foot included', async () => {
     renderShell({
       sidebarFooter: (
         <AppShellNav
           label="Program"
           sections={[
-            { id: 'program', items: [{ id: 'settings', label: 'Ayarlar', href: '#/ayarlar' }] },
+            {
+              id: 'program',
+              items: [
+                { id: 'settings', label: 'Ayarlar', href: '#/ayarlar' },
+                { id: 'help', label: 'Yardım', href: '#/yardim' },
+              ],
+            },
           ]}
         />
       ),
     });
+    const targets = (part: HTMLElement) =>
+      within(part)
+        .getAllByRole('link')
+        .map(link => `${link.textContent} ${link.getAttribute('href')}`);
+    const sidebar = targets(screen.getByRole('complementary'));
+    expect(sidebar).toEqual(expect.arrayContaining(['Ayarlar #/ayarlar', 'Yardım #/yardim']));
 
     await userEvent.click(screen.getByRole('button', { name: 'Menüyü aç' }));
     const drawer = screen.getByRole('dialog', { name: 'Ana menü' });
-    await userEvent.click(within(drawer).getByRole('link', { name: 'Ayarlar' }));
+    expect(targets(drawer)).toEqual(sidebar);
 
+    await userEvent.click(within(drawer).getByRole('link', { name: 'Ayarlar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

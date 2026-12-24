@@ -229,6 +229,33 @@ describe('revealTarget', () => {
     expect(docked.scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
   });
 
+  it('brings a target from under a sticky bar of the page, not from under what is fixed (4.22.9)', () => {
+    const html =
+      '<main><div id="t"><i id="own"></i></div><footer style="position: sticky"><b id="bar"></b></footer></main>' +
+      '<div id="tour" style="position: fixed"></div>';
+    document.elementFromPoint = () => null;
+    const at = (layers: (top: number) => string[]) => {
+      const { element, scroll } = setup(rect(663, 0, 100, 100), html);
+      document.elementsFromPoint = (_left, top) =>
+        layers(top).map(id => document.getElementById(id) as Element);
+      revealTarget(element, { isReducedMotion: true });
+      return scroll;
+    };
+
+    expect(at(() => ['tour', 'bar', 'own', 't'])).toHaveBeenCalledWith(
+      expect.objectContaining({ block: 'center' }),
+    );
+    expect(at(top => (top > 750 ? ['bar', 't'] : ['t']))).toHaveBeenCalled();
+    expect(at(() => ['tour', 'own', 't', 'bar'])).not.toHaveBeenCalled();
+    expect(at(() => ['tour', 'bar'])).not.toHaveBeenCalled();
+
+    const tall = setup(rect(100, 0, 100, 1200), html);
+    revealTarget(tall.element, { isReducedMotion: true });
+    expect(tall.scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+
+    Object.assign(document, { elementFromPoint: undefined });
+  });
+
   it('scrolls the box of a fixed layer that has its own scroll, never the page', () => {
     const menu = (box: DOMRect, height = 1000) => {
       const { element, scroll } = setup(

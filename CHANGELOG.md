@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.9] - 2026-12-24
+
+### Fixed
+
+- **`Tour` brings its target from under a sticky bar.** A target already on the screen was left where it was, also
+  when a settings page's sticky "Kaydet" bar lay over it and hid what the step speaks of. It is now scrolled to the
+  middle, like one out of view.
+
 ## [4.22.8] - 2026-12-24
 
 ### Fixed

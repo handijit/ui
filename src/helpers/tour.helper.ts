@@ -199,10 +199,31 @@ const revealInFixedLayer = (element: Element, behavior: ScrollBehavior): void =>
   }
 };
 
+const isInStickyLayer = (element: Element): boolean =>
+  getComputedStyle(element).position === 'sticky' ||
+  (element.parentElement !== null && isInStickyLayer(element.parentElement));
+
+/**
+ * A sticky bar of the page (a settings page's "Kaydet" bar) lies over the target (4.22.9), in its
+ * middle or at its top or bottom edge. What is fixed over the
+ * page, the tour itself first, is not such a bar: scrolling does not bring the target from under it.
+ */
+const isUnderStickyBar = (element: Element, rect: DOMRect): boolean => {
+  /* jsdom lays nothing out; axe gives it an `elementsFromPoint` that needs the other one. */
+  if (typeof document.elementFromPoint !== 'function') return false;
+
+  return [rect.top + 1, rect.top + rect.height / 2, rect.bottom - 1].some(top => {
+    const layers = document.elementsFromPoint(rect.left + rect.width / 2, top);
+    const own = layers.findIndex(layer => element.contains(layer));
+
+    return layers.slice(0, Math.max(own, 0)).some(isInStickyLayer);
+  });
+};
+
 /**
  * Brings the target into the part of the screen the card does not cover: below the sticky header
  * (`--ui-header-height`) and above `bottomInset` (the docked card on a phone). Nothing moves when
- * it is already there; in a fixed layer only the layer's own scroll moves. A target taller than the
+ * it is already there and no sticky bar lies over it; in a fixed layer only the layer's own scroll moves. A target taller than the
  * free room is aligned at its top.
  */
 export const revealTarget = (
@@ -222,7 +243,8 @@ export const revealTarget = (
     ) || 0;
   const rect = element.getBoundingClientRect();
   const bottom = window.innerHeight - bottomInset;
-  if (rect.top >= header && rect.bottom <= bottom) return;
+  const isInView = rect.top >= header && rect.bottom <= bottom;
+  if (isInView && !isUnderStickyBar(element, rect)) return;
 
   const isTall = rect.height > bottom - header;
   const { style } = element as HTMLElement;

@@ -1287,8 +1287,8 @@ const steps: TourStep[] = [
   screen the tour draws nothing. If the element leaves the page while its step
   is open, the step is resolved again.
 - **Into view.** The target is scrolled into the part of the screen below a
-  sticky header (`--ui-header-height`, written by `AppShell`) unless it sits
-  in a fixed or sticky layer; the spotlight and the card follow scrolling,
+  sticky header (`--ui-header-height`, written by `AppShell`), and from under
+  a sticky bar that lies over it, unless it sits in a fixed or sticky layer; the spotlight and the card follow scrolling,
   resizing and the target's own size. Smooth scrolling and the fade turn off
   with `prefers-reduced-motion`.
 - **Phone width** (≤ `MOBILE_BREAKPOINT`): the card docks at the bottom edge,

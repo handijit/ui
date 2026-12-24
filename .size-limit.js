@@ -348,7 +348,7 @@ export default [
     name: 'only Tour (Button, focus stack)',
     path: 'build/index.js',
     import: '{ Tour }',
-    limit: '5.9 kB',
+    limit: '6 kB',
     gzip: true,
   },
   {

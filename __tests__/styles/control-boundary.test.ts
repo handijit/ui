@@ -103,6 +103,12 @@ const RESTING_BOUNDARIES: ReadonlyArray<{
     declaration: /border:\s*1px solid \$border-control;/,
   },
   {
+    control: 'TableCells (an editable cell under the mouse)',
+    file: 'src/components/TableCells/index.module.scss',
+    selector: '&:hover',
+    declaration: /border-color:\s*\$border-control;/,
+  },
+  {
     control: 'PromptInput (box)',
     file: 'src/chat/PromptInput/index.module.scss',
     selector: '.prompt__box',

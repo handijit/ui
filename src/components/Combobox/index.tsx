@@ -77,6 +77,7 @@ const ComboboxBase = <T extends string>(
     isSearchHidden,
     onSearch,
     isLoading,
+    onWaitingChange,
     isDisabled,
     isReadOnly,
     isClearable,
@@ -258,10 +259,10 @@ const ComboboxBase = <T extends string>(
 
   /* Kapaninca odak TETIKLEYICIYE doner; the page moved it elsewhere: it stays there. */
   const wasOpenRef = useRef(false);
-  const isFocusElsewhere = useRef(false);
   useEffect(() => {
-    if (wasOpenRef.current && !isOpen && !isFocusElsewhere.current) triggerRef.current?.focus();
-    isFocusElsewhere.current = false;
+    const focused = document.activeElement;
+    const isFree = focused === document.body || rootRef.current?.contains(focused);
+    if (wasOpenRef.current && !isOpen && isFree) triggerRef.current?.focus();
     wasOpenRef.current = isOpen;
   }, [isOpen]);
 
@@ -319,12 +320,6 @@ const ComboboxBase = <T extends string>(
     if (wish === null || !isAnswered) return;
     const option = visibleOptions[firstIndex];
     if (option && !option.isDisabled && (isCertain || matches(option, wish))) {
-      const focused = document.activeElement;
-      isFocusElsewhere.current =
-        shownMode === 'popover' &&
-        focused !== document.body &&
-        !rootRef.current?.contains(focused) &&
-        !panelRef.current?.contains(focused);
       selectOption(option);
     } else if (isCertain) {
       if (hasLeft) close();
@@ -332,6 +327,14 @@ const ComboboxBase = <T extends string>(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `selectOption` is new on every render
   }, [wish, isAnswered, isCertain, visibleOptions, firstIndex]);
+
+  const isWaiting = wish !== null;
+  const waitingRef = useRef(isWaiting);
+  useEffect(() => {
+    if (waitingRef.current === isWaiting) return;
+    waitingRef.current = isWaiting;
+    onWaitingChange?.(isWaiting);
+  }, [isWaiting, onWaitingChange]);
 
   /* SANALLASTIRMA — ve UC kosulu birden. */
   const hasDescriptions = visibleOptions.some(option => Boolean(option.description));

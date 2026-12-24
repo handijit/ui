@@ -57,6 +57,11 @@ export type ComboboxProps<T extends string> = {
    */
   onSearch?: (query: string) => void;
   isLoading?: boolean;
+  /**
+   * Enter asked for the first row of an answer that is not there yet (4.24): `true` while it is
+   * waited for, `false` when it was taken or dropped. Keep the field mounted until then.
+   */
+  onWaitingChange?: (isWaiting: boolean) => void;
   isDisabled?: boolean;
   /**
    * Read-only (2.2): the value is shown, focusable and announced (`aria-readonly`), but the panel

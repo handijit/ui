@@ -356,6 +356,35 @@ export {
   default as DataTableColumnMenu,
   type DataTableColumnMenuLabels,
 } from './components/DataTableColumnMenu';
+/* 4.24: editable cells and new rows; a table without them does not bundle them. */
+export {
+  checkCell,
+  dateCell,
+  moneyCell,
+  numberCell,
+  searchCell,
+  selectCell,
+  textCell,
+  useDraftRows,
+  type DateCellOptions,
+  type DraftRowsOptions,
+  type MoneyCellOptions,
+  type NumberCellOptions,
+  type SearchCellOptions,
+  type SelectCellOptions,
+  type TableCellOptions,
+  type TableCellSaveResult,
+  type TableSearchCellSource,
+  type TextCellOptions,
+} from './components/TableCells';
+export type {
+  DataTableCellEdit,
+  DataTableCellSlot,
+  DataTableDraft,
+  DataTableDrafts,
+  DataTableDraftSlot,
+  DataTableReadOnlyReason,
+} from './types/table-cells.type';
 /* 3.1: the parts portal's dense data and ordering components. */
 export {
   default as Gallery,

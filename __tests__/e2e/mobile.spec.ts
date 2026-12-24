@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { SOLO_ONLY } from '../../playground/solo';
+import { SOLO_ONLY, SOLO_PAGES } from '../../playground/solo';
 
 const ROUNDING = 1;
 
@@ -99,7 +99,7 @@ test('ProductRow dar ekranda markayı GİZLER, stok yazısı kesilmez', async ({
   );
 });
 
-for (const name of SOLO_ONLY)
+for (const name of SOLO_ONLY.filter(entry => !SOLO_PAGES.includes(entry)))
   test(`${name} görünen alanın içinde durur`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGallery(page, `&solo=${name}`);

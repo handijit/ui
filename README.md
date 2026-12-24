@@ -348,6 +348,10 @@ either. Labels are given **once**, on the provider:
       columns: 'Sütunlar',
       moveUp: column => `${column} sütununu öne al`,
       moveDown: column => `${column} sütununu geri al`,
+      edit: 'Düzenlemek için basın',
+      saveFailed: 'Kaydedilemedi, yeniden deneyin.',
+      unreadable: 'Bu değer okunamadı, yeniden yazın.',
+      removeRow: 'Satırı kaldır',
     },
     gallery: {
       thumbnails: 'Görseller',
@@ -873,6 +877,83 @@ import DataTableColumnMenu from '@handijitcom/ui/data-table-column-menu';
   columnMenu={<DataTableColumnMenu labels={{ columns: 'Görünüm' }} />}
 />;
 ```
+
+**Editable cells and new rows** (`@handijitcom/ui/table-cells`, 4.24) — what a person enters by hand is
+edited in its own cell; there is no "Düzenle" window for it. Give the column an `edit`: `textCell`,
+`numberCell`, `moneyCell`, `dateCell`, `selectCell`, `searchCell` or `checkCell`. A table without them
+does not bundle them.
+
+```tsx
+import { moneyCell, searchCell, useDraftRows } from '@handijitcom/ui/table-cells';
+
+const columns: DataTableColumn<Line>[] = [
+  {
+    key: 'part',
+    label: 'Parça',
+    render: line => line.partName,
+    edit: searchCell({
+      value: line => line.partId,
+      valueLabel: line => line.partName, // `options` need not hold the row's own value
+      options: found,
+      onSearch: find, // with `isLoading`, on until the answer is in `options`
+      isLoading,
+      labels: { placeholder: 'Parça seçin' },
+      freeLabel: 'Yazdığınız gibi eklenir', // optional; `option` is then `null`
+      onSave: (line, id, option) => savePart(line, id, option),
+      set: (line, id, option) => ({ ...line, partId: id, partName: option?.label ?? '' }),
+    }),
+  },
+  {
+    key: 'price',
+    label: 'Birim fiyat',
+    isMoney: true,
+    render: line => formatMoney(line.price),
+    edit: moneyCell({
+      minorDigits: 2,
+      currency: 'TL',
+      value: line => line.price,
+      canEdit: line => !line.isInvoiced, // a closed cell is only read
+      onSave: async (line, price) => save(line.id, { price }), // a sentence = why not
+      set: (line, price) => ({ ...line, price }), // needed in a new row only
+    }),
+  },
+  { key: 'total', label: 'Tutar', isMoney: true, readOnly: 'computed', render: total },
+  { key: 'actions', srLabel: 'İşlemler', render: remove },
+];
+
+const drafts = useDraftRows<Line>({
+  blank: () => ({ ...EMPTY_LINE }),
+  missing: line => (line.partName ? null : 'Parçayı seçin.'),
+  onSave: line => addLine(line), // resolve once `rows` holds it
+});
+
+<Button onClick={drafts.add}>Parça ekle</Button>
+<DataTable columns={columns} rows={lines} draftRows={drafts} getRowKey={line => line.id} />
+```
+
+| In a cell       |                                                                                |
+| --------------- | ------------------------------------------------------------------------------ |
+| Press           | the field opens over the cell with its value selected; a list opens by itself  |
+| Enter, leaving  | saves; an unchanged value is not saved                                         |
+| Escape          | drops what was typed; the dialog around the table stays open                   |
+| Tab, Shift+Tab  | saves and opens the next, the previous editable cell                           |
+| A choice        | saves; after `searchCell` the next cell of the row opens                       |
+
+- No row grows and no column widens while a cell is open. The value shows at once while it is saved;
+  a refused one stays in the open field with the sentence beside it. A save that throws gives
+  `UiLabels.dataTable.saveFailed`.
+- `onSave` writes its own cell's value only: another cell of the row may be on its way.
+- `render` of an editable column draws text, not a link or a button. The record's name or plate is a
+  link in a column of its own; a press on a cell that is not edited opens the row (`onRowActivate`).
+- A column that is not edited says why: `readOnly` is `computed`, `final` (an issued invoice, a
+  printed document, a till movement), `log` or `page` (the record's name, a list of rows). The heading carries it as `data-ui-edit`; a column of
+  numbers that says neither is marked `missing`.
+- **New rows**: each press of the caller's button adds an empty row and opens its first cell. A row is
+  saved once, by itself, when it is left complete; one nobody typed into is never saved. The button
+  stands ABOVE the table: under it, it would move down with every row and hide behind an open list.
+  The button that takes a new row away is drawn in the column of buttons (`srLabel` only).
+  `drafts.hasUnsaved` says whether leaving the page loses something. `useDraftRows` reads its texts
+  from the provider, so call it under `UiProvider`.
 
 **`Gallery`** — main image, thumbnails, a hover zoom under a mouse, a
 full-screen view (← → Home End, Escape, swipe, click to zoom).

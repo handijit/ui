@@ -1,0 +1,129 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// The room a field takes past the cell's text on each side: the text stands still when it opens.
+$reach: 8px;
+
+.cell {
+  position: relative;
+  min-width: 0;
+}
+
+// The cell at rest is a button as tall as its text: the padding, the edge and the negative margin
+// cancel out, so an editable row is as high as a row that is only read.
+.rest {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + #{$reach * 2});
+  margin: -6px (-$reach);
+  padding: 5px ($reach - 1px);
+  border: 1px solid transparent;
+  border-radius: $radius-sm;
+  background: none;
+  cursor: text;
+  font: inherit;
+  font-variant-numeric: inherit;
+  color: inherit;
+  text-align: inherit;
+  white-space: inherit;
+
+  // An empty cell keeps the height of a line.
+  &:empty::before,
+  > :empty:only-child::before {
+    content: '\200b';
+  }
+
+  &:hover {
+    border-color: $border-control;
+    background-color: $bg-surface;
+  }
+
+  @include focus-ring($focus, -2px);
+
+  // Its field stands over it; the text goes on holding the column's width and the row's height.
+  &--open {
+    opacity: 0;
+  }
+
+  &--saving {
+    color: $text-2;
+    cursor: progress;
+  }
+}
+
+.placeholder {
+  color: $text-3;
+}
+
+// The field stands over the cell and takes no room of its own: nothing moves when it opens.
+.field {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -$reach;
+  z-index: $z-raised;
+  width: max(calc(100% + #{$reach * 2}), var(--ui-table-cell-min-width, 8rem));
+  transform: translateY(-50%);
+
+  // A right-aligned column and the last one grow towards the table, not out of it.
+  &--end,
+  td:last-child > .cell > & {
+    inset-inline-start: auto;
+    inset-inline-end: -$reach;
+  }
+
+  &--end input {
+    text-align: end;
+  }
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+
+  &--saving {
+    cursor: progress;
+  }
+}
+
+.message {
+  position: fixed;
+  z-index: $z-popover;
+  box-sizing: border-box;
+  max-width: min(320px, calc(100vw - #{$space-4}));
+  padding: $space-1 $space-2;
+  border: 1px solid $danger-solid;
+  border-radius: $radius-sm;
+  background-color: $danger-bg;
+  color: $danger-fg;
+  font-family: $font-body;
+  font-size: $font-size-small;
+  line-height: $leading-snug;
+  text-align: start;
+  // Read, never pressed: the cell under it stays in reach.
+  pointer-events: none;
+}
+
+.draft {
+  background-color: $primary-soft;
+}
+
+.draftMessage td {
+  color: $danger-fg;
+  font-size: $font-size-small;
+}
+
+@media print {
+  .field,
+  .message {
+    display: none;
+  }
+
+  .draft,
+  .draftMessage {
+    display: none;
+  }
+
+  .rest--open {
+    opacity: 1;
+  }
+}

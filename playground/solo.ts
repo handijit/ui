@@ -13,7 +13,12 @@ export const SOLO_ONLY = [
   'AppShell',
   /* 4.23.1: one choice moved along every row whose chosen item looks different. */
   'Chosen',
+  /* 4.24: lines edited in their cells and typed as new rows. */
+  'TableCells',
 ] as const;
 
 /** Drawn without the gallery's frame: these are the window, so a heading above pushes them out. */
 export const WHOLE_WINDOW: readonly string[] = ['AppShell'];
+
+/** Pages of their own that open no surface over the page: nothing to keep inside the screen. */
+export const SOLO_PAGES: readonly string[] = ['Chosen', 'TableCells'];

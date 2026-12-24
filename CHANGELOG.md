@@ -8,6 +8,25 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.24.0] - 2026-12-24
+
+### Added
+
+- **A table is edited in its cells.** `DataTableColumn.edit` takes `textCell`, `numberCell`, `moneyCell`, `dateCell`,
+  `selectCell`, `searchCell` or `checkCell` from `@handijitcom/ui/table-cells`. Pressing the cell turns it into its
+  field with the value selected; Enter and leaving save, Escape drops, Tab goes to the next editable cell. The row and
+  the columns do not move; a refused value stays in the field with its sentence beside it.
+- **New rows are typed in the table** (`useDraftRows`, `DataTable.draftRows`): each press of the caller's button adds an
+  empty row; a row is saved by itself when it is left complete, an empty one never.
+- `DataTableColumn.readOnly` (`computed`, `final`, `log`, `page`) says why a column is not edited; the heading carries
+  `data-ui-edit` (`yes`, the reason, or `missing` on a column of numbers that says neither).
+- `UiLabels.dataTable`: `edit`, `saveFailed`, `unreadable`, `removeRow`. A table without editable cells needs none.
+- `Combobox.onWaitingChange`: Enter asked for the first row of an answer that is not there yet.
+
+### Fixed
+
+- `Combobox` no longer takes the focus back when it closes after the page moved it to another field.
+
 ## [4.23.1] - 2026-12-24
 
 ### Fixed

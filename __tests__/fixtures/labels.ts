@@ -31,6 +31,10 @@ export const LABELS: ui.UiLabels = {
     columns: 'Sütunlar',
     moveUp: column => `${column} sütununu öne al`,
     moveDown: column => `${column} sütununu geri al`,
+    edit: 'Düzenlemek için basın',
+    saveFailed: 'Kaydedilemedi, yeniden deneyin.',
+    unreadable: 'Bu değer okunamadı, yeniden yazın.',
+    removeRow: 'Satırı kaldır',
   },
   gallery: {
     thumbnails: 'Görseller',

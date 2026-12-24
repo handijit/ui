@@ -62,6 +62,9 @@ export default {
     './src/components/QuantityInput/': FULL,
     './src/components/RateInput/': FULL,
     './src/components/PercentInput/': FULL,
+    /* 4.24: the editable cells and the new rows of a table. */
+    './src/components/TableCells/': FULL,
+    './src/helpers/table-column.helper.ts': FULL,
     /* The design tokens (`@handijitcom/ui/design`), as `docs/design.md` promises. */
     './src/design/': FULL,
     /* 2.0: the brand band (3.0: the brand surface). */

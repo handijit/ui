@@ -116,6 +116,14 @@ export type UiLabels = Partial<{
     moveUp: Formatter<[column: string]>;
     /** Moves a column one place later, e.g. `column => column + ' sütununu geri al'` (3.1). */
     moveDown: Formatter<[column: string]>;
+    /** An editable cell (4.24): what pressing it does, read after its name ("Düzenlemek için basın"). */
+    edit: string;
+    /** A cell or a new row that could not be saved, when the save gave no sentence of its own. */
+    saveFailed: string;
+    /** A number still half typed when the cell is left ("Geçerli bir sayı yazın"). */
+    unreadable: string;
+    /** The button that takes a new row away ("Satırı kaldır"). */
+    removeRow: string;
   }>;
 
   /** `Gallery` (3.1). */

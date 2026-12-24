@@ -12,13 +12,13 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    limit: '103.3 kB',
+    limit: '106.6 kB',
     gzip: true,
   },
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    limit: '49.4 kB',
+    limit: '50 kB',
     gzip: true,
   },
   {
@@ -128,7 +128,7 @@ export default [
     name: 'only DataTable (column state, keyboard rows, virtualization; no column menu)',
     path: 'build/index.js',
     import: '{ DataTable }',
-    limit: '4.6 kB',
+    limit: '4.9 kB',
     gzip: true,
   },
   {
@@ -233,7 +233,14 @@ export default [
     name: 'DataTable with DataTableColumnMenu',
     path: 'build/index.js',
     import: '{ DataTable, DataTableColumnMenu }',
-    limit: '8.4 kB',
+    limit: '8.7 kB',
+    gzip: true,
+  },
+  {
+    name: 'only textCell (4.24: the cell without the list and date fields)',
+    path: 'build/index.js',
+    import: '{ textCell }',
+    limit: '4.3 kB',
     gzip: true,
   },
   {

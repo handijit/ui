@@ -12,6 +12,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
 } from 'react';
@@ -21,8 +22,15 @@ import { ExclamationCircleFill } from 'react-bootstrap-icons';
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
 import { resolveLabel } from '../../helpers/label.helper';
+import { columnName } from '../../helpers/table-column.helper';
 import usePrinting from '../../hooks/usePrinting';
 import { useUi } from '../../theme/context';
+import type {
+  DataTableCellEdit,
+  DataTableDrafts,
+  DataTableDraftSlot,
+  DataTableReadOnlyReason,
+} from '../../types/table-cells.type';
 import type { UiLabels } from '../../types/theme.type';
 
 import DataTableColumnMenuContext, { type DataTableColumnMenuContextValue } from './context';
@@ -61,6 +69,14 @@ export type DataTableColumn<T = unknown> = {
   title?: string | ((labels: UiLabels | undefined) => string);
   /** Data mode (`rows`, 3.1): the cell of this column for one row. */
   render?: (row: T, index: number) => ReactNode;
+  /**
+   * The cell is edited in place (4.24): `textCell`, `numberCell`, `moneyCell`, `dateCell`,
+   * `selectCell`, `searchCell` or `checkCell` of `@handijitcom/ui/table-cells`. What a person enters
+   * by hand is edited in its cell; `render` then draws text, without a link or a button.
+   */
+  edit?: DataTableCellEdit<T>;
+  /** Why the values of this column are not edited in place (4.24). */
+  readOnly?: DataTableReadOnlyReason;
   /** The column menu cannot hide this column (the code column of a parts list), 3.1. */
   isAlwaysVisible?: boolean;
   /**
@@ -106,6 +122,21 @@ const NO_STICKY: StickyLayout = { offsets: {}, start: 0, end: 0 };
 /** A column of a row's buttons: it has a name for a screen reader and no heading (4.18.7). */
 const isActions = (column: DataTableColumn<never>): boolean =>
   column.srLabel !== undefined && (column.label === undefined || column.label === null);
+
+/** What the heading says of the column's cells: a column of numbers that says nothing is `missing`. */
+const editMark = (column: DataTableColumn<never>): string | undefined =>
+  column.edit
+    ? 'yes'
+    : (column.readOnly ?? (column.isNumeric || column.isMoney ? 'missing' : undefined));
+
+/** A press beside the text of an editable cell is a press on it. */
+const pressCell = (event: MouseEvent<HTMLTableCellElement>) => {
+  if (event.target !== event.currentTarget) return;
+  const cell = event.currentTarget.querySelector<HTMLElement>('[data-ui-cell-stop]');
+  if (!cell) return;
+  event.stopPropagation();
+  cell.click();
+};
 
 /** The alignment and figure classes of a column's header and cells (3.4). */
 const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<string>): string => {
@@ -195,6 +226,11 @@ type Props<T> = {
   rows?: readonly T[];
   /** The React key of a row in data mode; the index when omitted. */
   getRowKey?: (row: T, index: number) => string;
+  /**
+   * New rows typed in the table (4.24): what `useDraftRows` of `@handijitcom/ui/table-cells`
+   * gives. They stand after the rows; the column of buttons holds the one that takes a row away.
+   */
+  draftRows?: DataTableDrafts<T>;
   /** Satır yokken gösterilen metin. */
   emptyMessage?: string;
   /** Yükleme sürerken gösterilen metin. */
@@ -367,6 +403,7 @@ const DataTable = <T,>({
   children,
   rows,
   getRowKey,
+  draftRows,
   isLoading,
   error,
   emptyMessage,
@@ -389,6 +426,7 @@ const DataTable = <T,>({
 }: Props<T>) => {
   /* Bosluk karari satir SAYISINDAN verilir; cagiranin ayrica `isEmpty` gecmesi gerekmez. */
   const { labels } = useUi();
+  const headingId = useId();
   const isDataMode = rows !== undefined;
   const rowCount = isDataMode ? rows.length : Children.count(children);
 
@@ -523,8 +561,12 @@ const DataTable = <T,>({
   };
 
   const handleFocus = (event: FocusEvent<HTMLTableSectionElement>) => {
-    const row = (event.target as HTMLElement).dataset.rowIndex;
-    if (row !== undefined) setActiveIndex(Number(row));
+    const target = event.target as HTMLElement;
+    /* An editable cell makes its row the active one: the Tab key goes on in the same row. */
+    const row = target.closest<HTMLElement>(
+      target.dataset.uiCellStop === undefined ? '[data-row-index]:focus' : '[data-row-index]',
+    );
+    if (row) setActiveIndex(Number(row.dataset.rowIndex));
   };
 
   const handleClick = (event: MouseEvent<HTMLTableSectionElement>) => {
@@ -583,6 +625,52 @@ const DataTable = <T,>({
       </tr>
     );
 
+  const renderCell = (
+    column: DataTableColumn<T>,
+    position: number,
+    item: T,
+    index: number,
+    isTabStop: boolean,
+    draft?: DataTableDraftSlot<T> & { isLocked: boolean },
+  ) => {
+    const render = (row: T) => column.render?.(row, index);
+
+    return (
+      <td
+        key={column.key}
+        className={cellClass(column)}
+        style={stickyStyle(column, sticky)}
+        data-qa-kind={column.isMoney ? 'money' : undefined}
+        onClick={column.edit && pressCell}
+      >
+        {column.edit
+          ? column.edit.draw({
+              row: item,
+              render,
+              label: columnName(column, labels),
+              headingId: `${headingId}-${position}`,
+              isTabStop,
+              onDraftChange: draft?.onChange,
+              isLocked: draft?.isLocked,
+            })
+          : draft && isActions(column)
+            ? draft.removeButton
+            : render(item)}
+      </td>
+    );
+  };
+
+  const newRows = draftRows?.items.map((draft, offset) =>
+    draftRows.draw(draft, slot =>
+      visibleColumns.map((column, position) =>
+        renderCell(column, position, draft.row, rowCount + offset, true, {
+          ...slot,
+          isLocked: draft.isSaving,
+        }),
+      ),
+    ),
+  );
+
   const renderDataRows = (items: readonly T[]) => {
     /* The row that holds the Tab stop: the active one if drawn, else the first drawn. */
     const tabStop =
@@ -604,16 +692,9 @@ const DataTable = <T,>({
               index === current && styles['row--active'],
             )}
           >
-            {visibleColumns.map(column => (
-              <td
-                key={column.key}
-                className={cellClass(column)}
-                style={stickyStyle(column, sticky)}
-                data-qa-kind={column.isMoney ? 'money' : undefined}
-              >
-                {column.render?.(item, index)}
-              </td>
-            ))}
+            {visibleColumns.map((column, position) =>
+              renderCell(column, position, item, index, !hasNavigation || index === tabStop),
+            )}
           </tr>
         );
       }),
@@ -638,7 +719,8 @@ const DataTable = <T,>({
             resolveLabel('DataTable.loadingMessage', loadingMessage, labels?.dataTable?.loading),
           )
       : rowCount === 0
-        ? renderStateRow(
+        ? !newRows?.length &&
+          renderStateRow(
             resolveLabel('DataTable.emptyMessage', emptyMessage, labels?.dataTable?.empty),
           )
         : rows
@@ -671,7 +753,7 @@ const DataTable = <T,>({
       >
         <thead>
           <tr aria-rowindex={isWindowed ? 1 : undefined}>
-            {visibleColumns.map(column => {
+            {visibleColumns.map((column, position) => {
               const isSortable = Boolean(column.isSortable && onSort);
               /* Ilk tikta ARTAN; ikinci tik yonu cevirir. */
               const nextDirection = column.ariaSort === 'ascending' ? 'descending' : 'ascending';
@@ -679,7 +761,9 @@ const DataTable = <T,>({
               return (
                 <th
                   key={column.key}
+                  id={column.edit && `${headingId}-${position}`}
                   scope="col"
+                  data-ui-edit={isDataMode ? editMark(column) : undefined}
                   aria-sort={column.ariaSort}
                   className={cellClass(column)}
                   style={stickyStyle(column, sticky)}
@@ -727,6 +811,7 @@ const DataTable = <T,>({
           onClick={hasNavigation && isShowingRows ? handleClick : undefined}
         >
           {body}
+          {newRows}
         </tbody>
       </table>
     </div>

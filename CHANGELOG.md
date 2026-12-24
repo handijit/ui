@@ -8,6 +8,15 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.22.10] - 2026-12-24
+
+### Fixed
+
+- **Ctrl/Cmd+Enter on a closed picker reaches the form.** `Select`, `Combobox` and the trigger of `Menu` took it for
+  their own Enter: the list opened and a wizard or a dialog never heard its "Enter runs the main action" key.
+  `TagInput` swallowed it too; there the typed text becomes a tag first and the form saves it. Enter alone, Space and
+  the arrows work as before.
+
 ## [4.22.9] - 2026-12-24
 
 ### Fixed

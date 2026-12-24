@@ -38,6 +38,13 @@ type KeyLike = {
 const isOneLineField = (target: EventTarget | null): boolean =>
   target instanceof HTMLInputElement && !NOT_TEXT.has(target.type);
 
+/**
+ * Ctrl/Cmd+Enter: the form's key in every field. A closed picker opens with Enter alone and leaves
+ * this one to the form, unhandled.
+ */
+const isFormShortcut = (event: Pick<KeyLike, 'key' | 'ctrlKey' | 'metaKey'>): boolean =>
+  event.key === 'Enter' && (event.ctrlKey || event.metaKey);
+
 /** An open picker (a combobox with its list shown) answers Enter itself. */
 const isOpenPicker = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && target.getAttribute('aria-expanded') === 'true';
@@ -52,8 +59,7 @@ const isMainActionKey = (event: KeyLike): boolean => {
     return false;
   if (event.isComposing || event.nativeEvent?.isComposing) return false;
   if (isOpenPicker(event.target)) return false;
-  const withMod = event.ctrlKey || event.metaKey;
-  if (withMod) return true;
+  if (isFormShortcut(event)) return true;
   // A multi-line field (a textarea, an editable region) keeps Enter for its new line.
   return isOneLineField(event.target);
 };
@@ -85,4 +91,4 @@ const focusFirstInvalid = (root: ParentNode | null | undefined): boolean => {
   return true;
 };
 
-export { commitOnEnter, focusFirstInvalid, isMainActionKey, isOneLineField };
+export { commitOnEnter, focusFirstInvalid, isFormShortcut, isMainActionKey, isOneLineField };

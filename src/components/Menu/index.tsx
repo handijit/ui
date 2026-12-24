@@ -21,6 +21,7 @@ import { createPortal } from 'react-dom';
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
 import { captureFocus } from '../../helpers/focus.helper';
+import { isFormShortcut } from '../../helpers/form-keys.helper';
 import usePortalSurface from '../../hooks/usePortalSurface';
 import usePositioning from '../../hooks/usePositioning';
 
@@ -330,7 +331,12 @@ const MenuSurface = ({
   );
 };
 
-/** Menü — bir listeden EYLEM seçme. */
+/**
+ * Menü — bir listeden EYLEM seçme.
+ *
+ * Keys on the closed trigger: Enter, Space and Down open it on the first item, Up on the last;
+ * Ctrl/Cmd+Enter is left to the form around it (its main action).
+ */
 const Menu = ({
   trigger,
   items,
@@ -382,6 +388,8 @@ const Menu = ({
   );
 
   const handleTriggerKeyDown = (event: KeyboardEvent) => {
+    if (isFormShortcut(event)) return;
+
     if (event.key === 'ArrowUp') {
       event.preventDefault();
       open('last');

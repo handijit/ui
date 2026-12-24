@@ -6,6 +6,7 @@ import { XLg } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { commitOnEnter, isFormShortcut } from '../../helpers/form-keys.helper';
 import { resolveFormatter } from '../../helpers/label.helper';
 import type { Formatter } from '../../types/theme.type';
 import useAnnounce from '../../hooks/useAnnounce';
@@ -56,7 +57,12 @@ type Props = {
   testId?: string;
 };
 
-/** Etiket girdisi — yazılan metni kaldırılabilir çiplere çevirir. */
+/**
+ * Etiket girdisi — yazılan metni kaldırılabilir çiplere çevirir.
+ *
+ * Keys: a separator (Enter, comma) makes the text a tag; Backspace in the empty field removes the
+ * last tag; Ctrl/Cmd+Enter makes the text a tag and is left to the form (its main action).
+ */
 const TagInput = ({
   value: tags,
   values: legacyTags,
@@ -128,8 +134,17 @@ const TagInput = ({
     announce(resolveFormatter('TagInput.removed', labels?.tagInput?.removed, value));
   };
 
+  /*
+   * Ctrl/Cmd+Enter is the form's: the typed text becomes a tag first (as with Enter), so the form
+   * saves it, and the key goes on.
+   */
+  const handleKeyDownCapture = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (separators.includes('Enter') && isFormShortcut(event))
+      commitOnEnter(event, () => commit(draft));
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (isReadOnly) return;
+    if (isReadOnly || isFormShortcut(event)) return;
 
     if (separators.includes(event.key)) {
       event.preventDefault();
@@ -209,6 +224,7 @@ const TagInput = ({
         disabled={isDisabled || isFull}
         readOnly={isReadOnly}
         onChange={event => setDraft(event.target.value)}
+        onKeyDownCapture={handleKeyDownCapture}
         onKeyDown={handleKeyDown}
         /*
          * Alan terk edildiginde yazilan metin ETIKETE DONER: yarim kalmis bir metin kayboluyor ve

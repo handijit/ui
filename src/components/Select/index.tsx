@@ -26,6 +26,7 @@ import usePositioning from '../../hooks/usePositioning';
 import { SHEET_MEDIA_QUERY } from '../../constants/breakpoint.constants';
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { assignRef } from '../../helpers/ref.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
@@ -84,7 +85,17 @@ type Props<T extends string> = {
   testId?: string;
 };
 
-/** Seçim kutusu. `ref` reaches the trigger (2.2): the element to focus for an error. */
+/**
+ * Seçim kutusu. `ref` reaches the trigger (2.2): the element to focus for an error.
+ *
+ * | Key | Closed | Open |
+ * | --- | --- | --- |
+ * | Enter, Space | opens the list | chooses the highlighted option |
+ * | Up, Down | opens the list | moves the highlight |
+ * | Home, End | – | the first, the last option |
+ * | Escape | – | closes the list |
+ * | Ctrl/Cmd+Enter | left to the form (its main action) | as Enter |
+ */
 const SelectBase = <T extends string>(
   {
     options,
@@ -227,9 +238,10 @@ const SelectBase = <T extends string>(
     onBlur(event);
   };
 
-  /* KAPALIYKEN ok/Enter/Space paneli ACAR. */
+  /* Closed: an arrow, Enter or Space opens the list; Ctrl/Cmd+Enter is the form's. */
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (!isOpen) {
+      if (isFormShortcut(event)) return;
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
         open();

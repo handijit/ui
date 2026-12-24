@@ -22,6 +22,7 @@ import { CaretDownFill, CheckLg, Search, XLg } from 'react-bootstrap-icons';
 import { SHEET_MEDIA_QUERY } from '../../constants/breakpoint.constants';
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { assignRef } from '../../helpers/ref.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { matchesSearch } from '../../helpers/text.helper';
@@ -53,7 +54,18 @@ const matches = (option: ComboboxOption, needle: string): boolean =>
   matchesSearch(option.label, needle) ||
   (option.description ? matchesSearch(option.description, needle) : false);
 
-/** Aranabilir seçim kutusu. `ref` reaches the trigger (2.2): the element to focus for an error. */
+/**
+ * Aranabilir seçim kutusu. `ref` reaches the trigger (2.2): the element to focus for an error.
+ *
+ * | Key | Closed | Open |
+ * | --- | --- | --- |
+ * | Enter | opens the list | chooses the highlighted option |
+ * | Space | opens the list | a space in the search text; chooses without a search box |
+ * | Up, Down | opens the list | moves the highlight |
+ * | Home, End | – | the first, the last option |
+ * | Escape | – | closes the list |
+ * | Ctrl/Cmd+Enter | left to the form (its main action) | as Enter |
+ */
 const ComboboxBase = <T extends string>(
   {
     options,
@@ -382,6 +394,7 @@ const ComboboxBase = <T extends string>(
    */
   const handleTriggerKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (!isOpen) {
+      if (isFormShortcut(event)) return;
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
         open();

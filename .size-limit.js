@@ -19,7 +19,8 @@ export default [
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    limit: '50 kB',
+    // 50.12 kB: every scrolling part draws the one scrollbar, and the record's stages as a line.
+    limit: '50.3 kB',
     gzip: true,
   },
   {
@@ -178,7 +179,8 @@ export default [
     name: 'only InstallmentTable',
     path: 'build/index.js',
     import: '{ InstallmentTable }',
-    limit: '8.9 kB',
+    // 9.18 kB: its Select finds an option by typing (about 0.3 kB, Turkish letters included).
+    limit: '9.3 kB',
     gzip: true,
   },
   {
@@ -234,7 +236,8 @@ export default [
     name: 'DataTable with DataTableColumnMenu',
     path: 'build/index.js',
     import: '{ DataTable, DataTableColumnMenu }',
-    limit: '8.7 kB',
+    // 8.74 kB: a row leaves the form's shortcut to the form.
+    limit: '8.8 kB',
     gzip: true,
   },
   {
@@ -389,7 +392,8 @@ export default [
     name: 'only FilterToolbar (Select, SegmentedControl, Skeleton)',
     path: 'build/index.js',
     import: '{ FilterToolbar }',
-    limit: '9.2 kB',
+    // 9.5 kB: its Select finds an option by typing (about 0.3 kB).
+    limit: '9.6 kB',
     gzip: true,
   },
   {

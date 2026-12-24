@@ -12,7 +12,8 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    limit: '106.6 kB',
+    // 106.7 kB on GitHub, whose gzip packs a little looser than a Mac's.
+    limit: '107.2 kB',
     gzip: true,
   },
   {

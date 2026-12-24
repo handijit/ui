@@ -130,7 +130,8 @@ export default [
     name: 'only DataTable (column state, keyboard rows, virtualization; no column menu)',
     path: 'build/index.js',
     import: '{ DataTable }',
-    limit: '4.9 kB',
+    // 4.91 kB on GitHub: a row leaves the form's shortcut to the form.
+    limit: '5 kB',
     gzip: true,
   },
   {

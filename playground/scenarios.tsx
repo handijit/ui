@@ -291,20 +291,27 @@ export const LABELS: UiLabels = {
   },
 };
 
+/** `?solo=StatusTabs&counts=later`: the counts come with a button, for `e2e/steady.spec.ts`. */
 const StatusTabsDemo = () => {
+  const isLater = new URLSearchParams(window.location.search).get('counts') === 'later';
   const [tab, setTab] = useState('open');
+  const [isKnown, setIsKnown] = useState(!isLater);
+  const known = (count: number) => (isKnown ? count : null);
   return (
-    <StatusTabs
-      ariaLabel="İş emri durumları"
-      activeId={tab}
-      onChange={setTab}
-      items={[
-        { id: 'open', label: 'Açık', count: 8 },
-        { id: 'waiting', label: 'Onay bekliyor', count: 3 },
-        { id: 'ready', label: 'Hazır', count: 2 },
-        { id: 'all', label: 'Tümü', count: 41 },
-      ]}
-    />
+    <>
+      <StatusTabs
+        ariaLabel="İş emri durumları"
+        activeId={tab}
+        onChange={setTab}
+        items={[
+          { id: 'open', label: 'Açık', count: known(8) },
+          { id: 'waiting', label: 'Onay bekliyor', count: known(3) },
+          { id: 'ready', label: 'Hazır', count: known(2) },
+          { id: 'all', label: 'Tümü', count: known(41) },
+        ]}
+      />
+      {isLater && <Button onClick={() => setIsKnown(true)}>Sayıları getir</Button>}
+    </>
   );
 };
 

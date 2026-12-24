@@ -15,8 +15,9 @@ export type StatusTabItem = {
   /** The state, in the user's words ("Onay bekliyor"); the last tab is "Tümü". */
   label: string;
   /**
-   * How many records the tab holds; shown, 0 included. `null` (or left out) while it is not known
-   * (4.2: the list is loading or failed): no count is drawn, never a false "0".
+   * How many records the tab holds; shown, 0 included. `null` while it is not known (4.2: the list
+   * is loading or failed): no count is drawn, never a false "0", and its room is kept (4.23), so the
+   * tabs stay where they are when it comes. Left out, the tab has no count and no room for one.
    */
   count?: number | null;
   /**
@@ -76,9 +77,18 @@ type HrefProps = BaseProps & {
 type Props = ButtonProps | LinkProps | HrefProps;
 
 const Count: FC<{ item: StatusTabItem }> = ({ item }) =>
-  item.count !== undefined && item.count !== null ? (
-    <span className={styles.tabs__count}>{item.count}</span>
-  ) : null;
+  item.count === undefined ? null : (
+    <span className={styles.tabs__slot}>
+      {item.count !== null && <span className={styles.tabs__count}>{item.count}</span>}
+    </span>
+  );
+
+/** The label: `data-label` draws it once more, bold and unseen, so the chosen tab is no wider. */
+const Label: FC<{ children: string }> = ({ children }) => (
+  <span className={styles.tabs__label} data-label={children}>
+    {children}
+  </span>
+);
 
 /**
  * The counted status tabs of a list (3.25, TASARIM §3): every tab shows its count, the arrows move
@@ -123,7 +133,7 @@ const StatusTabs: FC<Props> = ({
               className={cx(styles.tabs__tab, isActive && styles['tabs__tab--active'])}
               {...linkProps}
             >
-              <span className={styles.tabs__label}>{item.label}</span>
+              <Label>{item.label}</Label>
               <Count item={item} />
             </UiLink>
           );
@@ -177,7 +187,7 @@ const StatusTabs: FC<Props> = ({
             className={cx(styles.tabs__tab, isActive && styles['tabs__tab--active'])}
             onClick={() => select(item.id)}
           >
-            <span className={styles.tabs__label}>{item.label}</span>
+            <Label>{item.label}</Label>
             <Count item={item} />
           </button>
         );

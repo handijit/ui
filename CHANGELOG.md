@@ -8,6 +8,25 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.23.0] - 2026-12-24
+
+### Added
+
+- **`Tour` marks the element its step shows** (`data-ui-tour-target`, while the step stands), and `AppShellNav` fills a
+  marked item like the chosen one: the step on a menu item that opens no page ("Yardım") was the only one that stood
+  bare in the spotlight.
+- `StatusTabs` keeps the room of a count that is not known yet (`count: null`), so the tabs stay where they are when
+  the counts come. Two digits have room; from the third on the tab grows by the digit. Leave `count` out for a tab that
+  has none.
+
+### Fixed
+
+- **An open dialog no longer pushes the page aside.** The scroll lock wrote `scrollbar-gutter: stable` also where the
+  page had no scrollbar; with Windows' scrollbars a program's content moved 15px to the left behind every dialog. The
+  room is kept only for a bar that is there, and once: by the gutter, or by padding of the measured width.
+- **Choosing a status tab moves none of the others:** every tab is as wide as its bold text.
+- **`AppShell`'s content pane has ui's own scrollbar** (`custom-scrollbar`), as its menu, `Modal` and `Drawer` have.
+
 ## [4.22.10] - 2026-12-24
 
 ### Fixed

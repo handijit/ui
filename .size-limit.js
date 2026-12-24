@@ -12,13 +12,13 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    limit: '103 kB',
+    limit: '103.3 kB',
     gzip: true,
   },
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    limit: '49.2 kB',
+    limit: '49.4 kB',
     gzip: true,
   },
   {
@@ -177,7 +177,7 @@ export default [
     name: 'only InstallmentTable',
     path: 'build/index.js',
     import: '{ InstallmentTable }',
-    limit: '8.7 kB',
+    limit: '8.9 kB',
     gzip: true,
   },
   {
@@ -275,7 +275,7 @@ export default [
     name: 'AppShell with its navigation',
     path: 'build/index.js',
     import: '{ AppShell, AppShellNav }',
-    limit: '10.4 kB',
+    limit: '10.6 kB',
     gzip: true,
   },
   {
@@ -348,7 +348,7 @@ export default [
     name: 'only Tour (Button, focus stack)',
     path: 'build/index.js',
     import: '{ Tour }',
-    limit: '6 kB',
+    limit: '6.2 kB',
     gzip: true,
   },
   {
@@ -367,7 +367,7 @@ export default [
     name: 'FacetSidebar with FacetSection (Drawer, Disclosure, Checkbox, Radio, MoneyInput)',
     path: 'build/index.js',
     import: '{ FacetSidebar, FacetSection }',
-    limit: '10 kB',
+    limit: '10.2 kB',
     gzip: true,
   },
   {
@@ -437,7 +437,7 @@ export default [
     name: 'only MegaMenu (Drawer, Disclosure)',
     path: 'build/index.js',
     import: '{ MegaMenu }',
-    limit: '6.6 kB',
+    limit: '6.8 kB',
     gzip: true,
   },
   {

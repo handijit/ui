@@ -1,0 +1,68 @@
+import { expect, type Page, test } from '@playwright/test';
+
+/*
+ * NOTHING MOVES BY ITSELF: an opened dialog, a count that comes later and a chosen tab leave the
+ * rest of the page where it was. Windows' scrollbars take room; Chromium draws such a bar on every
+ * system once the page styles it, so the 15px one is measured on a Mac too (its gutter stays the
+ * system's: none on a Mac, where the padding keeps the width).
+ */
+test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
+
+const BAR = '::-webkit-scrollbar { width: 15px; height: 15px; background: #eee; }';
+
+const withClassicBars = (page: Page, more = '') =>
+  page.addInitScript(css => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  }, BAR + more);
+
+/** The width the page's content has: a block in it, inside the body's padding. */
+const pageWidth = (page: Page) =>
+  page.evaluate(() => {
+    const block = document.body.appendChild(document.createElement('div'));
+    const { width } = block.getBoundingClientRect();
+    block.remove();
+    return width;
+  });
+
+for (const [name, css, width] of [
+  ['a page without a scrollbar', '', 1280],
+  ['a page with a scrollbar', 'body { min-height: 3000px; }', 1265],
+] as const)
+  test(`${name} is as wide behind a dialog as without it`, async ({ page }) => {
+    await withClassicBars(page, css);
+    await page.goto('/?solo=ToastHub&dialog=sm&notices=0');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const behind = await pageWidth(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+
+    expect(await pageWidth(page)).toBe(width);
+    expect(behind).toBe(width);
+  });
+
+const lefts = (page: Page) =>
+  page
+    .getByRole('tab')
+    .evaluateAll(tabs => tabs.map(tab => Math.round(tab.getBoundingClientRect().left * 10) / 10));
+
+test('the status tabs stay where they are when their counts come', async ({ page }) => {
+  await page.goto('/?solo=StatusTabs&counts=later');
+  await page.evaluate(() => document.fonts.ready);
+  const before = await lefts(page);
+  await page.getByRole('button', { name: 'Sayıları getir' }).click();
+  await expect(page.getByRole('tab').first()).toHaveText(/\d/);
+
+  expect(await lefts(page)).toEqual(before);
+});
+
+test('choosing a status tab moves none of the others', async ({ page }) => {
+  await page.goto('/?solo=StatusTabs&counts=later');
+  await page.evaluate(() => document.fonts.ready);
+  const before = await lefts(page);
+  for (const tab of await page.getByRole('tab').all()) {
+    await tab.click();
+    expect(await lefts(page)).toEqual(before);
+  }
+});

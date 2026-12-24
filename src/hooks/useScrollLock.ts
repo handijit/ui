@@ -17,6 +17,7 @@ let previous: {
   top: string;
   width: string;
   paddingRight: string;
+  gutter: string;
   scrollY: number;
 } | null = null;
 
@@ -36,6 +37,26 @@ const isIOS = (): boolean => {
   return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
 };
 
+/**
+ * The lock takes the page's scrollbar away; its room is kept, so nothing moves. Called only when a
+ * bar was there: a page that does not scroll (a desktop program, whose shell is exactly the window)
+ * and an overlay bar have no room to keep, and a gutter written there pushed the page 15px aside.
+ *
+ * One of the two keeps it, never both. The gutter also holds what is fixed to the window, but it is
+ * as wide as the system's bar; where the page's bar had another width, or there is no gutter, the
+ * measured difference is written as padding instead.
+ */
+const keepWidth = (width: number): void => {
+  const { body, documentElement: root } = document;
+  const grown = (): number => root.getBoundingClientRect().width - width;
+
+  root.style.setProperty('scrollbar-gutter', 'stable');
+  if (grown() === 0) return;
+
+  root.style.removeProperty('scrollbar-gutter');
+  body.style.paddingRight = `${(parseFloat(getComputedStyle(body).paddingRight) || 0) + grown()}px`;
+};
+
 const lock = (): void => {
   lockCount += 1;
   if (lockCount > 1) return;
@@ -49,15 +70,15 @@ const lock = (): void => {
     top: body.style.top,
     width: body.style.width,
     paddingRight: body.style.paddingRight,
+    gutter: rootStyle.getPropertyValue('scrollbar-gutter'),
     scrollY,
   };
 
-  /* Cubugun genisligi: `scrollbar-gutter` desteklenmiyorsa dolgu olarak yazilir. */
-  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-  if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
-
-  rootStyle.setProperty('scrollbar-gutter', 'stable');
+  const root = document.documentElement;
+  const isScrollbarShown = window.innerWidth > root.clientWidth;
+  const width = root.getBoundingClientRect().width;
   body.style.overflow = 'hidden';
+  if (isScrollbarShown) keepWidth(width);
 
   if (isIOS()) {
     body.style.position = 'fixed';
@@ -78,7 +99,9 @@ const unlock = (): void => {
   body.style.top = previous.top;
   body.style.width = previous.width;
   body.style.paddingRight = previous.paddingRight;
-  document.documentElement.style.removeProperty('scrollbar-gutter');
+  if (previous.gutter)
+    document.documentElement.style.setProperty('scrollbar-gutter', previous.gutter);
+  else document.documentElement.style.removeProperty('scrollbar-gutter');
 
   previous = null;
 

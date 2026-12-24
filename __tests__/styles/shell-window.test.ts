@@ -79,6 +79,18 @@ describe('the side shell is exactly the window (4.3.2)', () => {
   });
 });
 
+describe("the program's scrollbars are ui's own (4.23)", () => {
+  test.each([
+    [SHELL, '.shell__content'],
+    [SHELL, '.shell__navigation'],
+    ['src/components/Modal/index.module.scss', '.modal__body'],
+    ['src/components/Drawer/index.module.scss', '.drawer__body'],
+  ])('%s %s', (file, selector) => {
+    expect(declarationsOf(file, selector)).toMatchObject({ 'scrollbar-width': 'thin' });
+    expect(declarationsOf(file, `${selector}::-webkit-scrollbar`)).toMatchObject({ width: '8px' });
+  });
+});
+
 describe('one content width (4.5.1)', () => {
   test('the content pane keeps the scrollbar room on every page, long or short', () => {
     expect(declarationsOf(SHELL, '.shell__content')).toMatchObject({

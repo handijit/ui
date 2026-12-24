@@ -186,3 +186,30 @@ describe('StatusTabs — a strip that does not fit', () => {
     expect(scrollTo).toHaveBeenCalledWith({ left: -120, behavior: 'instant' });
   });
 });
+
+describe('StatusTabs — tabs that do not move (4.23)', () => {
+  it('keeps the room of a count that is not known yet, and none for a tab without one', () => {
+    const { rerender } = render(draw('0', null));
+    const slots = () => [
+      ...screen.getAllByRole('tab').map(tab => tab.querySelectorAll('.tabs__slot').length),
+    ];
+    const before = slots();
+    expect(before.slice(0, 4)).toEqual([1, 1, 1, 1]);
+    expect(before.slice(4).every(count => count === 0)).toBe(true);
+    expect(screen.getAllByRole('tab')[0]).toHaveTextContent(/^\D+$/);
+
+    rerender(draw('0', 7));
+    expect(slots()).toEqual(before);
+    expect(screen.getAllByRole('tab')[0]).toHaveTextContent(/7$/);
+  });
+
+  it("draws every label's bold width, chosen or not", () => {
+    render(draw('0', 7));
+
+    for (const tab of screen.getAllByRole('tab'))
+      expect(tab.querySelector('[data-label]')).toHaveAttribute(
+        'data-label',
+        tab.querySelector('[data-label]')?.textContent ?? '',
+      );
+  });
+});

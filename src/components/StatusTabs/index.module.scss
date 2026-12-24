@@ -49,6 +49,30 @@
     font-weight: $weight-semibold;
   }
 
+  // As wide as its bold text in both weights: choosing a tab moves none of the others.
+  &__label {
+    display: inline-grid;
+
+    &::after {
+      content: attr(data-label);
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      font-weight: $weight-semibold;
+    }
+  }
+
+  // The count's room, there before the count is: two digits wide, so the tabs do not move when it comes.
+  &__slot {
+    display: inline-flex;
+    justify-content: center;
+    min-width: calc(2ch + 2 * (#{$space-1} + 2px));
+    min-height: 20px;
+    font-size: $font-size-caption;
+    font-weight: $weight-medium;
+    font-variant-numeric: tabular-nums;
+  }
+
   // The count beside the label: a quiet chip, cobalt on the chosen tab.
   &__count {
     display: inline-flex;

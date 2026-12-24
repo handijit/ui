@@ -40,6 +40,12 @@ describe('the selected sidebar item (4.3.1)', () => {
       expect(backgroundOf(state)).toBe(rest);
   });
 
+  test("a tour's target is filled like the chosen item, also one that opens no page (4.23)", () => {
+    expect(backgroundOf('.nav__item[data-ui-tour-target]')).toBe(
+      backgroundOf('.nav__item--active'),
+    );
+  });
+
   test('outranks the interactive surface: the same selectors, written after it', () => {
     const all = rules();
     const surfaceHover = all.findIndex(rule =>

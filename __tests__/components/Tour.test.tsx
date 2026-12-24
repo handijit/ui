@@ -361,6 +361,30 @@ describe('Tour', () => {
 });
 
 /* 4.7: tours across the program's screens, their loops, and the marks a check reads. */
+describe('the mark on what a step shows (4.23)', () => {
+  const marked = () =>
+    [...document.querySelectorAll('[data-ui-tour-target]')].map(element => element.id);
+
+  it('moves with the steps and goes with the tour', () => {
+    page(['one', 'two']);
+    const draw = (isOpen: boolean) => (
+      <Tour steps={STEPS} isOpen={isOpen} onClose={() => {}} labels={LABELS} />
+    );
+    const { rerender } = render(draw(true));
+    expect(marked()).toEqual(['one']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'İleri' }));
+    expect(marked()).toEqual(['two']);
+    fireEvent.click(screen.getByRole('button', { name: 'İleri' }));
+    expect(marked()).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Geri' }));
+    expect(marked()).toEqual(['two']);
+    rerender(draw(false));
+    expect(marked()).toEqual([]);
+  });
+});
+
 describe('Tour across screens (4.7)', () => {
   it('brings a step’s screen up, waits for its target, then shows it', () => {
     jest.useFakeTimers();

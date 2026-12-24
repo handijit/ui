@@ -257,6 +257,8 @@ $item-font-size: var(--hd-type-title-5-size);
     // A 32px page edge.
     padding: $space-8;
 
+    @include custom-scrollbar;
+
     // Focused by the skip link (`tabindex="-1"`): the content itself needs no ring.
     &:focus {
       outline: none;
@@ -347,6 +349,11 @@ $item-font-size: var(--hd-type-title-5-size);
       background-color: $primary-soft;
       color: $primary-text;
       font-weight: $weight-semibold;
+    }
+
+    // The item a guided tour's step points at looks chosen, also one that opens no page (Yardım).
+    &[data-ui-tour-target] {
+      background-color: $primary-soft;
     }
 
     &--active:hover:not(:disabled):not([aria-disabled='true']),

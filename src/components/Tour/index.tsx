@@ -287,6 +287,14 @@ const Tour = ({
   const step = resolution ? steps[resolution.index] : undefined;
   const element = resolution?.element ?? null;
 
+  /* 4.23: the element shown carries a mark while its step stands: a menu item is drawn as chosen. */
+  useLayoutEffect(() => {
+    if (!element) return;
+
+    element.setAttribute('data-ui-tour-target', '');
+    return () => element.removeAttribute('data-ui-tour-target');
+  }, [element]);
+
   const measure = useCallback(
     (step: TourStep) => {
       const card = cardRef.current;

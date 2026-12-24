@@ -22,6 +22,7 @@ import { CaretDownFill, CheckLg } from 'react-bootstrap-icons';
 import useListboxNavigation from '../../hooks/useListboxNavigation';
 import usePortalSurface from '../../hooks/usePortalSurface';
 import usePositioning from '../../hooks/usePositioning';
+import useTypeahead from '../../hooks/useTypeahead';
 
 import { SHEET_MEDIA_QUERY } from '../../constants/breakpoint.constants';
 import { cx } from '../../helpers/class-name.helper';
@@ -93,6 +94,7 @@ type Props<T extends string> = {
  * | Enter, Space | opens the list | chooses the highlighted option |
  * | Up, Down | opens the list | moves the highlight |
  * | Home, End | – | the first, the last option |
+ * | A letter | – | goes to the next option that starts with it, or with the word typed |
  * | Escape | – | closes the list |
  * | Ctrl/Cmd+Enter | left to the form (its main action) | as Enter |
  */
@@ -202,16 +204,20 @@ const SelectBase = <T extends string>(
 
   /* KLAVYE MODELI `useListboxNavigation`da — `Combobox`la AYNI kanca. */
   const { activeIndex, setActiveIndex, listRef, handleKeyDown } =
-    useListboxNavigation<HTMLUListElement>({
-      count: options.length,
-      isOpen,
-      initialIndex: selectedIndex >= 0 ? selectedIndex : 0,
-      onSelect: index => {
-        const option = options[index];
-        if (option) selectOption(option);
+    useListboxNavigation<HTMLUListElement>(
+      {
+        count: options.length,
+        isOpen,
+        initialIndex: selectedIndex >= 0 ? selectedIndex : 0,
+        onSelect: index => {
+          const option = options[index];
+          if (option) selectOption(option);
+        },
+        onClose: close,
       },
-      onClose: close,
-    });
+      { hasSpaceSelect: true },
+    );
+  const handleTyping = useTypeahead(options, activeIndex, setActiveIndex);
 
   /* Alt sayfada odak listenin kendisine gecer: ok tuslari orada isler. */
   useEffect(() => {
@@ -249,7 +255,7 @@ const SelectBase = <T extends string>(
       return;
     }
 
-    handleKeyDown(event);
+    if (!handleTyping(event)) handleKeyDown(event);
   };
 
   const renderList = (isSheet: boolean) => (

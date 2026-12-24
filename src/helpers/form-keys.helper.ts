@@ -45,9 +45,14 @@ const isOneLineField = (target: EventTarget | null): boolean =>
 const isFormShortcut = (event: Pick<KeyLike, 'key' | 'ctrlKey' | 'metaKey'>): boolean =>
   event.key === 'Enter' && (event.ctrlKey || event.metaKey);
 
-/** An open picker (a combobox with its list shown) answers Enter itself. */
+/**
+ * An open picker (a combobox with its list shown, a menu's button) answers Enter itself. What only
+ * folds (a tree's open branch, a disclosure) is no picker.
+ */
 const isOpenPicker = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement && target.getAttribute('aria-expanded') === 'true';
+  target instanceof HTMLElement &&
+  target.getAttribute('aria-expanded') === 'true' &&
+  !target.matches('[role="treeitem"], button:not([aria-haspopup], [role="combobox"])');
 
 /**
  * Whether this key press runs the form's main action: Enter in a one-line field, Ctrl/Cmd+Enter

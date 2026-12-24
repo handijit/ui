@@ -8,6 +8,18 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+### Added
+
+- `Select`: typing in the open list goes to the option that starts with the letters typed (WAI-ARIA listbox). The
+  letters are Turkish: "ş" goes to "Şanlıurfa", and "san" finds it too when nothing starts with "san".
+
+### Fixed
+
+- `Select`: Space chooses the highlighted option, as its table of keys always said; it closed the list unchosen.
+- Ctrl/Cmd+Enter runs the form's main action from a `TreeSelect` in the page, a `SortableList` handle, a manual `Tabs`
+  strip and a `DataTable` row too. They took it as their own Enter. An item in the hand is put down and an open
+  dropdown chooses, as before. An open branch or a disclosure no longer keeps the key from the form.
+
 ## [4.24.1] - 2026-12-24
 
 ### Added

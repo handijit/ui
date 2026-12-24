@@ -21,6 +21,7 @@ import { ExclamationCircleFill } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { columnName } from '../../helpers/table-column.helper';
 import usePrinting from '../../hooks/usePrinting';
@@ -551,6 +552,7 @@ const DataTable = <T,>({
       End: rowCount - 1,
     };
 
+    if (isFormShortcut(event)) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       activate(index);

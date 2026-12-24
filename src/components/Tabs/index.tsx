@@ -14,6 +14,7 @@ import {
 import { isDefined } from '@handijitcom/utils';
 
 import { cx } from '../../helpers/class-name.helper';
+import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { stripKey } from '../../helpers/scroll.helper';
 import ScrollStrip from '../ScrollStrip';
 
@@ -141,6 +142,7 @@ const Tabs: FC<Props> = ({
 
   /** Ok tuşlarıyla gezinme; başta/sonda döner. */
   const handleKeyDown = (event: KeyboardEvent) => {
+    if (isFormShortcut(event)) return;
     if (isManualActivation && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       const focused = items[safeFocusIndex];

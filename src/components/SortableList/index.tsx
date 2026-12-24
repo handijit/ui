@@ -16,6 +16,7 @@ import { GripVertical } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { resolveFormatter, resolveLabel } from '../../helpers/label.helper';
 import { moveItem, nearestIndex } from '../../helpers/sortable.helper';
 import useAnnounce from '../../hooks/useAnnounce';
@@ -201,6 +202,9 @@ const SortableList = <T,>({
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, item: T, index: number) => {
     const key = getKey(item);
     const isGrabbed = drag?.key === key && drag.mode === 'keyboard';
+
+    /* Ctrl/Cmd+Enter is the form's; an item in the hand is put down first. */
+    if (!isGrabbed && isFormShortcut(event)) return;
 
     if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();

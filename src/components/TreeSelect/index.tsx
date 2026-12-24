@@ -17,6 +17,7 @@ import { CaretDownFill, CaretRightFill, CheckLg, Search, XLg } from 'react-boots
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { matchesSearch } from '../../helpers/text.helper';
 import { useUi } from '../../theme/context';
@@ -243,6 +244,8 @@ const TreeSelect = (props: TreeSelectProps) => {
     visible[0]?.node.value;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    /* A tree in the page leaves Ctrl/Cmd+Enter to the form; an open dropdown takes it as Enter. */
+    if (!isDropdown && isFormShortcut(event)) return;
     const index = visible.findIndex(item => itemRefs.current.get(item.node.value) === event.target);
     if (index < 0) return;
     const item = visible[index];

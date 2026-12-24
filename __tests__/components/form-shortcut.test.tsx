@@ -5,13 +5,17 @@ import userEvent from '@testing-library/user-event';
 
 import Button from '@/components/Button';
 import Combobox from '@/components/Combobox';
+import DataTable from '@/components/DataTable';
 import DateField from '@/components/DateField';
 import FormDialog from '@/components/FormDialog';
 import Menu from '@/components/Menu';
 import Select from '@/components/Select';
+import SortableList from '@/components/SortableList';
+import Tabs from '@/components/Tabs';
 import TagInput from '@/components/TagInput';
 import TreeSelect from '@/components/TreeSelect';
 import UiProvider from '@/theme/UiProvider';
+import { LABELS } from '@tests/fixtures/labels';
 
 /*
  * Ctrl/Cmd+Enter runs a form's main action from every field of it (`isMainActionKey`). A closed
@@ -26,7 +30,7 @@ const noop = () => {};
 const setup = (field: ReactNode) => {
   const onSubmit = jest.fn();
   render(
-    <UiProvider>
+    <UiProvider labels={LABELS}>
       <FormDialog isOpen onClose={noop} onSubmit={onSubmit} title="Kayıt" submitLabel="Kaydet">
         {field}
       </FormDialog>
@@ -98,6 +102,100 @@ describe('Ctrl/Cmd+Enter on a closed picker', () => {
     await user.keyboard('{Enter}');
 
     expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('Ctrl/Cmd+Enter on what takes Enter itself', () => {
+  const taken = jest.fn();
+  const PARTS: [name: string, part: ReactNode, stop: () => HTMLElement][] = [
+    [
+      'an open branch of a tree',
+      <TreeSelect
+        key="t"
+        label="Kategoriler"
+        nodes={[{ value: 'fren', label: 'Fren', children: OPTIONS }]}
+        expanded={['fren']}
+        value={null}
+        onChange={taken}
+      />,
+      () => screen.getByRole('treeitem', { name: /^Fren/ }),
+    ],
+    [
+      'the handle of a sortable list',
+      <SortableList
+        key="s"
+        label="Görseller"
+        items={['Ön', 'Arka']}
+        getKey={item => item}
+        getLabel={item => item}
+        onReorder={taken}
+        renderItem={(_item, { handle }) => handle}
+      />,
+      () => screen.getAllByRole('button', { name: /Ön/ })[0],
+    ],
+    [
+      'a tab chosen by hand',
+      <Tabs
+        key="b"
+        isManualActivation
+        items={[
+          { id: 'a', label: 'Bir' },
+          { id: 'b', label: 'İki' },
+        ]}
+        onChange={taken}
+      />,
+      () => screen.getByRole('tab', { name: 'Bir' }),
+    ],
+    [
+      'a row of a table',
+      <DataTable
+        key="d"
+        label="Kayıtlar"
+        columns={[{ key: 'label', label: 'Ad', render: row => row.label }]}
+        rows={OPTIONS}
+        getRowKey={row => row.value}
+        onRowActivate={taken}
+      />,
+      () => screen.getByRole('row', { name: 'Türkiye' }),
+    ],
+  ];
+
+  it.each(PARTS)('%s leaves the key to the form', async (_name, part, stop) => {
+    taken.mockClear();
+    const user = userEvent.setup();
+    const onSubmit = setup(part);
+    stop().focus();
+    await user.keyboard('{Control>}{Enter}{/Control}');
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(taken).not.toHaveBeenCalled();
+  });
+
+  it('an item in the hand is put down, and a dropdown tree chooses, as with Enter', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const onReorder = jest.fn();
+    const onSubmit = setup(
+      <>
+        <TreeSelect isDropdown label="Ülke" nodes={OPTIONS} value={null} onChange={onChange} />
+        <SortableList
+          label="Görseller"
+          items={['Ön', 'Arka']}
+          getKey={item => item}
+          getLabel={item => item}
+          onReorder={onReorder}
+          renderItem={(_item, { handle }) => handle}
+        />
+      </>,
+    );
+    screen.getAllByRole('button', { name: /Ön/ })[0].focus();
+    await user.keyboard('{Enter}{ArrowDown}{Control>}{Enter}{/Control}');
+    expect(onReorder).toHaveBeenCalledWith(['Arka', 'Ön']);
+
+    screen.getByRole('combobox', { name: 'Ülke' }).focus();
+    await user.keyboard('{ArrowDown}{Control>}{Enter}{/Control}');
+    expect(onChange).toHaveBeenCalledWith('tr');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

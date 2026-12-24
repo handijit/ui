@@ -22,10 +22,13 @@ export type {
 export type { SearchCellSource as TableSearchCellSource } from './search';
 export { default as useDraftRows, type DraftRowsOptions } from './drafts';
 
-const scaledText = (value: number | null, scaleDigits: number, minFractionDigits: number) =>
-  value === null
-    ? null
-    : formatScaledValue(value, { scaleDigits, minFractionDigits, isGrouped: true });
+const scaledText = (
+  value: number | null,
+  scaleDigits: number,
+  minFractionDigits: number,
+  isGrouped = true,
+) =>
+  value === null ? null : formatScaledValue(value, { scaleDigits, minFractionDigits, isGrouped });
 
 /** A closed cell is only read; so is one a new row has no `set` for. */
 const editor = <T, S extends { canEdit?: (row: T) => boolean; set?: unknown }>(
@@ -87,7 +90,13 @@ export type NumberCellOptions<T> = ScaledCellOptions<T> & {
   scaleDigits?: number;
   /** Decimal places a person may type; `scaleDigits` by default. */
   maxFractionDigits?: number;
-  /** After the number while it is typed ("kg"). */
+  /** Decimal places always shown (a unit price: 2); none by default. */
+  minFractionDigits?: number;
+  /** Grouped by three; `false` for a number that is no quantity (a model year). */
+  isGrouped?: boolean;
+  /** Before the number while it is typed ("%"). */
+  prefix?: string;
+  /** After it ("kg"). */
   suffix?: string;
 };
 
@@ -95,6 +104,9 @@ export type NumberCellOptions<T> = ScaledCellOptions<T> & {
 export const numberCell = <T,>({
   scaleDigits = 0,
   maxFractionDigits,
+  minFractionDigits = 0,
+  isGrouped = true,
+  prefix,
   suffix,
   min,
   max,
@@ -103,12 +115,15 @@ export const numberCell = <T,>({
   fieldCell({
     ...options,
     isEnd: true,
-    format: value => scaledText(value, scaleDigits, 0),
+    format: value => scaledText(value, scaleDigits, minFractionDigits, isGrouped),
     field: field => (
       <ScaledInput
         size="sm"
         scaleDigits={scaleDigits}
         maxFractionDigits={maxFractionDigits}
+        minFractionDigits={minFractionDigits}
+        isGrouped={isGrouped}
+        prefix={prefix}
         suffix={suffix}
         min={min}
         max={max}
@@ -162,20 +177,28 @@ export const moneyCell = <T,>({
   });
 
 export type DateCellOptions<T> = CellOptions<T, string | null> & {
+  /** `DateField.type`; other than `date`, the value and the bounds are that input's own text. */
+  type?: 'date' | 'datetime-local' | 'month' | 'time';
   /** ISO dates (`YYYY-MM-DD`). */
   min?: string;
   max?: string;
 };
 
 /** A cell of a day, as an ISO date; `null` is none. */
-export const dateCell = <T,>({ min, max, ...options }: DateCellOptions<T>): DataTableCellEdit<T> =>
+export const dateCell = <T,>({
+  type = 'date',
+  min,
+  max,
+  ...options
+}: DateCellOptions<T>): DataTableCellEdit<T> =>
   fieldCell({
     ...options,
-    minWidth: '9.5rem',
-    format: value => value && formatDate(value),
+    minWidth: type === 'datetime-local' ? '13rem' : '9.5rem',
+    format: value => (type === 'date' && value !== null ? formatDate(value) : value),
     field: field => (
       <DateField
         size="sm"
+        type={type}
         min={min}
         max={max}
         value={field.value ?? ''}
@@ -238,6 +261,7 @@ export const searchCell = <T, TOption extends ComboboxOption = ComboboxOption>({
   isLoading,
   labels,
   freeLabel,
+  isClearable,
   valueLabel,
   ...rest
 }: SearchCellOptions<T, TOption>): DataTableCellEdit<T> =>
@@ -255,6 +279,7 @@ export const searchCell = <T, TOption extends ComboboxOption = ComboboxOption>({
         isLoading={isLoading}
         labels={labels}
         freeLabel={freeLabel}
+        isClearable={isClearable}
         field={field}
         valueLabel={valueLabel(row)}
       />

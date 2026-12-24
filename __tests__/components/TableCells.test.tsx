@@ -383,6 +383,47 @@ describe('each kind of cell', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
+  it('a model year is not grouped, a time and an emptied day are kept as they are', async () => {
+    const { onSave } = pending();
+    render(
+      <Table
+        columns={[
+          {
+            key: 'count',
+            label: 'Yıl',
+            render: row => row.count,
+            edit: numberCell({ isGrouped: false, value: row => row.count, onSave }),
+          },
+          {
+            key: 'day',
+            label: 'Saat',
+            render: () => '09:00',
+            edit: dateCell({ type: 'time', value: () => '09:00', onSave }),
+          },
+          {
+            key: 'end',
+            label: 'Bitiş',
+            render: row => row.day,
+            edit: dateCell({ type: 'datetime-local', value: () => '2026-12-24T09:00', onSave }),
+          },
+        ]}
+      />,
+    );
+    await userEvent.click(cell(/^Yıl/));
+    await press('2019{Enter}');
+    expect(cell(/^Yıl 2019$/)).toBeInTheDocument();
+    for (const [label, value] of [
+      ['Saat', '10:30'],
+      ['Bitiş', ''],
+    ]) {
+      await userEvent.click(cell(new RegExp(`^${label}`)));
+      fireEvent.change(screen.getByLabelText(label, { selector: 'input' }), { target: { value } });
+      await press('{Enter}');
+      expect(onSave).toHaveBeenLastCalledWith(ROW, value || null, undefined);
+    }
+    expect(cell(/^Saat 10:30$/)).toBeInTheDocument();
+  });
+
   it('a list opens with its cell, a choice saves it', async () => {
     const { onSave, answer } = pending();
     const columns = (options: Parameters<typeof selectCell<Row, 'main' | 'van'>>[0]['options']) => [
@@ -499,6 +540,15 @@ describe('a searched cell', () => {
     await userEvent.click(cell(/Parça/));
     await userEvent.click(await screen.findByRole('option', { name: /Disk/ }));
     expect(cell(/Parça Disk/)).toHaveFocus();
+  });
+
+  it('takes the value away with the cross', async () => {
+    const onSave = jest.fn(() => null);
+    render(<Table columns={[partColumn({ onSave, isClearable: true })]} />);
+    await userEvent.click(cell(/Parça/));
+    await userEvent.click(screen.getByRole('button', { name: 'Temizle' }));
+    expect(onSave).toHaveBeenCalledWith(ROW, null, null);
+    expect(screen.queryByRole('combobox')).toBeNull();
   });
 
   it('takes what is typed as it is', async () => {

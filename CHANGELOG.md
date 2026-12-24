@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.24.1] - 2026-12-24
+
+### Added
+
+- `searchCell` takes `isClearable` (a cross saves `null`), `numberCell` takes `minFractionDigits`, `isGrouped` and
+  `prefix`, `dateCell` takes `type` (a time, a day with its time).
+
 ## [4.24.0] - 2026-12-24
 
 ### Added

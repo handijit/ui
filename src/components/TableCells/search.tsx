@@ -23,6 +23,8 @@ export type SearchCellSource<TOption extends ComboboxOption> = {
    * ("Yazdığınız gibi eklenir"). `onSave` and `set` then get the text and a `null` option.
    */
   freeLabel?: string;
+  /** The value may be taken away: a cross in the field saves `null`. */
+  isClearable?: boolean;
 };
 
 type Props<TOption extends ComboboxOption> = SearchCellSource<TOption> & {
@@ -41,6 +43,7 @@ const SearchField = <TOption extends ComboboxOption>({
   isLoading,
   labels,
   freeLabel,
+  isClearable,
   field,
   valueLabel,
 }: Props<TOption>) => {
@@ -67,6 +70,7 @@ const SearchField = <TOption extends ComboboxOption>({
   return (
     <Combobox
       size="sm"
+      isClearable={isClearable}
       options={shown}
       value={field.value}
       label={field.label}
@@ -85,12 +89,9 @@ const SearchField = <TOption extends ComboboxOption>({
       aria-describedby={field.describedBy}
       aria-invalid={field.isInvalid}
       onChange={value => {
-        /* No clear button is drawn: a choice is never `null`. */
-        const chosen = value as string;
-        const isFree = chosen.startsWith(FREE);
         field.onPick(
-          isFree ? chosen.slice(FREE.length) : chosen,
-          options.find(option => option.value === chosen) ?? null,
+          value?.startsWith(FREE) ? value.slice(FREE.length) : value,
+          options.find(option => option.value === value) ?? null,
         );
       }}
     />

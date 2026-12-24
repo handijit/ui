@@ -71,7 +71,11 @@ const Chip = /*#__PURE__*/ forwardRef<HTMLButtonElement, Props>(
           </span>
         )}
         {children && (
-          <span className={styles.chip__label} title={clampTitle(children)}>
+          <span
+            className={styles.chip__label}
+            title={clampTitle(children)}
+            data-label={typeof children === 'string' ? children : undefined}
+          >
             {children}
           </span>
         )}

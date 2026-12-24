@@ -564,6 +564,8 @@ $menu-row-height: 56px;
   }
 
   .nav__label {
+    @include bold-room;
+
     flex: none;
     overflow: visible;
   }

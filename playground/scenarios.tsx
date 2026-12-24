@@ -307,10 +307,84 @@ const StatusTabsDemo = () => {
           { id: 'open', label: 'Açık', count: known(8) },
           { id: 'waiting', label: 'Onay bekliyor', count: known(3) },
           { id: 'ready', label: 'Hazır', count: known(2) },
-          { id: 'all', label: 'Tümü', count: known(41) },
+          { id: 'all', label: 'Tümü', count: known(1340), countDigits: 4 },
         ]}
       />
       {isLater && <Button onClick={() => setIsKnown(true)}>Sayıları getir</Button>}
+    </>
+  );
+};
+
+const CHOICES = ['Açık', 'Onay bekliyor', 'İşçilik tablosu', 'Tümü'].map((label, index) => ({
+  id: String(index),
+  label,
+}));
+
+/** Every row of choices on one page; "Sıradaki" moves the choice along all of them. */
+const ChosenDemo = () => {
+  const [chosen, setChosen] = useState('0');
+  const options = CHOICES.map(({ id, label }) => ({ value: id, label }));
+  const rows: Record<string, ReactNode> = {
+    Tabs: <Tabs items={CHOICES} activeId={chosen} onChange={setChosen} ariaLabel="Sekmeler" />,
+    TabsCard: (
+      <Tabs
+        variant="card"
+        size="lg"
+        items={CHOICES}
+        activeId={chosen}
+        onChange={setChosen}
+        ariaLabel="Kart"
+      />
+    ),
+    StatusTabs: (
+      <StatusTabs items={CHOICES} activeId={chosen} onChange={setChosen} ariaLabel="Durum" />
+    ),
+    ChipGroup: <ChipGroup label="Süzgeç" options={options} value={chosen} onChange={noop} />,
+    SegmentedControl: (
+      <SegmentedControl label="Görünüm" options={options} value={chosen} onChange={setChosen} />
+    ),
+    MegaMenu: (
+      <MegaMenu
+        items={CHOICES.map(({ id, label }) => ({ id, label, href: '#', isActive: id === chosen }))}
+      />
+    ),
+    Steps: <Steps label="Adımlar" steps={CHOICES} currentIndex={Number(chosen)} />,
+    RecordHeader: <RecordHeader title="Kayıt" stages={CHOICES} currentStageId={chosen} />,
+    Pagination: <Pagination page={Number(chosen) + 1} totalPages={4} onPageChange={noop} />,
+    ...Object.fromEntries(
+      (['stacked', 'inline'] as const).map(itemLayout => [
+        `AppShell-${itemLayout}`,
+        <AppShell
+          key={itemLayout}
+          layout="top"
+          navItemLayout={itemLayout}
+          navigation={
+            <AppShellNav
+              sections={[
+                {
+                  id: 'a',
+                  items: CHOICES.map(({ id, label }) => ({ id, label, href: `/${id}` })),
+                },
+              ]}
+              currentPath={`/${chosen}`}
+            />
+          }
+        >
+          {null}
+        </AppShell>,
+      ]),
+    ),
+  };
+  return (
+    <>
+      <Button onClick={() => setChosen(String((Number(chosen) + 1) % CHOICES.length))}>
+        Sıradaki
+      </Button>
+      {Object.entries(rows).map(([name, row]) => (
+        <div key={name} data-row={name}>
+          {row}
+        </div>
+      ))}
     </>
   );
 };
@@ -4067,6 +4141,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   StatusTabs: { default: <StatusTabsDemo /> },
+  Chosen: { default: <ChosenDemo /> },
   MoneyText: {
     default: <MoneyText kurus={123456} />,
     empty: <MoneyText kurus={null} />,

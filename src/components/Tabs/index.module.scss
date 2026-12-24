@@ -71,6 +71,10 @@
     }
   }
 
+  &__label {
+    @include bold-room;
+  }
+
   // The count sits on the label's scale: 12px medium on a quiet fill, cobalt when its tab is chosen.
   &__count {
     display: inline-flex;

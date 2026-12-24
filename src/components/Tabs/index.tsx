@@ -215,7 +215,9 @@ const Tabs: FC<Props> = ({
               className={cx(styles.tabs__tab, isActive && styles['tabs__tab--active'])}
               onClick={() => select(item.id)}
             >
-              <span className={styles.tabs__label}>{item.label}</span>
+              <span className={styles.tabs__label} data-label={item.label}>
+                {item.label}
+              </span>
               {isDefined(item.count) && <span className={styles.tabs__count}>{item.count}</span>}
             </button>
           );

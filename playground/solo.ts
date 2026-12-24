@@ -11,6 +11,8 @@ export const SOLO_ONLY = [
   'ContextMenu',
   /* 3.2: a whole-window frame (`min-height: 100dvh`, sticky sidebar). */
   'AppShell',
+  /* 4.23.1: one choice moved along every row whose chosen item looks different. */
+  'Chosen',
 ] as const;
 
 /** Drawn without the gallery's frame: these are the window, so a heading above pushes them out. */

@@ -93,7 +93,7 @@ const AppShellNavItemBase = ({
           {icon}
         </span>
       )}
-      <span className={styles.nav__label} title={label}>
+      <span className={styles.nav__label} title={label} data-label={label}>
         {label}
       </span>
       {badge !== undefined && badge > 0 && <CountBadge count={badge} />}
@@ -225,7 +225,7 @@ const SideGroup = ({
             {icon}
           </span>
         )}
-        <span className={styles.nav__label} title={label}>
+        <span className={styles.nav__label} title={label} data-label={label}>
           {label}
         </span>
         {badge !== undefined && badge > 0 && <CountBadge count={badge} />}

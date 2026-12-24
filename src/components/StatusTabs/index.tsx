@@ -1,6 +1,6 @@
 'use client';
 
-import { type FC, type KeyboardEvent, memo, useRef } from 'react';
+import { type CSSProperties, type FC, type KeyboardEvent, memo, useRef } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
 import { stripKey } from '../../helpers/scroll.helper';
@@ -20,6 +20,11 @@ export type StatusTabItem = {
    * tabs stay where they are when it comes. Left out, the tab has no count and no room for one.
    */
   count?: number | null;
+  /**
+   * 4.23.1: how many digits the count's room holds, two at least. A list that had 340 records when it
+   * was last open gives 3, so the tab does not widen when the count comes. Only room, never a number.
+   */
+  countDigits?: number;
   /**
    * 4.10: the address of the tab's view (`/panel/gelirler?durum=acik`). Given on every tab and
    * without `onChange`, the tabs are links — a plain string, so a server component can pass it
@@ -78,7 +83,14 @@ type Props = ButtonProps | LinkProps | HrefProps;
 
 const Count: FC<{ item: StatusTabItem }> = ({ item }) =>
   item.count === undefined ? null : (
-    <span className={styles.tabs__slot}>
+    <span
+      className={styles.tabs__slot}
+      style={
+        (item.countDigits ?? 0) > 2
+          ? ({ '--ui-status-tab-digits': item.countDigits } as CSSProperties)
+          : undefined
+      }
+    >
       {item.count !== null && <span className={styles.tabs__count}>{item.count}</span>}
     </span>
   );

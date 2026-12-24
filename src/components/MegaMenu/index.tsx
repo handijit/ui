@@ -454,7 +454,9 @@ const MegaMenu = ({
                         {item.icon}
                       </span>
                     )}
-                    {item.label}
+                    <span className={styles.top__label} data-label={item.label}>
+                      {item.label}
+                    </span>
                   </UiLink>
                 </li>
               );
@@ -487,7 +489,9 @@ const MegaMenu = ({
                       {item.icon}
                     </span>
                   )}
-                  {item.label}
+                  <span className={styles.top__label} data-label={item.label}>
+                    {item.label}
+                  </span>
                   <ChevronDown aria-hidden className={styles.top__chevron} />
                 </button>
 
@@ -539,7 +543,9 @@ const MegaMenu = ({
                 <span aria-hidden className={styles.top__icon}>
                   <ThreeDots />
                 </span>
-                {moreLabel}
+                <span className={styles.top__label} data-label={moreLabel}>
+                  {moreLabel}
+                </span>
                 <ChevronDown aria-hidden className={styles.top__chevron} />
               </button>
 

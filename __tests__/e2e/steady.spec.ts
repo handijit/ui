@@ -66,3 +66,44 @@ test('choosing a status tab moves none of the others', async ({ page }) => {
     expect(await lefts(page)).toEqual(before);
   }
 });
+
+/** Every item of the row and the marks between them, by where it stands. */
+const placesIn = (page: Page, row: string) =>
+  page.locator(`[data-row="${row}"]`).evaluate(element =>
+    [...element.querySelectorAll('a, button, li, label, [role="tab"], [role="radio"]')].map(
+      item => {
+        const { left, width } = item.getBoundingClientRect();
+        return [left, left + width] as const;
+      },
+    ),
+  );
+
+for (const row of [
+  'Tabs',
+  'TabsCard',
+  'StatusTabs',
+  'ChipGroup',
+  'SegmentedControl',
+  'MegaMenu',
+  'Steps',
+  'RecordHeader',
+  'Pagination',
+  'AppShell-stacked',
+  'AppShell-inline',
+])
+  test(`choosing another item of ${row} moves none of them`, async ({ page }) => {
+    await page.goto('/?solo=Chosen');
+    await page.evaluate(() => document.fonts.ready);
+    const before = await placesIn(page, row);
+    expect(before.length).toBeGreaterThan(3);
+    for (let step = 0; step < 4; step += 1) {
+      await page.getByRole('button', { name: 'Sıradaki', exact: true }).click();
+      const after = await placesIn(page, row);
+      expect(after).toHaveLength(before.length);
+      const moved = after.flatMap(([left, right], index) => [
+        Math.abs(left - (before[index]?.[0] ?? NaN)),
+        Math.abs(right - (before[index]?.[1] ?? NaN)),
+      ]);
+      expect(Math.max(...moved)).toBeLessThanOrEqual(0.5);
+    }
+  });

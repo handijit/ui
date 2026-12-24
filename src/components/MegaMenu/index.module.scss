@@ -86,6 +86,10 @@
     background-color: $state-hover;
   }
 
+  &__label {
+    @include bold-room;
+  }
+
   &__icon {
     display: inline-flex;
     font-size: $icon-sm;

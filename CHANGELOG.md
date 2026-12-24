@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.23.1] - 2026-12-24
+
+### Fixed
+
+- **Choosing an item moves none of its neighbours.** `Tabs`, `Chip` and `ChipGroup`, `MegaMenu`, `Steps`, the stages
+  of `RecordHeader` and the top menu of `AppShell` keep the room of their bold label from the start, as `StatusTabs` does since 4.23 (one mixin,
+  `bold-room`).
+
+### Added
+
+- `StatusTabs` items take `countDigits`: the room of a count not known yet, for a list that had three digits or
+  more the last time. Only room is kept, never a number.
+
 ## [4.23.0] - 2026-12-24
 
 ### Added

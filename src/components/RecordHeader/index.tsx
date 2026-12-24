@@ -84,7 +84,9 @@ const RecordHeader: FC<Props> = ({
                 className={cx(styles.stages__stage, styles[`stages__stage--${state}`])}
                 aria-current={state === 'current' ? 'step' : undefined}
               >
-                {stage.label}
+                <span className={styles.stages__label} data-label={stage.label}>
+                  {stage.label}
+                </span>
               </li>
             );
           })}

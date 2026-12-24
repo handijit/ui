@@ -186,6 +186,7 @@ $z-tooltip
 @mixin auto-grid
 @mixin backdrop-transition
 @mixin block-title
+@mixin bold-room
 @mixin bottom-sheet
 @mixin card
 @mixin choice-control

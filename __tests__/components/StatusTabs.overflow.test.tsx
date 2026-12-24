@@ -212,4 +212,23 @@ describe('StatusTabs — tabs that do not move (4.23)', () => {
         tab.querySelector('[data-label]')?.textContent ?? '',
       );
   });
+
+  it('keeps the room of as many digits as it is told, two at least', () => {
+    const digitsOf = (countDigits?: number) => {
+      const { container, unmount } = render(
+        <StatusTabs
+          ariaLabel="Durum"
+          activeId="a"
+          onChange={() => undefined}
+          items={[{ id: 'a', label: 'Tümü', count: null, countDigits }]}
+        />,
+      );
+      const room = container
+        .querySelector<HTMLElement>('.tabs__slot')
+        ?.style.getPropertyValue('--ui-status-tab-digits');
+      unmount();
+      return room;
+    };
+    expect([digitsOf(), digitsOf(1), digitsOf(4)]).toEqual(['', '', '4']);
+  });
 });

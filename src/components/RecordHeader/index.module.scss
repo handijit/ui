@@ -99,9 +99,6 @@
     min-width: 0;
     color: $text-3;
     font-size: $font-size-small;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 
     &::before {
       content: '';
@@ -110,6 +107,11 @@
       border-radius: $radius-pill;
       background-color: $bg-inset;
     }
+  }
+
+  &__label {
+    @include truncate;
+    @include bold-room;
   }
 
   &__stage--done {

@@ -12,6 +12,10 @@ README of the 1.0.0 tarball.
 
 - `Select`: typing in the open list goes to the option that starts with the letters typed (WAI-ARIA listbox). The
   letters are Turkish: "ş" goes to "Şanlıurfa", and "san" finds it too when nothing starts with "san".
+- `RecordHeader stagesAt="beside"`: the stages as one thin line at the right under the actions, a short dash before each
+  name. The default (`below`) is unchanged.
+- `DataTable`, `MegaMenu`, the docked `Tour` card, `InstallmentTable` and `Prose` scroll with ui's own thin scrollbar
+  instead of the system's.
 
 ### Fixed
 

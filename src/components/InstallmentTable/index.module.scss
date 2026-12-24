@@ -135,6 +135,7 @@
 }
 
 .compact {
+  @include custom-scrollbar;
   @include stack($space-3);
 
   position: relative;

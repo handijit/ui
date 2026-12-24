@@ -355,6 +355,31 @@ describe('RecordHeader', () => {
     rerender(<RecordHeader title="Kayıt" stages={[{ id: 'a', label: 'Kabul' }]} testId="head" />);
     expect(screen.getByRole('listitem')).not.toHaveAttribute('aria-current');
   });
+
+  it('draws the stages as one thin line under the actions on request (4.25)', () => {
+    const stages = [
+      { id: 'a', label: 'Kabul' },
+      { id: 'b', label: 'Teslim' },
+    ];
+    const { rerender } = render(
+      <RecordHeader
+        title="Kayıt"
+        stages={stages}
+        currentStageId="b"
+        stagesAt="beside"
+        actions={<button type="button">Teslim et</button>}
+      />,
+    );
+    const actions = screen.getByRole('button', { name: 'Teslim et' }).parentElement;
+    expect(actions).toContainElement(screen.getByRole('list'));
+    expect(screen.getAllByRole('listitem')[1]).toHaveAttribute('aria-current', 'step');
+
+    /* The stages stand there without an action too, and nothing is drawn for neither. */
+    rerender(<RecordHeader title="Kayıt" stages={stages} stagesAt="beside" />);
+    expect(screen.getByRole('list').parentElement?.className).toContain('header__actions');
+    rerender(<RecordHeader title="Kayıt" stagesAt="beside" testId="head" />);
+    expect(screen.getByTestId('head').querySelector('[class*="header__actions"]')).toBeNull();
+  });
 });
 
 describe('Button disabledReason', () => {

@@ -2,6 +2,8 @@
 @use '../../styles/mixins' as *;
 
 .wrapper {
+  @include custom-scrollbar;
+
   overflow: auto;
 
   position: relative;

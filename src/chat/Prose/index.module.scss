@@ -92,6 +92,8 @@
 
   // Tablo satır içinde yatay kayar: ayrıştırıcı sarmalayıcı eklemediği için kayma tablonun kendisinde.
   table {
+    @include custom-scrollbar;
+
     display: block;
     max-width: 100%;
     margin: 0.9em 0;
@@ -117,6 +119,8 @@
 
   // KaTeX: blok formül taşarsa yatay kayar, sayfayı genişletmez.
   :global(.katex-display) {
+    @include custom-scrollbar;
+
     margin: 0.9em 0;
     // Kapsayıcı blok: içindeki gizli metin (`visually-hidden`) kabın dışına taşmaz.
     position: relative;

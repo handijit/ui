@@ -22,6 +22,12 @@ type Props = {
   stages?: readonly RecordStage[];
   /** The current stage's id; stages before it read as done. */
   currentStageId?: string;
+  /**
+   * Where the stages stand (4.25). `below` (default): bars across the card, each over its name.
+   * `beside`: one thin line at the right under the actions, a short dash before each name; for a
+   * record of few stages, whose head stays a line shorter.
+   */
+  stagesAt?: 'below' | 'beside';
   /** The way back to the list (a link or a button), before the title. */
   back?: ReactNode;
   /** The record's actions: a `NextStepBar`. */
@@ -48,6 +54,7 @@ const RecordHeader: FC<Props> = ({
   meta,
   stages,
   currentStageId,
+  stagesAt = 'below',
   back,
   actions,
   isSticky = true,
@@ -57,6 +64,25 @@ const RecordHeader: FC<Props> = ({
 }) => {
   const current = stages?.findIndex(stage => stage.id === currentStageId) ?? -1;
   const Title = headingLevel === 2 ? 'h2' : 'h1';
+
+  const bar = stages && stages.length > 0 && (
+    <ol className={cx(styles.stages, stagesAt === 'beside' && styles['stages--beside'])}>
+      {stages.map((stage, index) => {
+        const state = index < current ? 'done' : index === current ? 'current' : 'next';
+        return (
+          <li
+            key={stage.id}
+            className={cx(styles.stages__stage, styles[`stages__stage--${state}`])}
+            aria-current={state === 'current' ? 'step' : undefined}
+          >
+            <span className={styles.stages__label} data-label={stage.label}>
+              {stage.label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
 
   return (
     <header
@@ -72,26 +98,14 @@ const RecordHeader: FC<Props> = ({
           </div>
           {meta && <p className={styles.header__meta}>{meta}</p>}
         </div>
-        {actions && <div className={styles.header__actions}>{actions}</div>}
+        {(actions || (stagesAt === 'beside' && bar)) && (
+          <div className={styles.header__actions}>
+            {actions}
+            {stagesAt === 'beside' && bar}
+          </div>
+        )}
       </div>
-      {stages && stages.length > 0 && (
-        <ol className={styles.stages}>
-          {stages.map((stage, index) => {
-            const state = index < current ? 'done' : index === current ? 'current' : 'next';
-            return (
-              <li
-                key={stage.id}
-                className={cx(styles.stages__stage, styles[`stages__stage--${state}`])}
-                aria-current={state === 'current' ? 'step' : undefined}
-              >
-                <span className={styles.stages__label} data-label={stage.label}>
-                  {stage.label}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+      {stagesAt === 'below' && bar}
     </header>
   );
 };

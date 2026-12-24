@@ -61,7 +61,10 @@
   }
 
   &__actions {
+    display: flex;
     flex-shrink: 0;
+    flex-direction: column;
+    gap: $space-3;
   }
 
   // On a narrow screen (a phone, a tablet upright) the row stacks: the way back, then the
@@ -130,6 +133,29 @@
     &::before {
       background-color: var(--hd-warning-400);
     }
+  }
+}
+
+// One thin line under the actions: a short dash, then the stage's name.
+.stages--beside {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $space-1 $space-4;
+
+  .stages__stage {
+    flex-direction: row;
+    align-items: center;
+
+    &::before {
+      flex-shrink: 0;
+      width: 20px;
+      height: 3px;
+    }
+  }
+
+  @include for-tablet-portrait {
+    justify-content: flex-start;
   }
 }
 

@@ -76,6 +76,8 @@
 
 // Phone width: the card spans the screen at its bottom edge, or its top when the target is low.
 .tour__card--docked {
+  @include custom-scrollbar;
+
   position: fixed;
   left: 0;
   right: 0;

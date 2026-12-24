@@ -139,6 +139,8 @@
 
   // "More": the drawer's list of the items that did not fit, in a box of its own that scrolls.
   &--more {
+    @include custom-scrollbar;
+
     display: block;
     width: 20rem;
     max-height: min(70vh, 32rem);

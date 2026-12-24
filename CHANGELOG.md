@@ -8,6 +8,8 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.25.0] - 2026-12-24
+
 ### Added
 
 - `Select`: typing in the open list goes to the option that starts with the letters typed (WAI-ARIA listbox). The

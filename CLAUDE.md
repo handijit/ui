@@ -87,6 +87,10 @@ that use the library; their documents record only what deviates from it.
   `CHANGELOG.md`, runs `format:check` and `verify`, installs the packed tarball (ESM and CJS), publishes
   with provenance (`NPM_ACCESS_TOKEN`), tags `vX.Y.Z` and creates the GitHub Release from that section.
   A version already on npm is skipped. A documentation-only change needs no version.
+- Before the push of a version that touches a component's SCSS or markup, run
+  `npx playwright test steady --project=desktop-behavior`: nothing on the screen moves by itself, and
+  choosing an item moves none of its neighbours. `verify` cannot see it (jsdom has no layout); a red one
+  stops the release.
 - The version number follows semver as `instructions/technologies/NPM_PACKAGE.md` §15 defines it; a
   dropped name is a major.
 - Not in `verify` (screenshots depend on the platform; run by hand after a visual change):
@@ -94,7 +98,7 @@ that use the library; their documents record only what deviates from it.
   `__tests__/e2e/__screenshots__/`), `npm run test:device` (`ios` iPhone 14 WebKit, `android` Pixel 7
   Chromium: geometry, overflow, focus, computed style) and
   `npx playwright test --project=desktop-behavior` (`anchored-panel.spec.ts`,
-  `scroll-containment.spec.ts`). Refresh references with `--update-snapshots=all`; a difference under
+  `scroll-containment.spec.ts`, `steady.spec.ts`). Refresh references with `--update-snapshots=all`; a difference under
   `maxDiffPixelRatio` 0.002 is not rewritten by `=changed`, so a small deliberate change deletes the
   section's reference and runs `=missing`.
 - `npm run playground` is the component gallery (http://localhost:5273; `?solo=<Name>` draws one

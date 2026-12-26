@@ -8,6 +8,7 @@ import DataTable, {
   type DataTableColumnState,
 } from '@/components/DataTable';
 import DataTableColumnMenu from '@/components/DataTableColumnMenu';
+import Menu from '@/components/Menu';
 import UiProvider from '@/theme/UiProvider';
 import { LABELS } from '@tests/fixtures/labels';
 
@@ -290,6 +291,111 @@ describe('DataTable keyboard rows', () => {
     onRowActivate.mockClear();
     await userEvent.click(within(rows[1]).getByRole('button'));
     expect(onRowActivate).not.toHaveBeenCalled();
+  });
+
+  it.each(['a click', 'Enter'])(
+    'a promise answered to %s keeps its row busy and takes no second press',
+    async by => {
+      const waiting: { resolve: () => void; reject: (cause: Error) => void }[] = [];
+      const onRowActivate = jest.fn(
+        () => new Promise<void>((resolve, reject) => waiting.push({ resolve, reject })),
+      );
+      renderTable(
+        <DataTable
+          columns={COLUMNS}
+          rows={PARTS}
+          getRowKey={part => part.code}
+          onRowActivate={onRowActivate}
+        />,
+      );
+      const rows = screen.getAllByRole('row').slice(1);
+      const press = async (row: HTMLElement) => {
+        if (by === 'Enter') {
+          act(() => row.focus());
+          await userEvent.keyboard('{Enter}');
+        } else await userEvent.click(within(row).getAllByRole('cell')[1]);
+      };
+
+      await press(rows[1]);
+      expect(rows[1]).toHaveAttribute('aria-busy', 'true');
+      await press(rows[1]);
+      expect(onRowActivate).toHaveBeenCalledTimes(1);
+
+      await press(rows[2]);
+      expect(onRowActivate).toHaveBeenLastCalledWith(PARTS[2], 2);
+      expect(rows[2]).toHaveAttribute('aria-busy', 'true');
+
+      await act(async () => waiting[0].resolve());
+      expect(rows[1]).not.toHaveAttribute('aria-busy');
+      expect(rows[2]).toHaveAttribute('aria-busy', 'true');
+      await act(async () => waiting[1].reject(new Error('refused')));
+      expect(rows[2]).not.toHaveAttribute('aria-busy');
+
+      await press(rows[1]);
+      expect(onRowActivate).toHaveBeenCalledTimes(3);
+    },
+  );
+
+  it("a promise answered by an item of the row's menu keeps the row busy, its menu closed", async () => {
+    let settle = () => {};
+    const onSelect = jest.fn(() => new Promise<void>(resolve => (settle = resolve)));
+    const onRowActivate = jest.fn();
+    const columns: DataTableColumn<Part>[] = [
+      ...COLUMNS.slice(0, 2),
+      {
+        key: 'more',
+        srLabel: 'İşlemler',
+        render: part => (
+          <Menu
+            label="Diğer işlemler"
+            items={[{ id: 'close', label: 'Kapat', onSelect }]}
+            trigger={<button type="button">{`Diğer ${part.code}`}</button>}
+          />
+        ),
+      },
+    ];
+    renderTable(<DataTable columns={columns} rows={PARTS} onRowActivate={onRowActivate} />);
+    const row = screen.getAllByRole('row')[1];
+    const more = screen.getByRole('button', { name: 'Diğer SP-1' });
+
+    await userEvent.click(more);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Kapat' }));
+    expect(row).toHaveAttribute('aria-busy', 'true');
+    expect(more).toHaveFocus();
+    await userEvent.click(more);
+    await userEvent.keyboard('{Enter}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    await userEvent.click(within(row).getAllByRole('cell')[1]);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onRowActivate).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Diğer SP-2' }));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+
+    await act(async () => settle());
+    expect(row).not.toHaveAttribute('aria-busy');
+    await userEvent.click(more);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('two presses in one go are one, and a handler that returns nothing takes each', () => {
+    const answers = [new Promise<void>(() => {}), undefined];
+    for (const [index, answer] of answers.entries()) {
+      const onRowActivate = jest.fn(() => answer);
+      const { unmount } = renderTable(
+        <DataTable columns={COLUMNS} rows={PARTS} onRowActivate={onRowActivate} />,
+      );
+      const row = screen.getAllByRole('row')[1];
+      const cell = within(row).getAllByRole('cell')[1];
+      act(() => {
+        cell.click();
+        cell.click();
+      });
+      expect(onRowActivate).toHaveBeenCalledTimes(index + 1);
+      expect(row.hasAttribute('aria-busy')).toBe(index === 0);
+      unmount();
+    }
   });
 
   it('a click outside a row does nothing', () => {

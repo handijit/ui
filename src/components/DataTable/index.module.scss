@@ -78,6 +78,12 @@
   @include focus-ring($focus, -2px);
 }
 
+// A row at work after its press or its menu's: as a cell that is being saved.
+.table tr[data-row-index][aria-busy] {
+  color: $text-2;
+  cursor: progress;
+}
+
 .row--active,
 .row--active:hover {
   background-color: $primary-soft;

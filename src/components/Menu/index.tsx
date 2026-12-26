@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -24,6 +25,7 @@ import { captureFocus } from '../../helpers/focus.helper';
 import { isFormShortcut } from '../../helpers/form-keys.helper';
 import usePortalSurface from '../../hooks/usePortalSurface';
 import usePositioning from '../../hooks/usePositioning';
+import DataTableRowContext from '../DataTable/row-context';
 
 import styles from './index.module.scss';
 import type { PositionAlign, PositionSide, PositioningRect } from '@/types/positioning.type';
@@ -32,7 +34,11 @@ export type MenuItem = {
   id: string;
   label: string;
   icon?: ReactNode;
-  onSelect: () => void;
+  /**
+   * In a row of a data-mode `DataTable` a returned promise keeps the row busy (4.26.1): its menu
+   * does not open until the answer. Elsewhere the caller shows the wait.
+   */
+  onSelect: () => void | Promise<unknown>;
   isDisabled?: boolean;
   /**
    * Why the action cannot run now ("Önce iş tamamlanmalı"), 4.17 (TASARIM §8: a passive action
@@ -112,6 +118,7 @@ const MenuSurface = ({
   onContextMenu,
 }: SurfaceProps) => {
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const row = useContext(DataTableRowContext);
   /* Harfe atlama tamponu: art arda basilan harfler tek bir arama olur. */
   const typedRef = useRef({ text: '', at: 0 });
   const reachable = reachableIndexes(items);
@@ -249,7 +256,8 @@ const MenuSurface = ({
             setActiveIndex(index);
             return;
           }
-          item.onSelect();
+          if (row) row.start(() => item.onSelect());
+          else void item.onSelect();
           onClose();
         }}
         /*
@@ -353,16 +361,17 @@ const Menu = ({
   /* Acilisin hangi uca odaklanacagi; `null` = kapali. */
   const [opening, setOpening] = useState<'first' | 'last' | null>(null);
   const isOpen = opening !== null;
-  const hasItems = items.length > 0;
+  const row = useContext(DataTableRowContext);
+  const canOpen = items.length > 0 && !row?.isBusy;
 
   const open = useCallback(
     (target: 'first' | 'last') => {
       /* 4.17: passive items open too, a button that does nothing is not an answer (TASARIM §8). */
-      if (!hasItems) return;
+      if (!canOpen) return;
       restoreRef.current = captureFocus();
       setOpening(target);
     },
-    [hasItems],
+    [canOpen],
   );
 
   const close = useCallback(() => {

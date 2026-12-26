@@ -633,7 +633,8 @@ number. Advisory pairs (measured, printed, never failing):
 - **`DataTable`:** sticky start and end columns stack by measured header widths; their shadow is a
   `box-shadow` shown only while content is hidden on that side; a sticky cell paints its own ground. A
   row click ignores ARIA widgets, `summary`, `[data-ui-row-ignore]` and a click that ends a text
-  selection. The empty message never shows while `error` is set.
+  selection. The empty message never shows while `error` is set. A row whose press, or an item of the
+  `Menu` in it (`row-context.ts`), answered a promise is `aria-busy` and takes no press until it settles.
 - **`Table`:** a cell keeps `--ui-table-cell-min-width`; up to tablet portrait the table is `max-content`
   wide and wraps a cell at `--ui-table-cell-max-width`, so a phone scrolls it in `TableScroller`.
 - **`VehicleTypeTile`, `LogoPlate`:** a picture cut for white stands on `$media-white` (the scale's

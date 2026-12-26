@@ -6,6 +6,7 @@ import {
   type FC,
   type FocusEvent,
   type HTMLAttributes,
+  type Key,
   type KeyboardEvent,
   memo,
   type MouseEvent,
@@ -35,6 +36,7 @@ import type {
 import type { UiLabels } from '../../types/theme.type';
 
 import DataTableColumnMenuContext, { type DataTableColumnMenuContextValue } from './context';
+import DataTableRowContext, { type RowWork } from './row-context';
 import styles from './index.module.scss';
 
 export type DataTableColumn<T = unknown> = {
@@ -278,9 +280,12 @@ type Props<T> = {
   hasFrame?: boolean;
   /**
    * Turns on keyboard row navigation (data mode): ↑ ↓ move the active row, Home / End jump, Enter
-   * (or a click outside the cell's own controls) calls this.
+   * (or a click outside the cell's own controls) calls this. A returned promise keeps the row busy
+   * (4.26.1: `aria-busy`, no second press) until it settles; the others stay usable. An item of a
+   * `Menu` in the row that answers a promise does the same. A rejected one only ends the wait:
+   * report the error from the callback. Give `getRowKey` where rows may move.
    */
-  onRowActivate?: (row: T, index: number) => void;
+  onRowActivate?: (row: T, index: number) => void | Promise<unknown>;
   /**
    * Draws only the rows in view (data mode). Every row is `rowHeight` tall and its cells do not
    * wrap; the table scrolls in its own box (`hasViewportCap`, or `--ui-data-table-max-height`).
@@ -535,9 +540,29 @@ const DataTable = <T,>({
     rowWindow.scrollToIndex(next);
   };
 
+  const keyOf = (item: T, index: number): Key => getRowKey?.(item, index) ?? index;
+  /* One set for the table's life, changed in place: a second press is refused before the redraw. */
+  const [busyRows] = useState(() => new Set<Key>());
+  const [, redraw] = useState({});
+
+  /** A press of a row, on it or in its menu: one at a time. */
+  const start = (key: Key, work: RowWork) => {
+    if (busyRows.has(key)) return;
+    const answer = work();
+    if (!(answer instanceof Promise)) return;
+
+    const settle = () => {
+      busyRows.delete(key);
+      redraw({});
+    };
+    busyRows.add(key);
+    redraw({});
+    answer.then(settle, settle);
+  };
+
   const activate = (index: number) => {
     if (!rows || index < 0) return;
-    onRowActivate?.(rows[index], index);
+    start(keyOf(rows[index], index), () => onRowActivate?.(rows[index], index));
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTableSectionElement>) => {
@@ -682,11 +707,14 @@ const DataTable = <T,>({
       renderSpacer(rowWindow.start * height, 'before'),
       ...items.slice(rowWindow.start, rowWindow.end).map((item, offset) => {
         const index = rowWindow.start + offset;
+        const key = keyOf(item, index);
+        const isBusy = busyRows.has(key);
 
         return (
           <tr
-            key={getRowKey?.(item, index) ?? index}
+            key={key}
             data-row-index={index}
+            aria-busy={isBusy || undefined}
             aria-rowindex={isWindowed ? index + 2 : undefined}
             tabIndex={hasNavigation ? (index === tabStop ? 0 : -1) : undefined}
             className={cx(
@@ -694,9 +722,11 @@ const DataTable = <T,>({
               index === current && styles['row--active'],
             )}
           >
-            {visibleColumns.map((column, position) =>
-              renderCell(column, position, item, index, !hasNavigation || index === tabStop),
-            )}
+            <DataTableRowContext.Provider value={{ isBusy, start: work => start(key, work) }}>
+              {visibleColumns.map((column, position) =>
+                renderCell(column, position, item, index, !hasNavigation || index === tabStop),
+              )}
+            </DataTableRowContext.Provider>
           </tr>
         );
       }),

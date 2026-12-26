@@ -849,7 +849,7 @@ children; then, all opt-in:
   onColumnStateChange={setColumns} // persist it per user
   columnMenu={<DataTableColumnMenu />} // visibility checkboxes + move up / down
   density="compact" // or 'comfortable' (default)
-  onRowActivate={openPart} // ↑ ↓ Home End move, Enter (or a click) activates
+  onRowActivate={openPart} // ↑ ↓ Home End move, Enter (or a click) activates; a promise keeps the row busy
   isVirtualized // only the rows in view; fixed `rowHeight` (36 / 48 px)
   hasViewportCap
 />

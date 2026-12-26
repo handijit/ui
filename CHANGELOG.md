@@ -8,6 +8,16 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.26.1] - 2026-12-26
+
+### Fixed
+
+- `DataTable onRowActivate` may answer a promise: until it settles the row is busy (`aria-busy`, drawn as a cell that is
+  being saved) and takes no second press, by the mouse or by Enter. The other rows stay usable. A handler that returns
+  nothing works as before.
+- An item of a `Menu` in a `DataTable` row may answer a promise too: the same row is busy until then, and neither the
+  row nor its menu takes a press.
+
 ## [4.26.0] - 2026-12-26
 
 ### Added

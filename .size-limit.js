@@ -12,8 +12,9 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    // 106.7 kB on GitHub, whose gzip packs a little looser than a Mac's.
-    limit: '107.2 kB',
+    // 107.16 kB, 0.22 kB of it 4.26.1: a table row whose press or menu answers a promise is busy until
+    // then. About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
+    limit: '108.3 kB',
     gzip: true,
   },
   {
@@ -130,8 +131,8 @@ export default [
     name: 'only DataTable (column state, keyboard rows, virtualization; no column menu)',
     path: 'build/index.js',
     import: '{ DataTable }',
-    // 4.91 kB on GitHub: a row leaves the form's shortcut to the form.
-    limit: '5 kB',
+    // 5.04 kB, 0.14 kB of it 4.26.1: a row whose press or menu answers a promise is busy until then.
+    limit: '5.1 kB',
     gzip: true,
   },
   {
@@ -237,8 +238,8 @@ export default [
     name: 'DataTable with DataTableColumnMenu',
     path: 'build/index.js',
     import: '{ DataTable, DataTableColumnMenu }',
-    // 8.74 kB: a row leaves the form's shortcut to the form.
-    limit: '8.8 kB',
+    // 8.88 kB, 0.14 kB of it 4.26.1: a row whose press or menu answers a promise is busy until then.
+    limit: '8.975 kB',
     gzip: true,
   },
   {

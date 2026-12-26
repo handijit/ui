@@ -8,6 +8,12 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.25.1] - 2026-12-26
+
+### Fixed
+
+- `StatusTabs` writes a count with the thousands apart ("1.250", not "1250"), and `countDigits` keeps room for it.
+
 ## [4.25.0] - 2026-12-24
 
 ### Added

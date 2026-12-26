@@ -229,6 +229,18 @@ describe('StatusTabs — tabs that do not move (4.23)', () => {
       unmount();
       return room;
     };
-    expect([digitsOf(), digitsOf(1), digitsOf(4)]).toEqual(['', '', '4']);
+    // The point between the thousands takes half a digit.
+    expect([digitsOf(), digitsOf(1), digitsOf(3), digitsOf(4), digitsOf(7)]).toEqual([
+      '',
+      '',
+      '3',
+      '4.5',
+      '8',
+    ]);
+  });
+
+  it('writes a count with the thousands apart', () => {
+    render(draw('0', 1250));
+    expect(screen.getAllByRole('tab')[0]).toHaveTextContent(/1\.250$/);
   });
 });

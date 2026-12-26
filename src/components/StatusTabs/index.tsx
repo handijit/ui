@@ -3,6 +3,7 @@
 import { type CSSProperties, type FC, type KeyboardEvent, memo, useRef } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
+import { formatNumber } from '../../helpers/format.helper';
 import { stripKey } from '../../helpers/scroll.helper';
 import type { UiLinkExtraProps } from '../../types/link.type';
 import UiLink from '../Link';
@@ -81,17 +82,22 @@ type HrefProps = BaseProps & {
 
 type Props = ButtonProps | LinkProps | HrefProps;
 
+/** The room of so many digits, with half a digit for each point between the thousands ("1.250"). */
+const roomOf = (digits: number): number => digits + Math.floor((digits - 1) / 3) / 2;
+
 const Count: FC<{ item: StatusTabItem }> = ({ item }) =>
   item.count === undefined ? null : (
     <span
       className={styles.tabs__slot}
       style={
-        (item.countDigits ?? 0) > 2
-          ? ({ '--ui-status-tab-digits': item.countDigits } as CSSProperties)
+        item.countDigits !== undefined && item.countDigits > 2
+          ? ({ '--ui-status-tab-digits': roomOf(item.countDigits) } as CSSProperties)
           : undefined
       }
     >
-      {item.count !== null && <span className={styles.tabs__count}>{item.count}</span>}
+      {item.count !== null && (
+        <span className={styles.tabs__count}>{formatNumber(item.count)}</span>
+      )}
     </span>
   );
 

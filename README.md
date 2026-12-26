@@ -949,6 +949,8 @@ const drafts = useDraftRows<Line>({
 - A column that is not edited says why: `readOnly` is `computed`, `final` (an issued invoice, a
   printed document, a till movement), `log` or `page` (the record's name, a list of rows). The heading carries it as `data-ui-edit`; a column of
   numbers that says neither is marked `missing`.
+- A cell whose row holds a value (`value`) that `render` does not name carries `data-ui-cell-unsaid`: it reads as empty
+  though it is not. `@handijitcom/qa` finds it on every screen.
 - **New rows**: each press of the caller's button adds an empty row and opens its first cell. A row is
   saved once, by itself, when it is left complete; one nobody typed into is never saved. The button
   stands ABOVE the table: under it, it would move down with every row and hide behind an open list.

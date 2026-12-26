@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.26.0] - 2026-12-26
+
+### Added
+
+- An editable cell whose row holds a text or a choice that the column's `render` leaves empty (or "–") carries
+  `data-ui-cell-unsaid`: a gate can tell it from a cell with nothing chosen. Nothing changes on the screen.
+
 ## [4.25.1] - 2026-12-26
 
 ### Fixed

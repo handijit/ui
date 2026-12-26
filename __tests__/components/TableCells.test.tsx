@@ -542,6 +542,26 @@ describe('a searched cell', () => {
     expect(cell(/Parça Disk/)).toHaveFocus();
   });
 
+  it('is marked when its row holds a value the column does not name', () => {
+    const rows = [
+      { ...ROW, id: 'named' },
+      { ...ROW, id: 'unnamed', part: 'p9' },
+      { ...ROW, id: 'dash', part: 'p8' },
+      { ...ROW, id: 'none', part: null },
+    ];
+    const names: Record<string, string> = { p1: 'Balata', p8: '–' };
+    render(
+      <Table
+        rows={rows}
+        columns={[{ ...partColumn(), render: row => names[row.part ?? ''] ?? '' }]}
+      />,
+    );
+    const marked = screen
+      .getAllByRole('button', { name: /^Parça/ })
+      .map(button => button.hasAttribute('data-ui-cell-unsaid'));
+    expect(marked).toEqual([false, true, true, false]);
+  });
+
   it('takes the value away with the cross', async () => {
     const onSave = jest.fn(() => null);
     render(<Table columns={[partColumn({ onSave, isClearable: true })]} />);

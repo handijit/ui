@@ -297,6 +297,9 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
         ? render(withValue(spec, row, kept.value, kept.option as O))
         : spec.format(kept.value, kept.option);
   const isEmpty = shown === null || shown === undefined || shown === '';
+  const held: unknown = kept === null ? spec.value(row) : kept.value;
+  /* The row holds a value its column does not name: a person reads it as empty. For qa to find. */
+  const isUnsaid = typeof held === 'string' && held !== '' && (isEmpty || shown === '–');
 
   return (
     <div ref={cellRef} className={styles.cell} data-ui-row-ignore="">
@@ -309,6 +312,7 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
           mode === 'saving' && styles['rest--saving'],
         )}
         data-ui-cell-stop="open"
+        data-ui-cell-unsaid={isUnsaid ? '' : undefined}
         disabled={isLocked}
         tabIndex={isTabStop && !isOpen ? undefined : -1}
         aria-hidden={isOpen || undefined}

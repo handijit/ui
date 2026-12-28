@@ -17,6 +17,8 @@ type Props = {
   fraction?: FormatMoneyOptions['fraction'];
   /** 4.9: `always` puts "+" before a positive amount (a change, a movement). Default `negative`. */
   sign?: FormatMoneyOptions['sign'];
+  /** 4.31: what is still to be paid. Above zero it is drawn to be seen first in a row of amounts. */
+  isOwed?: boolean;
   className?: string;
   testId?: string;
 };
@@ -28,8 +30,12 @@ type Props = {
  * home page line); `Price` stays for a storefront's price with its list price and discount.
  * @example <MoneyText kurus={123456} /> // 1.234,56 TL
  */
-const MoneyText: FC<Props> = ({ kurus, currency, fraction, sign, className, testId }) => (
-  <span className={cx(styles.money, className)} data-qa-kind="money" data-testid={testId}>
+const MoneyText: FC<Props> = ({ kurus, currency, fraction, sign, isOwed, className, testId }) => (
+  <span
+    className={cx(styles.money, isOwed && Number(kurus) > 0 && styles['money--owed'], className)}
+    data-qa-kind="money"
+    data-testid={testId}
+  >
     {formatMoney(kurus, currency, { fraction, sign })}
   </span>
 );

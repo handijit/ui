@@ -18,7 +18,7 @@ import {
   useState,
 } from 'react';
 
-import { ExclamationCircleFill } from 'react-bootstrap-icons';
+import { ChevronLeft, ChevronRight, ExclamationCircleFill } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
@@ -57,7 +57,11 @@ export type DataTableColumn<T = unknown> = {
    * metin kalır
    */
   isSortable?: boolean;
-  /** Sütun yatay kaydırmada YERİNDE kalır (the start edge; `sticky="start"`). */
+  /**
+   * Sütun yatay kaydırmada YERİNDE kalır (the start edge; `sticky="start"`). In data mode the first
+   * column does so by itself (4.31), with a selection box before it, once the table is wider than its
+   * box: `false` lets it scroll, and a column that asks for the start edge takes its place.
+   */
   isSticky?: boolean;
   /**
    * The column stays in place while the table scrolls sideways (3.10): `start` (the part number,
@@ -103,6 +107,11 @@ export type DataTableColumn<T = unknown> = {
    * screen controls that mean nothing on a printed list.
    */
   isPrintHidden?: boolean;
+  /**
+   * The text of the cells takes as many lines as it needs (4.31): a note, an address. For a table whose
+   * cells keep to one line (`UiProvider hasOneLineCells`, `isVirtualized`).
+   */
+  isWrapped?: boolean;
   className?: string;
 };
 
@@ -141,6 +150,35 @@ const pressCell = (event: MouseEvent<HTMLTableCellElement>) => {
   cell.click();
 };
 
+/** The scroll of the box: what is hidden on its sides, and how many first columns stay in place. */
+type ScrollState = {
+  hasStart: boolean;
+  hasEnd: boolean;
+  /** 0: the table fits, or the first columns would take more than half of the box. */
+  lead: number;
+  /** Where the heading row stands in the frame, for the two arrows on it. */
+  head: { top: number; height: number };
+};
+
+const AT_REST: ScrollState = {
+  hasStart: false,
+  hasEnd: false,
+  lead: 0,
+  head: { top: 0, height: 0 },
+};
+
+/** The columns that lead a row: its first one, and the boxes and buttons before it. */
+const countLead = (
+  columns: readonly DataTableColumn<never>[],
+  cells: readonly HTMLTableCellElement[],
+): number => {
+  if (columns.some(column => stickySide(column) === 'start')) return 0;
+  const first = columns.findIndex(
+    (column, index) => !isActions(column) && !cells[index]?.querySelector('input'),
+  );
+  return first < 0 || columns[first]?.isSticky === false || columns[first]?.sticky ? 0 : first + 1;
+};
+
 /** The alignment and figure classes of a column's header and cells (3.4). */
 const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<string>): string => {
   const side = stickySide(column);
@@ -155,7 +193,9 @@ const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<strin
     ],
     isActions(column) && styles['cell--actions'],
     (column.isNumeric || column.isMoney) && styles['cell--numeric'],
+    column.isMoney && styles['cell--money'],
     column.isPrintHidden && styles['cell--print-hidden'],
+    column.isWrapped && styles['cell--wrapped'],
   );
 };
 
@@ -431,7 +471,7 @@ const DataTable = <T,>({
   testId,
 }: Props<T>) => {
   /* Bosluk karari satir SAYISINDAN verilir; cagiranin ayrica `isEmpty` gecmesi gerekmez. */
-  const { labels } = useUi();
+  const { labels, hasOneLineCells } = useUi();
   const headingId = useId();
   const isDataMode = rows !== undefined;
   const rowCount = isDataMode ? rows.length : Children.count(children);
@@ -442,8 +482,12 @@ const DataTable = <T,>({
   const state = (isDataMode && (columnState ?? innerState)) || EMPTY_STATE;
   const orderedColumns = orderColumns(columns, state);
   const hidden = new Set(state.hidden);
-  const visibleColumns = orderedColumns.filter(
+  const shownColumns = orderedColumns.filter(
     column => column.isAlwaysVisible || !hidden.has(column.key),
+  );
+  const [scroll, setScroll] = useState(AT_REST);
+  const visibleColumns = shownColumns.map((column, index) =>
+    index < scroll.lead ? { ...column, sticky: 'start' as const } : column,
   );
 
   /* The sticky columns that meet the scrolling ones carry the hairline and the shadow (3.10). */
@@ -476,12 +520,11 @@ const DataTable = <T,>({
    */
   const tableRef = useRef<HTMLTableElement>(null);
   const [sticky, setSticky] = useState<StickyLayout>(NO_STICKY);
-  const [edges, setEdges] = useState({ start: false, end: false });
   const stickyKey = visibleColumns
     .map(column => `${column.key}:${stickySide(column) ?? ''}`)
     .join('|');
-  const columnsRef = useRef(visibleColumns);
-  columnsRef.current = visibleColumns;
+  const columnsRef = useRef({ shownColumns, visibleColumns, isDataMode });
+  columnsRef.current = { shownColumns, visibleColumns, isDataMode };
 
   useEffect(() => {
     /* Both are drawn on every render (the scroller and its table), so they exist here. */
@@ -491,19 +534,34 @@ const DataTable = <T,>({
     const update = () => {
       const header = (table.tHead as HTMLTableSectionElement).rows[0] as HTMLTableRowElement;
       const cells = [...header.cells];
-      const next = measureSticky(
-        columnsRef.current,
-        cells.map(cell => cell.getBoundingClientRect().width),
-      );
+      const widths = cells.map(cell => cell.getBoundingClientRect().width);
+      const last = columnsRef.current;
+      const next = measureSticky(last.visibleColumns, widths);
       setSticky(previous => (isSameLayout(previous, next) ? previous : next));
 
       /* `scrollLeft` is negative in a right-to-left table. */
       const scrolled = Math.abs(node.scrollLeft);
-      const hidden = node.scrollWidth - node.clientWidth - scrolled;
-      setEdges(previous =>
-        previous.start === scrolled > 1 && previous.end === hidden > 1
+      const more = node.scrollWidth - node.clientWidth - scrolled;
+      const hasStart = scrolled > 1;
+      const hasEnd = more > 1;
+      const lead =
+        last.isDataMode && (hasStart || hasEnd) ? countLead(last.shownColumns, cells) : 0;
+      const leadWidth = widths.slice(0, lead).reduce((sum, width) => sum + width, 0);
+      const now: ScrollState = {
+        hasStart,
+        hasEnd,
+        /* On a phone a wide first column would leave no room for the ones that scroll. */
+        lead: leadWidth <= node.clientWidth / 2 ? lead : 0,
+        head: { top: table.offsetTop, height: header.offsetHeight },
+      };
+      setScroll(previous =>
+        previous.hasStart === now.hasStart &&
+        previous.hasEnd === now.hasEnd &&
+        previous.lead === now.lead &&
+        previous.head.top === now.head.top &&
+        previous.head.height === now.head.height
           ? previous
-          : { start: scrolled > 1, end: hidden > 1 },
+          : now,
       );
     };
 
@@ -518,6 +576,14 @@ const DataTable = <T,>({
       observer?.disconnect();
     };
   }, [rowWindow.scrollRef, stickyKey, rowCount]);
+
+  /** Most of a page on: what stood at the edge is still in sight. */
+  const scrollBy = (direction: 1 | -1) => {
+    const node = rowWindow.scrollRef.current as HTMLDivElement;
+    const page = Math.max(node.clientWidth - sticky.start - sticky.end, 0) * 0.8;
+    const isRtl = getComputedStyle(node).direction === 'rtl';
+    node.scrollBy({ left: page * direction * (isRtl ? -1 : 1) });
+  };
 
   const [activeIndex, setActiveIndex] = useState(-1);
   const current = Math.min(activeIndex, rowCount - 1);
@@ -770,7 +836,11 @@ const DataTable = <T,>({
         styles.wrapper,
         hasViewportCap && styles['wrapper--capped'],
         isWindowed && styles['wrapper--virtual'],
+        hasOneLineCells && styles['wrapper--one-line'],
       )}
+      /* Rows that take the focus are scrolled by ← → from there; else the box itself is reached. */
+      {...((scroll.hasStart || scroll.hasEnd) &&
+        !hasNavigation && { role: 'group', 'aria-label': label, tabIndex: 0 })}
       style={
         isWindowed ? ({ '--ui-data-table-row-height': `${height}px` } as CSSProperties) : undefined
       }
@@ -858,8 +928,8 @@ const DataTable = <T,>({
     <div
       className={cx(
         styles.scrollFrame,
-        edges.start && styles['scrollFrame--start'],
-        edges.end && styles['scrollFrame--end'],
+        scroll.hasStart && styles['scrollFrame--start'],
+        scroll.hasEnd && styles['scrollFrame--end'],
         hasSticky && styles['scrollFrame--sticky'],
         !hasFrame && styles['scrollFrame--frameless'],
         !hasMenu && className,
@@ -868,6 +938,8 @@ const DataTable = <T,>({
         {
           '--ui-data-table-sticky-start': `${sticky.start}px`,
           '--ui-data-table-sticky-end': `${sticky.end}px`,
+          '--ui-data-table-head-top': `${scroll.head.top}px`,
+          '--ui-data-table-head-height': `${scroll.head.height}px`,
         } as CSSProperties
       }
       data-testid={hasMenu ? undefined : testId}
@@ -875,6 +947,29 @@ const DataTable = <T,>({
       {scroller}
       <span aria-hidden className={cx(styles.shade, styles['shade--start'])} />
       <span aria-hidden className={cx(styles.shade, styles['shade--end'])} />
+      {/* For the pointer alone: the keys and a screen reader reach every column without them. */}
+      {scroll.hasStart && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          className={cx(styles.more, styles['more--start'])}
+          onClick={() => scrollBy(-1)}
+        >
+          <ChevronLeft />
+        </button>
+      )}
+      {scroll.hasEnd && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          className={cx(styles.more, styles['more--end'])}
+          onClick={() => scrollBy(1)}
+        >
+          <ChevronRight />
+        </button>
+      )}
     </div>
   );
 

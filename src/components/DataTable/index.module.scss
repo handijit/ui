@@ -44,9 +44,23 @@
     height: var(--ui-data-table-row-height);
   }
 
+  // What the keyboard or a script scrolls to stops beside the columns that stay, not under them.
+  scroll-padding-inline: var(--ui-data-table-sticky-start, 0px) var(--ui-data-table-sticky-end, 0px);
+
+  @include focus-ring($focus, -2px);
+
   // A fixed row height holds only while a cell does not wrap.
   &--virtual .table td {
     white-space: nowrap;
+  }
+
+  // The table runs on sideways instead of breaking a cell's line (`UiProvider hasOneLineCells`).
+  &--one-line .table td:not(.state, .cell--wrapped) {
+    white-space: nowrap;
+  }
+
+  &--one-line .table .cell--wrapped {
+    min-width: 360px;
   }
 }
 
@@ -317,6 +331,43 @@ thead .sticky {
   visibility: visible;
 }
 
+// The way to the hidden columns, on the heading row where the table goes on: seen without knowing
+// that a table scrolls, and pressed where the scrollbar is far below.
+.more {
+  position: absolute;
+  inset-block-start: calc(var(--ui-data-table-head-top) + 1px);
+  z-index: $z-sticky;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $space-8;
+  height: var(--ui-data-table-head-height);
+  padding: 0;
+  border: 0;
+  background-color: $bg-raised;
+  color: $primary-text;
+  font-size: $icon-sm;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $bg-inset;
+  }
+
+  &--start {
+    inset-inline-start: calc(1px + var(--ui-data-table-sticky-start, 0px));
+  }
+
+  &--end {
+    inset-inline-end: calc(1px + var(--ui-data-table-sticky-end, 0px));
+  }
+
+  @include for-rtl {
+    svg {
+      transform: scaleX(-1);
+    }
+  }
+}
+
 .skeletonRow td {
   padding-block: $space-3;
 }
@@ -367,8 +418,13 @@ thead .sticky {
     content: none;
   }
 
-  .shade {
+  .shade,
+  .more {
     display: none;
+  }
+
+  .wrapper--one-line .table td {
+    white-space: normal;
   }
 
   .table thead {
@@ -434,4 +490,10 @@ thead .sticky {
 .table .cell--numeric {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+// An amount is what a row is read for: it stands out from the words beside it.
+.table td.cell--money {
+  color: $text;
+  font-weight: $weight-medium;
 }

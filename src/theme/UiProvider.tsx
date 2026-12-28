@@ -15,6 +15,11 @@ type Props = {
   linkComponent?: UiLinkComponent;
   /** Interface strings — once, here. */
   labels?: UiLabels;
+  /**
+   * The cells of every `DataTable` keep to one line and the table scrolls sideways (4.31): a program's
+   * lists. A column of long text asks for its lines with `isWrapped`. Off by default.
+   */
+  hasOneLineCells?: boolean;
 };
 
 /**
@@ -25,8 +30,11 @@ type Props = {
  * `--hd-*` declaration in the application's own stylesheet.
  * @example <UiProvider linkComponent={NextLink} labels={{ close: 'Kapat' }}><App /></UiProvider>
  */
-const UiProvider: FC<Props> = ({ children, linkComponent, labels }) => {
-  const value = useMemo(() => ({ linkComponent, labels }), [linkComponent, labels]);
+const UiProvider: FC<Props> = ({ children, linkComponent, labels, hasOneLineCells }) => {
+  const value = useMemo(
+    () => ({ linkComponent, labels, hasOneLineCells }),
+    [linkComponent, labels, hasOneLineCells],
+  );
 
   return <UiContext.Provider value={value}>{children}</UiContext.Provider>;
 };

@@ -1,5 +1,12 @@
+@use '../../styles/variables' as *;
+
 // Figures line up from row to row; the amount never breaks between its number and its currency.
 .money {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+
+  &--owed {
+    color: $danger-fg;
+    font-weight: $weight-semibold;
+  }
 }

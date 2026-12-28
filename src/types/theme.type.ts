@@ -26,6 +26,8 @@ export type UiContextValue = {
    * yorumu taşıyordu (sıfır export, sıfır…
    */
   labels?: UiLabels;
+  /** The cells of a `DataTable` keep to one line. */
+  hasOneLineCells?: boolean;
 };
 
 export type UiLabels = Partial<{

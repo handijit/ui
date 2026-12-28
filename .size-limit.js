@@ -12,18 +12,17 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    // 107.65 kB, 0.49 kB of it 4.26.2: a long list measures its rows, which may take several lines.
+    // 110.08 kB, 0.62 kB of it 4.31.0: a wide table keeps its first column and shows there is more.
     // About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
-    // 4.30.0 on GitHub's gzip: 109.53 kB, notices look for a clear place and the discard question saves.
-    limit: '110.6 kB',
+    limit: '111.2 kB',
     gzip: true,
   },
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    // 50.22 kB, 0.1 kB of it 4.26.2: a picker's list stays in the window and wraps its names. About 1%
-    // is left free, GitHub's gzip packs a little looser than a Mac's.
-    limit: '50.7 kB',
+    // 50.63 kB with 4.31.0's wide tables. About 1% is left free, GitHub's gzip packs a little looser
+    // than a Mac's.
+    limit: '51.1 kB',
     gzip: true,
   },
   {
@@ -133,8 +132,8 @@ export default [
     name: 'only DataTable (column state, keyboard rows, virtualization; no column menu)',
     path: 'build/index.js',
     import: '{ DataTable }',
-    // 5.04 kB, 0.14 kB of it 4.26.1: a row whose press or menu answers a promise is busy until then.
-    limit: '5.1 kB',
+    // 5.66 kB, 0.62 kB of it 4.31.0: the first column that stays and the arrows to the hidden ones.
+    limit: '5.72 kB',
     gzip: true,
   },
   {
@@ -240,8 +239,8 @@ export default [
     name: 'DataTable with DataTableColumnMenu',
     path: 'build/index.js',
     import: '{ DataTable, DataTableColumnMenu }',
-    // 8.88 kB, 0.14 kB of it 4.26.1: a row whose press or menu answers a promise is busy until then.
-    limit: '8.975 kB',
+    // 9.54 kB, 0.62 kB of it 4.31.0: the first column that stays and the arrows to the hidden ones.
+    limit: '9.64 kB',
     gzip: true,
   },
   {

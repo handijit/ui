@@ -871,6 +871,28 @@ A virtualized table scrolls in its own box (`hasViewportCap`, or
 are `rowHeight` tall and its cells do not wrap. Children mode is unchanged and
 ignores these props.
 
+**A table wider than its box** scrolls sideways; no column is hidden. In data mode its first column stays in place, with
+the selection box before it, and an arrow on the heading row shows that there is more. Nothing is asked of the columns:
+order them by importance. `isSticky: false` on the first column lets it scroll, `isSticky` on another one takes its
+place. A program whose lists keep each row to one line says so once, and a column of long text asks for its lines:
+
+```tsx
+<UiProvider labels={LABELS} hasOneLineCells>
+  …
+</UiProvider>;
+
+const columns: DataTableColumn<Job>[] = [
+  { key: 'customer', label: 'Müşteri', render: job => job.customer },
+  {
+    key: 'left',
+    label: 'Kalan borç',
+    isMoney: true,
+    render: job => <MoneyText kurus={job.left} isOwed />,
+  },
+  { key: 'note', label: 'Açıklama', isWrapped: true, render: job => job.note },
+];
+```
+
 **`DataTableColumnMenu`** (`@handijitcom/ui/data-table-column-menu`) is the
 column menu, a component of its own so that a table without one does not bundle
 `Popover`, `Checkbox` and `IconButton`. Pass it as `columnMenu`; it is drawn in a toolbar above the

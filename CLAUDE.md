@@ -639,7 +639,11 @@ number. Advisory pairs (measured, printed, never failing):
   (`intrinsic-width.test.ts`).
 - **`FacetSection`:** reserves the room of "clear" whenever `onClear` is given, so the header never
   moves; `FacetOption.media` is decorative.
-- **`DataTable`:** sticky start and end columns stack by measured header widths; their shadow is a
+- **`DataTable`:** in data mode the first column, with the selection box before it, stays in place once the table is
+  wider than its box (`countLead`): never by default over half of the box, never beside a column that asks for the start
+  edge, and `isSticky: false` turns it off. Cells wrap unless the provider says `hasOneLineCells`; `isWrapped` is the
+  column's exception. The arrows on the heading row are `aria-hidden`: the box itself is the keyboard's
+  (`e2e/wide-table.spec.ts`). Sticky start and end columns stack by measured header widths; their shadow is a
   `box-shadow` shown only while content is hidden on that side; a sticky cell paints its own ground. A
   row click ignores ARIA widgets, `summary`, `[data-ui-row-ignore]` and a click that ends a text
   selection. The empty message never shows while `error` is set. A row whose press, or an item of the

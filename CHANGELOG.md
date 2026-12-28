@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.31.0] — 2026-12-28
+
+### Added
+
+- `UiProvider hasOneLineCells`: the body cells of every `DataTable` keep to one line and the table scrolls sideways
+  instead. Off by default; a program turns it on once. `DataTableColumn.isWrapped` gives a column of long text its lines
+  back (360px at least).
+- `DataTable`: while columns are hidden on a side, an arrow stands on the heading row there; a press scrolls most of a
+  page. It is for the pointer alone. A box that scrolls sideways and has no row navigation is reached with Tab, and ← →
+  scroll it.
+- `MoneyText isOwed`: what is still to be paid is drawn semibold in `danger-fg` while it is above zero.
+
+### Changed
+
+- `DataTable` in data mode (`rows`): the first column stays in place when the table is wider than its box, with the
+  selection box or the button before it. A table that fits looks as it did. `isSticky: false` lets the column scroll; a
+  table with a column on the start edge (`isSticky`, `sticky: 'start'`) keeps its own choice. First columns that would take
+  more than half of the box scroll as before.
+- `isMoney` cells of `DataTable` are drawn in medium weight.
+
 ## [4.30.0] — 2026-12-28
 
 ### Added

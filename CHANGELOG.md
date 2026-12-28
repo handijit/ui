@@ -8,6 +8,8 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.27.0] — 2026-12-28
+
 ### Added
 
 - `DataTableDrafts.settle()` (`useDraftRows`): saves the rows that were typed and waits for them; `false` when one is still

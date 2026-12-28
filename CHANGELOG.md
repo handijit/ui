@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.28.0] — 2026-12-28
+
+### Changed
+
+- A number under the field's `min` is no longer raised to it when the field is left: it stays as typed, marked wrong, and
+  the field gives `null`; an editable cell stays open with its message. A quantity of 0 was kept as 0,0001 and a model
+  year of 20 as 1900, without a word.
+
 ## [4.27.0] — 2026-12-28
 
 ### Added

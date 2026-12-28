@@ -228,7 +228,7 @@ describe('ScaledInput', () => {
     expect(field()).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('raises a value under `min` when the field is left, or on Enter', async () => {
+  it('a value under `min` left in the field, or entered, stays as typed and gives null', async () => {
     const user = userEvent.setup();
     const onValue = jest.fn();
     render(<Harness scaleDigits={0} min={5} onValue={onValue} />);
@@ -236,13 +236,20 @@ describe('ScaledInput', () => {
     await user.type(field(), '2');
     await user.tab();
 
-    expect(onValue).toHaveBeenLastCalledWith(5);
-    expect(field()).toHaveValue('5');
+    expect(onValue).toHaveBeenLastCalledWith(null);
+    expect(field()).toHaveValue('2');
+    expect(field()).toHaveAttribute('aria-invalid', 'true');
 
     await user.click(field());
-    await user.keyboard('3{Enter}');
+    await user.keyboard('{Backspace}3{Enter}');
 
-    expect(onValue).toHaveBeenLastCalledWith(5);
+    expect(onValue).toHaveBeenLastCalledWith(null);
+
+    await user.keyboard('0');
+    await user.tab();
+
+    expect(onValue).toHaveBeenLastCalledWith(30);
+    expect(field()).not.toHaveAttribute('aria-invalid');
   });
 
   it('a value set from outside replaces the draft', async () => {

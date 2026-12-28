@@ -62,7 +62,7 @@ export type ScaledInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, Owned
   isGrouped?: boolean;
   /**
    * The smallest scaled value; 0 by default, so a minus sign is refused. A value under a positive
-   * `min` is raised to it when the field is left.
+   * `min` left in the field is no value: it stays as typed, marked wrong, and the field gives `null`.
    */
   min?: number;
   /** The largest scaled value; a keystroke past it is refused. */
@@ -153,12 +153,15 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
     const read = (input: string): ScaledReading =>
       readScaledText(input, { scaleDigits, maxFractionDigits, min, max, isCommaGrouping });
 
-    /** The value raised to `min`, written back and the draft dropped — leaving or pressing Enter. */
+    /**
+     * Leaving or pressing Enter: a value written back, its draft dropped. One under `min` is never
+     * changed for the person: raised in silence, a model year "20" was kept as 1900.
+     */
     const commit = () => {
       if (!isDraftCurrent) return;
       if (draft.value !== null && draft.value < min) {
-        onChange(min);
-        setDraft(null);
+        setDraft({ text: draft.text, value: null });
+        onChange(null);
         return;
       }
       if (draft.value !== null || draft.text === '') setDraft(null);

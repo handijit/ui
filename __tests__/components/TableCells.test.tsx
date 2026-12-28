@@ -383,6 +383,29 @@ describe('each kind of cell', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
+  it('a number under the least one stays open as typed and is not saved', async () => {
+    const { onSave } = pending();
+    render(
+      <Table
+        columns={[
+          {
+            key: 'count',
+            label: 'Miktar',
+            render: row => row.count,
+            edit: numberCell({ scaleDigits: 4, min: 1, value: row => row.count, onSave }),
+          },
+        ]}
+      />,
+    );
+    await userEvent.click(cell(/^Miktar/));
+    await press('0{Enter}');
+    const input = screen.getByLabelText('Miktar', { selector: 'input' });
+    expect(input).toHaveValue('0');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
   it('a model year is not grouped, a time and an emptied day are kept as they are', async () => {
     const { onSave } = pending();
     render(

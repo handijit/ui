@@ -122,7 +122,11 @@ $clear-size: 24px;
     }
   }
 
+  // As `Select`'s: the trigger's width (`min-width`, inline), wider for a long name up to
+  // `Popover`'s cap; the name then goes on to the next line.
   &__panel {
+    width: max-content;
+    max-width: min(360px, calc(100vw - #{$space-6}));
     z-index: $z-popover;
     background-color: $bg-overlay;
     border: 1px solid $border;
@@ -142,6 +146,9 @@ $clear-size: 24px;
     padding: $space-2 $space-3;
     border-bottom: 1px solid $border;
     background-color: $bg-overlay;
+    // The options alone decide the panel's width, not the box's own.
+    width: 0;
+    min-width: 100%;
 
     :global(dialog) & {
       padding: $space-1 $space-2;
@@ -189,6 +196,11 @@ $clear-size: 24px;
 
     @include custom-scrollbar;
 
+    // `useVirtualList` keeps the first row in view in its place itself, in every browser.
+    &--virtual {
+      overflow-anchor: none;
+    }
+
     &--sheet {
       max-height: none;
       overflow: visible;
@@ -234,7 +246,7 @@ $clear-size: 24px;
   }
 
   &__optionLabel {
-    @include truncate;
+    overflow-wrap: anywhere;
   }
 
   &__optionDescription {

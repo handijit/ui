@@ -375,3 +375,161 @@ test.describe('Escape — sayfa düzeyindeki dinleyici', () => {
     expect(await escapeSeen(page)).toEqual([false]);
   });
 });
+
+/*
+ * 4.26.2: a list of long names (the tax office's withholding and exemption codes, a company) ran out
+ * of the window's right side, and a narrow trigger's list cut its names. Large text in a desktop
+ * program is a zoomed window, i.e. fewer CSS pixels: the small windows below are that too.
+ */
+test.describe('uzun seçenekler pencerede kalır', () => {
+  const EDGE = 8;
+
+  /** The open panel, and the options drawn in it whose text is cut or runs out of it. */
+  const readPanel = (page: Page) =>
+    page.getByRole('listbox').evaluate(async list => {
+      const panel = list.closest<HTMLElement>('[style*="position: fixed"]')!;
+      // It slides in: where it stands is read once it has.
+      await Promise.all(panel.getAnimations().map(animation => animation.finished));
+      const box = panel.getBoundingClientRect();
+      const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+      return {
+        left: box.left,
+        right: window.innerWidth - box.right,
+        top: box.top,
+        bottom: window.innerHeight - box.bottom,
+        width: box.width,
+        sideways: list.scrollWidth - list.clientWidth,
+        drawn: options.length,
+        cut: options
+          .filter(option =>
+            [option, ...option.querySelectorAll<HTMLElement>('span')].some(
+              node =>
+                node.scrollWidth > node.clientWidth + 1 &&
+                getComputedStyle(node).display !== 'inline',
+            ),
+          )
+          .map(option => option.textContent),
+      };
+    });
+
+  for (const [width, height] of [
+    [1280, 800],
+    [1024, 768],
+    [1024, 640],
+    [800, 600],
+  ] as const)
+    for (const isInDialog of [false, true])
+      test(`${width}×${height}${isInDialog ? ', diyalogda' : ''}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/?theme=light&solo=LongChoices');
+        await page.evaluate(() => document.fonts.ready);
+        if (isInDialog) await page.getByRole('button', { name: 'Diyalogda aç' }).click();
+        const root = isInDialog ? page.getByRole('dialog') : page.locator('.gallery');
+
+        for (const name of ['Tevkifat', 'İstisna', 'Müşteri', 'Sıra']) {
+          const trigger = root.getByRole('combobox', { name }).first();
+          const { x, width: triggerWidth } = (await trigger.boundingBox())!;
+          // On the page the field stands where a list as wide as the cap does not fit beside it.
+          if (!isInDialog) expect(x + 360).toBeGreaterThan(width);
+          await trigger.click();
+          await expect(page.getByRole('listbox')).toBeVisible();
+          const panel = await readPanel(page);
+
+          expect(panel.drawn, name).toBeGreaterThan(0);
+          for (const side of ['left', 'right', 'top', 'bottom'] as const)
+            expect(panel[side], `${name}: ${side}`).toBeGreaterThanOrEqual(EDGE - ROUNDING);
+          expect(panel.cut, name).toEqual([]);
+          expect(panel.sideways, name).toBeLessThanOrEqual(0);
+          // A short list is as it was: the trigger's width, or the 200px floor.
+          if (name === 'Sıra')
+            expect(Math.abs(panel.width - Math.max(200, triggerWidth))).toBeLessThanOrEqual(
+              ROUNDING,
+            );
+          await page.keyboard.press('Escape');
+          await expect(page.getByRole('listbox')).toBeHidden();
+        }
+      });
+
+  test('the list does not narrow while the text typed leaves shorter names', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?theme=light&solo=LongChoices');
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole('combobox', { name: 'Müşteri' }).click();
+    const { width } = await readPanel(page);
+    await page.getByRole('textbox').fill('Ayşe');
+    await expect(page.getByRole('option')).toHaveCount(1);
+    expect((await readPanel(page)).width).toBe(width);
+  });
+
+  test('rows of several lines stay reachable in a list that draws only what is in view', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?theme=light&solo=LongChoices');
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole('combobox', { name: 'İstisna' }).click();
+    const list = page.getByRole('listbox');
+
+    /** The highlighted row, wholly inside the list. */
+    const assertActive = async (code: string) => {
+      const option = page.getByRole('option', { name: new RegExp(`^${code} ·`) });
+      await expect
+        .poll(() =>
+          option.evaluate(node => {
+            const row = node.getBoundingClientRect();
+            const frame = node.closest('[role="listbox"]')!.getBoundingClientRect();
+            return row.top >= frame.top - 1 && row.bottom <= frame.bottom + 1;
+          }),
+        )
+        .toBe(true);
+      await expect(page.getByRole('textbox')).toHaveAttribute(
+        'aria-activedescendant',
+        (await option.getAttribute('id'))!,
+      );
+    };
+
+    // Opened at the chosen one, far down the list.
+    await assertActive('290');
+    await page.keyboard.press('ArrowDown');
+    await assertActive('291');
+    await page.keyboard.press('End');
+    await assertActive('320');
+    expect(
+      await list.evaluate(node => node.scrollHeight - node.clientHeight - node.scrollTop),
+    ).toBeLessThanOrEqual(8);
+    for (let step = 319; step > 300; step -= 1) await page.keyboard.press('ArrowUp');
+    await assertActive('301');
+    await page.keyboard.press('Home');
+    await assertActive('201');
+    await expect.poll(() => list.evaluate(node => node.scrollTop)).toBeLessThanOrEqual(8);
+
+    // By the wheel the rows follow each other without a hole or a jump back.
+    const box = (await list.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const seen: number[] = [];
+    for (let turn = 0; turn < 12; turn += 1) {
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(60);
+      const state = await list.evaluate(node => {
+        const frame = node.getBoundingClientRect();
+        const rows = [...node.querySelectorAll('[role="option"]')].map(row => ({
+          box: row.getBoundingClientRect(),
+          index: Number(row.getAttribute('data-index')),
+        }));
+        const inView = rows.filter(
+          ({ box: row }) => row.bottom > frame.top && row.top < frame.bottom,
+        );
+        return {
+          first: inView[0]?.index ?? -1,
+          isFilled:
+            (inView[0]?.box.top ?? Infinity) <= frame.top + 5 &&
+            (inView.at(-1)?.box.bottom ?? 0) >= frame.bottom - 6,
+        };
+      });
+      expect(state.isFilled, `tur ${turn}`).toBe(true);
+      seen.push(state.first);
+    }
+    expect(seen).toEqual(seen.toSorted((a, b) => a - b));
+    expect(seen.at(-1)).toBeGreaterThan(seen[0]!);
+  });
+});

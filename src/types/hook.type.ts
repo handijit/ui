@@ -9,6 +9,8 @@ export type VirtualRange = {
   totalHeight: number;
   /** Görünen ilk öğenin üstünde bırakılacak boşluk. */
   offset: number;
+  /** The space to leave under the last drawn row. */
+  below: number;
 };
 
 /** Duyurunun aciliyeti. */

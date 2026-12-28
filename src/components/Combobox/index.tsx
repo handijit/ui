@@ -280,6 +280,13 @@ const ComboboxBase = <T extends string>(
    */
   const portal = usePortalSurface(shownMode === 'popover', triggerRef, panelRef);
 
+  /* The panel does not narrow while the text typed leaves shorter names. */
+  const [widest, setWidest] = useState(0);
+  useEffect(() => {
+    const width = shownMode === 'popover' ? (panelRef.current?.offsetWidth ?? 0) : 0;
+    setWidest(before => (width === 0 ? 0 : Math.max(before, width)));
+  }, [shownMode, positioning.anchorWidth, visibleOptions]);
+
   /*
    * The search box takes the focus ONLY in the desktop panel — and only once the panel is SHOWN.
    * ⚠ STF-24 (3.4.1): the focus used to be given as soon as `openMode` changed. At that moment the
@@ -483,7 +490,11 @@ const ComboboxBase = <T extends string>(
         id={listboxId}
         role="listbox"
         aria-busy={!isAnswered || undefined}
-        className={cx(styles.combobox__list, isSheet && styles['combobox__list--sheet'])}
+        className={cx(
+          styles.combobox__list,
+          isSheet && styles['combobox__list--sheet'],
+          isVirtual && styles['combobox__list--virtual'],
+        )}
       >
         {/*
         Kaydirma cubugu GERCEK boyda olmali: cizilmeyen satirlarin yeri
@@ -543,7 +554,7 @@ const ComboboxBase = <T extends string>(
         })}
 
         {isVirtual && range.end < visibleOptions.length && (
-          <li aria-hidden style={{ height: (visibleOptions.length - range.end) * OPTION_HEIGHT }} />
+          <li aria-hidden style={{ height: range.below }} />
         )}
 
         {visibleOptions.length === 0 && (
@@ -659,10 +670,10 @@ const ComboboxBase = <T extends string>(
               ...positioning.style,
               ...portal.style,
               /*
-               * Panel tetikleyiciyle AYNI genislikte: sabit konum + portal onu kapsayicidan
+               * Panel tetikleyiciyle EN AZ ayni genislikte: sabit konum + portal onu kapsayicidan
                * kopardigi icin genislik artik miras alinmiyor.
                */
-              width: positioning.anchorWidth || undefined,
+              minWidth: Math.max(positioning.anchorWidth, widest) || undefined,
               /* Ilk karede olcu yok; yanlis yerde bir kare parlamasin. */
               visibility: positioning.isPositioned ? undefined : 'hidden',
             }}

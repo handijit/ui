@@ -12,16 +12,17 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    // 107.16 kB, 0.22 kB of it 4.26.1: a table row whose press or menu answers a promise is busy until
-    // then. About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
+    // 107.65 kB, 0.49 kB of it 4.26.2: a long list measures its rows, which may take several lines.
+    // About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
     limit: '108.3 kB',
     gzip: true,
   },
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    // 50.12 kB: every scrolling part draws the one scrollbar, and the record's stages as a line.
-    limit: '50.3 kB',
+    // 50.22 kB, 0.1 kB of it 4.26.2: a picker's list stays in the window and wraps its names. About 1%
+    // is left free, GitHub's gzip packs a little looser than a Mac's.
+    limit: '50.7 kB',
     gzip: true,
   },
   {

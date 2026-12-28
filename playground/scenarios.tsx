@@ -235,6 +235,7 @@ import {
 import { Calendar, type CalendarDay, type CalendarEvent } from '../src/calendar';
 
 import { SOLO_ONLY } from './solo';
+import { LongChoicesDemo } from './long-choices';
 import TableCellsDemo from './table-cells';
 
 /** GALERİ DEFTERİ — görsel dilin tek görüldüğü yer. */
@@ -4144,6 +4145,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   StatusTabs: { default: <StatusTabsDemo /> },
   Chosen: { default: <ChosenDemo /> },
   TableCells: { default: <TableCellsDemo /> },
+  LongChoices: { edgeWide: <LongChoicesDemo /> },
   MoneyText: {
     default: <MoneyText kurus={123456} />,
     empty: <MoneyText kurus={null} />,

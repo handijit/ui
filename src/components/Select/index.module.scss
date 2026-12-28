@@ -79,7 +79,11 @@
 .panel {
   position: fixed;
   z-index: $z-popover;
+  // As wide as its longest option, up to `Popover`'s cap; a wider trigger's width (`min-width`,
+  // inline) wins over it. A longer option goes on to the next line.
+  width: max-content;
   min-width: 200px;
+  max-width: min(360px, calc(100vw - #{$space-6}));
   background-color: $bg-overlay;
   border: 1px solid $border;
   border-radius: $radius-md;
@@ -151,7 +155,8 @@
   }
 
   &__label {
-    @include truncate;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   &__check {

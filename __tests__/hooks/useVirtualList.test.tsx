@@ -110,4 +110,85 @@ describe('useVirtualList', () => {
 
     expect(node.scrollTop).toBe(400);
   });
+
+  describe('rows of another height', () => {
+    /** Draws the rows `from`–`to` of a list, each as tall as `heightOf` says. */
+    const draw = (
+      node: HTMLElement,
+      from: number,
+      to: number,
+      heightOf: (index: number) => number,
+    ) => {
+      node.replaceChildren(
+        ...Array.from({ length: to - from }, (_, step) => {
+          const row = document.createElement('div');
+          row.dataset.index = String(from + step);
+          row.getBoundingClientRect = () => ({ height: heightOf(from + step) }) as DOMRect;
+          return row;
+        }),
+      );
+    };
+    const tallSecond = (index: number) => (index === 1 ? 100 : 40);
+
+    it('counts a drawn row as tall as it is', () => {
+      const { result } = renderHook(() => useVirtualList(100, { rowHeight: 40, overscan: 0 }));
+      act(() => {
+        const node = attach(result.current.scrollRef, { clientHeight: 400, scrollTop: 0 });
+        draw(node, 0, 10, tallSecond);
+        result.current.measure();
+        node.scrollTop = 150;
+        result.current.measure();
+      });
+      expect(result.current.range).toEqual({
+        start: 2,
+        end: 12,
+        totalHeight: 100 * 40 + 60,
+        offset: 140,
+        below: 88 * 40,
+      });
+    });
+
+    it('keeps the first row in view in its place when the rows above it turn out taller', () => {
+      const { result } = renderHook(() => useVirtualList(100, { rowHeight: 40, overscan: 6 }));
+      let node!: HTMLElement;
+      act(() => {
+        node = attach(result.current.scrollRef, { clientHeight: 400, scrollTop: 400 });
+        draw(node, 4, 26, index => (index < 10 ? 60 : 40));
+        result.current.measure();
+      });
+      expect(node.scrollTop).toBe(400 + 6 * 20);
+    });
+
+    it('brings the row asked for into view again once the rows before it are measured', () => {
+      const { result } = renderHook(() => useVirtualList(100, { rowHeight: 40, overscan: 6 }));
+      let node!: HTMLElement;
+      act(() => {
+        node = attach(result.current.scrollRef, { clientHeight: 400 });
+        result.current.scrollToIndex(50);
+        draw(node, 35, 57, () => 60);
+        result.current.measure();
+      });
+      expect(node.scrollTop).toBe(51 * 40 + 16 * 20 - 400);
+      // Settled: it no longer pulls the list back from where the user takes it.
+      act(() => {
+        result.current.measure();
+        node.scrollTop = 0;
+        draw(node, 0, 16, tallSecond);
+        result.current.measure();
+      });
+      expect(node.scrollTop).toBe(0);
+    });
+
+    it('shows the beginning of a row taller than the list', () => {
+      const { result } = renderHook(() => useVirtualList(100, { rowHeight: 40, overscan: 0 }));
+      let node!: HTMLElement;
+      act(() => {
+        node = attach(result.current.scrollRef, { clientHeight: 80 });
+        draw(node, 0, 4, index => (index === 2 ? 200 : 40));
+        result.current.measure();
+        result.current.scrollToIndex(2);
+      });
+      expect(node.scrollTop).toBe(80);
+    });
+  });
 });

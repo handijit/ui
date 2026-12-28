@@ -8,6 +8,19 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.26.2] - 2026-12-28
+
+### Fixed
+
+- The list of a `Select` or a `Combobox` with long names no longer runs out of the window: it is as wide as its trigger or
+  its longest option, up to 360px and the window, and a longer name goes on to the next line instead of being cut. A
+  short list looks as it did.
+- A `Combobox` panel is wider than a narrow trigger when its names need it, and does not narrow while the text typed
+  leaves shorter ones.
+- `useVirtualList` measures the drawn rows that carry `data-index`: a list with rows of several lines (a `Combobox` of
+  more than 80 options) scrolls to the right row and to its end. The range also says the space left `below` the last
+  drawn row.
+
 ## [4.26.1] - 2026-12-26
 
 ### Fixed

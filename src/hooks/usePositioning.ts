@@ -139,7 +139,8 @@ const usePositioning = (
         left: Math.round(clamp(placed.left, padding, viewport.width - surfaceRect.width - padding)),
       },
       side: resolvedSide,
-      anchorWidth: anchorRect.width,
+      /* A panel as wide as its trigger stays on the screen when the trigger does not. */
+      anchorWidth: Math.min(anchorRect.width, viewport.width - 2 * padding),
       isPositioned: true,
     });
   }, [anchorRef, surfaceRef, side, align, offset, padding]);
@@ -199,6 +200,14 @@ const usePositioning = (
       }
     };
   }, [isOpen, measure, schedule, anchorRef, surfaceRef]);
+
+  /*
+   * A panel as wide as its trigger takes that width from the first measurement, and a long option
+   * then takes more lines: it is measured again at its own width, before it is painted.
+   */
+  useIsomorphicLayoutEffect(() => {
+    if (isOpen && state.anchorWidth > 0) measure();
+  }, [isOpen, measure, state.anchorWidth]);
 
   return state;
 };

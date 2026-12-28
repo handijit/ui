@@ -5,7 +5,7 @@ import ScaledInput, { type ScaledInputProps } from '../ScaledInput';
 
 type Props = Omit<
   ScaledInputProps,
-  'scaleDigits' | 'maxFractionDigits' | 'minFractionDigits' | 'suffix'
+  'scaleDigits' | 'maxFractionDigits' | 'minFractionDigits' | 'isCommaGrouping' | 'suffix'
 > & {
   /**
    * The minor-unit digits of the currency — the scale of the amount (TRY, USD, EUR 2; JPY 0;
@@ -24,7 +24,8 @@ type Props = Omit<
 /**
  * Money field (2.4): takes and gives the amount in the currency's minor unit (`Kurus`) —
  * `123450` with `minorDigits={2}` reads "1.234,50". Every minor digit is shown at rest; with
- * `isWhole` none is, and none can be typed.
+ * `isWhole` none is, and none can be typed. In a currency of two minor digits "1,500" is read as
+ * 1.500: no such amount has three decimals.
  */
 const MoneyInput = /*#__PURE__*/ forwardRef<HTMLInputElement, Props>(
   ({ minorDigits, currency, isWhole = false, ...rest }, ref) => (
@@ -34,6 +35,7 @@ const MoneyInput = /*#__PURE__*/ forwardRef<HTMLInputElement, Props>(
       scaleDigits={minorDigits}
       maxFractionDigits={isWhole ? 0 : minorDigits}
       minFractionDigits={isWhole ? 0 : minorDigits}
+      isCommaGrouping={minorDigits === 2}
       suffix={currency}
     />
   ),

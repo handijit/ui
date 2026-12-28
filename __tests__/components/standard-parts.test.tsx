@@ -623,7 +623,7 @@ describe('FormDialog', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('asks before throwing away typed changes, and keeps editing on "Vazgeç"', async () => {
+  it('asks before throwing away typed changes, and keeps editing on "Yazmaya devam et"', async () => {
     const close = jest.fn();
     renderDialog({ onClose: close, isDirty: true });
 
@@ -631,14 +631,14 @@ describe('FormDialog', () => {
       screen.getByRole('dialog', { name: 'Müşteri ekle' }),
       new Event('cancel', { cancelable: true }),
     );
-    const ask = screen.getByRole('dialog', { name: 'Değişiklikler kaydedilmesin mi?' });
+    const ask = screen.getByRole('dialog', { name: 'Yazdıklarınız silinsin mi?' });
     /* 4.7.1: a check that closes dialogs finds the question by its test id. */
     expect(ask).toHaveAttribute('data-testid', FORM_DISCARD_TEST_ID);
-    await userEvent.click(within(ask).getByRole('button', { name: 'Vazgeç' }));
+    await userEvent.click(within(ask).getByRole('button', { name: 'Yazmaya devam et' }));
     expect(close).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getAllByRole('button', { name: 'Vazgeç' })[0] as HTMLElement);
-    await userEvent.click(screen.getByRole('button', { name: 'Kaydetmeden kapat' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sil ve kapat' }));
     expect(close).toHaveBeenCalledTimes(1);
   });
 

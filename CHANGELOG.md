@@ -13,9 +13,17 @@ README of the 1.0.0 tarball.
 - `DataTableDrafts.settle()` (`useDraftRows`): saves the rows that were typed and waits for them; `false` when one is still
   incomplete or was refused. Await it before anything that reads the rows: a total, a paper, the step that ends the work.
   A button pressed straight from an open row used to read the rows without it.
+- `labels.formDialog.discardCancel`: the button of the discard question that goes back to the form. "Vazgeç" in the form and
+  "Vazgeç" again in the question sent the person round in a circle.
+- `ScaledInput.isCommaGrouping`; `MoneyInput` sets it in a currency of two minor digits: "1,500" is 1.500, not 1,50.
+
+### Changed
+
+- A notice with an `action` ("Geri al") stays 15 seconds unless `duration` says otherwise; it went after 4.
 
 ### Fixed
 
+- Letters typed over a number are refused; they used to clear the amount.
 - A field of whole numbers takes "125.000" typed key by key: it kept 125, because "125.0" was refused on the way. Left
   half way, the field keeps the text and is marked wrong.
 - A key that a number field refuses leaves what was selected: "-2" typed over a selected "1" became 12.

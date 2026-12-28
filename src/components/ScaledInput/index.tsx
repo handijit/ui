@@ -67,6 +67,8 @@ export type ScaledInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, Owned
   min?: number;
   /** The largest scaled value; a keystroke past it is refused. */
   max?: number;
+  /** A comma before exactly three digits groups thousands ("1,500" is 1500); off by default. */
+  isCommaGrouping?: boolean;
   /** Before the number (`%`). */
   prefix?: ReactNode;
   /** After the number (a currency code, a unit). */
@@ -103,6 +105,7 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
       isGrouped = true,
       min = 0,
       max = Number.MAX_SAFE_INTEGER,
+      isCommaGrouping = false,
       className,
       onFocus,
       onBlur,
@@ -148,7 +151,7 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
     const isUnreadable = !isFocused && isDraftCurrent && draft.value === null && draft.text !== '';
 
     const read = (input: string): ScaledReading =>
-      readScaledText(input, { scaleDigits, maxFractionDigits, min, max });
+      readScaledText(input, { scaleDigits, maxFractionDigits, min, max, isCommaGrouping });
 
     /** The value raised to `min`, written back and the draft dropped — leaving or pressing Enter. */
     const commit = () => {
@@ -172,7 +175,7 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
         aria-invalid={isUnreadable || ariaInvalid}
         onChange={event => {
           const typed = cleanScaledText(event.target.value);
-          const next = read(typed);
+          const next = read(event.target.value);
           if (next === REFUSED) {
             /*
              * React puts the old text back with the caret at its end: "-2" typed over a selected

@@ -80,7 +80,7 @@ describe('readScaledText — the grammar of the data contract', () => {
 
 describe('readScaledText — a field being typed', () => {
   it('is null for nothing yet, and for a number on its way', () => {
-    for (const input of ['', '  ', 'abc', ',', '-', '1.250.', '1.250.0', '-1.250.00'])
+    for (const input of ['', '  ', ',', '-', '1.250.', '1.250.0', '-1.250.00'])
       expect([input, read(input)]).toEqual([input, null]);
   });
 
@@ -118,6 +118,36 @@ describe('readScaledText — a field being typed', () => {
     /* No group of thousands starts so, or is that long. */
     expect(read('0.5', whole)).toBe(REFUSED);
     expect(read('1250.5', whole)).toBe(REFUSED);
+  });
+
+  it('refuses letters alone: they are no empty field', () => {
+    expect(['abc', 'TL', ' x '].map(text => read(text))).toEqual([REFUSED, REFUSED, REFUSED]);
+  });
+
+  it('reads a comma before three digits as thousands where money is typed', () => {
+    const money = { scaleDigits: 2, maxFractionDigits: 2, min: 0, isCommaGrouping: true };
+    expect(['1,', '1,5', '1,50', '1,500'].map(text => read(text, money))).toEqual([
+      100, 150, 150, 150_000,
+    ]);
+    expect(['1,500,', '1,500,0', '1,500,000'].map(text => read(text, money))).toEqual([
+      null,
+      null,
+      150_000_000,
+    ]);
+    /* A whole number of lira waits for the group instead of refusing the comma. */
+    const whole = { ...money, maxFractionDigits: 0 };
+    expect(['1,', '1,5', '1,500'].map(text => read(text, whole))).toEqual([null, null, 150_000]);
+    /* No group of thousands starts so, or is that long. */
+    expect(['0,500', '1234,500', '1.234,500', '-1,500'].map(text => read(text, money))).toEqual([
+      REFUSED,
+      REFUSED,
+      REFUSED,
+      REFUSED,
+    ]);
+    expect(read('-1,500', { ...money, min: -1_000_000 })).toBe(-150_000);
+    expect(read('-1,500,', { ...money, min: -1_000_000_000 })).toBeNull();
+    /* A quantity keeps the comma as its decimal point. */
+    expect(read('1,500')).toBe(15_000);
   });
 
   it('refuses a minus sign when `min` is not negative, even on its own', () => {

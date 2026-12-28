@@ -98,7 +98,7 @@ type Props = {
   cancelLabel?: string;
   /** The form is being saved: the primary waits, the dialog does not close. */
   isSubmitting?: boolean;
-  /** Something was typed: closing asks "Değişiklikler kaydedilmesin mi?" first. */
+  /** Something was typed: closing asks "Yazdıklarınız silinsin mi?" first. */
   isDirty?: boolean;
   /** The primary cannot run now; say why (TASARIM §8). */
   isSubmitDisabled?: boolean;
@@ -280,6 +280,7 @@ const FormDialog: FC<Props> = ({
         title={resolveLabel('FormDialog.discardTitle', words?.discardTitle)}
         description={resolveLabel('FormDialog.discardDescription', words?.discardDescription)}
         confirmLabel={resolveLabel('FormDialog.discardConfirm', words?.discardConfirm)}
+        cancelLabel={resolveLabel('FormDialog.discardCancel', words?.discardCancel, labels?.cancel)}
         testId={FORM_DISCARD_TEST_ID}
       />
     </>

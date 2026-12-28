@@ -550,12 +550,14 @@ export type UiLabels = Partial<{
 
   /** `FormDialog` (3.25): the question asked when closing with unsaved changes. */
   formDialog: Partial<{
-    /** "Değişiklikler kaydedilmesin mi?" */
+    /** "Yazdıklarınız silinsin mi?" */
     discardTitle: string;
     /** "Girdiğiniz bilgiler kaybolur." */
     discardDescription: string;
-    /** The button that closes without saving ("Kaydetmeden kapat"). */
+    /** The button that closes without saving ("Sil ve kapat"). */
     discardConfirm: string;
+    /** The button that goes back to the form ("Yazmaya devam et"). Default `labels.cancel`. */
+    discardCancel: string;
   }>;
 
   /** `NextStepBar` (3.25): the name of the ⋯ button that opens the other actions ("Diğer işlemler"). */

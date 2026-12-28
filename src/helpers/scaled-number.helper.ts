@@ -12,7 +12,8 @@
  * first group starts with zero ("0.250" is 0,25), and any other single dot is the point ("12.5"
  * is 12,5 — the dot key of a number pad). A dot with more digits after it than the field has
  * decimals waits for its group to be complete ("125.0" on the way to "125.000" in a field of whole
- * numbers). `ui` depends on no decimal library; the test table is the
+ * numbers). With `isCommaGrouping` (an amount of money) a comma followed by exactly three digits
+ * groups thousands too: "1,500" is 1500. `ui` depends on no decimal library; the test table is the
  * reference for the grammar.
  */
 
@@ -28,6 +29,8 @@ export type ScaledReadOptions = {
   min: number;
   /** The largest value; a keystroke past it is refused. */
   max: number;
+  /** A comma before exactly three digits groups thousands ("1,500" is 1500); off by default. */
+  isCommaGrouping?: boolean;
 };
 
 /**
@@ -41,6 +44,11 @@ export type ScaledReading = number | null | typeof REFUSED;
 const THOUSANDS = /^[1-9]\d{0,2}(\.\d{3})+$/;
 /** On the way to `THOUSANDS`: the last group may still be short ("1.250.0"). */
 const THOUSANDS_PREFIX = /^[1-9]\d{0,2}(\.\d{3})*\.\d{0,3}$/;
+
+/** Thousands grouped with commas, every group complete: "1,500", "12,345,678". */
+const COMMA_THOUSANDS = /^-?[1-9]\d{0,2}(,\d{3})+$/;
+/** On the way to `COMMA_THOUSANDS` past what a decimal comma can mean ("1,500,0"). */
+const COMMA_THOUSANDS_PREFIX = /^-?[1-9]\d{0,2}(,\d{3})*,\d{0,3}$/;
 
 /**
  * Drops spaces anywhere and signs around the number (a currency code, "%", a plus) — a pasted
@@ -72,10 +80,8 @@ const split = (text: string): { isNegative: boolean; whole: string; fraction: st
   return { isNegative, whole: integer, fraction: point ?? '' };
 };
 
-/** Reads typed text as a scaled integer; see `ScaledReading`. */
-export const readScaledText = (input: string, options: ScaledReadOptions): ScaledReading => {
-  const text = cleanScaledText(input);
-  if (/[^\d.,-]/.test(text)) return REFUSED;
+/** Reads cleaned text whose comma, if any, is the decimal point. */
+const readPlainText = (text: string, options: ScaledReadOptions): ScaledReading => {
   const parts = split(text);
 
   if (!parts) {
@@ -108,6 +114,25 @@ export const readScaledText = (input: string, options: ScaledReadOptions): Scale
 
   /* No negative zero: "-0" is 0. */
   return Number(signed) + 0;
+};
+
+/** Reads typed text as a scaled integer; see `ScaledReading`. */
+export const readScaledText = (input: string, options: ScaledReadOptions): ScaledReading => {
+  const cleaned = cleanScaledText(input);
+  if (/[^\d.,-]/.test(cleaned)) return REFUSED;
+  /* Nothing but letters is no empty field: "abc" typed over an amount must not clear it. */
+  if (cleaned === '' && input.trim() !== '') return REFUSED;
+  const isGroupedByComma = options.isCommaGrouping === true && COMMA_THOUSANDS.test(cleaned);
+  const text = isGroupedByComma ? cleaned.replaceAll(',', '') : cleaned;
+  const reading = readPlainText(text, options);
+
+  return reading === REFUSED &&
+    options.isCommaGrouping === true &&
+    !isGroupedByComma &&
+    COMMA_THOUSANDS_PREFIX.test(text) &&
+    (options.min < 0 || !text.startsWith('-'))
+    ? null
+    : reading;
 };
 
 export type ScaledFormatOptions = {

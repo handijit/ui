@@ -63,7 +63,38 @@ const Controlled = <P extends { value: number | null; onChange: (value: number |
 
 const field = () => screen.getByRole('textbox', { name: 'Tutar' }) as HTMLInputElement;
 
+describe('an amount of money typed with a comma', () => {
+  it.each([
+    [2, 'TL', '1,500', 150_000, '1.500,00'],
+    [3, 'HAS', '1,500', 1500, '1,500'],
+  ])('at %i minor digits', async (minorDigits, currency, typed, value, shown) => {
+    const onValue = jest.fn();
+    render(
+      <Controlled
+        as={MoneyInput}
+        minorDigits={minorDigits}
+        currency={currency}
+        onValue={onValue}
+      />,
+    );
+    await userEvent.type(field(), typed);
+    await userEvent.tab();
+    expect(onValue).toHaveBeenLastCalledWith(value);
+    expect(field().value).toBe(shown);
+  });
+});
+
 describe('a key the field refuses', () => {
+  it('letters over an amount leave the amount', async () => {
+    const onValue = jest.fn();
+    render(<Harness scaleDigits={2} initial={40_000} onValue={onValue} />);
+    await userEvent.tab();
+    await userEvent.keyboard('abc');
+    await userEvent.tab();
+    expect(onValue).not.toHaveBeenCalled();
+    expect(field().value).toBe('400');
+  });
+
   it('leaves the selection, so the next digit replaces the old number', async () => {
     const onValue = jest.fn();
     render(<Harness scaleDigits={0} initial={1} onValue={onValue} />);

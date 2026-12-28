@@ -94,6 +94,25 @@ describe('Toast', () => {
     expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
   });
 
+  it('stays 15 seconds with an action, unless told otherwise', () => {
+    jest.useFakeTimers();
+    renderPortal();
+    const action = { label: 'Geri al', onClick: jest.fn() };
+    act(() => {
+      toast.success('Silindi', { action });
+      toast.success('Taşındı', { action, duration: 1000 });
+    });
+    act(() => {
+      jest.advanceTimersByTime(14_900);
+    });
+    expect(screen.getByText('Silindi')).toBeInTheDocument();
+    expect(screen.queryByText('Taşındı')).not.toBeInTheDocument();
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(screen.queryByText('Silindi')).not.toBeInTheDocument();
+  });
+
   it('closes in time under a pointer that rests where it appeared', () => {
     jest.useFakeTimers();
     renderPortal();

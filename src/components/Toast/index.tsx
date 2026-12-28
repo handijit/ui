@@ -36,7 +36,7 @@ export type ToastTone = 'info' | 'success' | 'warning' | 'danger';
 
 export type ToastOptions = {
   tone?: ToastTone;
-  /** Görüntülenme süresi (ms). `0` → kendiliğinden kapanmaz. */
+  /** Görüntülenme süresi (ms). `0` → kendiliğinden kapanmaz. Default by tone; 15 s with an `action`. */
   duration?: number;
   /** Başlığın altındaki bir cümlelik ayrıntı. */
   description?: ReactNode;
@@ -93,6 +93,9 @@ const DEFAULT_DURATION: Record<ToastTone, number> = {
   warning: 6_000,
   danger: 8_000,
 };
+
+/** A notice with an action ("Geri al") stays long enough to be read, found and pressed. */
+const ACTION_DURATION = 15_000;
 
 /** Aynı anda ekranda duran en fazla bildirim. */
 const MAX_VISIBLE = 3;
@@ -156,7 +159,7 @@ type ItemProps = {
 /** Tek bir bildirim satırı; kendi zamanlayıcısını kendisi taşır. */
 const ToastItem = ({ toast: record, closeLabel, onDismiss }: ItemProps) => {
   const tone = record.tone ?? 'info';
-  const duration = record.duration ?? DEFAULT_DURATION[tone];
+  const duration = record.duration ?? (record.action ? ACTION_DURATION : DEFAULT_DURATION[tone]);
 
   const [isPaused, setIsPaused] = useState(false);
   const remainingRef = useRef(duration);

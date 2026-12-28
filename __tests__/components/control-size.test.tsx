@@ -83,7 +83,7 @@ describe('yoğun ölçü (`size="sm"`)', () => {
   it('ölçü TEK yerde: `Select`, `Combobox`, `Input` ve `DateField` aynı mixin', () => {
     expect(read('src/components/Select/index.module.scss')).toMatch(/@include\s+input-sm;/);
     expect(read('src/components/Combobox/index.module.scss')).toMatch(
-      /&--sm\s*\{\s*@include\s+input-sm;/,
+      /&--sm\s*\{\s*@include\s+input-sm\(\$is-text-entry: true\);/,
     );
     expect(read('src/components/Input/index.module.scss')).toMatch(/@include\s+input-sm\(true\)/);
     expect(read('src/components/DateField/index.module.scss')).toMatch(

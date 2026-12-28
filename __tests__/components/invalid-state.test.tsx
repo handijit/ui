@@ -66,15 +66,4 @@ describe('geçersiz durum — Combobox', () => {
     expect(trigger).not.toHaveAttribute('aria-invalid');
     expect(trigger).toHaveAttribute('aria-required', 'true');
   });
-
-  it('arama kutusu metin kutusudur — sayfada tek combobox', async () => {
-    render(<Combobox options={OPTIONS} value={null} onChange={() => {}} labels={LABELS} />);
-
-    screen.getByRole('combobox', { name: LABELS.placeholder }).click();
-
-    expect(
-      await screen.findByRole('textbox', { name: LABELS.searchPlaceholder }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole('combobox')).toHaveLength(1);
-  });
 });

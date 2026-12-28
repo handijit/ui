@@ -236,6 +236,7 @@ export const selectCell = <T, V extends string>({
         aria-describedby={field.describedBy}
         aria-invalid={field.isInvalid}
         onChange={value => field.onPick(value, undefined)}
+        onUnmatchedChange={field.onUnmatchedChange}
         onBlur={field.onBlur}
       />
     ),

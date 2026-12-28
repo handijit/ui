@@ -9,13 +9,13 @@ const VISUAL_SPEC = /visual\.spec\.ts/;
  * ⚠ ÖLÇÜLMÜŞ BOŞLUK. Bu proje eklenmeden önce davranış ölçen HER spec yalnızca `ios` + `android`
  * projelerinde koşuyordu (tek masaüstü projesi…
  */
-const DESKTOP_BEHAVIOR_SPEC = /(anchored-panel|steady|table-cells)\.spec\.ts/;
+const DESKTOP_BEHAVIOR_SPEC = /(anchored-panel|steady|table-cells|typed-choices)\.spec\.ts/;
 
 /**
  * HER GÖRÜNÜMDE ölçülen davranış: masaüstünde de cihazlarda da. Kaydırma kabı sızıntısı tüketicide
  * MASAÜSTÜNDE ölçüldü; cihaz projeleri bu dosyayı zaten koşuyor, masaüstü projesi ayrıca alır.
  */
-const ANY_VIEWPORT_SPEC = /(scroll-containment|calendar|charts|enter|notices|wide-table)\.spec\.ts/;
+const ANY_VIEWPORT_SPEC = /(scroll-containment|calendar|charts|enter|notices|wide-table|form-grid)\.spec\.ts/;
 
 export default defineConfig({
   testDir: './__tests__/e2e',

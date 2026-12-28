@@ -82,7 +82,7 @@ describe('Combobox — sanallaştırma', () => {
     renderBox(options(1121));
     open();
 
-    fireEvent.change(screen.getByRole('textbox', { name: LABELS.searchPlaceholder }), {
+    fireEvent.change(screen.getByRole('combobox'), {
       target: { value: 'Seçenek 100' },
     });
 

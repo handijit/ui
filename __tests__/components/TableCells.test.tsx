@@ -551,7 +551,7 @@ describe('a searched cell', () => {
     const onSave = jest.fn(() => null);
     render(<Table columns={[partColumn({ onSave }), nameColumn(jest.fn())]} />);
     await userEvent.click(cell(/Parça Balata/));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Ara' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Parça' })).toHaveFocus());
     await press('disk{Enter}');
     expect(onSave).toHaveBeenCalledWith(ROW, 'p2', PARTS[1]);
     expect(screen.getByRole('textbox', { name: 'Ad' })).toHaveFocus();
@@ -643,7 +643,7 @@ describe('a searched cell', () => {
     const onSave = jest.fn(() => null);
     render(<Remote onSave={onSave} />);
     await userEvent.click(cell(/Parça/));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Ara' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Parça' })).toHaveFocus());
     await press('sp-2{Enter}{Tab}');
     expect(screen.getByRole('textbox', { name: 'Ad' })).toHaveFocus();
     answer('Bulundu');
@@ -651,18 +651,108 @@ describe('a searched cell', () => {
     expect(screen.getByRole('textbox', { name: 'Ad' })).toHaveFocus();
   });
 
-  it('closes when nothing is found for a person who went on, and stays open for one who waits', async () => {
+  it('keeps a text nothing is found for, says so and calls nobody back', async () => {
     const onSave = jest.fn(() => null);
     render(<Remote onSave={onSave} />);
     await userEvent.click(cell(/Parça/));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Ara' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Parça' })).toHaveFocus());
     await press('yok{Enter}');
     answer('Bulunamadı');
-    expect(screen.getByRole('textbox', { name: 'Ara' })).toHaveFocus();
+    expect(screen.getByRole('combobox', { name: 'Parça' })).toHaveFocus();
     await press('la{Enter}{Tab}');
     answer('Bulunamadı');
-    await waitFor(() => expect(screen.queryByRole('combobox')).toBeNull());
+    const field = screen.getByRole('combobox', { name: 'Parça' });
+    await waitFor(() => expect(field).toHaveAccessibleDescription(/Listeden seçin/));
+    expect(field).toHaveValue('yokla');
+    expect(screen.getByRole('textbox', { name: 'Ad' })).toHaveFocus();
     expect(onSave).not.toHaveBeenCalled();
+    /* Coming back goes on with the text; Escape gives the cell its value back. */
+    await press('{Shift>}{Tab}{/Shift}');
+    expect(field).toHaveFocus();
+    await press('{Escape}');
+    expect(cell(/Parça Balata/)).toHaveFocus();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('left with the one row its text means, saves it and opens the cell Tab went to', async () => {
+    const onSave = jest.fn(() => null);
+    render(
+      <Table
+        columns={[
+          nameColumn(jest.fn()),
+          partColumn({ onSave }),
+          { ...nameColumn(jest.fn()), key: 'b' },
+        ]}
+      />,
+    );
+    await userEvent.click(cell(/Parça/));
+    await press('disk{Shift>}{Tab}{/Shift}');
+    expect(onSave).toHaveBeenCalledWith(ROW, 'p2', PARTS[1]);
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Ad / })).toHaveLength(1);
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it.each([
+    ['fren', []],
+    ['ön fren', [[ROW, 'f1', { value: 'f1', label: 'Ön fren balatası' }]]],
+    ['conta', [[ROW, 'conta', null]]],
+  ])('left with "%s", where a text may be taken as it is', async (text, calls) => {
+    const onSave = jest.fn(() => null);
+    const options = [
+      { value: 'f1', label: 'Ön fren balatası' },
+      { value: 'f2', label: 'Fren diski' },
+    ];
+    render(<Table columns={[partColumn({ onSave, options, freeLabel: 'Eklenir' })]} />);
+    await userEvent.click(cell(/Parça/));
+    await press(text);
+    await press('{Tab}');
+    /* Several rows: whether one of them or the text is meant is the person's to say. */
+    expect(onSave.mock.calls).toEqual(calls);
+  });
+
+  it('left by a press elsewhere takes its row and leaves the focus there', async () => {
+    const onSave = jest.fn(() => null);
+    render(<Table columns={[partColumn({ onSave }), nameColumn(jest.fn())]} />);
+    await userEvent.click(cell(/Parça/));
+    await press('disk');
+    await userEvent.click(screen.getByText('Dışarı'));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Dışarı')).toHaveFocus();
+    expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  it('holds nobody: Tab leaves a table whose last cell has a text of no row', async () => {
+    render(<Table columns={[partColumn()]} />);
+    await userEvent.click(cell(/Parça/));
+    await press('yok{Tab}');
+    expect(screen.getByText('Dışarı')).toHaveFocus();
+    expect(screen.getByRole('combobox')).toHaveValue('yok');
+  });
+
+  it('a list of more than seven is typed in too', async () => {
+    const onSave = jest.fn(() => null);
+    const stores = [...'ABCDEFGH'].map(letter => ({ value: letter, label: `Depo ${letter}` }));
+    render(
+      <Table
+        columns={[
+          {
+            key: 'store',
+            label: 'Yer',
+            render: row => row.store,
+            edit: selectCell<Row, string>({ options: stores, value: row => row.store, onSave }),
+          },
+        ]}
+      />,
+    );
+    await userEvent.click(cell(/Yer/));
+    await press('zz{Tab}');
+    expect(screen.getByRole('combobox')).toHaveAccessibleDescription(/Listeden seçin/);
+    expect(onSave).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.clear(screen.getByRole('combobox'));
+    await press('depo c{Enter}');
+    expect(onSave).toHaveBeenCalledWith(ROW, 'C', undefined);
   });
 });
 
@@ -868,7 +958,7 @@ describe('new rows', () => {
     };
     show(<Late />);
     await add();
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Ara' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Parça' })).toHaveFocus());
     await press('sp-2{Enter}');
     act(() => screen.getByText('Bulundu').focus());
     await act(async () => new Promise(resolve => setTimeout(resolve, 5)));

@@ -389,7 +389,7 @@ describe('Combobox — a form field', () => {
     expect(ref.current).toBe(screen.getByRole('combobox'));
   });
 
-  it('calls onBlur when focus leaves, not on the way through its search box and options', async () => {
+  it('calls onBlur when focus leaves, not on the way through its options', async () => {
     const user = userEvent.setup();
     const onBlur = jest.fn();
     const onChange = jest.fn();
@@ -409,7 +409,7 @@ describe('Combobox — a form field', () => {
     );
 
     await user.click(screen.getByRole('combobox'));
-    expect(await screen.findByRole('textbox', { name: 'Ara' })).toHaveFocus();
+    expect(screen.getByRole('combobox')).toHaveFocus();
     await user.click(screen.getByRole('option', { name: 'Almanya' }));
     expect(onChange).toHaveBeenCalledWith('de');
     expect(onBlur).not.toHaveBeenCalled();

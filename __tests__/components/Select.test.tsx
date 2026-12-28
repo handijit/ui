@@ -100,6 +100,64 @@ describe('Select', () => {
     expect(screen.getByRole('combobox')).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('a letter opens the closed list at the option it starts', async () => {
+    render(<Harness initial="tr" />);
+    await userEvent.tab();
+    await userEvent.keyboard('f');
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('combobox')).toHaveTextContent('Fransa');
+    /* Closed without a choice, it opens at the chosen one again. */
+    await userEvent.keyboard('a{Escape}{ArrowDown}{Enter}');
+    expect(screen.getByRole('combobox')).toHaveTextContent('Fransa');
+  });
+
+  it('a letter opens nothing in a read-only list', async () => {
+    render(<Select label="Ülke" options={OPTIONS} value="tr" onChange={jest.fn()} isReadOnly />);
+    await userEvent.tab();
+    await userEvent.keyboard('f');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  describe('a list of more than seven', () => {
+    const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos'].map(
+      label => ({ value: label, label }),
+    );
+
+    it('is typed in, and a text that is no option gives up no value', async () => {
+      const onChange = jest.fn();
+      const onUnmatchedChange = jest.fn();
+      render(
+        <Select
+          label="Ay"
+          options={MONTHS}
+          value="Mart"
+          onChange={onChange}
+          onUnmatchedChange={onUnmatchedChange}
+        />,
+      );
+      const box = screen.getByRole('combobox', { name: 'Ay' });
+      expect(box).toHaveValue('Mart');
+      await userEvent.tab();
+      await userEvent.keyboard('subat');
+      await userEvent.tab();
+      expect(onChange.mock.calls).toEqual([['Şubat']]);
+      await userEvent.clear(box);
+      await userEvent.type(box, 'ma');
+      await userEvent.tab();
+      expect(onUnmatchedChange).toHaveBeenCalledWith('ma');
+      expect(box).toBeInvalid();
+      expect(onChange).toHaveBeenCalledTimes(1);
+      await userEvent.type(box, '{Escape}');
+      expect(box).toHaveValue('Mart');
+    });
+
+    it('is a button with seven', () => {
+      render(<Select label="Ay" options={MONTHS.slice(1)} value={null} onChange={jest.fn()} />);
+      expect(screen.getByRole('combobox').tagName).toBe('BUTTON');
+    });
+  });
+
   describe('typing in the open list', () => {
     const CITIES = [
       { value: 'sa', label: 'Sakarya' },
@@ -108,7 +166,6 @@ describe('Select', () => {
       { value: 'sn', label: 'Şanlıurfa' },
       { value: 'iz', label: 'İzmir' },
       { value: 'ig', label: 'Iğdır' },
-      { value: 'ya', label: 'Yeni Ada' },
       { value: 'yb', label: 'Yeni Bağ' },
     ];
     const open = (value: string | null = null) => {

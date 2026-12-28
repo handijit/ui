@@ -49,11 +49,11 @@ describe('Combobox — portallanan panel', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
-  it('arama kutusuna tıklamak paneli KAPATMAZ', async () => {
+  it('açık kutuya tıklamak paneli KAPATMAZ', async () => {
     render(<Combobox options={OPTIONS} value={null} onChange={jest.fn()} labels={LABELS} />);
 
     await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
-    await userEvent.click(screen.getByRole('textbox', { name: LABELS.searchPlaceholder }));
+    await userEvent.click(screen.getByRole('combobox'));
 
     expect(screen.getByRole('listbox')).toBeInTheDocument();
   });
@@ -81,7 +81,7 @@ describe('Combobox — portallanan panel', () => {
     await userEvent.click(trigger);
     expect(screen.getByRole('listbox')).toBeInTheDocument();
 
-    await userEvent.click(trigger);
+    await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 });

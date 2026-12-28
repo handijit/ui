@@ -171,8 +171,8 @@ that use the library; their documents record only what deviates from it.
   "menu, 3 items"; actions in a listbox promise a lasting choice.
 - **From a button or a right click:** `Menu` / `ContextMenu`, one surface (keyboard, focus, outside
   click); `ContextMenu` opens at the pointer and takes a header outside `role="menu"`.
-- **How many options:** ≤ 7 `ChipGroup` or `SegmentedControl`, 5–20 `Select`, 20+ `Combobox`, one flag
-  `Checkbox`. A list without search cannot be scanned past 20 rows.
+- **How many options:** ≤ 7 `ChipGroup` or `SegmentedControl`, 5 and more `Select` (typed in from the
+  eighth on), records of a server or of a long list `Combobox`, one flag `Checkbox`.
 - **A filter or a view:** `ChipGroup` / `SegmentedControl`. A second press on a chip clears it; a
   segmented control has no "none".
 - **Panels or a switch:** `Tabs` / `SegmentedControl`. `Tabs` binds a panel through `aria-controls`.
@@ -509,7 +509,7 @@ number. Advisory pairs (measured, printed, never failing):
   its texts as the required `labels` prop.
 - Native elements are kept: `<dialog>`, `<input type="range|radio|checkbox|date|file">`, `<details>`. An
   imitation needs a measured defect, written in the component's JSDoc. The one imitation is `Select`
-  (trigger + listbox: a native list cannot be styled or marked); a raw `<select>` is not written
+  (trigger or typed box + listbox: a native list cannot be styled or marked); a raw `<select>` is not written
   anywhere else. Number fields are text inputs, never `<input type="number">` (a float value, the
   Turkish comma refused under an English system locale, the wheel changing an amount).
 
@@ -585,8 +585,12 @@ number. Advisory pairs (measured, printed, never failing):
   something already reachable (no tab stop on an `aria-hidden` image).
 - **`Input`:** measures its prefix and suffix into `--ui-input-prefix-width` /
   `--ui-input-suffix-width` (`icon-md` before measuring); `prefix={0}` draws nothing; the native numeric
-  `size` attribute is not in the types (`size` is the size name). **`Combobox`:** the caret is a plain
-  flex child, the clear button 24px.
+  `size` attribute is not in the types (`size` is the size name). **`Combobox`:** the box is the
+  search field (no second one in the panel); caret, icon, spinner and the 24px clear button stand over it in
+  `.combobox__box`, and the clear button is no tab stop. Leaving settles the text (`leave`): the one row it means, else
+  it stays, marked `data-ui-unreadable`; nothing holds Tab, and an answer that comes later calls no focus back
+  (`e2e/typed-choices.spec.ts`). With `text` it settles nothing. A marked row carries its whole name in `aria-label`.
+  **`Select`** is a `Combobox` over `READ_MAX` (7) options.
 - **`Field` and the form controls:** `id` names the messages `<id>-error`, `<id>-hint`;
   `aria-describedby` merges error, hint and passed ids, each once (`helpers/aria.helper.ts` `idList`);
   composites take `FieldChildProps` (README "Form fields"); `isReadOnly` (`aria-readonly`); a group-wide

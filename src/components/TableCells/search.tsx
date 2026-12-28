@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
-import { matchesSearch } from '../../helpers/text.helper';
+import { TYPED_ROW } from '../../constants/combobox.constants';
+import { isSameText, matchesSearch } from '../../helpers/text.helper';
 import type { ComboboxLabels, ComboboxOption } from '../../types/combobox.type';
 import Combobox from '../Combobox';
 
@@ -33,8 +34,8 @@ type Props<TOption extends ComboboxOption> = SearchCellSource<TOption> & {
   valueLabel: string;
 };
 
-/** No option of a caller starts with this. */
-const FREE = '\u0000';
+/** The row that takes the text as it is. */
+const FREE = TYPED_ROW;
 
 /** The searched list of a cell. */
 const SearchField = <TOption extends ComboboxOption>({
@@ -61,11 +62,19 @@ const SearchField = <TOption extends ComboboxOption>({
     if (term === '' && field.value !== null && !found.some(({ value }) => value === field.value))
       found.unshift({ value: field.value, label: valueLabel });
     /* Not before the answer is in: Enter would take it for the first row found. */
-    if (freeLabel !== undefined && term !== '' && !isLoading)
+    if (
+      freeLabel !== undefined &&
+      term !== '' &&
+      !isLoading &&
+      !found.some(({ label }) => isSameText(label, term))
+    )
       found.push({ value: `${FREE}${term}`, label: term, description: freeLabel });
 
     return found;
   }, [options, isOwnFilter, term, field.value, valueLabel, freeLabel, isLoading]);
+
+  /** The box was left with a text that is no row: the cell keeps it open and says so. */
+  const isUnmatched = useRef(false);
 
   return (
     <Combobox
@@ -85,10 +94,15 @@ const SearchField = <TOption extends ComboboxOption>({
       }
       isLoading={isOwnFilter ? false : isLoading}
       onWaitingChange={field.onWaitingChange}
+      onUnmatchedChange={text => {
+        isUnmatched.current = text !== null;
+        field.onUnmatchedChange(text);
+      }}
       onBlur={field.onBlur}
       aria-describedby={field.describedBy}
       aria-invalid={field.isInvalid}
       onChange={value => {
+        if (value === null && isUnmatched.current) return;
         field.onPick(
           value?.startsWith(FREE) ? value.slice(FREE.length) : value,
           options.find(option => option.value === value) ?? null,

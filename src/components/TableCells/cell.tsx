@@ -16,6 +16,7 @@ import { cx } from '../../helpers/class-name.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 import type { DataTableCellSlot } from '../../types/table-cells.type';
+import { UNMATCHED } from '../../constants/combobox.constants';
 import TableCheckbox from '../TableCheckbox';
 
 import styles from './index.module.scss';
@@ -50,6 +51,8 @@ export type CellFieldProps<V, O> = {
   onPick: (value: V, option: O) => void;
   onBlur: (event: FocusEvent<HTMLElement>) => void;
   onWaitingChange: (isWaiting: boolean) => void;
+  /** A picker was left with a text that is none of its list; `null` once it is gone. */
+  onUnmatchedChange: (text: string | null) => void;
   label: string;
   describedBy: string | undefined;
   isInvalid: boolean;
@@ -155,6 +158,10 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
     grab: null as 'open' | 'focus' | null,
     isWaiting: false,
     hasLeft: false,
+    /** A picker holds a text that is none of its list. */
+    isUnmatched: false,
+    /** The last thing done in the field was a choice, not going on to another one. */
+    isChosen: false,
   });
 
   const enter = (next: typeof mode) => {
@@ -176,15 +183,21 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
     if (mode !== 'edit' || grab === null) return;
     const field = control();
     field?.focus({ preventScroll: true });
-    if (field instanceof HTMLInputElement) field.select();
-    else if (grab === 'open') field?.click();
+    if (grab === 'open' && field?.getAttribute('role') === 'combobox') field.click();
+    else if (field instanceof HTMLInputElement) field.select();
   }, [mode]);
 
   const open = () => {
+    /* Left open with a text that says nothing yet: coming back is going on with it. */
+    if (live.current.mode === 'edit') control()?.focus();
     if (live.current.mode !== 'rest') return;
-    live.current.grab = 'open';
-    live.current.isWaiting = false;
-    live.current.hasLeft = false;
+    Object.assign(live.current, {
+      grab: 'open',
+      isWaiting: false,
+      hasLeft: false,
+      isUnmatched: false,
+      isChosen: false,
+    });
     type(null);
     enter('edit');
   };
@@ -213,7 +226,12 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
   const commit = () => {
     if (live.current.mode !== 'edit') return;
     const field = control();
+    if (live.current.isUnmatched) {
+      setMessage(labels?.combobox?.unmatched ?? UNMATCHED);
+      return;
+    }
     const isUnreadable =
+      !spec.isPicker &&
       field instanceof HTMLInputElement &&
       (field.validity.badInput || (valueNow() === null && field.value !== ''));
     if (isUnreadable) {
@@ -238,17 +256,17 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
   const focusRest = () => restRef.current?.focus({ preventScroll: true });
 
   const pick = (value: V, option: O) => {
-    const { hasLeft } = live.current;
     type({ value, option });
     commit();
-    /* The answer came after the person went on to another field: the focus stays there. */
-    if (hasLeft) return;
+    /* Taken because the person went on to another field: the focus is theirs. */
+    if (!live.current.isChosen) return;
     focusRest();
     if (spec.isAdvancing) goToCell(restRef.current as HTMLElement, 1, 'tr');
   };
 
   const handleBlur = (event: FocusEvent<HTMLElement>) => {
     if (isWindowBlur(event)) return;
+    live.current.isChosen = false;
     if (live.current.isWaiting) live.current.hasLeft = true;
     else commit();
   };
@@ -258,8 +276,13 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
     if (!isWaiting && live.current.hasLeft) commit();
   };
 
+  const handleUnmatched = (text: string | null) => {
+    live.current.isUnmatched = text !== null;
+  };
+
   /* Captured: dropping a cell comes before its list, and before the dialog the table stands in. */
   const handleKeyDownCapture = (event: KeyboardEvent<HTMLElement>) => {
+    live.current.isChosen = event.key === 'Enter';
     if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
     event.preventDefault();
     event.stopPropagation();
@@ -278,15 +301,18 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
     }
     /* Leaving the field is what saves it; one that cannot be read yet takes the focus back. */
     focusRest();
-    if (live.current.mode === 'edit' && !live.current.isWaiting) {
+    const { isWaiting, isUnmatched } = live.current;
+    const isHeld = live.current.mode === 'edit';
+    if (isHeld && !isWaiting && !isUnmatched) {
       event.preventDefault();
       control()?.focus();
       return;
     }
     if (isEnter) return;
-    /* At the table's edge the browser goes on from the cell. */
-    if (goToCell(restRef.current as HTMLElement, event.shiftKey ? -1 : 1, 'table'))
-      event.preventDefault();
+    const hasMoved = goToCell(restRef.current as HTMLElement, event.shiftKey ? -1 : 1, 'table');
+    if (hasMoved) event.preventDefault();
+    /* At the table's edge the browser goes on: from the cell, or from the field still in it. */
+    if (!hasMoved && isHeld) control()?.focus();
   };
 
   const isOpen = mode === 'edit';
@@ -334,6 +360,10 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
           onKeyDown={handleKeyDown}
           /* Typing on answers the sentence, also when the text means no number yet. */
           onInput={() => setMessage(null)}
+          /* A press on a row of the list, which is heard through its portal. */
+          onClickCapture={() => {
+            live.current.isChosen = true;
+          }}
         >
           {spec.field(
             {
@@ -342,6 +372,7 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
               onPick: pick,
               onBlur: handleBlur,
               onWaitingChange: handleWaiting,
+              onUnmatchedChange: handleUnmatched,
               label,
               describedBy: message === null ? undefined : messageId,
               isInvalid: message !== null,

@@ -14,19 +14,51 @@ $clear-size: 24px;
   min-width: var(--ui-picker-min-width, auto);
   max-width: var(--ui-picker-max-width, none);
 
+  // The box and what stands on it; the hint goes under it.
+  &__box {
+    --ui-combobox-start: #{$space-3};
+    // The caret, which a press goes through.
+    --ui-combobox-end: calc(#{$space-3} + #{$icon-sm} + #{$space-2});
+
+    position: relative;
+    display: grid;
+
+    &--icon {
+      --ui-combobox-start: calc(#{$space-3} + #{$icon-md} + #{$space-2});
+    }
+
+    &--clearable {
+      --ui-combobox-end: calc(
+        #{$space-3} + #{$icon-sm} + #{$space-2} + #{$clear-size} + #{$space-1}
+      );
+    }
+
+    // Where a row of controls lets it size to its value: an input's own width is a number of
+    // letters, so the value is measured here, not what is being typed, and nothing beside it moves.
+    &::after {
+      content: attr(data-value);
+      height: 0;
+      padding-inline: var(--ui-combobox-start) var(--ui-combobox-end);
+      overflow: hidden;
+      visibility: hidden;
+      font-family: $font-body;
+      font-size: $font-size-body;
+      white-space: pre;
+    }
+
+    &--sm::after {
+      font-size: $font-size-small;
+      font-weight: $weight-medium;
+    }
+  }
+
   &__trigger {
     @include input-base;
 
-    display: flex;
-    align-items: center;
-    gap: $space-2;
-    text-align: start;
-    cursor: pointer;
-    padding-inline-end: $space-3;
-
-    &--empty {
-      color: $text-3;
-    }
+    width: 0;
+    min-width: 100%;
+    padding-inline: var(--ui-combobox-start) var(--ui-combobox-end);
+    text-overflow: ellipsis;
 
     &--open {
       border-color: $focus;
@@ -43,31 +75,33 @@ $clear-size: 24px;
     }
 
     // Dense size, 32px — the box of `Select size="sm"` and `Input size="sm"` from the same
-    // mixin, so a picker beside small selects stands at their height. The invisible
-    // `::after` completes the tap target to 44px (WCAG 2.5.8, as in `Select`).
+    // mixin, so a picker beside small selects stands at their height.
     &--sm {
-      @include input-sm;
-      @include tap-target;
+      @include input-sm($is-text-entry: true);
 
+      padding-inline: var(--ui-combobox-start) var(--ui-combobox-end);
       font-weight: $weight-medium;
     }
+  }
 
-    &--clearable .combobox__chevron {
-      margin-inline-start: calc(#{$clear-size} + #{$space-2});
-    }
+  &__leadingIcon,
+  &__chevron,
+  &__busy {
+    position: absolute;
+    top: 50%;
+    display: inline-flex;
+    transform: translateY(-50%);
+    color: $text-2;
+    pointer-events: none;
   }
 
   &__leadingIcon {
-    display: inline-flex;
-    color: $text-2;
-    flex-shrink: 0;
+    inset-inline-start: $space-3;
     font-size: $icon-md;
   }
 
-  &__value {
-    @include truncate;
-
-    flex: 1;
+  &__busy {
+    inset-inline-end: calc(#{$space-3} + #{$icon-sm} + #{$space-2});
   }
 
   &__clear {
@@ -88,7 +122,6 @@ $clear-size: 24px;
     border-radius: $radius-pill;
     color: $text-2;
     font-size: $icon-sm;
-    flex-shrink: 0;
     cursor: pointer;
     transition:
       background-color $duration-fast $ease-standard,
@@ -107,19 +140,24 @@ $clear-size: 24px;
   }
 
   &__chevron {
-    color: $text-2;
+    inset-inline-end: $space-3;
     font-size: $icon-sm;
-    flex-shrink: 0;
-    pointer-events: none;
     transition: transform $duration-fast $ease-standard;
 
     &--open {
-      transform: rotate(180deg);
+      transform: translateY(-50%) rotate(180deg);
     }
 
     @include reduced-motion {
       transition: none;
     }
+  }
+
+  // The words of a field's error (`Field`), under the box.
+  &__hint {
+    @include field-error;
+
+    margin: $space-1 0 0;
   }
 
   // As `Select`'s: the trigger's width (`min-width`, inline), wider for a long name up to
@@ -247,6 +285,10 @@ $clear-size: 24px;
 
   &__optionLabel {
     overflow-wrap: anywhere;
+  }
+
+  &__mark {
+    font-weight: $weight-semibold;
   }
 
   &__optionDescription {

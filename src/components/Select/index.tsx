@@ -32,6 +32,7 @@ import { assignRef } from '../../helpers/ref.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 import BottomSheet from '../BottomSheet';
+import Combobox from '../Combobox';
 
 import styles from './index.module.scss';
 
@@ -40,6 +41,9 @@ export type SelectOption<T extends string = string> = {
   label: string;
   isDisabled?: boolean;
 };
+
+/** A longer list is typed in (4.32): nobody reads eight rows for a name they know. */
+const READ_MAX = 7;
 
 /** Seçenek listesinin nerede açıldığı. */
 type OpenMode = 'popover' | 'sheet';
@@ -55,6 +59,11 @@ type Props<T extends string> = {
    * the trigger takes the focus back when the sheet closes.
    */
   onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  /**
+   * A list of more than seven is typed in, and was left with a text that is none of it (4.32); `null`
+   * once it is gone. The box is marked wrong and the value stays the one before.
+   */
+  onUnmatchedChange?: (text: string | null) => void;
   /** Alanın adı. */
   label: string;
   /** Seçim yokken tetikleyicide görünen metin. */
@@ -87,18 +96,18 @@ type Props<T extends string> = {
 };
 
 /**
- * Seçim kutusu. `ref` reaches the trigger (2.2): the element to focus for an error.
+ * The short list: a button that opens it.
  *
  * | Key | Closed | Open |
  * | --- | --- | --- |
  * | Enter, Space | opens the list | chooses the highlighted option |
  * | Up, Down | opens the list | moves the highlight |
  * | Home, End | – | the first, the last option |
- * | A letter | – | goes to the next option that starts with it, or with the word typed |
+ * | A letter | opens the list at it | goes to the next option that starts with it, or with the word typed |
  * | Escape | – | closes the list |
  * | Ctrl/Cmd+Enter | left to the form (its main action) | as Enter |
  */
-const SelectBase = <T extends string>(
+const ShortSelectBase = <T extends string>(
   {
     options,
     value,
@@ -119,7 +128,7 @@ const SelectBase = <T extends string>(
     'aria-describedby': describedBy,
     'aria-invalid': isInvalid,
   }: Props<T>,
-  ref: ForwardedRef<HTMLButtonElement>,
+  ref: ForwardedRef<HTMLElement>,
 ) => {
   const { labels } = useUi();
   const emptyText = resolveLabel('Select.placeholder', placeholder, labels?.selectPlaceholder);
@@ -158,7 +167,13 @@ const SelectBase = <T extends string>(
   const selectedIndex = options.findIndex(option => option.value === value);
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : null;
 
-  const close = useCallback(() => setOpenMode(null), []);
+  /** The option a letter opened the list at. */
+  const [startIndex, setStartIndex] = useState<number | null>(null);
+
+  const close = useCallback(() => {
+    setOpenMode(null);
+    setStartIndex(null);
+  }, []);
 
   const open = useCallback(() => {
     if (isDisabled || isReadOnly || options.length === 0) return;
@@ -208,7 +223,7 @@ const SelectBase = <T extends string>(
       {
         count: options.length,
         isOpen,
-        initialIndex: selectedIndex >= 0 ? selectedIndex : 0,
+        initialIndex: startIndex ?? Math.max(selectedIndex, 0),
         onSelect: index => {
           const option = options[index];
           if (option) selectOption(option);
@@ -217,7 +232,11 @@ const SelectBase = <T extends string>(
       },
       { hasSpaceSelect: true },
     );
-  const handleTyping = useTypeahead(options, activeIndex, setActiveIndex);
+  const handleTyping = useTypeahead(
+    options,
+    isOpen ? activeIndex : selectedIndex,
+    isOpen ? setActiveIndex : setStartIndex,
+  );
 
   /* Alt sayfada odak listenin kendisine gecer: ok tuslari orada isler. */
   useEffect(() => {
@@ -251,7 +270,7 @@ const SelectBase = <T extends string>(
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
         open();
-      }
+      } else if (!isDisabled && !isReadOnly && handleTyping(event)) open();
       return;
     }
 
@@ -413,8 +432,37 @@ const SelectBase = <T extends string>(
 };
 
 /* A generic component keeps its type parameter through `forwardRef` only with this cast. */
+const ShortSelect = /*#__PURE__*/ forwardRef(ShortSelectBase) as <T extends string>(
+  props: Props<T> & { ref?: Ref<HTMLElement> },
+) => ReactElement;
+
+/**
+ * Seçim kutusu. `ref` reaches the control (2.2): the element to focus for an error. Up to seven
+ * options open under a button; a longer list is a `Combobox`, whose box is typed in (4.32).
+ */
+const SelectBase = <T extends string>(props: Props<T>, ref: ForwardedRef<HTMLElement>) => {
+  const { labels } = useUi();
+  if (props.options.length <= READ_MAX) return <ShortSelect {...props} ref={ref} />;
+
+  const { placeholder, closeLabel, onChange, ...control } = props;
+  return (
+    <Combobox
+      {...control}
+      ref={ref}
+      labels={{
+        placeholder: resolveLabel('Select.placeholder', placeholder, labels?.selectPlaceholder),
+        closeLabel,
+      }}
+      /* A select always has a value: a text that is no option is marked, and gives up nothing. */
+      onChange={value => {
+        if (value !== null) onChange(value);
+      }}
+    />
+  );
+};
+
 const Select = /*#__PURE__*/ forwardRef(SelectBase) as <T extends string>(
-  props: Props<T> & { ref?: Ref<HTMLButtonElement> },
+  props: Props<T> & { ref?: Ref<HTMLElement> },
 ) => ReactElement;
 
 export default /*#__PURE__*/ memo(/*#__PURE__*/ named(Select, 'Select')) as typeof Select;

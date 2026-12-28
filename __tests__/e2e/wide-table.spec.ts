@@ -68,7 +68,10 @@ test('the arrows on the heading row lead to the last column and back', async ({ 
     await expect.poll(() => scrolled(box)).toBeGreaterThan(from);
   }
   await expect(on).toHaveCount(0);
-  await expect(frame.getByRole('columnheader', { name: 'Açıklama' })).toBeInViewport({ ratio: 1 });
+  /* Its far edge: a phone is narrower than a column of long text. */
+  const last = (await frame.getByRole('columnheader', { name: 'Açıklama' }).boundingBox())!;
+  const room = (await frame.boundingBox())!;
+  expect(last.x + last.width).toBeLessThanOrEqual(room.x + room.width + 1);
   await back.click();
   await expect(on).toBeVisible();
 });

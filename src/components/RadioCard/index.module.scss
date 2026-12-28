@@ -17,6 +17,11 @@
     border-color $duration-fast $ease-standard,
     background-color $duration-fast $ease-standard;
 
+  // Side by side in a form, the cards of a row are as high as the highest.
+  :where([data-ui-form-cell]) > &:only-child {
+    block-size: 100%;
+  }
+
   &:hover {
     border-color: $border-strong;
   }

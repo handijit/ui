@@ -87,6 +87,12 @@ export type UiLabels = Partial<{
     emptyMessage: string;
     loadingMessage: string;
     clearLabel: string;
+    /** Read while a list is typed in (4.32), e.g. `count => count + ' sonuç'`. */
+    matchCount: Formatter<[count: number]>;
+    /** Under a box left with a text that is none of the list ("Listeden seçin", 4.32). */
+    unmatched: string;
+    /** The last row where a new record may be opened, e.g. `text => 'Yeni ekle: ' + text` (4.32). */
+    create: Formatter<[text: string]>;
   }>;
 
   pagination: Partial<{

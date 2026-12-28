@@ -132,15 +132,13 @@ test.describe('tetikleyici içi süsler — caret ve temizleme düğmesi', () =>
   const readTriggers = (page: Page) =>
     page.evaluate(() => {
       const roots = [...document.querySelectorAll('div')].filter(
-        node => node.querySelector(':scope > button[aria-haspopup="listbox"]') !== null,
+        node => node.querySelector(':scope > input[aria-haspopup="listbox"]') !== null,
       );
 
       return roots.map(root => {
-        const trigger = root.querySelector(':scope > button[aria-haspopup="listbox"]')!;
-        const clear =
-          [...root.querySelectorAll(':scope > button')].find(b => b !== trigger) ?? null;
-        const carets = trigger.querySelectorAll('svg');
-        const caret = carets[carets.length - 1] ?? null;
+        const trigger = root.querySelector(':scope > input[aria-haspopup="listbox"]')!;
+        const clear = root.querySelector(':scope > button');
+        const caret = root.querySelector(':scope > svg');
 
         const t = trigger.getBoundingClientRect();
         const c = caret?.getBoundingClientRect();
@@ -456,7 +454,7 @@ test.describe('uzun seçenekler pencerede kalır', () => {
     await page.evaluate(() => document.fonts.ready);
     await page.getByRole('combobox', { name: 'Müşteri' }).click();
     const { width } = await readPanel(page);
-    await page.getByRole('textbox').fill('Ayşe');
+    await page.getByRole('combobox', { name: 'Müşteri' }).fill('Ayşe');
     await expect(page.getByRole('option')).toHaveCount(1);
     expect((await readPanel(page)).width).toBe(width);
   });
@@ -482,7 +480,7 @@ test.describe('uzun seçenekler pencerede kalır', () => {
           }),
         )
         .toBe(true);
-      await expect(page.getByRole('textbox')).toHaveAttribute(
+      await expect(page.getByRole('combobox', { name: 'İstisna' })).toHaveAttribute(
         'aria-activedescendant',
         (await option.getAttribute('id'))!,
       );
@@ -492,14 +490,14 @@ test.describe('uzun seçenekler pencerede kalır', () => {
     await assertActive('290');
     await page.keyboard.press('ArrowDown');
     await assertActive('291');
-    await page.keyboard.press('End');
+    for (let step = 291; step < 320; step += 1) await page.keyboard.press('ArrowDown');
     await assertActive('320');
     expect(
       await list.evaluate(node => node.scrollHeight - node.clientHeight - node.scrollTop),
     ).toBeLessThanOrEqual(8);
     for (let step = 319; step > 300; step -= 1) await page.keyboard.press('ArrowUp');
     await assertActive('301');
-    await page.keyboard.press('Home');
+    for (let step = 301; step > 201; step -= 1) await page.keyboard.press('ArrowUp');
     await assertActive('201');
     await expect.poll(() => list.evaluate(node => node.scrollTop)).toBeLessThanOrEqual(8);
 

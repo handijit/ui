@@ -50,25 +50,19 @@ describe('Combobox otomatik odak', () => {
     expect(search).toHaveValue('BM');
   });
 
-  it('masaüstü panelinde arama kutusu odaklanmaya devam eder', async () => {
+  it('masaüstünde kutunun kendisi yazılır, panelde arama kutusu yoktur', async () => {
     mockViewport(DESKTOP);
     const user = userEvent.setup();
     renderCombobox();
 
     await user.click(screen.getByRole('combobox', { name: 'Marka' }));
 
-    expect(screen.getByRole('textbox', { name: 'Ara…' })).toHaveFocus();
+    expect(screen.getByRole('combobox', { name: 'Marka' })).toHaveFocus();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 });
 
-/*
- * STF-24 (3.4.1): the search box was focused while the panel was still hidden (`visibility:
- * hidden` before it is measured, `display: none` before a dialog's top layer opens). A browser
- * ignores focus on a hidden box, so the focus stayed on the trigger, typing did nothing and Enter
- * took the first option. jsdom focuses hidden boxes, so the panel's visibility at the moment of the
- * call is what is checked.
- */
-describe('Combobox search focus once the panel is shown', () => {
+describe('Combobox keys', () => {
   const OPTIONS_LONG: ComboboxOption[] = [
     { value: 'abs', label: 'ABS sensörü' },
     { value: 'balata', label: 'Ön fren balatası' },
@@ -79,32 +73,6 @@ describe('Combobox search focus once the panel is shown', () => {
     render(<Combobox options={OPTIONS_LONG} value={null} onChange={onChange} labels={LABELS} />);
     return onChange;
   };
-
-  afterEach(() => jest.restoreAllMocks());
-
-  it('focuses the search box only when the panel is visible', async () => {
-    mockViewport(DESKTOP);
-    const original = HTMLElement.prototype.focus;
-    const visibilityAtFocus: string[] = [];
-    jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (
-      this: HTMLElement,
-      options?: FocusOptions,
-    ) {
-      if (this.getAttribute('aria-label') === LABELS.searchPlaceholder) {
-        const panel = this.closest<HTMLElement>('[style]');
-        visibilityAtFocus.push(panel?.style.visibility ?? 'no panel');
-      }
-      original.call(this, options);
-    });
-    const user = userEvent.setup();
-    renderPicker();
-
-    await user.click(screen.getByRole('combobox', { name: 'Marka' }));
-
-    expect(screen.getByRole('textbox', { name: 'Ara…' })).toHaveFocus();
-    expect(visibilityAtFocus.length).toBeGreaterThan(0);
-    expect(visibilityAtFocus).not.toContain('hidden');
-  });
 
   it('filters by typing and selects the match with Enter, then returns the focus', async () => {
     mockViewport(DESKTOP);
@@ -131,26 +99,10 @@ describe('Combobox search focus once the panel is shown', () => {
     screen.getByRole('combobox', { name: 'Marka' }).focus();
     await user.keyboard('{ArrowDown}');
 
-    expect(screen.getByRole('textbox', { name: 'Ara…' })).toHaveFocus();
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveFocus();
 
     await user.keyboard('{ArrowDown}{Enter}');
-
-    expect(onChange).toHaveBeenCalledWith('balata');
-  });
-
-  it('sends a key pressed on the trigger while open on to the search box', async () => {
-    mockViewport(DESKTOP);
-    const user = userEvent.setup();
-    const onChange = renderPicker();
-    const trigger = screen.getByRole('combobox', { name: 'Marka' });
-
-    await user.click(trigger);
-    trigger.focus();
-    await user.keyboard('{ArrowDown}');
-
-    expect(screen.getByRole('textbox', { name: 'Ara…' })).toHaveFocus();
-
-    await user.keyboard('{Enter}');
 
     expect(onChange).toHaveBeenCalledWith('balata');
   });

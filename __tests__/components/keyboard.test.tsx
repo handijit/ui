@@ -47,7 +47,7 @@ describe('Combobox klavye sözleşmesi', () => {
     );
 
     await user.click(screen.getByRole('combobox', { name: COMBOBOX_LABELS.placeholder }));
-    const input = screen.getByRole('textbox', { name: COMBOBOX_LABELS.searchPlaceholder });
+    const input = screen.getByRole('combobox', { name: COMBOBOX_LABELS.placeholder });
 
     return { user, input, onChange };
   };
@@ -71,14 +71,14 @@ describe('Combobox klavye sözleşmesi', () => {
     expect(activeOptionText(input)).toContain('Üçüncü');
   });
 
-  it('`Home` ilk, `End` son seçeneğe gider', async () => {
+  it('`Home` ve `End` yazının başına ve sonuna gider, etkin seçenek yerinde kalır', async () => {
     const { user, input } = await open();
 
-    await user.keyboard('{End}');
-    expect(activeOptionText(input)).toContain('Üçüncü');
-
-    await user.keyboard('{Home}');
+    await user.keyboard('i{End}');
     expect(activeOptionText(input)).toContain('Birinci');
+    expect((input as HTMLInputElement).selectionStart).toBe(1);
+    await user.keyboard('{Home}');
+    expect((input as HTMLInputElement).selectionStart).toBe(0);
   });
 
   it('`Enter` ETKİN seçeneği seçer — imlecin durduğu satırı değil', async () => {
@@ -87,7 +87,8 @@ describe('Combobox klavye sözleşmesi', () => {
     await user.keyboard('{ArrowDown}{Enter}');
 
     expect(onChange).toHaveBeenCalledWith('b');
-    expect(input).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveFocus();
   });
 
   it('`Escape` paneli kapatır ve odağı TETİKLEYİCİYE geri verir', async () => {
@@ -95,22 +96,24 @@ describe('Combobox klavye sözleşmesi', () => {
 
     await user.keyboard('{Escape}');
 
-    expect(input).not.toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: COMBOBOX_LABELS.placeholder })).toHaveFocus();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveFocus();
   });
 
   it('`Tab` paneli kapatır', async () => {
-    const { user, input } = await open();
+    const { user, input, onChange } = await open();
 
     await user.keyboard('{Tab}');
 
-    expect(input).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).not.toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('yazmak etkin seçeneği BAŞA çeker — eski satır listede kalmıyor', async () => {
     const { user, input } = await open();
 
-    await user.keyboard('{End}');
+    await user.keyboard('{ArrowUp}');
     await user.type(input, 'i');
 
     expect(activeOptionText(input)).toContain('Birinci');

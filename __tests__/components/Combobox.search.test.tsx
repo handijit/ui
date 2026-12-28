@@ -77,8 +77,9 @@ const Field = ({
 const pass = (ms: number) => {
   for (let left = ms; left > 0; left -= 10) act(() => jest.advanceTimersByTime(Math.min(left, 10)));
 };
-const box = () => screen.getByRole('textbox', { name: 'Ara' });
+const box = () => screen.getByRole('combobox', { name: 'Müşteri' });
 const open = () => {
+  act(() => box().focus());
   fireEvent.click(screen.getByRole('combobox', { name: 'Müşteri' }));
   pass(DEBOUNCE + 100);
 };
@@ -178,16 +179,6 @@ describe('Combobox: Enter belongs to what was typed', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
-  it('forgets the wish when the field is closed by its own trigger', () => {
-    const onChange = jest.fn();
-    render(<Field onChange={onChange} delays={{ Derya: 500 }} />);
-    open();
-    scan('Derya');
-    fireEvent.click(screen.getByRole('combobox', { name: 'Müşteri' }));
-    pass(3_000);
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
   describe('a user who goes on to the next field', () => {
     const next = () => screen.getByRole('button', { name: 'Sonraki' });
     /** What a browser does: the key or the press first, then the focus moves. */
@@ -262,31 +253,40 @@ describe('Combobox: Enter belongs to what was typed', () => {
       scan('Derya');
       leave['with Tab']();
       fireEvent.click(screen.getByRole('combobox', { name: 'Müşteri' }));
-      expect(box()).toHaveValue('');
+      expect(box()).toHaveValue('Derya');
       pass(3_000);
       expect(onChange).not.toHaveBeenCalled();
-      expect(screen.getAllByRole('option')).toHaveLength(ALL.length);
+      expect(screen.getAllByRole('option')).toHaveLength(1);
     });
 
-    it('takes the wish back by clearing the field', () => {
-      const onChange = jest.fn();
-      render(<Field onChange={onChange} delays={{ Derya: 900 }} chosen={FATMA} />);
-      open();
-      scan('Derya');
-      leave['with Tab']();
-      fireEvent.click(screen.getByRole('button', { name: 'Temizle' }));
-      pass(3_000);
-      expect(onChange.mock.calls).toEqual([[null]]);
-    });
-
-    it('leaves nothing behind when Enter was not pressed', () => {
+    it.each(ways)('has the one row the text means without Enter too (%s)', (_name, go) => {
       const onChange = jest.fn();
       render(<Field onChange={onChange} delays={{ Derya: 500 }} />);
       open();
       type('Derya');
-      leave['with Tab']();
-      pass(3_000);
+      go();
       expect(onChange).not.toHaveBeenCalled();
+      pass(3_000);
+      expect(onChange.mock.calls).toEqual([['derya']]);
+      expect(next()).toHaveFocus();
+    });
+
+    it('types in the next field while the answer is on its way', () => {
+      const onChange = jest.fn();
+      render(<Field onChange={onChange} delays={{ Derya: 500 }} />);
+      render(<input aria-label="Not" />);
+      const note = screen.getByRole('textbox', { name: 'Not' });
+      open();
+      type('Derya');
+      press('Tab');
+      act(() => note.focus());
+      for (const text of ['a', 'ac', 'acil']) {
+        fireEvent.change(note, { target: { value: text } });
+        pass(200);
+      }
+      expect(onChange.mock.calls).toEqual([['derya']]);
+      expect(note).toHaveFocus();
+      expect(note).toHaveValue('acil');
     });
   });
 

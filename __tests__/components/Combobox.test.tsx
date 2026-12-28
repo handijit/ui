@@ -28,27 +28,27 @@ describe('Combobox yerel filtreleme', () => {
     render(<Combobox options={OPTIONS} value={null} onChange={jest.fn()} labels={LABELS} />);
 
     await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
-    await userEvent.type(screen.getByRole('textbox', { name: LABELS.searchPlaceholder }), 'sisli');
+    await userEvent.type(screen.getByRole('combobox'), 'sisli');
 
-    expect(screen.getByText('Şişli')).toBeInTheDocument();
-    expect(screen.queryByText('İzmir')).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /^Şişli/ })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /^İzmir/ })).not.toBeInTheDocument();
   });
 
   it('ikincil satırda da eşleşir', async () => {
     render(<Combobox options={OPTIONS} value={null} onChange={jest.fn()} labels={LABELS} />);
 
     await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
-    await userEvent.type(screen.getByRole('textbox', { name: LABELS.searchPlaceholder }), 'IST-34');
+    await userEvent.type(screen.getByRole('combobox'), 'IST-34');
 
-    expect(screen.getByText('Şişli')).toBeInTheDocument();
-    expect(screen.queryByText('İstanbul')).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /^Şişli/ })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /^İstanbul/ })).not.toBeInTheDocument();
   });
 
   it('sonuç yokken boş mesajı çizilir', async () => {
     render(<Combobox options={OPTIONS} value={null} onChange={jest.fn()} labels={LABELS} />);
 
     await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
-    await userEvent.type(screen.getByRole('textbox', { name: LABELS.searchPlaceholder }), 'ankara');
+    await userEvent.type(screen.getByRole('combobox'), 'ankara');
 
     expect(screen.getByText(LABELS.emptyMessage)).toBeInTheDocument();
   });
@@ -69,10 +69,10 @@ describe('Combobox sunucu araması', () => {
     );
 
     await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
-    await userEvent.type(screen.getByRole('textbox', { name: LABELS.searchPlaceholder }), 'zzz');
+    await userEvent.type(screen.getByRole('combobox'), 'zzz');
 
-    expect(screen.getByText('İstanbul')).toBeInTheDocument();
-    expect(screen.getByText('Şişli')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /^İstanbul/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /^Şişli/ })).toBeInTheDocument();
   });
 });
 
@@ -85,7 +85,7 @@ describe('Combobox seçim', () => {
     const trigger = screen.getByRole('combobox');
 
     expect(trigger).toHaveAccessibleName(LABELS.placeholder);
-    expect(trigger).toHaveTextContent(/^Şişli$/);
+    expect(trigger).toHaveValue('Şişli');
   });
 
   it('`label` verilince ad ALANIN ETİKETİDİR, yer tutucu değil (U01)', () => {
@@ -101,7 +101,7 @@ describe('Combobox seçim', () => {
 
     const trigger = screen.getByRole('combobox');
     expect(trigger).toHaveAccessibleName('İlçe');
-    expect(trigger).toHaveTextContent(/^Şişli$/);
+    expect(trigger).toHaveValue('Şişli');
   });
 
   it('seçim yokken erişilebilir ad YALNIZCA etikettir', () => {
@@ -115,15 +115,13 @@ describe('Combobox seçim', () => {
     render(<Combobox options={OPTIONS} value={null} onChange={onChange} labels={LABELS} />);
 
     await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
-    await userEvent.click(screen.getByText('İzmir'));
+    await userEvent.click(screen.getByRole('option', { name: /^İzmir/ }));
 
     expect(onChange).toHaveBeenCalledWith('izmir');
-    expect(
-      screen.queryByRole('textbox', { name: LABELS.searchPlaceholder }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
-  it('`isSearchHidden` arama kutusunu çizmez', async () => {
+  it('`isSearchHidden` yazılamayan kutudur, listesi açılır', async () => {
     render(
       <Combobox
         options={OPTIONS}
@@ -136,10 +134,8 @@ describe('Combobox seçim', () => {
 
     await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
 
-    expect(
-      screen.queryByRole('textbox', { name: LABELS.searchPlaceholder }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText('İstanbul')).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveAttribute('readonly');
+    expect(screen.getByRole('option', { name: /^İstanbul/ })).toBeInTheDocument();
   });
 });
 
@@ -151,9 +147,10 @@ describe('Combobox whose value stays null', () => {
     render(<Combobox options={OPTIONS} value={null} onChange={onChange} labels={LABELS} />);
 
     await userEvent.click(screen.getByRole('combobox', { name: LABELS.placeholder }));
-    await userEvent.click(screen.getByText('İzmir'));
+    await userEvent.click(screen.getByRole('option', { name: /^İzmir/ }));
 
     expect(onChange).toHaveBeenCalledWith('izmir');
-    expect(screen.getByRole('combobox')).toHaveTextContent(LABELS.placeholder);
+    expect(screen.getByRole('combobox')).toHaveValue('');
+    expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', LABELS.placeholder);
   });
 });

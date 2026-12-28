@@ -107,7 +107,7 @@ test('a chosen store and a check box save by themselves', async ({ page }) => {
 
 test('a line is typed without the mouse: part, quantity, price', async ({ page }) => {
   await page.getByRole('button', { name: 'Parça ekle' }).click();
-  await expect(page.getByRole('textbox', { name: 'Parça adı ya da numarası' })).toBeFocused();
+  await expect(page.getByRole('combobox')).toBeFocused();
   /* A fast hand: Enter comes before the answer. */
   await page.keyboard.type('SP-00042');
   await page.keyboard.press('Enter');
@@ -163,7 +163,7 @@ test('Tab leaves the table at its end, Shift+Tab at its start', async ({ page })
   await expect(rowAt(page, 4).getByRole('textbox')).toHaveCount(0);
 
   await cellAt(rowAt(page, 0), PART).click();
-  await expect(page.getByRole('textbox')).toBeFocused();
+  await expect(page.getByRole('combobox')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('listbox')).toHaveCount(0);
   /* The row itself is a stop of the Tab key: it opens its record. */

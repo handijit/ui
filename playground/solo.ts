@@ -17,10 +17,17 @@ export const SOLO_ONLY = [
   'TableCells',
   /* 4.26.2: pickers whose options are longer than any field, at the window's edge and in a dialog. */
   'LongChoices',
+  /* 4.32: a form whose lists are typed in. */
+  'TypedChoices',
 ] as const;
 
 /** Drawn without the gallery's frame: these are the window, so a heading above pushes them out. */
 export const WHOLE_WINDOW: readonly string[] = ['AppShell'];
 
 /** Pages of their own that open no surface over the page: nothing to keep inside the screen. */
-export const SOLO_PAGES: readonly string[] = ['Chosen', 'TableCells', 'LongChoices'];
+export const SOLO_PAGES: readonly string[] = [
+  'Chosen',
+  'TableCells',
+  'LongChoices',
+  'TypedChoices',
+];

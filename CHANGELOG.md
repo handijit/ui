@@ -8,6 +8,39 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.32.0] — 2026-12-28
+
+### Changed
+
+- `Combobox`: the box itself is typed in; the panel has no search box. Tab brings the focus without opening the list, a
+  letter or an arrow opens it, a press opens it with the value selected. Tab takes the row the arrows reached, the only
+  row found or the one written alike; otherwise the text stays, marked, with "Listeden seçin" under it, `onChange(null)`
+  is called and Escape gives the value back. Tab never waits: a slow answer settles the box after the person went on.
+  Home and End belong to the text. The bottom sheet of a phone keeps its search box.
+- `Select` with more than seven options is that box. A shorter one is the button it was; a letter now opens its closed
+  list at the option it starts.
+- A search finds the words in any order, and a number, a plate or a phone without its spaces (`Combobox`, `TreeSelect`,
+  `FacetSection`, `CommandPalette`, the searched cells of a table, `matchesSearch`). The found part of a row is drawn semibold.
+- `ref` of `Combobox` and of a long `Select` reaches an `<input>`: it is still typed `HTMLElement`.
+- `selectCell` and `searchCell`: a text that is none of the list keeps the cell open and says so beside it; Tab goes on.
+  Leaving by a press elsewhere takes the row and leaves the focus there.
+
+**What to look at when upgrading.** The value is the box's `value`, no longer its text: a test that read
+`textContent` or `toHaveText` reads `toHaveValue`. A selector `button[aria-haspopup="listbox"]` or
+`button[role="combobox"]` becomes `[role="combobox"]`; a test that typed in the panel's search box types in the
+combobox. A row's name after typing is cut by the bold part: find it by its role and name, not by `getByText`.
+
+### Added
+
+- `Combobox`: `onUnmatchedChange`, `onCreate` (a last row "Yeni ekle: …"), `text` + `onTextChange` (the text itself is
+  the value, the list only suggests), `align`, `type`, `autoFocus`; `labels.matchCount`, `labels.unmatched` and
+  `labels.create`, also in `UiProvider`'s `combobox`. `Select`: `onUnmatchedChange`.
+- A screen reader hears how many rows a text finds.
+
+### Fixed
+
+- `RadioCard` alone in a `FormGridItem` fills its cell: the cards of a row are as high as the highest one.
+
 ## [4.31.0] — 2026-12-28
 
 ### Added

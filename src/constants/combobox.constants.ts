@@ -12,3 +12,9 @@ export const OPTION_HEIGHT = 40;
  * balonun açılmasını.
  */
 export const SEARCH_DEBOUNCE_MS = 300;
+
+/** Under a box left with a text that is none of its list, for an application without the label. */
+export const UNMATCHED = 'Listeden seçin';
+
+/** The value of a row made of the typed text itself starts so; no option of a caller does. */
+export const TYPED_ROW = '\u0000';

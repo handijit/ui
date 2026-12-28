@@ -71,6 +71,11 @@ $reach: 8px;
     inset-inline-end: -$reach;
   }
 
+  // What is wrong with a picker's text is said beside the cell: the field stays one line high.
+  p {
+    display: none;
+  }
+
   &--end input {
     text-align: end;
   }

@@ -237,6 +237,7 @@ import { Calendar, type CalendarDay, type CalendarEvent } from '../src/calendar'
 
 import { SOLO_ONLY } from './solo';
 import { LongChoicesDemo } from './long-choices';
+import { TypedChoicesDemo } from './typed-choices';
 import TableCellsDemo from './table-cells';
 import WideTableDemo from './wide-table';
 
@@ -4349,7 +4350,30 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   FormGrid: { customer: CUSTOMER_FORM },
-  FormGridItem: { inGrid: CUSTOMER_FORM },
+  FormGridItem: {
+    inGrid: CUSTOMER_FORM,
+    cards: (
+      <div style={{ width: 'min(640px, calc(100vw - 100px))' }}>
+        <FormGrid>
+          {[
+            ['Yeni başlıyorum', 'Boş bir programla.'],
+            [
+              'Eski kayıtlarımı taşıyorum',
+              'Müşterilerinizi ve ürünlerinizi Excel dosyasından alır, eksik olanları size sorar.',
+            ],
+            ['Örnek kayıtlarla bakıyorum', 'Sonra silinir.'],
+          ].map(([title, detail], index) => (
+            <FormGridItem key={title} span={6}>
+              <RadioCard name="start" value={title} isSelected={index === 0} onChange={noop}>
+                <strong>{title}</strong>
+                <div>{detail}</div>
+              </RadioCard>
+            </FormGridItem>
+          ))}
+        </FormGrid>
+      </div>
+    ),
+  },
   ReadOnlyValue: {
     default: <ReadOnlyValue label="Kayıt tarihi" value="14.12.2026" />,
     empty: <ReadOnlyValue label="Teslim tarihi" value={null} />,
@@ -4380,6 +4404,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   TableCells: { default: <TableCellsDemo /> },
   WideTable: { default: <WideTableDemo /> },
   LongChoices: { edgeWide: <LongChoicesDemo /> },
+  TypedChoices: { default: <TypedChoicesDemo /> },
   MoneyText: {
     default: <MoneyText kurus={123456} />,
     empty: <MoneyText kurus={null} />,

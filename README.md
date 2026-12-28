@@ -664,15 +664,61 @@ colour never carries it alone.
 | Options       | Element                                              |
 | ------------- | ---------------------------------------------------- |
 | ≤7            | `ChipGroup`: all on screen, one tap                  |
-| 5–20          | `Select`: a list without search                      |
-| 20+           | `Combobox`: type to search                           |
+| 5+            | `Select`: typed in from the eighth option on         |
+| Records       | `Combobox`: a list that is searched, or answered     |
 | A range       | `RangeSlider` (+ a number input for the exact value) |
 | A single flag | `Checkbox`                                           |
+
+### A list that is typed in
+
+`Combobox` is a text box with its list under it: there is no second search box
+in the panel. `Select` with more than seven options is the same box; a shorter
+one is a button, on which a letter opens the list at the option it starts.
+
+- **Tab** brings the focus without opening the list; a letter or an arrow opens
+  it, a press opens it with the value selected, so that typing takes its place.
+- **What is found**: Turkish letters with or without their marks, the words in
+  any order, a plate or a phone number without its spaces. The found part is
+  drawn semibold; a screen reader hears how many rows are left.
+- **Leaving the box** takes the row the arrows reached, the only row found, or
+  the one written alike. Otherwise nothing is chosen for the person: the text
+  stays with "Listeden seçin" under it, `onUnmatchedChange(text)` and then
+  `onChange(null)` are called (a `Select` keeps its value), `FormDialog` does
+  not save over it, and Escape gives the value back.
+- **`onSearch`**: Tab waits for no answer. The next field takes the letters, and
+  the answer settles the box when it comes; an answer to an earlier text is
+  never taken for the last one's. Give `isLoading` with it.
+- **`onCreate(text)`** adds a last row, "Yeni ekle: …", unless the record is
+  there.
+- **`text` + `onTextChange(text, event)`** make the text itself the value (a job
+  described by hand, with suggestions): nothing is marked wrong, no row is taken
+  unasked, Enter is the form's until the arrows reach a row, and `onChange` tells
+  only that a row was taken.
+- `labels.matchCount`, `labels.unmatched` and `labels.create` (a prop, or
+  `UiProvider`'s `combobox`) replace the three sentences above.
+
+```tsx
+<Combobox
+  {...field}
+  label="Müşteri"
+  options={found}
+  value={customerId}
+  onChange={setCustomerId}
+  onSearch={setQuery}
+  isLoading={isSearching}
+  onCreate={openNewCustomer}
+  labels={{ placeholder: 'Müşteri seçin' }}
+/>
+```
+
+In a test the value is the box's own: `toHaveValue('Ayşe Yılmaz')`, never its
+text; type in `getByRole('combobox')`, pick with `getByRole('option')`.
 
 ### Dropdown or bottom sheet
 
 `Select` and `Combobox` open a **dropdown anchored to the trigger** on every
-screen except a narrow touch one, where they open a **bottom sheet**. The rule
+screen except a narrow touch one, where they open a **bottom sheet** (with a
+search box of its own; a free `text` keeps the dropdown). The rule
 is one media query, exported as `SHEET_MEDIA_QUERY`:
 `(max-width: 640px) and (pointer: coarse)`. A narrow desktop window, an
 Electron window included, keeps the dropdown.
@@ -709,8 +755,8 @@ are linked for a screen reader.
 | `DateRange`        | the start field (`<id>-end`) | both fields                         | native, on both fields     |
 
 - **`Select`** holds `null` (the placeholder shows) and, with **`Combobox`**,
-  takes `onBlur` (focus left the whole control: moving into its own list or
-  search box is not a blur) and a `ref` to the trigger.
+  takes `onBlur` (focus left the whole control: moving into its own list is not
+  a blur; a text that leaving settles is settled first) and a `ref` to the box.
 - **Read-only**: `isReadOnly` on `Select`, `Combobox`, `QuantityStepper`,
   `SegmentedControl`, `ChipGroup`, `RangeSlider`, `RatingInput`, `DateRange`
   and `TagInput`. The value stays focusable and readable (`aria-readonly` where

@@ -12,17 +12,17 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    // 110.08 kB, 0.62 kB of it 4.31.0: a wide table keeps its first column and shows there is more.
+    // 112.17 kB, 2.09 kB of it 4.32.0: a list is typed in where it stands.
     // About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
-    limit: '111.2 kB',
+    limit: '113.3 kB',
     gzip: true,
   },
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    // 50.63 kB with 4.31.0's wide tables. About 1% is left free, GitHub's gzip packs a little looser
+    // 50.84 kB with 4.32.0's typed lists. About 1% is left free, GitHub's gzip packs a little looser
     // than a Mac's.
-    limit: '51.1 kB',
+    limit: '51.35 kB',
     gzip: true,
   },
   {
@@ -182,8 +182,8 @@ export default [
     name: 'only InstallmentTable',
     path: 'build/index.js',
     import: '{ InstallmentTable }',
-    // 9.18 kB: its Select finds an option by typing (about 0.3 kB, Turkish letters included).
-    limit: '9.3 kB',
+    // 15.36 kB: a Select of more than seven options is a Combobox (4.32), about 6 kB with its search.
+    limit: '15.5 kB',
     gzip: true,
   },
   {
@@ -247,7 +247,7 @@ export default [
     name: 'only textCell (4.24: the cell without the list and date fields)',
     path: 'build/index.js',
     import: '{ textCell }',
-    limit: '4.3 kB',
+    limit: '4.38 kB',
     gzip: true,
   },
   {
@@ -396,8 +396,8 @@ export default [
     name: 'only FilterToolbar (Select, SegmentedControl, Skeleton)',
     path: 'build/index.js',
     import: '{ FilterToolbar }',
-    // 9.5 kB: its Select finds an option by typing (about 0.3 kB).
-    limit: '9.6 kB',
+    // 15.51 kB: a Select of more than seven options is a Combobox (4.32), about 6 kB with its search.
+    limit: '15.7 kB',
     gzip: true,
   },
   {

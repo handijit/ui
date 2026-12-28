@@ -56,13 +56,31 @@ describe('Disclosure', () => {
     toggleTo(details(container), false);
     expect(onOpenChange).toHaveBeenCalledWith(false);
 
-    /* Ebeveyn durumu değiştirmediyse prop kazanır: bir sonraki GERÇEK render DOM'u geri açar. */
+    /* Ebeveyn durumu değiştirmediyse prop kazanır: bölüm hemen geri açılır. */
+    expect(details(container).open).toBe(true);
+  });
+
+  it.each([
+    ['uncontrolled', undefined],
+    ['controlled', false],
+  ])('a render between the press and its toggle event does not undo it: %s', (_name, isOpen) => {
+    const onOpenChange = jest.fn();
+    const { container, rerender } = render(
+      <Disclosure summary="Diğer bilgiler" isOpen={isOpen} onOpenChange={onOpenChange}>
+        Gövde
+      </Disclosure>,
+    );
+
+    details(container).open = true;
     rerender(
-      <Disclosure summary="Araç" meta="1 sn" isOpen onOpenChange={onOpenChange}>
+      <Disclosure summary="Diğer bilgiler" meta="1" isOpen={isOpen} onOpenChange={onOpenChange}>
         Gövde
       </Disclosure>,
     );
     expect(details(container).open).toBe(true);
+
+    fireEvent(details(container), new Event('toggle'));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
   it('pasif başlık sekme sırasından çıkar ve tıklama açmaz', () => {

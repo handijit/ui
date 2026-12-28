@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.26.3] - 2026-12-28
+
+### Fixed
+
+- A `Disclosure` (and so an `Accordion`) stays open when the page is drawn again in the moment between the press and the
+  browser's own `toggle` event; it used to close at once. A parent that refuses the change is followed right away instead
+  of at the next render.
+
 ## [4.26.2] - 2026-12-28
 
 ### Fixed

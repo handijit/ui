@@ -64,10 +64,16 @@ const Disclosure: FC<Props> = ({
    * kontrollu kipte kalici desenkronizasyon uretiyordu; surekliligi bu effect tutar.
    */
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  /* How many times the browser reported a toggle: a parent that refuses one is followed again. */
+  const [toggles, setToggles] = useState(0);
 
+  /*
+   * Not on every render: the browser opens the section first and reports it a moment later, and a
+   * render in between would write the old state back, closing what was just opened.
+   */
   useEffect(() => {
     if (detailsRef.current) detailsRef.current.open = isOpen;
-  });
+  }, [isOpen, toggles]);
 
   return (
     <details
@@ -88,6 +94,7 @@ const Disclosure: FC<Props> = ({
         const next = (event.currentTarget as HTMLDetailsElement).open;
         if (next === isOpen) return;
 
+        setToggles(count => count + 1);
         if (!isControlled) setUncontrolledOpen(next);
         onOpenChange?.(next);
       }}

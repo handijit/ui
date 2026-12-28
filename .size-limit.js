@@ -14,7 +14,8 @@ export default [
     path: 'build/index.js',
     // 107.65 kB, 0.49 kB of it 4.26.2: a long list measures its rows, which may take several lines.
     // About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
-    limit: '108.3 kB',
+    // 4.29.0 on GitHub's gzip: 108.33 kB, the number field keeps every typed digit and sign.
+    limit: '109.4 kB',
     gzip: true,
   },
   {

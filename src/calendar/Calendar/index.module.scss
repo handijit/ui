@@ -361,6 +361,8 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
     height: 2rem;
     // `clip`, not `hidden`: the title sticks to the scroll box, not to the bar.
     overflow: clip;
+    // A bar of a few hours has no room for the padding of an hour's event.
+    padding: 2px;
   }
 
   // The title of a bar that begins behind the resource column slides along with the scroll.
@@ -370,8 +372,8 @@ $calendar-resource-width: var(--ui-calendar-resource-width, min(10rem, 30vw));
   }
 
   &--timeline &__handle {
-    inset-block: 0;
-    inset-inline: auto 0;
+    inset-block-start: 0;
+    inset-inline-start: auto;
     width: 8px;
     height: auto;
     cursor: ew-resize;

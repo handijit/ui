@@ -10,6 +10,12 @@
 
   @include custom-scrollbar;
 
+  // It scrolls sideways only, unless it is given a height: the tap area of a small link or button in
+  // the last row reaches under the table, and the box scrolled those few pixels.
+  > .table {
+    contain: paint;
+  }
+
   &--frame {
     border: 1px solid $border;
     border-radius: $radius-md;
@@ -147,6 +153,10 @@
 @media print {
   .scroller {
     overflow: visible;
+
+    > .table {
+      contain: none;
+    }
   }
 
   .table--sticky-head thead th {

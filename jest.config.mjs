@@ -138,7 +138,7 @@ export default {
     './src/helpers/carousel.helper.ts': FULL,
     './src/helpers/sticky-bar.helper.ts': FULL,
     './src/hooks/useRemovalFocus.ts': FULL,
-    './src/hooks/useClearOfDialog.ts': FULL,
+    './src/hooks/useClearPlace.ts': FULL,
     /* 3.21: the signature pad. */
     './src/components/SignaturePad/': FULL,
     /* 3.25: the parts of the Han Dijit design standard and the one set of display formats. */

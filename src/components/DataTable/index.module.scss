@@ -21,6 +21,13 @@
     max-height: var(--ui-data-table-max-height, 480px);
   }
 
+  // A box of no height of its own scrolls sideways only. The tap area of a small link or button in
+  // the last row is taller than the row's rest: it reached under the table and the box scrolled those
+  // few pixels. The table keeps what its cells draw, cut where the box cut it already.
+  &:not(.wrapper--capped, .wrapper--virtual) > .table {
+    contain: paint;
+  }
+
   &--capped,
   &--virtual {
     // A row focused by the keyboard stops below the sticky header, not under it.
@@ -344,6 +351,10 @@ thead .sticky {
   .wrapper--virtual:not(.wrapper--capped) {
     max-height: none;
     overflow: visible;
+  }
+
+  .wrapper:not(.wrapper--capped, .wrapper--virtual) > .table {
+    contain: none;
   }
 
   .wrapper--capped .table thead th,

@@ -25,7 +25,7 @@ import { named } from '../../helpers/component.helper';
 import { hasOpenSurface, subscribeModalStack, topDialog } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { showTopLayer } from '../../helpers/portal.helper';
-import useClearOfDialog from '../../hooks/useClearOfDialog';
+import useClearPlace from '../../hooks/useClearPlace';
 import useDismissOnEscape from '../../hooks/useDismissOnEscape';
 import { useUi } from '../../theme/context';
 import IconButton from '../IconButton';
@@ -97,6 +97,9 @@ const DEFAULT_DURATION: Record<ToastTone, number> = {
 /** A notice with an action ("Geri al") stays long enough to be read, found and pressed. */
 const ACTION_DURATION = 15_000;
 
+/** How long a plain "Kaydedildi" stays when it lies over a row or a control: long enough to be read. */
+const CROWDED_DURATION = 2_500;
+
 /** Aynı anda ekranda duran en fazla bildirim. */
 const MAX_VISIBLE = 3;
 
@@ -109,6 +112,17 @@ let counter = 0;
 const listeners = /*#__PURE__*/ new Set<(toasts: ToastRecord[]) => void>();
 let queue: ToastRecord[] = [];
 
+/** "Kaydedildi." and nothing to press: the next success takes its place. One kept open on purpose stays. */
+const isPassing = ({ action, duration, tone }: ToastOptions): boolean =>
+  tone === 'success' && !action && duration !== 0;
+
+/** At most `MAX_VISIBLE`: the oldest goes first, one with an action never for another's sake. */
+const fit = (records: ToastRecord[]): ToastRecord[] => {
+  const spare = records.slice(0, -1).filter(({ action }) => !action);
+  const dropped = new Set(spare.slice(0, Math.max(0, records.length - MAX_VISIBLE)));
+  return records.filter(record => !dropped.has(record));
+};
+
 const emit = () => listeners.forEach(listener => listener(queue));
 
 const dismiss = (id: number) => {
@@ -120,11 +134,8 @@ const push = (message: string, options: ToastOptions = {}): number => {
   counter += 1;
   const id = counter;
 
-  /*
-   * SIRAYA ALMA: ekranda en fazla `MAX_VISIBLE` bildirim durur, fazlasi EN ESKIsini duserek yerini
-   * alir.
-   */
-  queue = [...queue, { ...options, id, message }].slice(-MAX_VISIBLE);
+  const stays = options.tone === 'success' ? queue.filter(item => !isPassing(item)) : queue;
+  queue = fit([...stays, { ...options, id, message }]);
   emit();
 
   return id;
@@ -153,11 +164,13 @@ export const toast = {
 type ItemProps = {
   toast: ToastRecord;
   closeLabel: string;
+  /** The stack lies over a row or a control. */
+  isCrowded: boolean;
   onDismiss: (id: number) => void;
 };
 
 /** Tek bir bildirim satırı; kendi zamanlayıcısını kendisi taşır. */
-const ToastItem = ({ toast: record, closeLabel, onDismiss }: ItemProps) => {
+const ToastItem = ({ toast: record, closeLabel, isCrowded, onDismiss }: ItemProps) => {
   const tone = record.tone ?? 'info';
   const duration = record.duration ?? (record.action ? ACTION_DURATION : DEFAULT_DURATION[tone]);
 
@@ -170,6 +183,8 @@ const ToastItem = ({ toast: record, closeLabel, onDismiss }: ItemProps) => {
   useEffect(() => {
     if (duration === 0 || isPaused) return;
 
+    if (isCrowded && record.duration === undefined && isPassing(record))
+      remainingRef.current = Math.min(remainingRef.current, CROWDED_DURATION);
     startedRef.current = Date.now();
     const timer = window.setTimeout(() => onDismiss(record.id), remainingRef.current);
 
@@ -181,7 +196,7 @@ const ToastItem = ({ toast: record, closeLabel, onDismiss }: ItemProps) => {
        */
       remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - startedRef.current));
     };
-  }, [duration, isPaused, onDismiss, record.id]);
+  }, [duration, isCrowded, isPaused, onDismiss, record]);
 
   return (
     <div
@@ -355,20 +370,20 @@ const ToastHub = ({
     };
   }, [dialog, host]);
 
-  useClearOfDialog(stackRef, host && dialog, toasts);
-
-  if (!host) return null;
-
   const [placedEdge, align] = placement.split('-') as [
     'top' | 'bottom',
     'start' | 'center' | 'end',
   ];
   /*
    * 4.3: while a dialog (or another surface that owns the keyboard) is open, a bottom stack moves
-   * to the top: at 1280×800 it covered the dialog's footer buttons (oto-servis pilot). There it keeps
-   * clear of the dialog's close button (`useClearOfDialog`).
+   * to the top: at 1280×800 it covered the dialog's footer buttons (oto-servis pilot). There, and on
+   * the page, it keeps clear of what is pressed (`useClearPlace`).
    */
   const edge = isSurfaceOpen ? 'top' : placedEdge;
+  const shown = toasts.slice(-MAX_VISIBLE);
+  const isCrowded = useClearPlace(stackRef, host && dialog, edge, toasts);
+
+  if (!host) return null;
 
   return createPortal(
     /*
@@ -394,7 +409,7 @@ const ToastHub = ({
       aria-live="polite"
       aria-relevant="additions"
     >
-      {toasts.map(record => (
+      {shown.map(record => (
         <ToastItem
           key={record.id}
           toast={record}
@@ -404,6 +419,7 @@ const ToastHub = ({
             labels?.closeNotification,
             labels?.close,
           )}
+          isCrowded={isCrowded}
           onDismiss={handleDismiss}
         />
       ))}

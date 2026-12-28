@@ -45,3 +45,32 @@ test('an event of the time grid wraps its title to its height', async ({ page })
     { minutes: 240, lines: 6, isInside: true, isCut: false },
   ]);
 });
+
+test('the name of a timeline bar of a few hours takes the width of the bar', async ({ page }) => {
+  await page.goto('/?theme=light');
+  await page.evaluate(() => document.fonts.ready);
+
+  const drawn = await page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>('[class*="event--timeline"]');
+    const body = bar?.querySelector<HTMLElement>('[class*="event__body"]');
+    if (!bar || !body) throw new Error('the gallery has no timeline');
+    body.textContent = 'Mehmet Yılmaz';
+
+    // 14 hours of a day of a fortnight at 1280px; then a day and more.
+    return [28, 56, 200].map(width => {
+      bar.style.width = `${width}px`;
+      const text = body.getBoundingClientRect();
+      return {
+        room: Math.round(width - text.width + 2 * parseFloat(getComputedStyle(body).paddingLeft)),
+        isCut: body.scrollWidth > body.clientWidth,
+        ends: getComputedStyle(body).textOverflow,
+      };
+    });
+  });
+
+  // Its border and 3px a side are all that a cut name leaves free.
+  expect(drawn[0]).toMatchObject({ isCut: true, ends: 'ellipsis' });
+  expect(drawn[0].room).toBeLessThanOrEqual(8);
+  expect(drawn[1]).toMatchObject({ isCut: true, ends: 'ellipsis' });
+  expect(drawn[2]).toMatchObject({ isCut: false });
+});

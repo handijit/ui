@@ -8,6 +8,47 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.30.0] — 2026-12-28
+
+### Added
+
+- `labels.formDialog.discardSave` ("Kaydet ve kapat"): the question a dirty `FormDialog` asks on close then has three
+  buttons. The main one, which has the first focus, runs the form's own submit; a refused save leaves the form open on its
+  first wrong field. The other two keep editing and close without saving. While `isSubmitDisabled` there is no save and
+  the main button keeps editing. Without the label the question is as it was, its main button throwing the changes away.
+- `FORM_DISCARD_CONFIRM_TEST_ID`: the test id of the button that closes without saving. **A check that answered the
+  question by its main button now saves**: press this one instead.
+
+### Changed
+
+- A success without an `action` takes the place of the success before it: three "Kaydedildi." no longer stand on each
+  other. One with `duration: 0` stays.
+- `AppShell`: in a window lower than 800px the menu's rows are 36px, 44px on a touch screen: fourteen rows and two under
+  them fit 1280x720. While more rows are left under its edge the menu shows a rule with a shadow there (Chromium).
+- Notices keep off the page's buttons, links and fields: the stack goes to the middle, to the other side or further from
+  its edge, and is placed again when the page under it is drawn or the window changes. An `inset` past a bar that takes
+  one side only is given up where another side is free. A stack that stands clear is not moved by a notice that comes or
+  goes.
+- Over an open dialog the notices cover neither its title nor its footer; only the buttons in them were kept free.
+- Where a plain success lies over a control or a table's cell all the same, it stays 2.5 seconds instead of 4, unless it
+  is given a `duration`. A pointer that moves over it still stops the time.
+
+### Fixed
+
+- A `FormDialog` opened from a form (another `FormDialog`, or a `<form>` of the page) saves itself and only itself. The
+  browser stopped its submit at the outer form, so nothing was saved and the page was loaded again; in a portal the outer
+  form was saved with it. In another `FormDialog` it now stands beside that one's form, in the same `<dialog>`. **What
+  engines did about it can go**: the `createPortal` around such a dialog and the `onSubmit` that stops the event.
+- `FormDialog`: after a refused save the focus goes to the first wrong field in Safari and WebKit too. It was looked for
+  before the errors were drawn there.
+- `Calendar`: the title of a timeline bar of a few hours takes the bar's width, less 2px a side, before it is cut with an ellipsis; a
+  bar of half a day left room for one letter. The whole title is in the `title` and in the accessible name, as before.
+- `DataTable` and `TableScroller`: a table without a height of its own no longer scrolls up and down by the 2–5 px its
+  last row's small link or button reaches under it. `hasViewportCap`, a virtual table and a height you give are as
+  before.
+- A notice with an `action` ("Geri al") is no longer dropped when more than three follow it: another one goes, or the
+  oldest waits and comes back with its whole time.
+
 ## [4.29.0] — 2026-12-28
 
 ### Added

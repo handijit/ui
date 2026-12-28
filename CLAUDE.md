@@ -540,6 +540,9 @@ number. Advisory pairs (measured, printed, never failing):
   `position` (`relative` when static): a visually hidden label (`position: absolute`) inside an
   unpositioned scroller escapes its clipping and stretches the scroll height of every ancestor. Clipping
   boxes (`overflow: hidden`) are out of scope; the fix is on the container, not in `visually-hidden`.
+- **A table without a height of its own does not scroll up and down.** The tap area (`tap-target`) of a
+  small control in the last row reaches under the table; the table keeps it (`contain: paint`), the box
+  stays `overflow: auto`. A table capped or virtual is left alone.
 - **Escape and the surface stack** (`helpers/focus.helper.ts`). Every surface consumes `Escape` in one
   order; `useDismissOnEscape` marks the consumed key with `preventDefault`. A page-level `Escape`
   listener asks `event.defaultPrevented || hasOpenSurface()`. `Toast` and `Tooltip` are transient
@@ -600,8 +603,12 @@ number. Advisory pairs (measured, printed, never failing):
   The prop is `scaleDigits`. The four fixed-scale fields are server-drawable wrappers of the client
   `ScaledInput`.
 - **`ToastHub` / `ToastPortal`:** `placement` (six; `bottom-end` at every width) and `inset`
-  (`--ui-toast-inset-*`); `ToastPortal` waits for the mount. Over an open dialog the stack is at the top
-  and `useClearOfDialog` keeps it off the buttons of the dialog's `header` and `footer`.
+  (`--ui-toast-inset-*`); `ToastPortal` waits for the mount. Over an open dialog the stack is at the top.
+  `useClearPlace` keeps it off the page's controls, and off the whole `header` and `footer` of an open dialog:
+  the same edge first (its own side, the middle, the other side), then past what is in the way. A stack that
+  stands clear is not moved by a notice that comes or goes. A plain success takes the place of the one before
+  it and stays 2.5 s instead of 4 over a control or a table's cell; a notice with an `action` is never dropped for
+  another (three are drawn, an older one waits), and errors and actions keep their own time.
 - **`CommandPalette`:** `onSelect` runs after the `<dialog>` has closed and focus has returned; `hotkey`
   (`'mod+k'`) + `onOpen` open and close it, and do nothing while another modal surface is open.
 - **`Menu` items:** a passive item carries `disabledReason` (`aria-disabled`, reached by the arrows); a menu
@@ -643,7 +650,7 @@ number. Advisory pairs (measured, printed, never failing):
   white) in both themes. `LogoPlate` is a `data-theme="light"` island and never filters its image
   (`filter`, `mix-blend-mode`, `opacity`).
 - **`AppShell`:** side layout: the shell is the window and only the content pane scrolls
-  (`shell-window.test.ts`); `isCollapsible`. `layout="top"`: `AppShellNav` draws `TopNav` from the same
+  (`shell-window.test.ts`); the menu's rows are 36px in a window lower than 800px, and a rule marks rows left under its edge; `isCollapsible`. `layout="top"`: `AppShellNav` draws `TopNav` from the same
   data (a group is a `Popover` of links, not an ARIA menu); overflow is measured on a hidden mirror row
   (`countFittingItems`); below the tablet width the side drawer opens; the `<header>` sticks with the
   measured utility strip as negative offset (`--app-utility-height`). `--ui-header-height` is the sticky
@@ -669,7 +676,11 @@ number. Advisory pairs (measured, printed, never failing):
   one field a row under 520px, at least half a row under 1100px). `FormDialog` takes its width from the
   count of the innermost `[data-ui-form-cell]` cells holding a control (else `[data-ui-form-field]`).
   `isMainActionKey`, `focusFirstInvalid`, `isOneLineField` are the one definition of "Enter runs the
-  main action"; `FORM_DISCARD_TEST_ID` marks the discard question for qa.
+  main action"; `FORM_DISCARD_TEST_ID` marks the discard question for qa and
+  `FORM_DISCARD_CONFIRM_TEST_ID` the button of it that closes without saving. With `labels.formDialog.discardSave`
+  the main button, which has the first focus, saves the form (or keeps editing while the save is disabled); it never
+  throws away what was typed. Its submit is heard on the form itself and stops there, and a `FormDialog` inside another one is drawn
+  into that one's `<dialog>`, beside its form: a form in a form saves neither or both.
 - **Density:** `[data-density="app"]` is a token mode of `tokens.css` plus the `$density-app` selector
   (`:where(…)`) where a component changes a height; no stylesheet of the library declares a custom
   property for it.

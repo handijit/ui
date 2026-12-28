@@ -86,6 +86,7 @@ import {
   FilterBar,
   FilterBarField,
   UiProvider,
+  useUi,
   UiThemeScript,
   IconButton,
   isMainActionKey,
@@ -464,6 +465,121 @@ const TOUR_STEPS: TourStep[] = [
   { id: 'done', target: null, title: 'Hazırsınız', content: 'Tur bitti.', actionLabel: 'Başla' },
 ];
 
+/** `?solo=TableScroller&last=link`: tables whose last row ends in a small link, for `e2e/scroll-containment.spec.ts`. */
+const LinkInLastRow = () => {
+  if (!new URLSearchParams(window.location.search).has('last')) return null;
+  const orders = ['HD-1001', 'HD-1002', 'HD-1003'];
+
+  return (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <DataTable<string>
+        label="Siparişler"
+        density="compact"
+        rows={orders}
+        getRowKey={order => order}
+        columns={[
+          { key: 'order', label: 'Sipariş', render: order => order },
+          {
+            key: 'act',
+            label: 'Belge',
+            render: order => <TextLink href={`#${order}`}>Aç</TextLink>,
+          },
+        ]}
+      />
+      <TableScroller label="Belgeler">
+        <Table>
+          <tbody>
+            {orders.map(order => (
+              <tr key={order}>
+                <td>{order}</td>
+                <td>
+                  PDF
+                  <br />
+                  <TextLink href={`#belge-${order}`}>Aç</TextLink>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableScroller>
+    </div>
+  );
+};
+
+/**
+ * `?solo=ToastHub&page=list|work`: a list whose rows end in a button, or a record with its buttons along
+ * the window's bottom, each saved one with a notice; for `e2e/notices.spec.ts`.
+ */
+const NoticesOverPage = () => {
+  const page = new URLSearchParams(window.location.search).get('page');
+  const [isOpen, setIsOpen] = useState(false);
+  if (!page) return null;
+
+  const names = Array.from({ length: 30 }, (_, index) => `Kayıt ${index + 1}`);
+  const save = (name: string) => toast.success(`${name} kaydedildi.`);
+
+  return page === 'list' ? (
+    <div style={{ width: 'calc(100vw - 90px)' }}>
+      <DataTable<string>
+        label="Kayıtlar"
+        rows={names}
+        getRowKey={name => name}
+        columns={[
+          { key: 'name', label: 'Ad', render: name => name },
+          {
+            key: 'act',
+            srLabel: 'İşlemler',
+            align: 'end',
+            render: name => (
+              <>
+                <Button size={UISize.SMALL} onClick={() => save(name)}>
+                  Kaydet
+                </Button>
+                <Button
+                  size={UISize.SMALL}
+                  onClick={() =>
+                    toast.success(`${name} silindi.`, {
+                      action: { label: 'Geri al', onClick: noop },
+                    })
+                  }
+                >
+                  Sil
+                </Button>
+              </>
+            ),
+          },
+        ]}
+      />
+    </div>
+  ) : (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1 }}>
+        <p>34 ABC 123, yağ bakımı</p>
+      </div>
+      <div
+        style={{
+          position: 'sticky',
+          bottom: 0,
+          display: 'flex',
+          gap: 8,
+          justifyContent: 'flex-end',
+        }}
+      >
+        <Button onClick={() => setIsOpen(true)}>Teslim et</Button>
+        <Button onClick={() => save('Tahsilat')}>Tahsil et</Button>
+      </div>
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Teslim"
+        footer={<Button onClick={() => save('Teslim')}>Kaydet</Button>}
+      >
+        <p>Teslim alan</p>
+      </Modal>
+    </div>
+  );
+};
+
 /**
  * `?solo=ToastHub&dialog=<size|drawer>&lines=<n>&notices=<n>`: a dialog of that size with notices
  * over it, for `e2e/notices.spec.ts`. Without `dialog` it draws nothing.
@@ -502,6 +618,101 @@ const NoticesOverDialog = () => {
     <Modal {...shared} size={dialog as ComponentProps<typeof Modal>['size']}>
       {body}
     </Modal>
+  );
+};
+
+/** `?solo=FormDialog&enter=nested|nested-page`: a customer added from the form of a sale. */
+const FormInForm = ({ isPage }: { isPage: boolean }) => {
+  const [isAdding, setIsAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [note, setNote] = useState('');
+  const [saves, setSaves] = useState<string[]>([]);
+  const save = (what: string) => setSaves(all => [...all, what]);
+  const fields = (
+    <>
+      <Field label="Not">
+        {props => <Input {...props} value={note} onChange={event => setNote(event.target.value)} />}
+      </Field>
+      <Button type="button" onClick={() => setIsAdding(true)}>
+        Yeni müşteri
+      </Button>
+      <FormDialog
+        isOpen={isAdding}
+        onClose={() => setIsAdding(false)}
+        title="Müşteri ekle"
+        submitLabel="Müşteriyi kaydet"
+        onSubmit={() => {
+          save(`müşteri:${name}`);
+          setIsAdding(false);
+        }}
+      >
+        <Field label="Ad">
+          {props => (
+            <Input {...props} value={name} onChange={event => setName(event.target.value)} />
+          )}
+        </Field>
+      </FormDialog>
+      <output data-testid="saves">{saves.join(' ')}</output>
+    </>
+  );
+
+  return isPage ? (
+    <form
+      onSubmit={event => {
+        event.preventDefault();
+        save(`satış:${note}`);
+      }}
+    >
+      {fields}
+      <Button type="submit">Satışı kaydet</Button>
+    </form>
+  ) : (
+    <FormDialog
+      isOpen
+      onClose={noop}
+      title="Satış"
+      submitLabel="Satışı kaydet"
+      onSubmit={() => save(`satış:${note}`)}
+    >
+      {fields}
+    </FormDialog>
+  );
+};
+
+/** `?solo=FormDialog&enter=ask`: the question a form with something typed asks on close. */
+const AsksOnClose = () => {
+  const { labels } = useUi();
+  const [name, setName] = useState('');
+  const [isWrong, setIsWrong] = useState(false);
+  return (
+    <UiProvider
+      labels={{
+        ...labels,
+        formDialog: {
+          discardTitle: 'Yazdıklarınız silinsin mi?',
+          discardDescription: 'Bu pencereye yazdıklarınız kaydedilmedi.',
+          discardConfirm: 'Sil ve kapat',
+          discardCancel: 'Yazmaya devam et',
+          discardSave: 'Kaydet ve kapat',
+        },
+      }}
+    >
+      <FormDialog
+        isOpen
+        isDirty
+        onClose={noop}
+        title="Müşteri ekle"
+        submitLabel="Kaydet"
+        onSubmit={() => setIsWrong(true)}
+      >
+        <Field label="Telefon">{props => <Input {...props} />}</Field>
+        <Field label="Ad" error={isWrong ? 'Adı yazın.' : undefined}>
+          {props => (
+            <Input {...props} value={name} onChange={event => setName(event.target.value)} />
+          )}
+        </Field>
+      </FormDialog>
+    </UiProvider>
   );
 };
 
@@ -943,6 +1154,23 @@ const SHELL_SECTIONS: AppShellNavSection[] = [
     ],
   },
 ];
+
+/** `?solo=AppShell&rows=<n>`: a program's menu of so many rows, for `e2e/scroll-containment.spec.ts`. */
+const MENU_ROWS = Number(new URLSearchParams(globalThis.location?.search).get('rows'));
+const MENU_SECTIONS: AppShellNavSection[] =
+  MENU_ROWS === 0
+    ? SHELL_SECTIONS
+    : [
+        {
+          id: 'rows',
+          items: Array.from({ length: MENU_ROWS }, (_, index) => ({
+            id: `row-${index + 1}`,
+            label: `Satır ${index + 1}`,
+            href: `/panel/${index + 1}`,
+            icon: <Clipboard />,
+          })),
+        },
+      ];
 
 const USER_ITEMS: MenuItem[] = [
   { id: 'profile', label: 'Profil', onSelect: noop },
@@ -2111,6 +2339,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
       <>
         <ToastHub />
         <NoticesOverDialog />
+        <NoticesOverPage />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Button variant={UIVariant.SECONDARY} onClick={() => toast.success('Adres kaydedildi')}>
             Başarı
@@ -2765,15 +2994,18 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   },
   TableScroller: {
     default: (
-      <TableScroller>
-        <Table>
-          <tbody>
-            <tr>
-              <td>Kaydırma kutusu içinde</td>
-            </tr>
-          </tbody>
-        </Table>
-      </TableScroller>
+      <>
+        <LinkInLastRow />
+        <TableScroller>
+          <Table>
+            <tbody>
+              <tr>
+                <td>Kaydırma kutusu içinde</td>
+              </tr>
+            </tbody>
+          </Table>
+        </TableScroller>
+      </>
     ),
   },
   DataTable: {
@@ -3670,7 +3902,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
       <AppShell
         testId="solo-surface"
         brand={<strong>Han Dijit</strong>}
-        navigation={<AppShellNav sections={SHELL_SECTIONS} currentPath="/panel/orders" />}
+        navigation={<AppShellNav sections={MENU_SECTIONS} currentPath="/panel/orders" />}
         title="Siparişler"
         actions={
           <>
@@ -4206,13 +4438,18 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
   },
   FormDialog: {
-    default: ENTER_KIND ? (
-      <EnterSaves kind={ENTER_KIND} />
-    ) : (
-      <FormDialog isOpen onClose={noop} title="Müşteri ekle" submitLabel="Kaydet" onSubmit={noop}>
-        {CUSTOMER_FORM}
-      </FormDialog>
-    ),
+    default:
+      ENTER_KIND === 'ask' ? (
+        <AsksOnClose />
+      ) : ENTER_KIND?.startsWith('nested') ? (
+        <FormInForm isPage={ENTER_KIND === 'nested-page'} />
+      ) : ENTER_KIND ? (
+        <EnterSaves kind={ENTER_KIND} />
+      ) : (
+        <FormDialog isOpen onClose={noop} title="Müşteri ekle" submitLabel="Kaydet" onSubmit={noop}>
+          {CUSTOMER_FORM}
+        </FormDialog>
+      ),
   },
   Pagination: {
     links: <Pagination page={4} totalPages={42} buildHref={page => `#sayfa-${page}`} />,

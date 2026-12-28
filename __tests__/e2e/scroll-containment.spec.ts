@@ -132,3 +132,87 @@ test.describe('a long form in a dialog', () => {
     expect(box).toMatchObject({ scrollers: 1, isDialogScrolling: false });
   });
 });
+
+/*
+ * The tap area of a small link is taller than the row's rest and reached under the last row: a table
+ * with no height of its own scrolled 2-5 px by the wheel. Its box scrolls sideways only.
+ */
+test.describe('a small link in the last row', () => {
+  for (const name of ['Siparişler', 'Belgeler'])
+    test(`does not make the table scroll: ${name}`, async ({ page, isMobile }) => {
+      await page.goto('/?theme=light&solo=TableScroller&last=link');
+      await page.evaluate(() => document.fonts.ready);
+      const box = page
+        .locator('table')
+        .nth(name === 'Siparişler' ? 0 : 1)
+        .locator('..');
+      await expect(box.getByRole('link')).toHaveCount(3);
+
+      if (!isMobile) {
+        await box.hover();
+        await page.mouse.wheel(0, 40);
+        await page.waitForTimeout(100);
+      }
+      const measured = await box.evaluate(element => {
+        const wheeled = element.scrollTop;
+        element.scrollTop = 50;
+        return {
+          wheeled,
+          set: element.scrollTop,
+          over: element.scrollHeight - element.clientHeight,
+          // A box given a height still scrolls.
+          bounded: (() => {
+            (element as HTMLElement).style.maxHeight = '60px';
+            element.scrollTop = 20;
+            return element.scrollTop;
+          })(),
+        };
+      });
+      expect(measured).toEqual({ wheeled: 0, set: 0, over: 0, bounded: 20 });
+    });
+
+  test('its focus ring is not cut', async ({ page }) => {
+    await page.goto('/?theme=light&solo=TableScroller&last=link');
+    const room = await page
+      .getByRole('link')
+      .nth(2)
+      .evaluate(link => {
+        const row = link.closest('tr')!.getBoundingClientRect();
+        const style = getComputedStyle(link);
+        const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        return row.bottom - link.getBoundingClientRect().bottom - Math.max(ring || 0, 4);
+      });
+    expect(room, 'the ring reaches under the table').toBeGreaterThanOrEqual(0);
+  });
+});
+
+/* A program's menu of fourteen rows lost its last ones under the edge of a low window, unsaid. */
+test.describe('the menu of a low window', () => {
+  const open = async (page: Page, rows: number) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/?theme=light&solo=AppShell&rows=${rows}`);
+    const menu = page.getByTestId('solo-surface').locator('[class*="shell__navigation"]').first();
+    const isMarked = () =>
+      menu.evaluate(element => getComputedStyle(element, '::after').visibility === 'visible');
+    return { menu, isMarked };
+  };
+
+  test('shows fourteen rows and leaves room for two more', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a touch screen keeps its 44px rows, in a drawer');
+    const { isMarked, menu } = await open(page, 14);
+    const { bottom, last } = await menu.evaluate(element => ({
+      bottom: element.getBoundingClientRect().bottom,
+      last: [...element.querySelectorAll('a')].at(-1)!.getBoundingClientRect().bottom,
+    }));
+    expect(bottom - last).toBeGreaterThanOrEqual(2 * 36);
+    expect(await isMarked()).toBe(false);
+  });
+
+  test('marks its edge while rows are left under it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a touch screen keeps its 44px rows, in a drawer');
+    const { isMarked, menu } = await open(page, 24);
+    await expect.poll(isMarked).toBe(true);
+    await menu.evaluate(element => element.scrollTo({ top: element.scrollHeight }));
+    await expect.poll(isMarked).toBe(false);
+  });
+});

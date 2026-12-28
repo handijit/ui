@@ -558,6 +558,11 @@ export type UiLabels = Partial<{
     discardConfirm: string;
     /** The button that goes back to the form ("Yazmaya devam et"). Default `labels.cancel`. */
     discardCancel: string;
+    /**
+     * 4.30: the main button, which saves the form and closes it ("Kaydet ve kapat"). Without it the
+     * question keeps its two buttons, `discardConfirm` the main one.
+     */
+    discardSave: string;
   }>;
 
   /** `NextStepBar` (3.25): the name of the ⋯ button that opens the other actions ("Diğer işlemler"). */

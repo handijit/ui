@@ -337,6 +337,7 @@ export {
   countFormFields,
   default as FormDialog,
   FORM_DIALOG_MAX_FIELDS,
+  FORM_DISCARD_CONFIRM_TEST_ID,
   FORM_DISCARD_TEST_ID,
   type FormDialogSize,
   formDialogSize,

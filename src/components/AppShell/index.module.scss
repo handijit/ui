@@ -7,6 +7,7 @@ $sidebar-expanded: 260px;
 $sidebar-collapsed: 64px;
 $topbar-height: 72px;
 $row-height: 44px;
+$row-height-low: 36px;
 $item-font-size: var(--hd-type-title-5-size);
 
 // The sidebar's width, published for what lives outside the shell: `ToastPortal` is portalled to
@@ -151,8 +152,25 @@ $item-font-size: var(--hd-type-title-5-size);
     min-height: 0;
     overflow-y: auto;
     padding: $space-3 $space-2;
+    container-type: scroll-state;
 
     @include custom-scrollbar;
+
+    // More links under the edge: a rule with a shadow stands there until the last one is reached.
+    &::after {
+      content: '';
+      position: sticky;
+      inset-block-end: calc(-1 * #{$space-3});
+      display: block;
+      height: 1px;
+      background-color: $border-strong;
+      box-shadow: 0 -4px 8px rgb(var(--hd-shadow-color) / var(--hd-shadow-alpha));
+      visibility: hidden;
+
+      @container scroll-state(scrollable: block-end) {
+        visibility: visible;
+      }
+    }
   }
 
   &__footer {
@@ -334,6 +352,11 @@ $item-font-size: var(--hd-type-title-5-size);
 
     &:hover {
       color: $text;
+    }
+
+    // On a low window (1280 x 720, 1366 x 768) a menu of fourteen rows still fits.
+    @media (height < 800px) {
+      min-height: $row-height-low;
     }
 
     @include for-touch {

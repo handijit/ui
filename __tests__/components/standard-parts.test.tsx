@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import FormDialog, {
   countFormFields,
+  FORM_DISCARD_CONFIRM_TEST_ID,
   FORM_DISCARD_TEST_ID,
   formDialogSize,
 } from '@/components/FormDialog';
@@ -640,6 +641,157 @@ describe('FormDialog', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Vazgeç' })[0] as HTMLElement);
     await userEvent.click(screen.getByRole('button', { name: 'Sil ve kapat' }));
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  describe('with a way to save in the question (4.30)', () => {
+    const WITH_SAVE = {
+      ...LABELS,
+      formDialog: { ...LABELS.formDialog, discardSave: 'Kaydet ve kapat' },
+    };
+    const ask = (props: Partial<ComponentProps<typeof FormDialog>> = {}) => {
+      const view = render(
+        <UiProvider labels={WITH_SAVE}>
+          <FormDialog
+            isOpen
+            isDirty
+            onClose={jest.fn()}
+            title="Müşteri ekle"
+            submitLabel="Kaydet"
+            onSubmit={jest.fn()}
+            {...props}
+          >
+            <input aria-label="Ad" aria-invalid={props.error !== undefined} />
+          </FormDialog>
+        </UiProvider>,
+      );
+      fireEvent(
+        screen.getByRole('dialog', { name: 'Müşteri ekle' }),
+        new Event('cancel', { cancelable: true }),
+      );
+      return { ...view, question: within(screen.getByTestId(FORM_DISCARD_TEST_ID)) };
+    };
+    const names = (question: ReturnType<typeof within>) =>
+      question.getAllByRole('button').map((button: HTMLElement) => button.textContent);
+
+    it('its main button saves by the form itself and has the first focus', async () => {
+      const [onClose, onSubmit] = [jest.fn(), jest.fn()];
+      const { question } = ask({ onClose, onSubmit });
+      expect(names(question).slice(-3)).toEqual([
+        'Yazmaya devam et',
+        'Sil ve kapat',
+        'Kaydet ve kapat',
+      ]);
+      const save = question.getByRole('button', { name: 'Kaydet ve kapat' });
+      expect(save).toHaveFocus();
+      expect(save).toHaveClass('button--primary');
+      expect(screen.getByTestId(FORM_DISCARD_CONFIRM_TEST_ID)).not.toHaveClass('button--primary');
+
+      await userEvent.click(save);
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.queryByTestId(FORM_DISCARD_TEST_ID)).not.toHaveAttribute('open');
+    });
+
+    it('a refused save leaves the form open on its wrong field', async () => {
+      const onClose = jest.fn();
+      const { question } = ask({ onClose, error: 'Adı yazın.' });
+      await userEvent.click(question.getByRole('button', { name: 'Kaydet ve kapat' }));
+      await waitFor(() => expect(screen.getByLabelText('Ad')).toHaveFocus());
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog', { name: 'Müşteri ekle' })).toHaveAttribute('open');
+    });
+
+    it('closes without saving only by its own button; Escape keeps editing', async () => {
+      const [onClose, onSubmit] = [jest.fn(), jest.fn()];
+      ask({ onClose, onSubmit });
+      fireEvent(
+        screen.getByTestId(FORM_DISCARD_TEST_ID),
+        new Event('cancel', { cancelable: true }),
+      );
+      expect(onClose).not.toHaveBeenCalled();
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      fireEvent(
+        screen.getByRole('dialog', { name: 'Müşteri ekle' }),
+        new Event('cancel', { cancelable: true }),
+      );
+      await userEvent.click(screen.getByTestId(FORM_DISCARD_CONFIRM_TEST_ID));
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('offers no save that cannot run: the main button keeps editing', async () => {
+      const [onClose, onSubmit] = [jest.fn(), jest.fn()];
+      const { question } = ask({ onClose, onSubmit, isSubmitDisabled: true });
+      expect(names(question).slice(-2)).toEqual(['Sil ve kapat', 'Yazmaya devam et']);
+      const keep = question.getByRole('button', { name: 'Yazmaya devam et' });
+      expect(keep).toHaveFocus();
+      expect(keep).toHaveClass('button--primary');
+      await userEvent.click(keep);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('opened from another form (4.30)', () => {
+    const nested = (outer: jest.Mock, inner: jest.Mock, isOpen = true) => (
+      <UiProvider labels={LABELS}>
+        <FormDialog isOpen onClose={jest.fn()} title="Satış" submitLabel="Sat" onSubmit={outer}>
+          <input aria-label="Not" defaultValue="acele" />
+          <FormDialog
+            isOpen={isOpen}
+            onClose={jest.fn()}
+            title="Müşteri ekle"
+            submitLabel="Kaydet"
+            onSubmit={inner}
+          >
+            <input aria-label="Ad" />
+          </FormDialog>
+        </FormDialog>
+      </UiProvider>
+    );
+
+    it('saves itself, not the form around it, and stands beside that form', async () => {
+      const [outer, inner] = [jest.fn(), jest.fn()];
+      const error = jest.spyOn(console, 'error');
+      render(nested(outer, inner));
+      const dialog = screen.getByRole('dialog', { name: 'Müşteri ekle' });
+      expect(dialog.closest('form')).toBeNull();
+      expect(screen.getByRole('dialog', { name: 'Satış' })).toContainElement(dialog);
+      expect(error).not.toHaveBeenCalledWith(
+        expect.stringContaining('cannot be a descendant'),
+        expect.anything(),
+        expect.anything(),
+        expect.anything(),
+      );
+
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Kaydet' }));
+      fireEvent.keyDown(within(dialog).getByLabelText('Ad'), { key: 'Enter', ctrlKey: true });
+      expect(inner).toHaveBeenCalledTimes(2);
+      expect(outer).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('Not')).toHaveValue('acele');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Sat' }));
+      expect(outer).toHaveBeenCalledTimes(1);
+      expect(inner).toHaveBeenCalledTimes(2);
+    });
+
+    it('saves itself alone in a plain form of the page too', async () => {
+      const [outer, inner] = [jest.fn(), jest.fn()];
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      render(
+        <UiProvider labels={LABELS}>
+          <form onSubmit={outer}>
+            <FormDialog isOpen onClose={jest.fn()} title="T" submitLabel="Kaydet" onSubmit={inner}>
+              <input aria-label="Ad" />
+            </FormDialog>
+          </form>
+        </UiProvider>,
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+      expect(inner).toHaveBeenCalledTimes(1);
+      expect(outer).not.toHaveBeenCalled();
+    });
   });
 
   it('shows a line at the footer start (4.0)', () => {

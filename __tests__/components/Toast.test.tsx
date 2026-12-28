@@ -78,6 +78,59 @@ describe('Toast', () => {
     expect(screen.getByText('dört')).toBeInTheDocument();
   });
 
+  it('a success takes the place of the one before it', () => {
+    renderPortal();
+    act(() => {
+      toast.error('Yazıcı bulunamadı');
+      toast.success('Masa 1 kaydedildi');
+      toast.success('Masa 2 kaydedildi');
+    });
+
+    expect(screen.queryByText('Masa 1 kaydedildi')).not.toBeInTheDocument();
+    expect(screen.getByText('Masa 2 kaydedildi')).toBeInTheDocument();
+    expect(screen.getByText('Yazıcı bulunamadı')).toBeInTheDocument();
+    // It is announced: a new element of the live region, not the words of the old one changed.
+    expect(screen.getByRole('region')).toHaveAttribute('aria-live', 'polite');
+  });
+
+  it('a success kept open on purpose is not replaced', () => {
+    renderPortal();
+    act(() => {
+      toast.success('Yedek alınıyor', { duration: 0 });
+      toast.success('Kaydedildi');
+    });
+
+    expect(screen.getByText('Yedek alınıyor')).toBeInTheDocument();
+  });
+
+  it('a notice with an action is never lost to the ones that follow it', () => {
+    jest.useFakeTimers();
+    renderPortal();
+    const action = { label: 'Geri al', onClick: jest.fn() };
+    act(() => {
+      toast.success('Silindi', { action });
+      toast.error('bir');
+      toast.error('iki');
+      toast.success('Kaydedildi');
+      toast.error('üç');
+    });
+    expect(screen.getByText('Silindi')).toBeInTheDocument();
+    expect(screen.queryByText('bir')).not.toBeInTheDocument();
+
+    // Four that can be taken back: the oldest waits its turn and comes with its whole time.
+    act(() => {
+      toast.clear();
+      for (const name of ['Kebap', 'Ayran', 'Pilav', 'Çay'])
+        toast.success(`${name} silindi`, { action });
+    });
+    expect(screen.getAllByRole('status')).toHaveLength(3);
+    expect(screen.queryByText('Kebap silindi')).not.toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(15_000));
+    expect(screen.getByText('Kebap silindi')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(14_000));
+    expect(screen.getByRole('button', { name: 'Geri al' })).toBeInTheDocument();
+  });
+
   it('süre DOLUNCA kendiliğinden kapanır', () => {
     jest.useFakeTimers();
     renderPortal();
@@ -420,7 +473,8 @@ describe('a notice over an open dialog', () => {
     jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
     ) {
-      return this.matches('dialog header button') ? closeBox : box(0, 0, 0, 0);
+      if (this.matches('dialog header')) return closeBox;
+      return box(0, Number.parseFloat((this as HTMLElement).style.top) || 0, 0, 0);
     });
     jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(noticeWidth);
     jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(56);
@@ -458,7 +512,7 @@ describe('a notice over an open dialog', () => {
     expect(topOf(stack)).toBe('');
   });
 
-  it('goes to the middle when it would cover the close button', () => {
+  it('goes to the middle when it would cover the title bar', () => {
     layOut(box(1106, 40, 32, 32));
     expect(show().stack.style.alignItems).toBe('center');
   });
@@ -499,5 +553,180 @@ describe('a notice over an open dialog', () => {
       </UiProvider>,
     );
     expect(topOf(stack)).toBe('');
+  });
+});
+
+/** A page of 1280 x 720 px: what stands on it is given, the notice is 420 x 56 px in its stack. */
+describe('a notice over the page', () => {
+  type Rect = readonly [left: number, top: number, width: number, height: number];
+  const rect = ([left, top, width, height]: Rect) =>
+    ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
+  const hidden = new Set<Element>();
+
+  beforeEach(() => {
+    Object.assign(window, { innerWidth: 1280, innerHeight: 720 });
+    hidden.clear();
+    document.elementsFromPoint = () =>
+      [...document.querySelectorAll('[data-box]')].filter(element => !hidden.has(element));
+    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const given = this.getAttribute('data-box');
+      if (given) return rect(JSON.parse(given) as Rect);
+      if (!this.matches('[role="region"]')) return rect([0, 0, 0, 0]);
+      const { style } = this as HTMLElement;
+      const off = Number.parseFloat(
+        style.bottom || style.getPropertyValue('--ui-toast-inset-bottom') || '0',
+      );
+      return rect([0, 720 - off - 88, 1280, 88]);
+    });
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(420);
+    jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(56);
+    jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(16);
+    jest.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const side = this.closest<HTMLElement>('[role="region"]')?.style.alignItems;
+      return side === 'flex-start' ? 16 : side === 'center' ? 430 : 844;
+    });
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    Object.assign(document, { elementsFromPoint: undefined });
+  });
+
+  const page = (boxes: Readonly<Record<string, Rect>>, row?: Rect, inset?: string) => (
+    <UiProvider labels={LABELS}>
+      <ToastPortal inset={{ bottom: inset }} />
+      {Object.entries(boxes).map(([name, box]) => (
+        <button key={name} type="button" data-box={JSON.stringify(box)}>
+          {name}
+        </button>
+      ))}
+      {row && (
+        <table>
+          <tbody>
+            <tr>
+              <td data-box={JSON.stringify(row)} />
+            </tr>
+          </tbody>
+        </table>
+      )}
+    </UiProvider>
+  );
+  const stack = () => screen.getByRole('region', { name: LABELS.notifications });
+  const save = () => act(() => void toast.success('Kaydedildi'));
+
+  it('keeps its corner while nothing pressed is under it', () => {
+    const view = render(page({ Kaydet: [1100, 20, 100, 40], Kaydırılmış: [1100, 650, 100, 40] }));
+    hidden.add(screen.getByText('Kaydırılmış'));
+    save();
+    expect(stack().style.alignItems).toBe('');
+    expect(stack().style.bottom).toBe('');
+    view.unmount();
+  });
+
+  it('goes to the middle, or above the buttons along the whole edge', () => {
+    const view = render(page({ 'Tahsil et': [1100, 650, 100, 40] }));
+    save();
+    expect(stack().style.alignItems).toBe('center');
+    view.unmount();
+    act(() => toast.clear());
+
+    render(page({ Çubuk: [0, 650, 1280, 40] }));
+    save();
+    expect(stack().style.alignItems).toBe('');
+    expect(stack().style.bottom).toBe('70px');
+  });
+
+  /* The table's bill: its bar is at one side only, the app lifts the notices over it. */
+  it('goes to the edge under its inset before it goes further from it', () => {
+    const view = render(
+      page({ Ürünler: [0, 300, 1280, 280], Öde: [1100, 650, 100, 40] }, undefined, '100px'),
+    );
+    save();
+    expect(stack().style.alignItems).toBe('center');
+    expect(stack().style.bottom).toBe('0px');
+    view.unmount();
+    act(() => toast.clear());
+
+    render(page({ Çubuk: [0, 540, 1280, 160] }, undefined, '100px'));
+    save();
+    expect(stack().style.alignItems).toBe('');
+    expect(stack().style.bottom).toBe('180px');
+  });
+
+  it('is not moved by the next notice while it stands clear', () => {
+    const { rerender } = render(page({ 'Tahsil et': [1100, 650, 100, 40] }));
+    save();
+    rerender(page({}));
+    act(() => void toast.error('Yazıcı bulunamadı'));
+    expect(stack().style.alignItems).toBe('center');
+
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(stack().style.alignItems).toBe('');
+  });
+
+  it('is placed again when the page under it is drawn, not at each row', () => {
+    jest.useFakeTimers();
+    let told: MutationCallback = () => undefined;
+    const disconnect = jest.fn();
+    jest.spyOn(window, 'MutationObserver').mockImplementation(callback => {
+      told = callback;
+      return { observe: jest.fn(), disconnect, takeRecords: () => [] };
+    });
+    const change = (target: Node) =>
+      act(() => told([{ target } as unknown as MutationRecord], {} as MutationObserver));
+    const { rerender } = render(page({}));
+    save();
+    rerender(page({ 'Tahsil et': [1100, 650, 100, 40] }));
+
+    change(stack());
+    act(() => jest.advanceTimersByTime(200));
+    expect(stack().style.alignItems).toBe('');
+
+    change(document.body);
+    change(document.body);
+    act(() => jest.advanceTimersByTime(149));
+    expect(stack().style.alignItems).toBe('');
+    act(() => jest.advanceTimersByTime(1));
+    expect(stack().style.alignItems).toBe('center');
+
+    act(() => toast.clear());
+    expect(disconnect).toHaveBeenCalled();
+    expect(stack().style.alignItems).toBe('');
+  });
+
+  it('stays a short time when there is no room, but not one with an action', () => {
+    jest.useFakeTimers();
+    render(page({ Izgara: [0, 0, 1280, 720] }));
+    act(() => {
+      toast.success('Silindi', { action: { label: 'Geri al', onClick: jest.fn() } });
+      toast.error('Yazıcı bulunamadı');
+      toast.success('Kaydedildi');
+    });
+    act(() => jest.advanceTimersByTime(2_400));
+    expect(screen.getByText('Kaydedildi')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(100));
+    expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(5_000));
+    expect(screen.getByText('Yazıcı bulunamadı')).toBeInTheDocument();
+    expect(screen.getByText('Silindi')).toBeInTheDocument();
+  });
+
+  it('stays a short time over a row, and waits there while the pointer moves over it', () => {
+    jest.useFakeTimers();
+    render(page({}, [0, 600, 1280, 110]));
+    save();
+    const notice = screen.getByRole('status');
+    point(notice, 'pointerover', 900, 700);
+    point(notice, 'pointermove', 902, 700);
+    act(() => jest.advanceTimersByTime(10_000));
+    expect(screen.getByText('Kaydedildi')).toBeInTheDocument();
+    point(notice, 'pointerout', 0, 0);
+    act(() => jest.advanceTimersByTime(2_500));
+    expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
   });
 });

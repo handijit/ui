@@ -8,6 +8,18 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+### Added
+
+- `DataTableDrafts.settle()` (`useDraftRows`): saves the rows that were typed and waits for them; `false` when one is still
+  incomplete or was refused. Await it before anything that reads the rows: a total, a paper, the step that ends the work.
+  A button pressed straight from an open row used to read the rows without it.
+
+### Fixed
+
+- A field of whole numbers takes "125.000" typed key by key: it kept 125, because "125.0" was refused on the way. Left
+  half way, the field keeps the text and is marked wrong.
+- A key that a number field refuses leaves what was selected: "-2" typed over a selected "1" became 12.
+
 ## [4.26.3] - 2026-12-28
 
 ### Fixed

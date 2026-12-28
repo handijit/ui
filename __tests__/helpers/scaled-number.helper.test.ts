@@ -105,6 +105,21 @@ describe('readScaledText — a field being typed', () => {
     expect(read('2,555', { scaleDigits: 2, maxFractionDigits: 6 })).toBe(REFUSED);
   });
 
+  it('waits for the group a dot may be separating, whatever decimals the field takes', () => {
+    const whole = { scaleDigits: 0, maxFractionDigits: 0, min: 0 };
+    expect(['125.', '125.0', '125.00', '125.000'].map(text => read(text, whole))).toEqual([
+      125,
+      null,
+      null,
+      125_000,
+    ]);
+    expect(read('1.250.000', whole)).toBe(1_250_000);
+    expect(read('1.50', { scaleDigits: 2, maxFractionDigits: 1 })).toBeNull();
+    /* No group of thousands starts so, or is that long. */
+    expect(read('0.5', whole)).toBe(REFUSED);
+    expect(read('1250.5', whole)).toBe(REFUSED);
+  });
+
   it('refuses a minus sign when `min` is not negative, even on its own', () => {
     expect(read('-', { min: 0 })).toBe(REFUSED);
     expect(read('-5', { min: 0 })).toBe(REFUSED);

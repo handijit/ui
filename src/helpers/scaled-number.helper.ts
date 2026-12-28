@@ -10,7 +10,9 @@
  * the comma is the decimal point; with a comma, dots may only group the whole part by three;
  * without one, a dot followed by groups of three groups thousands ("1.250" is 1250) unless the
  * first group starts with zero ("0.250" is 0,25), and any other single dot is the point ("12.5"
- * is 12,5 — the dot key of a number pad). `ui` depends on no decimal library; the test table is the
+ * is 12,5 — the dot key of a number pad). A dot with more digits after it than the field has
+ * decimals waits for its group to be complete ("125.0" on the way to "125.000" in a field of whole
+ * numbers). `ui` depends on no decimal library; the test table is the
  * reference for the grammar.
  */
 
@@ -87,7 +89,11 @@ export const readScaledText = (input: string, options: ScaledReadOptions): Scale
   const { isNegative, whole, fraction } = parts;
   if (isNegative && options.min >= 0) return REFUSED;
   const allowedFraction = Math.min(options.maxFractionDigits, options.scaleDigits);
-  if (fraction.length > allowedFraction) return REFUSED;
+  if (fraction.length > allowedFraction) {
+    /* "125.0" on the way to "125.000": a dot may still turn out to group thousands. */
+    const body = isNegative ? text.slice(1) : text;
+    return THOUSANDS_PREFIX.test(body) ? null : REFUSED;
+  }
   /* A whole-number field takes no decimal comma at all — "3," would wait for a digit it refuses. */
   if (allowedFraction === 0 && text.includes(',')) return REFUSED;
   if (whole === '' && fraction === '') return null;

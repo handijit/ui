@@ -143,6 +143,7 @@ const useDraftRows = <T,>(options: DraftRowsOptions<T>): DataTableDrafts<T> => {
   optionsRef.current = options;
   const count = useRef(0);
   const opening = useRef<string | null>(null);
+  const saves = useRef(new Map<string, Promise<void>>());
 
   const update = (next: readonly DataTableDraft<T>[]) => {
     latest.current = next;
@@ -152,9 +153,8 @@ const useDraftRows = <T,>(options: DraftRowsOptions<T>): DataTableDrafts<T> => {
     update(latest.current.map(item => (item.key === key ? { ...item, ...change } : item)));
   const remove = (key: string) => update(latest.current.filter(item => item.key !== key));
 
-  const settle = async (key: string) => {
-    const draft = latest.current.find(item => item.key === key);
-    if (!draft || draft.isSaving || !draft.isTouched) return;
+  const save = async (draft: DataTableDraft<T>) => {
+    const { key } = draft;
     const { missing, onSave } = optionsRef.current;
     const sentence = missing?.(draft.row) || null;
     if (sentence !== null) {
@@ -168,6 +168,16 @@ const useDraftRows = <T,>(options: DraftRowsOptions<T>): DataTableDrafts<T> => {
     );
     if (message === null) remove(key);
     else patch(key, { isSaving: false, message });
+  };
+  /* A row that is on its way is waited for, not saved a second time. */
+  const settle = (key: string): Promise<void> => {
+    const running = saves.current.get(key);
+    if (running) return running;
+    const draft = latest.current.find(item => item.key === key);
+    if (!draft?.isTouched) return Promise.resolve();
+    const turn = save(draft).finally(() => saves.current.delete(key));
+    saves.current.set(key, turn);
+    return turn;
   };
 
   return {
@@ -188,6 +198,10 @@ const useDraftRows = <T,>(options: DraftRowsOptions<T>): DataTableDrafts<T> => {
       ]);
     },
     remove,
+    settle: async () => {
+      await Promise.all(latest.current.map(item => settle(item.key)));
+      return !latest.current.some(item => item.isTouched);
+    },
     hasUnsaved: items.some(item => item.isTouched),
     draw: (draft, cells) => (
       <DraftRow

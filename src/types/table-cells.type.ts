@@ -54,6 +54,11 @@ export type DataTableDrafts<T> = {
   /** Adds one empty row at the end and opens its first editable cell. */
   add: () => void;
   remove: (key: string) => void;
+  /**
+   * Saves what was typed and waits for it: await it before anything that reads the rows (a total, a
+   * paper, the next step). `false` when a row is still incomplete or was refused; it says why.
+   */
+  settle: () => Promise<boolean>;
   /** Something was typed into a row that is not saved yet: ask before leaving the page. */
   hasUnsaved: boolean;
   /** `DataTable`'s own: draws one new row. */

@@ -63,6 +63,37 @@ const Controlled = <P extends { value: number | null; onChange: (value: number |
 
 const field = () => screen.getByRole('textbox', { name: 'Tutar' }) as HTMLInputElement;
 
+describe('a key the field refuses', () => {
+  it('leaves the selection, so the next digit replaces the old number', async () => {
+    const onValue = jest.fn();
+    render(<Harness scaleDigits={0} initial={1} onValue={onValue} />);
+    await userEvent.tab();
+    await userEvent.keyboard('-2');
+    expect(onValue.mock.calls).toEqual([[2]]);
+  });
+});
+
+describe('a whole number typed with its thousands dot', () => {
+  it('is the number written, not a thousandth of it', async () => {
+    const onValue = jest.fn();
+    render(<Harness scaleDigits={0} onValue={onValue} />);
+    const field = screen.getByRole('textbox');
+    await userEvent.type(field, '125.000');
+    await userEvent.tab();
+    expect(onValue).toHaveBeenLastCalledWith(125_000);
+    expect(field).toHaveValue('125.000');
+  });
+
+  it('left half way is said to be wrong and keeps its text', async () => {
+    render(<Harness scaleDigits={0} />);
+    const field = screen.getByRole('textbox');
+    await userEvent.type(field, '125.0');
+    await userEvent.tab();
+    expect(field).toHaveValue('125.0');
+    expect(field).toBeInvalid();
+  });
+});
+
 describe('ScaledInput', () => {
   it('shows the value grouped at rest and plain while focused, selected for replacing', async () => {
     const user = userEvent.setup();

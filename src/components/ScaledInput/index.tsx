@@ -115,6 +115,8 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
     const [draft, setDraft] = useState<Draft | null>(null);
     const [isFocused, setIsFocused] = useState(false);
     const inputRef = useRef<HTMLInputElement | null>(null);
+    /* What was selected as the key went down: a refused key leaves it as it was. */
+    const selection = useRef<[number | null, number | null]>([null, null]);
     const setRefs = useCallback(
       (node: HTMLInputElement | null) => {
         inputRef.current = node;
@@ -171,7 +173,15 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
         onChange={event => {
           const typed = cleanScaledText(event.target.value);
           const next = read(typed);
-          if (next === REFUSED) return;
+          if (next === REFUSED) {
+            /*
+             * React puts the old text back with the caret at its end: "-2" typed over a selected
+             * "1" would become "12".
+             */
+            const input = event.target;
+            queueMicrotask(() => input.setSelectionRange(...selection.current));
+            return;
+          }
           setDraft({ text: typed, value: next });
           if (next !== value) onChange(next);
         }}
@@ -185,6 +195,10 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
           onBlur?.(event);
         }}
         onKeyDownCapture={(event: KeyboardEvent<HTMLInputElement>) => {
+          selection.current = [
+            event.currentTarget.selectionStart,
+            event.currentTarget.selectionEnd,
+          ];
           commitOnEnter(event, commit);
           onKeyDownCapture?.(event);
         }}

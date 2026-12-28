@@ -645,7 +645,14 @@ describe('a searched cell', () => {
 
 describe('new rows', () => {
   const BLANK: Row = { ...ROW, id: '', name: '', part: null };
-  const Lines = ({ rows = [], ...options }: Partial<DraftRowsOptions<Row>> & { rows?: Row[] }) => {
+  const Lines = ({
+    rows = [],
+    onSettled = () => undefined,
+    ...options
+  }: Partial<DraftRowsOptions<Row>> & {
+    rows?: Row[];
+    onSettled?: (isSaved: boolean) => void;
+  }) => {
     const drafts = useDraftRows<Row>({
       blank: () => BLANK,
       missing: row => (row.name ? null : 'Adı yazın.'),
@@ -656,6 +663,9 @@ describe('new rows', () => {
       <>
         <button type="button" onClick={drafts.add}>
           Satır ekle
+        </button>
+        <button type="button" onClick={() => void drafts.settle().then(onSettled)}>
+          Teslim et
         </button>
         <output>{String(drafts.hasUnsaved)}</output>
         <DataTable
@@ -747,6 +757,46 @@ describe('new rows', () => {
     await press('Can');
     await leave();
     expect(await screen.findByRole('alert')).toHaveTextContent('Kaydedilemedi, yeniden deneyin.');
+  });
+
+  it('is waited for by the button that ends the work, and saved once', async () => {
+    let answer: (message: string | null) => void = () => undefined;
+    const onSave = jest.fn(() => new Promise<string | null>(resolve => (answer = resolve)));
+    const onSettled = jest.fn();
+    show(<Lines onSave={onSave} onSettled={onSettled} />);
+    const finish = () => userEvent.click(screen.getByText('Teslim et'));
+
+    await finish();
+    expect(onSettled).toHaveBeenLastCalledWith(true);
+
+    await add();
+    await press('Balata');
+    onSettled.mockClear();
+    /* Pressed straight from the open cell: the row was not left before. */
+    await finish();
+    await act(async () => new Promise(resolve => setTimeout(resolve, 5)));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSettled).not.toHaveBeenCalled();
+    await act(async () => answer('Kaydedilemedi.'));
+    expect(onSettled).toHaveBeenLastCalledWith(false);
+
+    await finish();
+    await act(async () => answer(null));
+    expect(onSave).toHaveBeenCalledTimes(2);
+    expect(onSettled).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByRole('button', { name: 'Balata' })).toBeNull();
+  });
+
+  it('keeps the work open while a row says what is missing', async () => {
+    const onSave = jest.fn(() => null);
+    const onSettled = jest.fn();
+    show(<Lines missing={() => 'Fiyatı yazın.'} onSave={onSave} onSettled={onSettled} />);
+    await add();
+    await press('Balata');
+    await userEvent.click(screen.getByText('Teslim et'));
+    expect(onSettled).toHaveBeenLastCalledWith(false);
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Fiyatı yazın.');
   });
 
   it('does not take a change of window for leaving the row', async () => {

@@ -96,4 +96,23 @@ const focusFirstInvalid = (root: ParentNode | null | undefined): boolean => {
   return true;
 };
 
-export { commitOnEnter, focusFirstInvalid, isFormShortcut, isMainActionKey, isOneLineField };
+/**
+ * Moves the focus to the first number field inside `root` whose text is no number the field takes
+ * (`data-ui-unreadable`: "-5" in an amount, "12,5,5"). Its value is `null`, so a form that saved now
+ * would keep an empty field in place of what the person typed: ask this first, and when it answers
+ * true, do not save and say why.
+ */
+const focusFirstUnreadable = (root: ParentNode | null | undefined): boolean => {
+  const field = root?.querySelector<HTMLElement>('[data-ui-unreadable]:not(:disabled)');
+  field?.focus();
+  return Boolean(field);
+};
+
+export {
+  commitOnEnter,
+  focusFirstInvalid,
+  focusFirstUnreadable,
+  isFormShortcut,
+  isMainActionKey,
+  isOneLineField,
+};

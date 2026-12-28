@@ -92,16 +92,21 @@ const readPlainText = (text: string, options: ScaledReadOptions): ScaledReading 
       : REFUSED;
   }
 
-  const { isNegative, whole, fraction } = parts;
+  const { isNegative, whole } = parts;
   if (isNegative && options.min >= 0) return REFUSED;
   const allowedFraction = Math.min(options.maxFractionDigits, options.scaleDigits);
+  /*
+   * Zeros past the allowed decimals say nothing: "1.500,00" in whole units is 1500. Not three digits
+   * of money after its comma: "1234,500" may as well mean a million.
+   */
+  const isAmbiguous = options.isCommaGrouping === true && parts.fraction.length > 2;
+  const rest = text.includes(',') && !isAmbiguous ? parts.fraction.slice(allowedFraction) : '';
+  const fraction = /^0+$/.test(rest) ? parts.fraction.slice(0, allowedFraction) : parts.fraction;
   if (fraction.length > allowedFraction) {
     /* "125.0" on the way to "125.000": a dot may still turn out to group thousands. */
     const body = isNegative ? text.slice(1) : text;
     return THOUSANDS_PREFIX.test(body) ? null : REFUSED;
   }
-  /* A whole-number field takes no decimal comma at all — "3," would wait for a digit it refuses. */
-  if (allowedFraction === 0 && text.includes(',')) return REFUSED;
   if (whole === '' && fraction === '') return null;
 
   const magnitude = BigInt(`${whole}${fraction.padEnd(options.scaleDigits, '0')}`);

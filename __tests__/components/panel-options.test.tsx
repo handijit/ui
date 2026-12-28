@@ -142,7 +142,7 @@ describe('MoneyInput isWhole', () => {
     );
   };
 
-  it('shows the whole units, refuses a decimal and gives minor units', async () => {
+  it('shows the whole units, takes an empty decimal and gives minor units', async () => {
     const user = userEvent.setup();
     const onValue = jest.fn();
     render(<Whole onValue={onValue} />);
@@ -151,7 +151,7 @@ describe('MoneyInput isWhole', () => {
     expect(field).toHaveValue('1.250');
     await user.clear(field);
     await user.type(field, '12500,');
-    expect(field).toHaveValue('12500');
+    expect(field).toHaveValue('12500,');
     expect(onValue).toHaveBeenLastCalledWith(1_250_000);
     await user.tab();
     expect(field).toHaveValue('12.500');

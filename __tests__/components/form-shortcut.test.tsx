@@ -9,6 +9,7 @@ import DataTable from '@/components/DataTable';
 import DateField from '@/components/DateField';
 import FormDialog from '@/components/FormDialog';
 import Menu from '@/components/Menu';
+import MoneyInput from '@/components/MoneyInput';
 import Select from '@/components/Select';
 import SortableList from '@/components/SortableList';
 import Tabs from '@/components/Tabs';
@@ -269,5 +270,30 @@ describe('Ctrl/Cmd+Enter in a field that is typed in', () => {
     await user.keyboard('{Meta>}{Enter}{/Meta}');
 
     expect(onSave).toHaveBeenCalledWith([]);
+  });
+});
+
+describe('a number that cannot be read', () => {
+  const Amount = () => {
+    const [value, setValue] = useState<number | null>(null);
+    return <MoneyInput aria-label="Tutar" value={value} onChange={setValue} minorDigits={2} />;
+  };
+
+  it('is never saved as an empty field: the form says so and keeps the focus on it', async () => {
+    const user = userEvent.setup();
+    const onSubmit = setup(<Amount />);
+    const amount = screen.getByRole('textbox', { name: 'Tutar' });
+
+    await user.type(amount, '12,5,5');
+    await user.click(screen.getByRole('button', { name: 'Kaydet' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(amount).toHaveFocus();
+    expect(screen.getByRole('alert')).toHaveTextContent(LABELS.dataTable?.unreadable ?? '');
+
+    await user.clear(amount);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await user.type(amount, '12,5{Enter}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });

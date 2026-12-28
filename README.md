@@ -804,12 +804,17 @@ data contract. `123450` with two decimal places is "1.234,50".
   is a thousand two hundred and fifty, "0.250" and "12.5" are decimals (the dot
   key of a number pad). Spaces and signs around the number are dropped, so a
   pasted "1.234,56 TL" reads; a letter inside it does not.
-- **A keystroke the field cannot hold is refused**, the text stays: a letter,
-  one decimal too many (`unitDigits={0}` refuses the comma), a minus when `min`
-  is 0 or more (the default), a value past `max` or past the safe integers.
-  Nothing is rounded.
+- **A digit or a sign is never left out.** One decimal too many
+  (`unitDigits={0}` takes none), a minus when `min` is 0 or more (the default),
+  a value past `max` or past the safe integers: the text stays as typed, the
+  field gives `null` and is `aria-invalid` when left. Nothing is rounded; zeros past
+  the decimals say nothing ("1.500,00" in whole units is 1500). Only a
+  letter is refused, the text staying as it was.
+- **`FormDialog` does not save over such a text**: the field takes the focus and
+  the form says `labels.dataTable.unreadable`. A form of your own asks
+  `focusFirstUnreadable(root)` before it saves.
 - **At rest grouped, while focused plain and selected** ("1234,50"), so typing
-  replaces it. A value under a positive `min` is raised to it on blur or Enter.
+  replaces it. A value under a positive `min` is no value either: it stays as typed.
 - `Field`'s contract (`id`, `aria-invalid`, `aria-describedby`, `required`),
   `ref`, `size`, `prefix`/`suffix`, `disabled` and `readOnly` pass to the
   input. Right-aligned, tabular figures.

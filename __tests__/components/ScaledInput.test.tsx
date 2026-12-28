@@ -99,7 +99,7 @@ describe('a key the field refuses', () => {
     const onValue = jest.fn();
     render(<Harness scaleDigits={0} initial={1} onValue={onValue} />);
     await userEvent.tab();
-    await userEvent.keyboard('-2');
+    await userEvent.keyboard('x2');
     expect(onValue.mock.calls).toEqual([[2]]);
   });
 });
@@ -167,15 +167,37 @@ describe('ScaledInput', () => {
     expect(field()).toHaveValue('0,29');
   });
 
-  it('refuses a keystroke no number takes: a letter, a decimal too many, a minus', async () => {
+  it('refuses a letter, the number stays', async () => {
     const user = userEvent.setup();
     const onValue = jest.fn();
     render(<Harness scaleDigits={2} onValue={onValue} />);
 
-    await user.type(field(), '1x2,345-');
+    await user.type(field(), '1x2,34');
 
     expect(field()).toHaveValue('12,34');
     expect(onValue).toHaveBeenLastCalledWith(1234);
+  });
+
+  it.each([
+    ['a minus under a least of zero', '-5', { scaleDigits: 0 }],
+    ['decimals in whole numbers', '1,5', { scaleDigits: 0 }],
+    ['a second comma', '12,5,5', { scaleDigits: 2 }],
+    ['one decimal too many', '12,345', { scaleDigits: 2 }],
+    ['a value past the largest', '500', { scaleDigits: 0, max: 100 }],
+  ])('%s stays as typed and is no value', async (_what, typed, props) => {
+    const user = userEvent.setup();
+    const onValue = jest.fn();
+    render(<Harness {...props} initial={7} onValue={onValue} />);
+
+    await user.tab();
+    await user.keyboard(typed);
+    expect(field()).toHaveValue(typed);
+    expect(onValue).toHaveBeenLastCalledWith(null);
+    expect(field()).toHaveAttribute('data-ui-unreadable');
+
+    await user.tab();
+    expect(field()).toHaveValue(typed);
+    expect(field()).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('reads a pasted amount with its currency', () => {
@@ -359,7 +381,7 @@ describe('the fixed-scale fields', () => {
 
     rerender(<Controlled as={MoneyInput} onValue={onChange} minorDigits={0} />);
     await user.type(field(), '15,');
-    expect(field()).toHaveValue('15');
+    expect(field()).toHaveValue('15,');
     expect(onChange).toHaveBeenLastCalledWith(15);
   });
 
@@ -382,8 +404,8 @@ describe('the fixed-scale fields', () => {
     rerender(<Controlled as={QuantityInput} onValue={onChange} unitDigits={0} />);
     await user.type(field(), '3,5');
 
-    expect(field()).toHaveValue('35');
-    expect(onChange).toHaveBeenLastCalledWith(350_000);
+    expect(field()).toHaveValue('3,5');
+    expect(onChange).toHaveBeenLastCalledWith(null);
   });
 
   it('QuantityInput never takes more than the four carried decimals', async () => {
@@ -393,7 +415,7 @@ describe('the fixed-scale fields', () => {
 
     await user.type(field(), '0,12345');
 
-    expect(onChange).toHaveBeenLastCalledWith(1234);
+    expect(onChange).toHaveBeenLastCalledWith(null);
   });
 
   it('RateInput stores Rate6 and shows at least four places', () => {

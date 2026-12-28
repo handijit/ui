@@ -46,12 +46,12 @@ export type ScaledInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, Owned
   value: number | null;
   /**
    * Every keystroke that changes the meaning: the scaled integer, or `null` while the field is
-   * empty or holds a number still being typed ("-", "1.250.0").
+   * empty or holds a text that is no number it takes ("-", "1.250.0", "12,5,5").
    */
   onChange: (value: number | null) => void;
   /** Decimal places the integer carries — its scale (`Kurus` 2, `Qty4` 4, `Rate6` 6). */
   scaleDigits: number;
-  /** Decimal places a person may type; a further digit is refused. Defaults to `scaleDigits`. */
+  /** Decimal places a person may type; with more the field gives `null`. Defaults to `scaleDigits`. */
   maxFractionDigits?: number;
   /** Decimal places always shown at rest ("12,50"). Defaults to 0. */
   minFractionDigits?: number;
@@ -61,11 +61,11 @@ export type ScaledInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, Owned
    */
   isGrouped?: boolean;
   /**
-   * The smallest scaled value; 0 by default, so a minus sign is refused. A value under a positive
-   * `min` left in the field is no value: it stays as typed, marked wrong, and the field gives `null`.
+   * The smallest scaled value; 0 by default. A value under it is no value: it stays as typed,
+   * marked wrong when the field is left, and the field gives `null`.
    */
   min?: number;
-  /** The largest scaled value; a keystroke past it is refused. */
+  /** The largest scaled value; past it the text stays as typed and the field gives `null`. */
   max?: number;
   /** A comma before exactly three digits groups thousands ("1,500" is 1500); off by default. */
   isCommaGrouping?: boolean;
@@ -77,6 +77,9 @@ export type ScaledInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, Owned
   size?: 'sm' | 'md';
   testId?: string;
 };
+
+/** Nothing but digits and the signs of a number. */
+const NUMERIC_TEXT = /^[\d.,-]+$/;
 
 type Draft = { text: string; value: number | null };
 
@@ -91,8 +94,9 @@ type Draft = { text: string; value: number | null };
  * goes through a float.
  *
  * At rest the number is grouped ("1.234,50", unless `isGrouped` is false); while focused it is plain ("1234,50") and selected,
- * so typing replaces it. A keystroke no number starts with — or one decimal too many, or past
- * `max` — is refused and the text stays as it was.
+ * so typing replaces it. A letter is refused and the text stays as it was. Digits and signs always
+ * stay as typed: what they make is no number the field takes (a minus under `min`, a decimal too many,
+ * past `max`) gives `null`, and the field left so is marked wrong (`data-ui-unreadable`).
  */
 const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>(
   (
@@ -148,7 +152,8 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
     const isDraftCurrent = draft !== null && draft.value === value;
     const text = isDraftCurrent ? draft.text : format(value, isGrouped && !isFocused);
     /* A number still being typed that is not one, left behind: say so, keep the text. */
-    const isUnreadable = !isFocused && isDraftCurrent && draft.value === null && draft.text !== '';
+    const isHeld = isDraftCurrent && draft.value === null && draft.text !== '';
+    const isUnreadable = !isFocused && isHeld;
 
     const read = (input: string): ScaledReading =>
       readScaledText(input, { scaleDigits, maxFractionDigits, min, max, isCommaGrouping });
@@ -176,9 +181,19 @@ const ScaledInput = /*#__PURE__*/ forwardRef<HTMLInputElement, ScaledInputProps>
         inputMode={maxFractionDigits > 0 ? 'decimal' : 'numeric'}
         autoComplete="off"
         aria-invalid={isUnreadable || ariaInvalid}
+        data-ui-unreadable={isHeld ? '' : undefined}
         onChange={event => {
           const typed = cleanScaledText(event.target.value);
           const next = read(event.target.value);
+          /*
+           * Digits and signs are never left out: "-5" with the sign dropped was kept as 5, "1,5" in
+           * whole numbers as 15, "150" percent as 15. The text stays, means no value and is marked.
+           */
+          if (next === REFUSED && NUMERIC_TEXT.test(typed)) {
+            setDraft({ text: typed, value: null });
+            if (value !== null) onChange(null);
+            return;
+          }
           if (next === REFUSED) {
             /*
              * React puts the old text back with the caret at its end: "-2" typed over a selected

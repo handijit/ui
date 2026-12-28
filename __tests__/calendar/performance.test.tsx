@@ -35,7 +35,7 @@ const events = (count: number, days: readonly CalendarDay[], resources = 0): Cal
     };
   });
 
-const MEASURED_RUNS = 3;
+const MEASURED_RUNS = 6;
 
 /** What this process itself worked, in ms: the wall clock also counts the machine's other work. */
 const worked = (): number => {

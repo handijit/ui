@@ -594,7 +594,9 @@ number. Advisory pairs (measured, printed, never failing):
 - **Number fields:** `ScaledInput`, `MoneyInput` (`minorDigits`), `QuantityInput` (`Qty4`, `unitDigits`),
   `RateInput` (`Rate6`), `PercentInput` (`Pct2`): a safe integer or `null` in and out. The grammar is the
   data contract's (`helpers/scaled-number.helper.ts`, `constants/scale.constants.ts`, pinned by a vector
-  table): a digit past the allowed decimals is refused, an unfinished text ("-", "1.250.0") is `null`.
+  table): a letter is refused, while
+  a text of digits and signs that is no number the field takes ("-", "1.250.0", "12,5,5", past `max`) stays as typed
+  and is `null` (`data-ui-unreadable`); a digit or a sign is never dropped in silence.
   The prop is `scaleDigits`. The four fixed-scale fields are server-drawable wrappers of the client
   `ScaledInput`.
 - **`ToastHub` / `ToastPortal`:** `placement` (six; `bottom-end` at every width) and `inset`

@@ -8,6 +8,22 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.29.0] — 2026-12-28
+
+### Added
+
+- `focusFirstUnreadable(root)`: focuses the first number field whose text is no number it takes and answers whether there
+  was one. A form of your own asks it before it saves.
+
+### Changed
+
+- A number field never leaves out a digit or a sign that was typed. "-5" was kept as 5, "1,5" in whole numbers as 15,
+  "12,5,5" as 12,55 and "%500" as 50. The text now stays as typed, the field gives `null` and is marked wrong when it is
+  left. Letters are still refused.
+- Decimal zeros a field does not carry are read: "1.500,00" in whole units is 1.500.
+- `FormDialog` does not save while a number field holds such a text: the field takes the focus and the form says
+  `labels.dataTable.unreadable`.
+
 ## [4.28.0] — 2026-12-28
 
 ### Changed

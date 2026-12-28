@@ -16,7 +16,11 @@ import {
 import UISize from '../../enums/ui-size.enum';
 import UIVariant from '../../enums/ui-variant.enum';
 import { cx } from '../../helpers/class-name.helper';
-import { focusFirstInvalid, isMainActionKey } from '../../helpers/form-keys.helper';
+import {
+  focusFirstInvalid,
+  focusFirstUnreadable,
+  isMainActionKey,
+} from '../../helpers/form-keys.helper';
 import { scrollIntoViewIfPossible } from '../../helpers/scroll.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
@@ -89,7 +93,8 @@ type Props = {
   children: ReactNode;
   /**
    * Runs on the primary button, on Enter in a one-line field and on Ctrl/Cmd+Enter anywhere in the
-   * form (4.8). When it leaves a field `aria-invalid`, the focus moves to the first one.
+   * form (4.8). When it leaves a field `aria-invalid`, the focus moves to the first one. Not run while
+   * a number field holds a text that is no number: that field takes the focus, and the form says so.
    */
   onSubmit: () => void | Promise<void>;
   /** The primary button: the verb and its result ("Kaydet", "Müşteriyi ekle"). */
@@ -152,6 +157,7 @@ const FormDialog: FC<Props> = ({
   const errorRef = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<FormDialogSize>('compact');
   const [isAsking, setIsAsking] = useState(false);
+  const [isUnreadable, setIsUnreadable] = useState(false);
 
   /* Measured before the browser paints, so the dialog never opens at one width and jumps. */
   useLayoutEffect(() => {
@@ -175,6 +181,10 @@ const FormDialog: FC<Props> = ({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting || isSubmitDisabled) return;
+    /* A number that cannot be read gives `null`: saved, it would be an empty field nobody left empty. */
+    const hasUnreadable = focusFirstUnreadable(formRef.current);
+    setIsUnreadable(hasUnreadable);
+    if (hasUnreadable) return;
     /*
      * 4.8 (TASARIM §5, the Enter rule): a save the form refused draws its errors; the focus then
      * goes to the first invalid field, so Enter again does not land on the same mistake blindly.
@@ -259,9 +269,15 @@ const FormDialog: FC<Props> = ({
           className={styles.dialog__form}
           onSubmit={submit}
           onKeyDown={handleKeyDown}
+          onChange={() => setIsUnreadable(false)}
           noValidate
         >
           {children}
+          {isUnreadable && (
+            <div className={styles.dialog__error} role="alert">
+              {resolveLabel('FormDialog.unreadable', labels?.dataTable?.unreadable)}
+            </div>
+          )}
           {error && (
             <div ref={errorRef} className={styles.dialog__error} role="alert">
               {error}

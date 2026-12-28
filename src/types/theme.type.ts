@@ -120,7 +120,7 @@ export type UiLabels = Partial<{
     edit: string;
     /** A cell or a new row that could not be saved, when the save gave no sentence of its own. */
     saveFailed: string;
-    /** A number still half typed when the cell is left ("Geçerli bir sayı yazın"). */
+    /** A number that cannot be read, in a cell being left or a form being saved ("Geçerli bir sayı yazın"). */
     unreadable: string;
     /** The button that takes a new row away ("Satırı kaldır"). */
     removeRow: string;

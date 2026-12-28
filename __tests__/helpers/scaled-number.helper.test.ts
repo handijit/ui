@@ -99,7 +99,10 @@ describe('readScaledText — a field being typed', () => {
     expect(read('2,555', { scaleDigits: 2, maxFractionDigits: 2 })).toBe(REFUSED);
     expect(read('2,5', { maxFractionDigits: 0 })).toBe(REFUSED);
     expect(read('2', { maxFractionDigits: 0 })).toBe(20_000);
-    expect(read('2,', { maxFractionDigits: 0 })).toBe(REFUSED);
+    expect(read('2,', { maxFractionDigits: 0 })).toBe(read('2'));
+    expect(read('1.500,00', { maxFractionDigits: 0 })).toBe(read('1500'));
+    expect(read('2,50', { scaleDigits: 2, maxFractionDigits: 1 })).toBe(250);
+    expect(read('2,05', { scaleDigits: 2, maxFractionDigits: 1 })).toBe(REFUSED);
     expect(read('1.250', { maxFractionDigits: 0 })).toBe(12_500_000);
     /* `maxFractionDigits` is never wider than the scale. */
     expect(read('2,555', { scaleDigits: 2, maxFractionDigits: 6 })).toBe(REFUSED);
@@ -137,7 +140,7 @@ describe('readScaledText — a field being typed', () => {
     ]);
     /* A whole number of lira waits for the group instead of refusing the comma. */
     const whole = { ...money, maxFractionDigits: 0 };
-    expect(['1,', '1,5', '1,500'].map(text => read(text, whole))).toEqual([null, null, 150_000]);
+    expect(['1,', '1,5', '1,500'].map(text => read(text, whole))).toEqual([100, null, 150_000]);
     /* No group of thousands starts so, or is that long. */
     expect(['0,500', '1234,500', '1.234,500', '-1,500'].map(text => read(text, money))).toEqual([
       REFUSED,

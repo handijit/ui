@@ -376,6 +376,7 @@ checkCell
 countFormFields
 dateCell
 focusFirstInvalid
+focusFirstUnreadable
 formDialogSize
 formatDate
 formatDateTime

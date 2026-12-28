@@ -381,7 +381,8 @@ export default [
     name: 'FacetSidebar with FacetSection (Drawer, Disclosure, Checkbox, Radio, MoneyInput)',
     path: 'build/index.js',
     import: '{ FacetSidebar, FacetSection }',
-    limit: '10.2 kB',
+    // 10.26 kB, 0.08 kB of it 4.29.0: a number field keeps every typed digit and sign. About 1% kept.
+    limit: '10.4 kB',
     gzip: true,
   },
   {

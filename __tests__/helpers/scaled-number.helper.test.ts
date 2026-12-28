@@ -146,6 +146,7 @@ describe('readScaledText — a field being typed', () => {
     ]);
     expect(read('-1,500', { ...money, min: -1_000_000 })).toBe(-150_000);
     expect(read('-1,500,', { ...money, min: -1_000_000_000 })).toBeNull();
+    expect(read('-1,500,', money)).toBe(REFUSED);
     /* A quantity keeps the comma as its decimal point. */
     expect(read('1,500')).toBe(15_000);
   });

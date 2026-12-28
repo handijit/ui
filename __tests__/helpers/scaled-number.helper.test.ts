@@ -115,6 +115,7 @@ describe('readScaledText — a field being typed', () => {
     ]);
     expect(read('1.250.000', whole)).toBe(1_250_000);
     expect(read('1.50', { scaleDigits: 2, maxFractionDigits: 1 })).toBeNull();
+    expect(read('-1.50', { scaleDigits: 2, maxFractionDigits: 1 })).toBeNull();
     /* No group of thousands starts so, or is that long. */
     expect(read('0.5', whole)).toBe(REFUSED);
     expect(read('1250.5', whole)).toBe(REFUSED);

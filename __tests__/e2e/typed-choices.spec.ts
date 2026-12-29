@@ -107,3 +107,30 @@ test('sized to its value, it is as wide while typing', async ({ page }) => {
   await page.keyboard.type('a much longer text than the value');
   expect(await width()).toBe(atRest);
 });
+
+for (const pause of [0, 60, 300, 900, 2000])
+  test(`a text typed fast takes the place of the value chosen before it, ${pause} ms later`, async ({
+    page,
+  }) => {
+    const field = box(page, 'Ödeyen');
+    const names = [
+      ['mehmet', 'Mehmet Öztürk'],
+      ['ayşe', 'Ayşe Yılmaz'],
+      ['ali', 'Ali Yılmaz'],
+    ] as const;
+    for (const [typed, name] of names) {
+      await field.click();
+      await page.keyboard.type(typed);
+      await page.keyboard.press('Enter');
+      await expect(field).toHaveValue(name);
+      await page.waitForTimeout(pause);
+      await field.click();
+      expect(
+        await field.evaluate(node => {
+          const { value, selectionStart, selectionEnd } = node as HTMLInputElement;
+          return value.slice(selectionStart ?? 0, selectionEnd ?? 0);
+        }),
+      ).toBe(name);
+      await page.keyboard.press('Escape');
+    }
+  });

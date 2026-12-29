@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.34.3] — 2026-12-29
+
+### Fixed
+
+- `Combobox`: a press on the box that already had the focus (after a choice, or after a code read into it) dropped the
+  selection of its value, so the text typed or read next was added to the old name and nothing was found. The value stays
+  selected and the next text takes its place.
+
 ## [4.34.2] — 2026-12-29
 
 ### Fixed

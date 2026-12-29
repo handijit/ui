@@ -768,6 +768,11 @@ const ComboboxBase = <T extends string>(
           }}
           onMouseDown={event => {
             isEntering.current = document.activeElement !== event.currentTarget;
+            /*
+             * A press on a text that stands selected drops the selection AFTER the click, and what is
+             * typed next would be added to the value. The focus is here already: nothing is lost.
+             */
+            if (!isEntering.current && !isFree && !isOpen && typed === null) event.preventDefault();
           }}
           onClick={handleBoxClick}
           onKeyDown={handleBoxKeyDown}

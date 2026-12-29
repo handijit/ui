@@ -38,6 +38,8 @@ export type DraftRowsOptions<T> = {
    * saved row is in `rows`: the new one is then taken away.
    */
   onSave: (row: T) => CellSaveResult | Promise<CellSaveResult>;
+  /** As the table's own `isAlwaysEditable`: rows open though nothing may be written now. */
+  isAlwaysEditable?: boolean;
 };
 
 type RowProps<T> = {
@@ -135,7 +137,7 @@ const DraftRow = <T,>({ draft, cells, takeOpening, onChange, onLeave, onRemove }
  * drawn in the table's column of buttons (`srLabel` only).
  */
 const useDraftRows = <T,>(options: DraftRowsOptions<T>): DataTableDrafts<T> => {
-  const { labels } = useUi();
+  const { labels, readOnlyReason } = useUi();
   const [items, setItems] = useState<readonly DataTableDraft<T>[]>([]);
   /* The newest rows for what runs between two drawings (a save that answers, a fast second press). */
   const latest = useRef(items);
@@ -183,6 +185,7 @@ const useDraftRows = <T,>(options: DraftRowsOptions<T>): DataTableDrafts<T> => {
   return {
     items,
     add: () => {
+      if (readOnlyReason && !options.isAlwaysEditable) return;
       count.current += 1;
       const key = `draft-${count.current}`;
       opening.current = key;

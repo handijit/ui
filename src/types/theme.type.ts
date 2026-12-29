@@ -28,6 +28,8 @@ export type UiContextValue = {
   labels?: UiLabels;
   /** The cells of a `DataTable` keep to one line. */
   hasOneLineCells?: boolean;
+  /** Why nothing may be written now; the cells of every table are then only read. */
+  readOnlyReason?: string;
 };
 
 export type UiLabels = Partial<{

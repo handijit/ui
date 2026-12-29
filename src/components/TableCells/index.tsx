@@ -11,6 +11,7 @@ import Input from '../Input';
 import MoneyInput from '../MoneyInput';
 import ScaledInput from '../ScaledInput';
 import Select, { type SelectOption } from '../Select';
+import TableCheckbox from '../TableCheckbox';
 
 import { type CellOptions, type CellSpec, CheckCell, EditCell } from './cell';
 import SearchField, { type SearchCellSource } from './search';
@@ -288,5 +289,18 @@ export const searchCell = <T, TOption extends ComboboxOption = ComboboxOption>({
   });
 
 /** A cell of yes or no: one press turns it and saves. */
-export const checkCell = <T,>(spec: CellOptions<T, boolean>): DataTableCellEdit<T> =>
-  editor<T, CellOptions<T, boolean>>(spec, slot => <CheckCell spec={spec} slot={slot} />);
+export const checkCell = <T,>(spec: CellOptions<T, boolean>): DataTableCellEdit<T> => ({
+  ...editor<T, CellOptions<T, boolean>>(spec, slot => <CheckCell spec={spec} slot={slot} />),
+  drawReadOnly: ({ row, label, render }, reason) =>
+    spec.canEdit?.(row) === false ? (
+      render(row)
+    ) : (
+      <TableCheckbox
+        label={label}
+        checked={spec.value(row)}
+        disabled
+        readOnly
+        aria-description={reason}
+      />
+    ),
+});

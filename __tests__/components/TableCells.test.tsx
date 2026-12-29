@@ -967,3 +967,248 @@ describe('new rows', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledWith({ ...BLANK, part: 'p2' }));
   });
 });
+
+/* "fren ayar" and Enter left the person on the quantity, which was 1 already; the empty price came after it. */
+describe('a choice in a new row (4.33)', () => {
+  const Lines = ({ price }: { price: number | null }) => {
+    const drafts = useDraftRows<Row>({
+      blank: () => ({ ...ROW, id: 'new', part: null, count: 1, price: null, name: '' }),
+      missing: () => 'Eksik.',
+      onSave: () => null,
+    });
+
+    return (
+      <UiProvider labels={LABELS}>
+        <button type="button" onClick={drafts.add}>
+          Satır ekle
+        </button>
+        <DataTable
+          label="Satırlar"
+          columns={[
+            {
+              key: 'part',
+              label: 'Parça',
+              render: row => row.part,
+              edit: searchCell<Row>({
+                value: row => row.part,
+                valueLabel: row => row.part ?? '',
+                onSave: () => null,
+                options: PARTS,
+                labels: { placeholder: 'Parça seçin' },
+                set: (row, part) => ({ ...row, part, price }),
+              }),
+            },
+            {
+              key: 'count',
+              label: 'Miktar',
+              render: row => row.count,
+              edit: numberCell<Row>({
+                value: row => row.count,
+                onSave: () => null,
+                set: (row, count) => ({ ...row, count }),
+              }),
+            },
+            {
+              key: 'price',
+              label: 'Fiyat',
+              render: row => row.price,
+              edit: moneyCell<Row>({
+                value: row => row.price,
+                onSave: () => null,
+                set: (row, next) => ({ ...row, price: next }),
+                minorDigits: 2,
+              }),
+            },
+            {
+              key: 'name',
+              label: 'İskonto',
+              render: row => row.name,
+              edit: textCell<Row>({
+                value: row => row.name,
+                onSave: () => null,
+                set: (row, name) => ({ ...row, name }),
+              }),
+            },
+          ]}
+          rows={[]}
+          draftRows={drafts}
+        />
+      </UiProvider>
+    );
+  };
+
+  it.each([
+    [null, 'Fiyat'],
+    [5000, 'Miktar'],
+  ])('with a price of %s goes on to %s', async (price, field) => {
+    render(<Lines price={price} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Satır ekle' }));
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Parça' })).toHaveFocus());
+    await press('disk{Enter}');
+    expect(await screen.findByRole('textbox', { name: field })).toHaveFocus();
+  });
+});
+
+/* An expired license closed the buttons and left every cell open: what was typed was refused by the program. */
+describe('while nothing may be written (4.33)', () => {
+  const REASON = 'Lisansınızın süresi doldu.';
+  const onSave = jest.fn(() => null);
+  beforeEach(() => onSave.mockClear());
+
+  const COLUMNS: Columns = [
+    nameColumn(onSave),
+    {
+      key: 'count',
+      label: 'Adet',
+      render: row => String(row.count),
+      edit: numberCell<Row>({ value: row => row.count, onSave }),
+    },
+    {
+      key: 'price',
+      label: 'Fiyat',
+      render: row => `${String(row.price)} kuruş`,
+      edit: moneyCell<Row>({ value: row => row.price, onSave, minorDigits: 2 }),
+    },
+    {
+      key: 'day',
+      label: 'Gün',
+      render: row => row.day,
+      edit: dateCell<Row>({ value: row => row.day, onSave }),
+    },
+    {
+      key: 'store',
+      label: 'Depo',
+      render: row => (row.store === 'main' ? 'Merkez' : 'Araç'),
+      edit: selectCell<Row, 'main' | 'van'>({ value: row => row.store, onSave, options: STORES }),
+    },
+    {
+      key: 'part',
+      label: 'Parça',
+      render: () => 'Balata',
+      edit: searchCell<Row>({
+        value: row => row.part,
+        valueLabel: () => 'Balata',
+        onSave,
+        options: PARTS,
+        onSearch: () => {},
+        labels: { placeholder: 'Parça seçin' },
+      }),
+    },
+    {
+      key: 'isActive',
+      label: 'Etkin',
+      render: () => 'kapalı satır',
+      edit: checkCell<Row>({
+        value: row => row.isActive,
+        onSave,
+        canEdit: row => row.id !== 'b',
+      }),
+    },
+    {
+      key: 'own',
+      label: 'Kendi hücresi',
+      render: () => 'düz yazı',
+      edit: { draw: () => <button type="button">Elle yazılmış</button> },
+    },
+  ];
+  const locked = (table: ReactNode, reason = REASON) => (
+    <UiProvider labels={LABELS} readOnlyReason={reason}>
+      {table}
+    </UiProvider>
+  );
+
+  it('reads every kind of cell, says why on each, and opens the row instead', async () => {
+    const open = jest.fn();
+    const { container } = render(
+      locked(
+        <DataTable
+          label="Kayıtlar"
+          columns={COLUMNS}
+          rows={[ROW, { ...ROW, id: 'b' }]}
+          getRowKey={row => row.id}
+          onRowActivate={open}
+        />,
+      ),
+    );
+    const [first, second] = screen.getAllByRole('row').slice(1) as [HTMLElement, HTMLElement];
+    expect(within(first).queryByRole('button')).toBeNull();
+    const cells = within(first).getAllByRole('cell');
+    expect(cells.map(each => each.textContent)).toEqual([
+      'Ayşe',
+      '1234',
+      '12345 kuruş',
+      '2026-12-24',
+      'Merkez',
+      'Balata',
+      '',
+      'düz yazı',
+    ]);
+    for (const each of cells) expect(each).toHaveAttribute('title', REASON);
+    const box = within(first).getByRole('checkbox', { name: 'Etkin' });
+    expect(box).toBeDisabled();
+    expect(box).toHaveAttribute('aria-description', REASON);
+    expect(within(second).queryByRole('checkbox')).toBeNull();
+    expect(within(second).getByText('kapalı satır')).toBeInTheDocument();
+    await userEvent.click(cells[0] as HTMLElement);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('leaves out a table that writes nothing itself, and opens again with the license', () => {
+    const table = (isAlwaysEditable: boolean) => (
+      <DataTable
+        label="Kayıtlar"
+        columns={[nameColumn(onSave)]}
+        rows={[ROW]}
+        isAlwaysEditable={isAlwaysEditable}
+      />
+    );
+    const { rerender } = render(locked(table(true)));
+    expect(cell(/^Ad Ayşe$/)).toBeEnabled();
+    expect(screen.getAllByRole('cell')[0]).not.toHaveAttribute('title');
+    rerender(locked(table(false)));
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(locked(table(false), ''));
+    expect(cell(/^Ad Ayşe$/)).toBeEnabled();
+  });
+
+  it('opens no new row; one already typed into stays, closed', async () => {
+    const Lines = ({ isAlwaysEditable = false }: { isAlwaysEditable?: boolean }) => {
+      const drafts = useDraftRows<Row>({
+        blank: () => ({ ...ROW, id: 'new', name: '' }),
+        missing: () => 'Eksik.',
+        onSave,
+        isAlwaysEditable,
+      });
+
+      return (
+        <>
+          <button type="button" onClick={drafts.add}>
+            Satır ekle
+          </button>
+          <DataTable
+            label="Satırlar"
+            columns={[nameColumn(onSave, { set: (row, name) => ({ ...row, name }) })]}
+            rows={[]}
+            draftRows={drafts}
+            isAlwaysEditable={isAlwaysEditable}
+          />
+        </>
+      );
+    };
+    const add = () => userEvent.click(screen.getByRole('button', { name: 'Satır ekle' }));
+    const { rerender, unmount } = render(locked(<Lines />, ''));
+    await add();
+    await press('Fatma{Enter}');
+    rerender(locked(<Lines />));
+    expect(cell(/^Ad Fatma$/)).toBeDisabled();
+    await add();
+    expect(screen.getAllByRole('button', { name: /^Ad / })).toHaveLength(1);
+    unmount();
+    render(locked(<Lines isAlwaysEditable />));
+    await add();
+    expect(screen.getByRole('textbox', { name: 'Ad' })).toHaveFocus();
+  });
+});

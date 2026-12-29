@@ -1011,13 +1011,13 @@ const drafts = useDraftRows<Line>({
 <DataTable columns={columns} rows={lines} draftRows={drafts} getRowKey={line => line.id} />
 ```
 
-| In a cell      |                                                                               |
-| -------------- | ----------------------------------------------------------------------------- |
-| Press          | the field opens over the cell with its value selected; a list opens by itself |
-| Enter, leaving | saves; an unchanged value is not saved                                        |
-| Escape         | drops what was typed; the dialog around the table stays open                  |
-| Tab, Shift+Tab | saves and opens the next, the previous editable cell                          |
-| A choice       | saves; after `searchCell` the next cell of the row opens                      |
+| In a cell      |                                                                                   |
+| -------------- | --------------------------------------------------------------------------------- |
+| Press          | the field opens over the cell with its value selected; a list opens by itself     |
+| Enter, leaving | saves; an unchanged value is not saved                                            |
+| Escape         | drops what was typed; the dialog around the table stays open                      |
+| Tab, Shift+Tab | saves and opens the next, the previous editable cell                              |
+| A choice       | saves; after `searchCell` the next cell opens, in a new row its next empty figure |
 
 - No row grows and no column widens while a cell is open. The value shows at once while it is saved;
   a refused one stays in the open field with the sentence beside it. A save that throws gives
@@ -1030,6 +1030,11 @@ const drafts = useDraftRows<Line>({
   numbers that says neither is marked `missing`.
 - A cell whose row holds a value (`value`) that `render` does not name carries `data-ui-cell-unsaid`: it reads as empty
   though it is not. `@handijitcom/qa` finds it on every screen.
+- **Nothing may be written now** (a license that ran out): `<UiProvider readOnlyReason="…">` (4.33) closes the editable
+  cells of every table at once. They read as plain cells with the sentence as their `title`, a press opens the row, a
+  `checkCell` is a closed box, `drafts.add` opens no row and one already typed into stays to be read. An editor written by
+  hand is covered too (`DataTableCellEdit.drawReadOnly` where `render` does not say the value). A table that writes nothing
+  itself keeps its cells with `isAlwaysEditable`, on `DataTable` and, for new rows, on `useDraftRows`.
 - **New rows**: each press of the caller's button adds an empty row and opens its first cell. A row is
   saved once, by itself, when it is left complete; one nobody typed into is never saved. The button
   stands ABOVE the table: under it, it would move down with every row and hide behind an open list.

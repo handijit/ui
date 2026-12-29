@@ -35,6 +35,8 @@ export type DataTableCellSlot<T> = {
 /** An editable column (4.24): made by `textCell`, `moneyCell`, … of `@handijitcom/ui/table-cells`. */
 export type DataTableCellEdit<T> = {
   draw(slot: DataTableCellSlot<T>): ReactNode;
+  /** While nothing may be written (4.33): a control that says its value itself. Default: `render`. */
+  drawReadOnly?(slot: DataTableCellSlot<T>, reason: string): ReactNode;
 };
 
 /** One new row of `useDraftRows`. */

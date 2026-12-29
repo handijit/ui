@@ -14,7 +14,7 @@ export default [
     path: 'build/index.js',
     // 112.17 kB, 2.09 kB of it 4.32.0: a list is typed in where it stands.
     // About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
-    limit: '113.3 kB',
+    limit: '113.6 kB',
     gzip: true,
   },
   {
@@ -22,7 +22,7 @@ export default [
     path: 'build/styles.css',
     // 50.84 kB with 4.32.0's typed lists. About 1% is left free, GitHub's gzip packs a little looser
     // than a Mac's.
-    limit: '51.35 kB',
+    limit: '51.45 kB',
     gzip: true,
   },
   {
@@ -34,7 +34,7 @@ export default [
   {
     name: 'only Button CSS (components/Button/style.css)',
     path: 'build/components/Button/style.css',
-    limit: '1.7 kB',
+    limit: '1.72 kB',
     gzip: true,
   },
   {
@@ -105,7 +105,7 @@ export default [
   {
     name: 'calendar.css',
     path: 'build/calendar.css',
-    limit: '3.2 kB',
+    limit: '3.23 kB',
     gzip: true,
   },
   {
@@ -132,8 +132,8 @@ export default [
     name: 'only DataTable (column state, keyboard rows, virtualization; no column menu)',
     path: 'build/index.js',
     import: '{ DataTable }',
-    // 5.66 kB, 0.62 kB of it 4.31.0: the first column that stays and the arrows to the hidden ones.
-    limit: '5.72 kB',
+    // 5.75 kB, 0.09 kB of it 4.33.0: cells that lock while nothing may be written.
+    limit: '5.81 kB',
     gzip: true,
   },
   {
@@ -175,7 +175,7 @@ export default [
     name: 'only DealerPrice',
     path: 'build/index.js',
     import: '{ DealerPrice }',
-    limit: '5.1 kB',
+    limit: '5.13 kB',
     gzip: true,
   },
   {
@@ -183,7 +183,7 @@ export default [
     path: 'build/index.js',
     import: '{ InstallmentTable }',
     // 15.36 kB: a Select of more than seven options is a Combobox (4.32), about 6 kB with its search.
-    limit: '15.5 kB',
+    limit: '15.55 kB',
     gzip: true,
   },
   {
@@ -239,15 +239,16 @@ export default [
     name: 'DataTable with DataTableColumnMenu',
     path: 'build/index.js',
     import: '{ DataTable, DataTableColumnMenu }',
-    // 9.54 kB, 0.62 kB of it 4.31.0: the first column that stays and the arrows to the hidden ones.
-    limit: '9.64 kB',
+    // 9.63 kB, 0.09 kB of it 4.33.0: cells that lock while nothing may be written.
+    limit: '9.73 kB',
     gzip: true,
   },
   {
     name: 'only textCell (4.24: the cell without the list and date fields)',
     path: 'build/index.js',
     import: '{ textCell }',
-    limit: '4.38 kB',
+    // 4.4 kB; 4.33.0: a choice in a new row goes on to the next empty cell.
+    limit: '4.45 kB',
     gzip: true,
   },
   {

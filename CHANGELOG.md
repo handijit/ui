@@ -8,6 +8,21 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.33.0] — 2026-12-29
+
+### Added
+
+- `UiProvider readOnlyReason`: why nothing may be written now. While it is given the editable cells of every `DataTable`
+  are only read and carry the sentence (`title`; a check box is closed and says it), and `useDraftRows` opens no new row.
+  One place closes them all: no screen asks for itself. `DataTable isAlwaysEditable` and `useDraftRows({ isAlwaysEditable })`
+  leave out a table that writes nothing itself. `DataTableCellEdit.drawReadOnly` is a hand-written editor's own look then.
+
+### Changed
+
+- A choice in a new row's `searchCell` opens the next empty figure of the row (`numberCell`, `moneyCell`): a quantity of 1
+  that came with the choice is passed over for the price. An empty text (a serial number, a discount) is not waited for;
+  with no empty figure after it the next cell opens, as in a saved row.
+
 ## [4.32.0] — 2026-12-28
 
 ### Changed

@@ -274,6 +274,11 @@ type Props<T> = {
    * gives. They stand after the rows; the column of buttons holds the one that takes a row away.
    */
   draftRows?: DataTableDrafts<T>;
+  /**
+   * The cells write nothing by themselves (a filter, a table inside a form that is saved elsewhere):
+   * they stay open while `UiProvider readOnlyReason` closes the others (4.33).
+   */
+  isAlwaysEditable?: boolean;
   /** Satır yokken gösterilen metin. */
   emptyMessage?: string;
   /** Yükleme sürerken gösterilen metin. */
@@ -450,6 +455,7 @@ const DataTable = <T,>({
   rows,
   getRowKey,
   draftRows,
+  isAlwaysEditable = false,
   isLoading,
   error,
   emptyMessage,
@@ -471,7 +477,8 @@ const DataTable = <T,>({
   testId,
 }: Props<T>) => {
   /* Bosluk karari satir SAYISINDAN verilir; cagiranin ayrica `isEmpty` gecmesi gerekmez. */
-  const { labels, hasOneLineCells } = useUi();
+  const { labels, hasOneLineCells, readOnlyReason } = useUi();
+  const closed = isAlwaysEditable ? undefined : readOnlyReason || undefined;
   const headingId = useId();
   const isDataMode = rows !== undefined;
   const rowCount = isDataMode ? rows.length : Children.count(children);
@@ -727,6 +734,21 @@ const DataTable = <T,>({
     draft?: DataTableDraftSlot<T> & { isLocked: boolean },
   ) => {
     const render = (row: T) => column.render?.(row, index);
+    const drawEdit = (edit: DataTableCellEdit<T>) => {
+      const slot = {
+        row: item,
+        render,
+        label: columnName(column, labels),
+        headingId: `${headingId}-${position}`,
+        isTabStop,
+        onDraftChange: draft?.onChange,
+        isLocked: draft && (draft.isLocked || closed !== undefined),
+      };
+      /* A new row keeps its fields, closed: what was typed into it is still there to be read. */
+      if (closed === undefined || draft) return edit.draw(slot);
+
+      return edit.drawReadOnly?.(slot, closed) ?? render(item);
+    };
 
     return (
       <td
@@ -734,18 +756,11 @@ const DataTable = <T,>({
         className={cellClass(column)}
         style={stickyStyle(column, sticky)}
         data-qa-kind={column.isMoney ? 'money' : undefined}
+        title={column.edit && closed}
         onClick={column.edit && pressCell}
       >
         {column.edit
-          ? column.edit.draw({
-              row: item,
-              render,
-              label: columnName(column, labels),
-              headingId: `${headingId}-${position}`,
-              isTabStop,
-              onDraftChange: draft?.onChange,
-              isLocked: draft?.isLocked,
-            })
+          ? drawEdit(column.edit)
           : draft && isActions(column)
             ? draft.removeButton
             : render(item)}

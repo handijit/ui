@@ -20,6 +20,12 @@ type Props = {
    * lists. A column of long text asks for its lines with `isWrapped`. Off by default.
    */
   hasOneLineCells?: boolean;
+  /**
+   * Nothing may be written now, and why ("Lisansınızın süresi doldu.") (4.33): the editable cells of
+   * every `DataTable` are only read, their check boxes are closed and no new row opens; the sentence
+   * stands on them. A table that writes nothing itself says so with `isAlwaysEditable`.
+   */
+  readOnlyReason?: string;
 };
 
 /**
@@ -30,10 +36,16 @@ type Props = {
  * `--hd-*` declaration in the application's own stylesheet.
  * @example <UiProvider linkComponent={NextLink} labels={{ close: 'Kapat' }}><App /></UiProvider>
  */
-const UiProvider: FC<Props> = ({ children, linkComponent, labels, hasOneLineCells }) => {
+const UiProvider: FC<Props> = ({
+  children,
+  linkComponent,
+  labels,
+  hasOneLineCells,
+  readOnlyReason,
+}) => {
   const value = useMemo(
-    () => ({ linkComponent, labels, hasOneLineCells }),
-    [linkComponent, labels, hasOneLineCells],
+    () => ({ linkComponent, labels, hasOneLineCells, readOnlyReason }),
+    [linkComponent, labels, hasOneLineCells, readOnlyReason],
   );
 
   return <UiContext.Provider value={value}>{children}</UiContext.Provider>;

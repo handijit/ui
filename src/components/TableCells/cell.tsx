@@ -64,7 +64,7 @@ export type CellSpec<T, V, O> = CellOptions<T, V, O> & {
   format: (value: V, option: O | undefined) => ReactNode;
   /** The field is a list that opens with the cell; a choice in it is the save. */
   isPicker?: boolean;
-  /** After a choice the next cell of the row opens. */
+  /** After a choice the next cell of the row opens; in a new row its next empty figure. */
   isAdvancing?: boolean;
   /** Numbers and amounts sit at the end of the cell. */
   isEnd?: boolean;
@@ -86,7 +86,11 @@ export const enterCell = (cell: HTMLElement) => {
 const goToCell = (from: HTMLElement, step: 1 | -1, scope: 'table' | 'tr'): boolean => {
   const area = from.closest(scope) as HTMLElement;
   const stops = [...area.querySelectorAll<HTMLElement>(`${STOP}:not(:disabled)`)];
-  const next = stops[stops.indexOf(from) + step];
+  const at = stops.indexOf(from);
+  /* On in a row: a figure that came with the choice is passed over, unless none is empty. */
+  const empty =
+    scope === 'tr' && stops.slice(at + 1).find(stop => stop.dataset.uiCellEmpty !== undefined);
+  const next = empty || stops[at + step];
   if (!next) return false;
   enterCell(next);
 
@@ -162,6 +166,8 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
     isUnmatched: false,
     /** The last thing done in the field was a choice, not going on to another one. */
     isChosen: false,
+    /** A choice in a new row goes on once the row is drawn with what came with it. */
+    isGoingOn: false,
   });
 
   const enter = (next: typeof mode) => {
@@ -178,8 +184,9 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
     fieldRef.current?.querySelector<HTMLInputElement | HTMLButtonElement>('input, button');
 
   useLayoutEffect(() => {
-    const { grab } = live.current;
-    live.current.grab = null;
+    const { grab, isGoingOn } = live.current;
+    Object.assign(live.current, { grab: null, isGoingOn: false });
+    if (isGoingOn) goToCell(restRef.current as HTMLElement, 1, 'tr');
     if (mode !== 'edit' || grab === null) return;
     const field = control();
     field?.focus({ preventScroll: true });
@@ -261,7 +268,9 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
     /* Taken because the person went on to another field: the focus is theirs. */
     if (!live.current.isChosen) return;
     focusRest();
-    if (spec.isAdvancing) goToCell(restRef.current as HTMLElement, 1, 'tr');
+    if (!spec.isAdvancing) return;
+    if (onDraftChange) live.current.isGoingOn = live.current.mode === 'rest';
+    else goToCell(restRef.current as HTMLElement, 1, 'tr');
   };
 
   const handleBlur = (event: FocusEvent<HTMLElement>) => {
@@ -324,6 +333,7 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
         : spec.format(kept.value, kept.option);
   const isEmpty = shown === null || shown === undefined || shown === '';
   const held: unknown = kept === null ? spec.value(row) : kept.value;
+  const isUnfilled = (held ?? '') === '';
   /* The row holds a value its column does not name: a person reads it as empty. For qa to find. */
   const isUnsaid = typeof held === 'string' && held !== '' && (isEmpty || shown === '–');
 
@@ -338,6 +348,7 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
           mode === 'saving' && styles['rest--saving'],
         )}
         data-ui-cell-stop="open"
+        data-ui-cell-empty={onDraftChange && spec.isEnd && isUnfilled ? '' : undefined}
         data-ui-cell-unsaid={isUnsaid ? '' : undefined}
         disabled={isLocked}
         tabIndex={isTabStop && !isOpen ? undefined : -1}

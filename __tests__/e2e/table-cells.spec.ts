@@ -129,7 +129,8 @@ test('a part not in the list is added as it is typed', async ({ page }) => {
   await page.getByRole('button', { name: 'Parça ekle' }).click();
   await page.keyboard.type('Özel cıvata');
   await page.getByText('Yazdığınız gibi eklenir').click();
-  await expect(cellAt(rowAt(page, 5), QUANTITY).locator('input')).toBeFocused();
+  /* One came with it; the price is what is left to say. */
+  await expect(cellAt(rowAt(page, 5), PRICE).locator('input')).toBeFocused();
   await page.getByTestId('outside').click();
   await expect.poll(() => log(page)).toEqual(['yeni=Özel cıvata/10000/null']);
 });

@@ -437,18 +437,24 @@ const ComboboxBase = <T extends string>(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the value shown changes
   }, [typed === null, displayLabel]);
 
+  /*
+   * A free text with nothing found has no list to show: what is typed is as good as a row. The panel is
+   * placed when it is drawn, which is after the answer, not when the field opens.
+   */
+  const hasPanel = shownMode === 'popover' && !(isFree && visibleOptions.length === 0);
+
   /* PANEL SABIT KONUMLU, MUTLAK DEGIL — gerekce SCSS'te (`.combobox__panel`). */
   const positioning = usePositioning(boxRef, panelRef, {
     side: 'bottom',
     align,
-    isOpen: shownMode === 'popover',
+    isOpen: hasPanel,
   });
 
   /*
    * Panel BODY'e (ya da icinde bulundugu acik `<dialog>`a) portallanir; gerekce
    * `hooks/usePortalSurface.ts`.
    */
-  const portal = usePortalSurface(shownMode === 'popover', boxRef, panelRef);
+  const portal = usePortalSurface(hasPanel, boxRef, panelRef);
 
   /* The panel does not narrow while the text typed leaves shorter names. */
   const [widest, setWidest] = useState(0);
@@ -695,9 +701,6 @@ const ComboboxBase = <T extends string>(
       </ul>
     );
   };
-
-  /* A free text with nothing found has no list to show: what is typed is as good as a row. */
-  const hasPanel = shownMode === 'popover' && !(isFree && visibleOptions.length === 0);
 
   return (
     <div

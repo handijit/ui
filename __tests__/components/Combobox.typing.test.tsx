@@ -291,6 +291,15 @@ describe('Combobox whose text is the value', () => {
     expect(box()).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('shows a list that comes after the field was opened', async () => {
+    const { rerender } = render(<FreeForm onSearch={jest.fn()} options={[]} />);
+    await userEvent.type(box(), 'şule');
+    expect(names()).toEqual([]);
+    rerender(<FreeForm onSearch={jest.fn()} options={OPTIONS.slice(2, 3)} />);
+    /* By role: a list that is drawn and not placed is hidden. */
+    expect(await screen.findByRole('option', { name: 'Şule Işık' })).toBeVisible();
+  });
+
   it('is typed in on a phone too, without a sheet', async () => {
     mockViewport(PHONE);
     render(<FreeForm />);

@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.33.1] — 2026-12-29
+
+### Fixed
+
+- `Combobox` with a free text (`text`, `onTextChange`): a list whose options came after the field was opened stayed
+  hidden until the window was scrolled or resized. It is placed, and in a `<dialog>` raised over it, when it is drawn.
+
 ## [4.33.0] — 2026-12-29
 
 ### Added

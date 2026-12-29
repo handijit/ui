@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.34.1] — 2026-12-29
+
+### Changed
+
+- A column with `isWrapped` in a table of one-line cells is at least 12rem wide, not 15rem: an invoice's lines and the
+  movements of a till keep their last amount in a 1280px window.
+
 ## [4.34.0] — 2026-12-29
 
 ### Added

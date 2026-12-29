@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.34.2] — 2026-12-29
+
+### Fixed
+
+- A notice lay over a list, a menu or a popover opened under it on a page, and took the presses meant for its rows until
+  it went. What the person opens now lies over the notices, as it did in a dialog.
+
 ## [4.34.1] — 2026-12-29
 
 ### Changed

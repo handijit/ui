@@ -23,7 +23,9 @@
   position: fixed;
   inset-inline-start: var(--ui-toast-inset-start, 0);
   inset-inline-end: var(--ui-toast-inset-end, 0);
-  z-index: $z-toast;
+  // Over dialogs, and under a list, a menu or a popover the person opened: its rows are pressed next.
+  // In an open `<dialog>` the top layer already has them so.
+  z-index: calc(#{$z-popover} - 1);
 
   display: flex;
   flex-direction: column;

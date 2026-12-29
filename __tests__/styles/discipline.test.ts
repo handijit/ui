@@ -27,6 +27,17 @@ const rule = (rules: Map<string, string>, selector: string): string => {
   return body;
 };
 
+describe('a notice and what the person opens over it (4.34.2)', () => {
+  it('lies over a dialog and under a list, a menu or a popover', () => {
+    const under = /z-index: calc\(var\(--hd-z-popover\) - 1\)/;
+    expect(rule(rulesOf('src/components/Toast/index.module.scss'), '.hub')).toMatch(under);
+    for (const name of ['Select', 'Combobox', 'Menu', 'Popover']) {
+      const css = [...rulesOf(`src/components/${name}/index.module.scss`).values()].join('');
+      expect(css).toMatch(/z-index: var\(--hd-z-popover\)/);
+    }
+  });
+});
+
 /*
  * 3.7 — the design-system discipline the parts portal's review asked for: one active-navigation
  * mark, labels as written, text that never overflows, a mega menu as wide as its content and a

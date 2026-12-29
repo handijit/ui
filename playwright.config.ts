@@ -15,7 +15,8 @@ const DESKTOP_BEHAVIOR_SPEC = /(anchored-panel|steady|table-cells|typed-choices)
  * HER GÖRÜNÜMDE ölçülen davranış: masaüstünde de cihazlarda da. Kaydırma kabı sızıntısı tüketicide
  * MASAÜSTÜNDE ölçüldü; cihaz projeleri bu dosyayı zaten koşuyor, masaüstü projesi ayrıca alır.
  */
-const ANY_VIEWPORT_SPEC = /(scroll-containment|calendar|charts|enter|notices|wide-table|form-grid)\.spec\.ts/;
+const ANY_VIEWPORT_SPEC =
+  /(scroll-containment|calendar|charts|enter|notices|wide-table|whole-text|form-grid)\.spec\.ts/;
 
 export default defineConfig({
   testDir: './__tests__/e2e',

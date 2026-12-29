@@ -60,7 +60,8 @@
   }
 
   &--one-line .table .cell--wrapped {
-    min-width: 360px;
+    // Two such columns leave the amounts of a 1280px window on the screen.
+    min-width: 15rem;
   }
 }
 

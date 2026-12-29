@@ -47,7 +47,8 @@ export type DataTableColumn<T = unknown> = {
   /**
    * Görsel başlığı olmayan sütunun erişilebilir adı (eylem sütunu gibi). A column with only this name
    * holds a row's buttons (4.18.7): it is as wide as they are and sits at the `end`, unless
-   * `align` or the `className`'s width says otherwise.
+   * `align` or the `className`'s width says otherwise. In data mode the ones that end a row stay in
+   * place once the table is wider than its box (4.34); `isSticky: false` lets them scroll.
    */
   srLabel?: string;
   /** Sıralanabilir sütunun yönü (`aria-sort`). */
@@ -154,8 +155,10 @@ const pressCell = (event: MouseEvent<HTMLTableCellElement>) => {
 type ScrollState = {
   hasStart: boolean;
   hasEnd: boolean;
-  /** 0: the table fits, or the first columns would take more than half of the box. */
+  /** 0: the table fits, or they and the buttons at the end would take more than half of the box. */
   lead: number;
+  /** How many columns of buttons stay at the end. 0: the table fits, or they alone would take over half. */
+  tail: number;
   /** Where the heading row stands in the frame, for the two arrows on it. */
   head: { top: number; height: number };
 };
@@ -164,6 +167,7 @@ const AT_REST: ScrollState = {
   hasStart: false,
   hasEnd: false,
   lead: 0,
+  tail: 0,
   head: { top: 0, height: 0 },
 };
 
@@ -178,6 +182,14 @@ const countLead = (
   );
   return first < 0 || columns[first]?.isSticky === false || columns[first]?.sticky ? 0 : first + 1;
 };
+
+/** The columns of buttons that end a row; none in a table of buttons alone. */
+const countTail = (columns: readonly DataTableColumn<never>[]): number => {
+  const last = columns.findLastIndex(column => !isActions(column) || column.isSticky === false);
+  return last < 0 ? 0 : columns.length - 1 - last;
+};
+
+const sumOf = (widths: readonly number[]): number => widths.reduce((sum, width) => sum + width, 0);
 
 /** The alignment and figure classes of a column's header and cells (3.4). */
 const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<string>): string => {
@@ -493,9 +505,12 @@ const DataTable = <T,>({
     column => column.isAlwaysVisible || !hidden.has(column.key),
   );
   const [scroll, setScroll] = useState(AT_REST);
-  const visibleColumns = shownColumns.map((column, index) =>
-    index < scroll.lead ? { ...column, sticky: 'start' as const } : column,
-  );
+  const visibleColumns = shownColumns.map((column, index) => {
+    if (index < scroll.lead) return { ...column, sticky: 'start' as const };
+    return index >= shownColumns.length - scroll.tail
+      ? { ...column, sticky: 'end' as const }
+      : column;
+  });
 
   /* The sticky columns that meet the scrolling ones carry the hairline and the shadow (3.10). */
   const startSticky = visibleColumns.filter(column => stickySide(column) === 'start');
@@ -551,20 +566,26 @@ const DataTable = <T,>({
       const more = node.scrollWidth - node.clientWidth - scrolled;
       const hasStart = scrolled > 1;
       const hasEnd = more > 1;
-      const lead =
-        last.isDataMode && (hasStart || hasEnd) ? countLead(last.shownColumns, cells) : 0;
-      const leadWidth = widths.slice(0, lead).reduce((sum, width) => sum + width, 0);
+      const isWide = last.isDataMode && (hasStart || hasEnd);
+      const lead = isWide ? countLead(last.shownColumns, cells) : 0;
+      const tail = isWide ? countTail(last.shownColumns) : 0;
+      /* On a phone what stays must leave room for what scrolls: the buttons go before the first column. */
+      const room = node.clientWidth / 2;
+      const tailWidth = sumOf(widths.slice(widths.length - tail));
+      const hasTail = tailWidth <= room;
+      const leadWidth = sumOf(widths.slice(0, lead)) + (hasTail ? tailWidth : 0);
       const now: ScrollState = {
         hasStart,
         hasEnd,
-        /* On a phone a wide first column would leave no room for the ones that scroll. */
-        lead: leadWidth <= node.clientWidth / 2 ? lead : 0,
+        lead: leadWidth <= room ? lead : 0,
+        tail: hasTail ? tail : 0,
         head: { top: table.offsetTop, height: header.offsetHeight },
       };
       setScroll(previous =>
         previous.hasStart === now.hasStart &&
         previous.hasEnd === now.hasEnd &&
         previous.lead === now.lead &&
+        previous.tail === now.tail &&
         previous.head.top === now.head.top &&
         previous.head.height === now.head.height
           ? previous

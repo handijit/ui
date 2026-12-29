@@ -53,11 +53,11 @@
   }
 
   &__meta {
-    @include text-truncate;
-
+    // Every fact is read: a line too long for the head goes on under itself, never into "…".
     margin: 0;
     color: $neutral-fg;
     font-size: var(--hd-type-title-5-size);
+    overflow-wrap: anywhere;
   }
 
   &__actions {

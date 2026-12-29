@@ -1,6 +1,15 @@
 import { useState } from 'react';
 
-import { DataTable, type DataTableColumn, formatDate, MoneyText, UiProvider } from '../src';
+import {
+  Button,
+  DataTable,
+  type DataTableColumn,
+  formatDate,
+  MoneyText,
+  UiProvider,
+  UISize,
+  UIVariant,
+} from '../src';
 
 type Job = {
   id: string;
@@ -51,6 +60,20 @@ const COLUMNS: DataTableColumn<Job>[] = [
   { key: 'note', label: 'Açıklama', isWrapped: true, render: job => job.note },
 ];
 
+const buttons: DataTableColumn<Job> = {
+  key: 'buttons',
+  srLabel: 'İşlemler',
+  render: job => (
+    <Button
+      size={UISize.SMALL}
+      variant={UIVariant.SECONDARY}
+      aria-label={`Yazdır: ${job.customer}`}
+    >
+      Yazdır
+    </Button>
+  ),
+};
+
 /** Eleven columns in a box that holds half of them, and three that fit. */
 const WideTableDemo = () => {
   const [chosen, setChosen] = useState<string[]>([]);
@@ -87,6 +110,13 @@ const WideTableDemo = () => {
           testId="boxes"
           label="Seçilen işler"
           columns={[box, ...COLUMNS]}
+          rows={JOBS.slice(0, 3)}
+          getRowKey={job => job.id}
+        />
+        <DataTable
+          testId="buttons"
+          label="Düğmeli işler"
+          columns={[...COLUMNS, buttons]}
           rows={JOBS.slice(0, 3)}
           getRowKey={job => job.id}
         />

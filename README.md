@@ -765,6 +765,8 @@ are linked for a screen reader.
 - **`TagInput`** takes `value` like every other field (the deprecated `values`
   still works) and `duplicateLabel` for the "already added" announcement (or
   `labels.tagInput.duplicate`; without either it reads "`<value>` zaten ekli").
+- **`Button align="start"`** (4.34), with `isFullWidth`: a row of a list. The label starts at the start edge and wraps,
+  `endIcon` (a count, an arrow) stays whole at the end edge.
 - **`Button`** has no default `type`: inside a `<form>` a button without one
   submits, as in HTML. Write `type="button"` for every other button in a form.
 
@@ -920,7 +922,8 @@ ignores these props.
 **A table wider than its box** scrolls sideways; no column is hidden. In data mode its first column stays in place, with
 the selection box before it, and an arrow on the heading row shows that there is more. Nothing is asked of the columns:
 order them by importance. `isSticky: false` on the first column lets it scroll, `isSticky` on another one takes its
-place. A program whose lists keep each row to one line says so once, and a column of long text asks for its lines:
+place. The columns of buttons that end a row (`srLabel` alone) stay at the end edge (4.34, `isSticky: false` turns it
+off), before the first column where both would take more than half of the box. A program whose lists keep each row to one line says so once, and a column of long text asks for its lines:
 
 ```tsx
 <UiProvider labels={LABELS} hasOneLineCells>

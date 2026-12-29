@@ -85,6 +85,33 @@
     width: 100%;
   }
 
+  // A row of a list: the label from the start edge, over as many lines as it needs, and what
+  // follows it whole at the end edge.
+  &--start {
+    justify-content: flex-start;
+    line-height: $leading-snug;
+    white-space: var(--ui-button-wrap, normal);
+    text-align: start;
+    text-wrap-style: auto;
+
+    .button__label {
+      display: block;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    // A count is written as large as the label; a drawn arrow keeps its icon size.
+    .button__icon:last-child {
+      font-size: inherit;
+      white-space: nowrap;
+
+      svg {
+        font-size: $icon-md;
+      }
+    }
+  }
+
   // The reason of a passive button, a bubble above it on hover and keyboard focus (the
   // `Tooltip` look). The button's `::after` is its tap target, so the bubble is `::before`.
   // It is laid out only while it is asked for, and on the window, not in the button's boxes

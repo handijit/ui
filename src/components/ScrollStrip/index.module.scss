@@ -62,6 +62,11 @@
     @media (hover: none) {
       display: none;
     }
+
+    // No finger presses it: its tap area would stand 6px past the strip and widen what holds it.
+    &::after {
+      content: none;
+    }
   }
 
   &__button--start {

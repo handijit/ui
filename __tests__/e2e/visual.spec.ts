@@ -20,6 +20,15 @@ for (const theme of THEMES) {
 
       expect(names.length).toBeGreaterThan(0);
 
+      /* Each section starts on a whole pixel: one that grew does not redraw the text of all below it. */
+      await page.locator('[data-gallery]').evaluateAll(nodes => {
+        for (const node of nodes) {
+          const top = node.getBoundingClientRect().top + window.scrollY;
+          const margin = parseFloat(getComputedStyle(node).marginTop);
+          (node as HTMLElement).style.marginTop = `${margin + Math.ceil(top) - top}px`;
+        }
+      });
+
       for (const name of names) {
         const section = page.locator(`[data-gallery="${name}"]`);
 

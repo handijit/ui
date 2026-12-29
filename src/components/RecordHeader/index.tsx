@@ -16,7 +16,7 @@ type Props = {
   title: ReactNode;
   /** The record's state: its name and role. */
   status?: { label: string; tone: StatusTone };
-  /** One line of secondary facts (dates, the customer's phone). */
+  /** The secondary facts (dates, the customer's phone); a long line wraps, it is never cut. */
   meta?: ReactNode;
   /** The stages, in order; drawn as a bar under the title with the current one marked. */
   stages?: readonly RecordStage[];

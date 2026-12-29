@@ -38,6 +38,20 @@ test('the first column stays where it is, with the selection box before it', asy
   }
 });
 
+test("a row's button is in reach wherever the table is scrolled", async ({ page }) => {
+  const box = boxOf(page, 'buttons');
+  const button = box.getByRole('button', { name: /^Yazdır/ }).first();
+  const room = (await box.boundingBox())!;
+  for (const at of [0, 200, 5000]) {
+    await box.evaluate((node, left) => node.scrollTo({ left }), at);
+    if (at) await expect.poll(() => scrolled(box)).toBeGreaterThan(0);
+    const place = (await button.boundingBox())!;
+    expect(place.x).toBeGreaterThan(room.x + room.width / 2);
+    expect(place.x + place.width).toBeLessThanOrEqual(room.x + room.width);
+    await button.click({ trial: true });
+  }
+});
+
 test('no cell breaks its line but the one that asks for its lines', async ({ page }) => {
   const rows = await boxOf(page, 'wide')
     .locator('tbody tr')

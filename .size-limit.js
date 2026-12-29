@@ -34,7 +34,8 @@ export default [
   {
     name: 'only Button CSS (components/Button/style.css)',
     path: 'build/components/Button/style.css',
-    limit: '1.72 kB',
+    // 1.8 kB, 0.09 kB of it 4.34.0: the label of a list row, from the start edge and whole.
+    limit: '1.82 kB',
     gzip: true,
   },
   {
@@ -132,8 +133,8 @@ export default [
     name: 'only DataTable (column state, keyboard rows, virtualization; no column menu)',
     path: 'build/index.js',
     import: '{ DataTable }',
-    // 5.75 kB, 0.09 kB of it 4.33.0: cells that lock while nothing may be written.
-    limit: '5.81 kB',
+    // 5.86 kB, 0.11 kB of it 4.34.0: the buttons of a row stay at the end of a wide table.
+    limit: '5.92 kB',
     gzip: true,
   },
   {
@@ -239,8 +240,8 @@ export default [
     name: 'DataTable with DataTableColumnMenu',
     path: 'build/index.js',
     import: '{ DataTable, DataTableColumnMenu }',
-    // 9.63 kB, 0.09 kB of it 4.33.0: cells that lock while nothing may be written.
-    limit: '9.73 kB',
+    // 9.74 kB, 0.11 kB of it 4.34.0: the buttons of a row stay at the end of a wide table.
+    limit: '9.84 kB',
     gzip: true,
   },
   {

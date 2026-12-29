@@ -383,6 +383,21 @@ describe('RecordHeader', () => {
   });
 });
 
+describe('Button align', () => {
+  it('starts its label only when it is asked to', () => {
+    const { rerender } = render(<Button isFullWidth>Fırın</Button>);
+    const plain = screen.getByRole('button').className;
+    rerender(
+      <Button isFullWidth align="start" endIcon="12">
+        Fırın
+      </Button>,
+    );
+    expect(screen.getByRole('button', { name: 'Fırın 12' }).className).toBe(
+      `${plain} button--start`,
+    );
+  });
+});
+
 describe('Button disabledReason', () => {
   it('stays focusable, says why, never runs and never submits', async () => {
     const click = jest.fn();

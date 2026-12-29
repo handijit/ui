@@ -22,12 +22,21 @@ import styles from './index.module.scss';
 /** Köşe biçimi. `pill` üst bant ve araç çubuğundaki hafif eylemler için; ölçü değişmez. */
 export type ButtonShape = 'rounded' | 'pill';
 
+/** Where the label stands in a button wider than its content. */
+export type ButtonAlign = 'center' | 'start';
+
 type BaseProps = Partial<{
   variant: UIVariant;
   size: UISize;
   shape: ButtonShape;
   isLoading: boolean;
   isFullWidth: boolean;
+  /**
+   * `start` (4.34), for an `isFullWidth` button read as a row of a list: the label starts at the
+   * start edge, takes the room that is left and wraps; `endIcon` (a count, an arrow) stays whole at
+   * the end edge. `center` by default.
+   */
+  align: ButtonAlign;
   startIcon: ReactNode;
   endIcon: ReactNode;
 }> &
@@ -62,6 +71,7 @@ const Button = /*#__PURE__*/ forwardRef<HTMLButtonElement, Props>(
       shape = 'rounded',
       isLoading,
       isFullWidth,
+      align = 'center',
       startIcon,
       endIcon,
       className,
@@ -86,6 +96,7 @@ const Button = /*#__PURE__*/ forwardRef<HTMLButtonElement, Props>(
       styles[`button--${size.toLowerCase()}`],
       shape === 'pill' && styles['button--pill'],
       isFullWidth && styles['button--full'],
+      align === 'start' && styles['button--start'],
       isLoading && styles['button--loading'],
       href && isInert && styles['button--inert'],
       className,

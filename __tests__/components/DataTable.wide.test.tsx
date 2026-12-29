@@ -120,6 +120,39 @@ describe('DataTable: the first column stays in place (4.31)', () => {
   });
 });
 
+describe("DataTable: a row's buttons stay at the end (4.34)", () => {
+  const PRINT: DataTableColumn<Row> = { key: 'print', srLabel: 'Yazdır', render: () => 'Yazdır' };
+
+  it('without being asked, once the table is wider than its box', () => {
+    render(table([...COLUMNS, PRINT, { ...PRINT, key: 'more' }]));
+    expect(stuck()).toEqual([0, 3, 4]);
+    expect(screen.getAllByRole('cell')[3]).toHaveClass('sticky--end', 'sticky--edge');
+    expect(screen.getAllByRole('cell')[4]).not.toHaveClass('sticky--edge');
+    expect(screen.getByTestId('t').style.getPropertyValue('--ui-data-table-sticky-end')).toBe(
+      '160px',
+    );
+  });
+
+  it('not when they say otherwise, nor in a table that fits', () => {
+    const { unmount } = render(table([...COLUMNS, { ...PRINT, isSticky: false }]));
+    expect(stuck()).toEqual([0]);
+    unmount();
+    box.scrollWidth = 600;
+    render(table([...COLUMNS, PRINT]));
+    expect(stuck()).toEqual([]);
+  });
+
+  it('before the first column where both would take more than half of the box', () => {
+    columnWidth = 160;
+    const { unmount } = render(table([...COLUMNS, PRINT]));
+    expect(stuck()).toEqual([3]);
+    unmount();
+    columnWidth = 301;
+    render(table([...COLUMNS, PRINT]));
+    expect(stuck()).toEqual([]);
+  });
+});
+
 describe('DataTable: the way to the hidden columns (4.31)', () => {
   it('an arrow stands on each side that hides columns and scrolls most of a page', () => {
     const scrollBy = jest.fn();

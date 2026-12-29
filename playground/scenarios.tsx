@@ -1249,6 +1249,13 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         <Button size={UISize.LARGE}>48</Button>
       </div>
     ),
+    listRow: (
+      <div style={{ width: 260 }}>
+        <Button variant={UIVariant.SECONDARY} isFullWidth align="start" endIcon="1.250 ürün">
+          Ankastre fırın ve ocak yedek parçaları
+        </Button>
+      </div>
+    ),
     loading: <Button isLoading>Kaydet</Button>,
     disabled: <Button disabled>Kaydet</Button>,
     link: <Button href="#">Bağlantı düğmesi</Button>,
@@ -4462,6 +4469,16 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         currentStageId="approval"
         actions={<NextStepBar step={{ label: 'İşe başla', onClick: noop }} />}
       />
+    ),
+    longMeta: (
+      <div style={{ maxWidth: 560 }}>
+        <RecordHeader
+          isSticky={false}
+          title="34 ABC 123"
+          meta="Örnek Nakliyat ve Lojistik Hizmetleri Limited Şirketi · Örnek Mahallesi, Deneme Caddesi 12 · Açılış 28.12.2026 09:30"
+          actions={<NextStepBar step={{ label: 'İşe başla', onClick: noop }} />}
+        />
+      </div>
     ),
   },
   FormDialog: {

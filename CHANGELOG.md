@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.34.0] — 2026-12-29
+
+### Added
+
+- A table in data mode keeps the columns of buttons that end its rows (`srLabel` and no `label`) at the end edge once it is
+  wider than its box, as it keeps its first column since 4.31. Where the two would take more than half of the box the
+  first column scrolls and the buttons stay. `isSticky: false` lets them scroll; paper and a table that fits are the same.
+- `Button align="start"`: a full-width button read as a row of a list. The label starts at the start edge, takes the room
+  that is left and wraps; `endIcon` (a count, an arrow) stays whole at the end edge. `center` is the look it always had.
+
+### Changed
+
+- A column with `isWrapped` in a table of one-line cells is at least 15rem wide, not 360px: two of them no longer push the
+  amounts out of a 1280px window. A column class that set 15rem itself can go.
+
+### Fixed
+
+- `RecordHeader meta` was cut with "…" beside wide actions; it goes on to a second line.
+- The round button at the end of a strip of tabs (`Tabs`, `StatusTabs`) widened the page by up to 6px.
+
 ## [4.33.1] — 2026-12-29
 
 ### Fixed

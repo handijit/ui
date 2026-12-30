@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.34.4] — 2026-12-30
+
+### Fixed
+
+- `Disclosure` (framed) and `Accordion` leave the room of a card at their sides (`--hd-space-5`; on a phone
+  `--hd-space-4`, as cards do): their rows started 4 px left of the text of the cards above and below.
+
 ## [4.34.3] — 2026-12-29
 
 ### Fixed

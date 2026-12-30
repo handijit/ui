@@ -107,3 +107,28 @@ for (const row of [
       expect(Math.max(...moved)).toBeLessThanOrEqual(0.5);
     }
   });
+
+/* A frame that opens is a card like the ones beside it: its rows start where a card's do. */
+for (const name of ['Disclosure', 'Accordion'])
+  test(`${name} leaves a card's room at its sides`, async ({ page }) => {
+    await page.goto('/?theme=light');
+    const sides = await page.evaluate(gallery => {
+      const details = document.querySelector(`[data-gallery="${gallery}"] details[open]`);
+      const summary = details?.querySelector('summary');
+      const content = details?.querySelector('summary + div > div');
+      if (!details || !summary || !content) return null;
+      const room = getComputedStyle(document.documentElement).getPropertyValue('--hd-space-5');
+      const probe = document.createElement('div');
+      probe.style.width = room;
+      document.body.append(probe);
+      const row = getComputedStyle(summary);
+      return {
+        card: probe.getBoundingClientRect().width,
+        summary: parseFloat(row.paddingInlineStart) + parseFloat(row.borderInlineStartWidth),
+        content: parseFloat(getComputedStyle(content).paddingInlineStart),
+      };
+    }, name);
+    expect(sides).not.toBeNull();
+    expect(sides?.summary).toBe(sides?.card);
+    expect(sides?.content).toBe(sides?.card);
+  });

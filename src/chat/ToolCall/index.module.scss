@@ -5,6 +5,11 @@
   border-radius: $radius-sm;
   font-size: $font-size-small;
 
+  /* A small box in a message, not a card. */
+  > * {
+    --disclosure-gutter: #{$space-4};
+  }
+
   :global(summary) {
     padding: $space-2 $space-3;
     font-weight: $weight-regular;

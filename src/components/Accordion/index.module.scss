@@ -17,4 +17,13 @@
   &:last-child {
     border-bottom: none;
   }
+
+  /* The accordion is the frame: its rows leave a card's room at the sides (`Disclosure`). */
+  .accordion > & {
+    --disclosure-gutter: #{$space-5};
+
+    @include for-mobile {
+      --disclosure-gutter: #{$space-4};
+    }
+  }
 }

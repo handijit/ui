@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.35.2] — 2026-12-31
+
+### Fixed
+
+- `toast`: `duration: Infinity`, and any time past what a timer counts (2^31-1 ms), closed the notice as it came. It
+  stays until it is closed, as with `0`, and no later success takes its place.
+
 ## [4.35.1] — 2026-12-31
 
 ### Fixed

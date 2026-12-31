@@ -238,6 +238,38 @@ describe('Toast', () => {
     expect(screen.getByText('Sürekli')).toBeInTheDocument();
   });
 
+  // Guard: `setTimeout` takes a delay past 2^31-1 ms for 1 ms, so "for ever" was gone as it came.
+  it.each([Infinity, NaN, 2 ** 31])('a notice for %p ms stays, and is not replaced', duration => {
+    jest.useFakeTimers();
+    renderPortal();
+    act(() => {
+      toast.success('Yedek alınıyor', { duration });
+      toast.success('Kaydedildi');
+    });
+    act(() => {
+      jest.advanceTimersByTime(60_000);
+    });
+
+    expect(screen.getByText('Yedek alınıyor')).toBeInTheDocument();
+    expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
+  });
+
+  it('the longest time a timer counts is counted', () => {
+    jest.useFakeTimers();
+    renderPortal();
+    act(() => {
+      toast.info('Uzun', { duration: 2 ** 31 - 1 });
+    });
+    act(() => {
+      jest.advanceTimersByTime(2 ** 31 - 2);
+    });
+    expect(screen.getByText('Uzun')).toBeInTheDocument();
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(screen.queryByText('Uzun')).not.toBeInTheDocument();
+  });
+
   it('`clear()` sayfa geçişinde bayat bildirim bırakmaz', () => {
     renderPortal();
 

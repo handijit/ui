@@ -36,7 +36,7 @@ export type ToastTone = 'info' | 'success' | 'warning' | 'danger';
 
 export type ToastOptions = {
   tone?: ToastTone;
-  /** Görüntülenme süresi (ms). `0` → kendiliğinden kapanmaz. Default by tone; 15 s with an `action`. */
+  /** How long it is shown (ms). `0`, `Infinity` or more than a timer counts (24 days): until it is closed. Default by tone; 15 s with an `action`. */
   duration?: number;
   /** Başlığın altındaki bir cümlelik ayrıntı. */
   description?: ReactNode;
@@ -111,9 +111,16 @@ let counter = 0;
 const listeners = /*#__PURE__*/ new Set<(toasts: ToastRecord[]) => void>();
 let queue: ToastRecord[] = [];
 
+/** The longest delay `setTimeout` counts; a longer one, `Infinity` with it, fires at once. */
+const MAX_DELAY = 2 ** 31 - 1;
+
+/** Shown until it is closed. */
+const isKept = (duration: number): boolean =>
+  duration === 0 || !Number.isFinite(duration) || duration > MAX_DELAY;
+
 /** "Kaydedildi." and nothing to press: the next success takes its place. One kept open on purpose stays. */
 const isPassing = ({ action, duration, tone }: ToastOptions): boolean =>
-  tone === 'success' && !action && duration !== 0;
+  tone === 'success' && !action && (duration === undefined || !isKept(duration));
 
 /** At most `MAX_VISIBLE`: the oldest goes first, one with an action never for another's sake. */
 const fit = (records: ToastRecord[]): ToastRecord[] => {
@@ -184,7 +191,7 @@ const ToastItem = ({ toast: record, closeLabel, isCrowded, onDismiss }: ItemProp
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    if (duration === 0 || isPaused) return;
+    if (isKept(duration) || isPaused) return;
 
     if (isCrowded && record.duration === undefined && isPassing(record))
       remainingRef.current = Math.min(remainingRef.current, CROWDED_DURATION);

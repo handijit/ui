@@ -14,6 +14,7 @@ README of the 1.0.0 tarball.
 
 - `Combobox` with a free text (`freeText`): a suggestion under the pointer looked like the others, as if it could not be
   taken. It has the ground of a row in reach. Enter still keeps what was typed.
+- `Textarea` with `isAutoSize` starts as high as its `rows`: it never went under 96px, so two rows looked like four.
 
 ## [4.35.0] — 2026-12-31
 

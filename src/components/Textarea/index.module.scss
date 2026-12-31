@@ -16,6 +16,13 @@
   width: 100%;
 }
 
+// As high as its rows, and it grows from there: the floor of a fixed field would hold two rows at four.
+.textarea--autoSize {
+  min-height: $tap-target-size;
+  resize: none;
+  overflow-y: hidden;
+}
+
 // A frameless field: the container draws the frame and the focus indicator (see `TextareaVariant`),
 // with no `!important` override in the application.
 .textarea--bare {
@@ -35,11 +42,6 @@
     background-color: transparent;
     box-shadow: none;
   }
-}
-
-.textarea--autoSize {
-  resize: none;
-  overflow-y: hidden;
 }
 
 .counter {

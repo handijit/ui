@@ -22,7 +22,7 @@ import {
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
-import { hasOpenSurface, subscribeModalStack, topDialog } from '../../helpers/focus.helper';
+import { subscribeModalStack, topDialog } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { showTopLayer } from '../../helpers/portal.helper';
 import useClearPlace from '../../hooks/useClearPlace';
@@ -42,22 +42,22 @@ export type ToastOptions = {
   description?: ReactNode;
   /** Bildirimin içindeki tek eylem ("Geri al"). */
   action?: { label: string; onClick: () => void };
+  /** Takes the place of the notice with the same key: "Geri alındı." of the "Silindi." it answers. */
+  key?: string;
 };
 
 type ToastRecord = ToastOptions & { id: number; message: string };
 
-/**
- * Yığının pencerede durduğu kenar ve hizası. `start`/`end` yazı yönünü izler (sağdan sola dilde
- * `end` soldur). Her genişlikte AYNI: 2.2 1025px altında bildirimleri kendiliğinden ortalıyordu.
- */
+/** @deprecated The notices stand in one place, `bottom-end`; the other names change nothing. */
 export type ToastPlacement =
   'bottom-end' | 'bottom-start' | 'bottom-center' | 'top-end' | 'top-start' | 'top-center';
 
 /**
- * Yığının pencere kenarlarından uzaklığı, CSS uzunluğu olarak (`'240px'`, `'var(--app-sidebar)'`).
- * Kenar çubuğu olan uygulama `inlineStart` verir: bildirimler çubuğun üstüne binmez.
+ * How far the stack stands off the window's edges, as CSS lengths (`'240px'`, `'var(--app-bar)'`): an
+ * application with a bar along the bottom gives `bottom`, one with a sidebar `inlineStart`.
  */
 export type ToastInset = {
+  /** @deprecated The stack stands at the bottom; it changes nothing. */
   top?: string;
   bottom?: string;
   inlineStart?: string;
@@ -69,7 +69,6 @@ const insetStyle = (inset: ToastInset | undefined): CSSProperties | undefined =>
   if (!inset) return undefined;
 
   const entries = [
-    ['--ui-toast-inset-top', inset.top],
     ['--ui-toast-inset-bottom', inset.bottom],
     ['--ui-toast-inset-start', inset.inlineStart],
     ['--ui-toast-inset-end', inset.inlineEnd],
@@ -134,7 +133,11 @@ const push = (message: string, options: ToastOptions = {}): number => {
   counter += 1;
   const id = counter;
 
-  const stays = options.tone === 'success' ? queue.filter(item => !isPassing(item)) : queue;
+  const stays = queue.filter(
+    item =>
+      !(options.tone === 'success' && isPassing(item)) &&
+      (options.key === undefined || item.key !== options.key),
+  );
   queue = fit([...stays, { ...options, id, message }]);
   emit();
 
@@ -271,7 +274,7 @@ type HubProps = {
    * "bölge" diye okunur.
    */
   regionLabel?: string;
-  /** Yığının kenarı ve hizası; varsayılan `bottom-end` (her genişlikte). */
+  /** @deprecated The notices stand at the bottom end of the window; it changes nothing. */
   placement?: ToastPlacement;
   /** Pencere kenarlarından uzaklık (CSS uzunlukları); kenar çubuğunu boş bırakmak için. */
   inset?: ToastInset;
@@ -279,13 +282,7 @@ type HubProps = {
 };
 
 /** Bildirim yığını — uygulamada BİR KEZ çizilir. */
-const ToastHub = ({
-  closeLabel,
-  regionLabel,
-  placement = 'bottom-end',
-  inset,
-  className,
-}: HubProps) => {
+const ToastHub = ({ closeLabel, regionLabel, inset, className }: HubProps) => {
   const { labels } = useUi();
   const [toasts, setToasts] = useState<ToastRecord[]>([]);
 
@@ -332,12 +329,6 @@ const ToastHub = ({
    */
   useDismissOnEscape(toasts.length > 0, dismissLatest, { isTransient: true, isNotice: true });
 
-  const isSurfaceOpen = useSyncExternalStore(
-    subscribeModalStack,
-    () => hasOpenSurface(),
-    () => false,
-  );
-
   /*
    * 4.18.9: an open `<dialog>` leaves everything outside it inert and under its blurred backdrop, a
    * notice in the body too. The stack stands in one element of its own, which moves into the dialog
@@ -370,18 +361,8 @@ const ToastHub = ({
     };
   }, [dialog, host]);
 
-  const [placedEdge, align] = placement.split('-') as [
-    'top' | 'bottom',
-    'start' | 'center' | 'end',
-  ];
-  /*
-   * 4.3: while a dialog (or another surface that owns the keyboard) is open, a bottom stack moves
-   * to the top: at 1280×800 it covered the dialog's footer buttons (oto-servis pilot). There, and on
-   * the page, it keeps clear of what is pressed (`useClearPlace`).
-   */
-  const edge = isSurfaceOpen ? 'top' : placedEdge;
   const shown = toasts.slice(-MAX_VISIBLE);
-  const isCrowded = useClearPlace(stackRef, host && dialog, edge, toasts);
+  const isCrowded = useClearPlace(stackRef, host && dialog, toasts);
 
   if (!host) return null;
 
@@ -391,12 +372,7 @@ const ToastHub = ({
      * ⚠ CANLI BÖLGE YIĞININ KENDİSİNDE, tek tek bildirimlerde DEĞİL.
      */
     <div
-      className={cx(
-        styles.hub,
-        styles[`hub--${edge}`],
-        align !== 'end' && styles[`hub--${align}`],
-        className,
-      )}
+      className={cx(styles.hub, className)}
       ref={stackRef}
       style={insetStyle(inset)}
       onFocus={event => {

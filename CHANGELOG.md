@@ -8,6 +8,26 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.35.0] — 2026-12-31
+
+### Changed
+
+- The notices (`ToastHub`, `ToastPortal`) have one place: the window's bottom corner at the end of the line, on the
+  page and over a dialog. They went to the middle, to the other side or to the top when something was under them; now
+  they only go up the same edge over what is pressed, at most to the middle of the window. `placement` and
+  `inset.top` are deprecated and change nothing.
+- `Alert`: the text takes the whole width of the box, not 68 letters of it.
+
+### Added
+
+- `toast.*(…, { key })`: a notice takes the place of the one with the same key.
+
+### Fixed
+
+- `Tour`: the spotlight and the card stayed where the target had been when a row came over it later. They follow it.
+- `Alert`: an amount and its currency ("1.225,00 TL") are not split over two lines.
+- `Combobox`: the cross of a free text stood as far from the edge as if a caret were beside it.
+
 ## [4.34.4] — 2026-12-30
 
 ### Fixed

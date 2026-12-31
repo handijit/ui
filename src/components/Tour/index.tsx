@@ -337,7 +337,7 @@ const Tour = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reveal once per step, not per motion change
   }, [step, element, isPhone, container]);
 
-  /* Scrolling, resizing and a change of the card's or the target's size move the spotlight. */
+  /* Scrolling, resizing and whatever the page draws meanwhile (a row that comes late) move the spotlight. */
   useEffect(() => {
     if (!step) return;
 
@@ -356,13 +356,21 @@ const Tour = ({
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
     if (cardRef.current) observer?.observe(cardRef.current);
     if (element) observer?.observe(element);
+    document.addEventListener('transitionend', schedule);
+    const page = new MutationObserver(records => {
+      const tour = cardRef.current?.parentElement;
+      if (records.some(({ target }) => !tour?.contains(target))) schedule();
+    });
+    page.observe(document.body, { attributes: true, childList: true, subtree: true });
 
     return () => {
       window.removeEventListener('resize', schedule);
       window.visualViewport?.removeEventListener('resize', schedule);
       window.visualViewport?.removeEventListener('scroll', schedule);
       document.removeEventListener('scroll', schedule, true);
+      document.removeEventListener('transitionend', schedule);
       observer?.disconnect();
+      page.disconnect();
       if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
       frameRef.current = 0;
     };

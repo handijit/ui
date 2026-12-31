@@ -132,3 +132,23 @@ for (const name of ['Disclosure', 'Accordion'])
     expect(sides?.summary).toBe(sides?.card);
     expect(sides?.content).toBe(sides?.card);
   });
+
+test('the frame of a tour stays on its target when a row comes over it', async ({ page }) => {
+  await page.goto('/?solo=Tour');
+  await page.getByRole('button', { name: 'Turu başlat' }).click();
+  const frame = page.locator('[class*="tour__spotlight"]');
+  await expect(frame).toBeVisible();
+  const gap = () =>
+    page.evaluate(() => {
+      const target = document.querySelector('[data-ui-tour-target]')?.getBoundingClientRect();
+      const box = document.querySelector('[class*="tour__spotlight"]')?.getBoundingClientRect();
+      return target && box ? Math.round(target.top - box.top) : null;
+    });
+  await expect.poll(gap).toBe(8);
+  await page.evaluate(() => {
+    const row = document.createElement('p');
+    row.style.height = '120px';
+    document.querySelector('[data-ui-tour-target]')?.parentElement?.before(row);
+  });
+  await expect.poll(gap).toBe(8);
+});

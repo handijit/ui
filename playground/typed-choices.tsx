@@ -114,6 +114,7 @@ export const TypedChoicesDemo = () => {
               label="Yapılacak iş"
               options={JOBS}
               value={null}
+              isClearable
               onChange={value => setJob(value ?? '')}
               text={job}
               onTextChange={setJob}

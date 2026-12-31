@@ -1,9 +1,6 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
-// The stack's box. `placement` picks the edge and the alignment; `inset` moves the box off the
-// window's edges (`--ui-toast-inset-*`, written by `ToastHub`), so an application with a sidebar
-// keeps its notices over the content. The placement holds at every width (`bottom-end` by default).
 // The element the stack stands in. In an open dialog it is a popover above it, as large as the
 // window: the browser's own box of a popover (a border, a padding, a background) is taken off.
 .host[popover] {
@@ -19,8 +16,11 @@
   pointer-events: none;
 }
 
+// The stack's box, in the window's bottom corner at the end of the line, at every width and over a
+// dialog too. `inset` moves it off the edges (`--ui-toast-inset-*`, written by `ToastHub`).
 .hub {
   position: fixed;
+  bottom: var(--ui-toast-inset-bottom, 0);
   inset-inline-start: var(--ui-toast-inset-start, 0);
   inset-inline-end: var(--ui-toast-inset-end, 0);
   // Over dialogs, and under a list, a menu or a popover the person opened: its rows are pressed next.
@@ -35,24 +35,7 @@
   padding: $space-4;
   pointer-events: none;
 
-  &--bottom {
-    bottom: var(--ui-toast-inset-bottom, 0);
-
-    @include safe-bottom($space-4);
-  }
-
-  &--top {
-    top: var(--ui-toast-inset-top, 0);
-    padding-top: max(#{$space-4}, env(safe-area-inset-top, 0px));
-  }
-
-  &--start {
-    align-items: flex-start;
-  }
-
-  &--center {
-    align-items: center;
-  }
+  @include safe-bottom($space-4);
 }
 
 .toast {
@@ -70,17 +53,8 @@
 
   animation: $anim-fade-in-up $duration-base $ease-standard;
 
-  // From the top edge a notice comes down, not up.
-  .hub--top & {
-    animation-name: $anim-fade-in-down;
-  }
-
   @include reduced-motion {
     animation: none;
-
-    .hub--top & {
-      animation: none;
-    }
   }
 
   &--info {

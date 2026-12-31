@@ -83,3 +83,7 @@ export const splitMatches = (
 export const clampTitle = (children: unknown, title?: string): string | undefined =>
   title ??
   (typeof children === 'string' || typeof children === 'number' ? String(children) : undefined);
+
+/** An amount and its currency in one piece: "1.225,00 TL" never ends one line and starts the next. */
+export const keepAmounts = (text: string): string =>
+  text.replace(/(\d) (?=\p{Lu}{2,3}(?!\p{L}))/gu, '$1\u00a0');

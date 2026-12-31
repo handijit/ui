@@ -294,27 +294,14 @@ describe('ToastHub — placement and inset (2.3)', () => {
       </UiProvider>,
     );
 
-  it('`bottom-end` by default, at every width: no centring class', () => {
-    renderHub();
+  it('stands in the corner at the end of the window whatever `placement` says', () => {
+    renderHub({ placement: 'top-center' });
 
-    expect(region()).toHaveClass('hub', 'hub--bottom');
-    expect(region()).not.toHaveClass('hub--center');
-    expect(region()).not.toHaveClass('hub--start');
+    expect(region()).toHaveClass('hub');
+    expect(region().className).not.toMatch(/hub--/);
   });
 
-  it.each([
-    ['bottom-start', 'hub--bottom', 'hub--start'],
-    ['bottom-center', 'hub--bottom', 'hub--center'],
-    ['top-end', 'hub--top', null],
-    ['top-start', 'hub--top', 'hub--start'],
-    ['top-center', 'hub--top', 'hub--center'],
-  ] as const)('`%s` picks the edge and the alignment', (placement, edge, align) => {
-    renderHub({ placement });
-
-    expect(region()).toHaveClass(edge, ...(align ? [align] : []));
-  });
-
-  it("moves off an open dialog's footer at 1280×800 and comes back when it closes (4.3)", () => {
+  it('stays in its corner while a dialog opens and closes', () => {
     Object.assign(window, { innerWidth: 1280, innerHeight: 800 });
     const dialog = (isOpen: boolean) => (
       <UiProvider labels={LABELS}>
@@ -334,14 +321,12 @@ describe('ToastHub — placement and inset (2.3)', () => {
     act(() => {
       toast.error('Kaydedilemedi');
     });
-    expect(region()).toHaveClass('hub--bottom');
-
-    rerender(dialog(true));
-    expect(region()).toHaveClass('hub--top');
-    expect(region()).not.toHaveClass('hub--bottom');
-
-    rerender(dialog(false));
-    expect(region()).toHaveClass('hub--bottom');
+    for (const isOpen of [true, false]) {
+      rerender(dialog(isOpen));
+      expect(region().className).toBe('hub');
+      expect(region().style.top).toBe('');
+      expect(region().style.alignItems).toBe('');
+    }
   });
 
   it('`inset` writes CSS lengths to the stack box (a sidebar stays clear)', () => {
@@ -462,110 +447,21 @@ describe('ToastHub — placement and inset (2.3)', () => {
   });
 });
 
-/* The real layout is measured in `e2e/notices.spec.ts`; here the boxes are given. */
-describe('a notice over an open dialog', () => {
-  const box = (left: number, top: number, width: number, height: number) =>
-    ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
-
-  /** A window of 1280px: the notice is 420px wide, placed by the stack's `align-items`. */
-  const layOut = (closeBox: DOMRect, noticeWidth = 420) => {
-    const stackOf = (node: Element) => node.closest<HTMLElement>('[role="region"]');
-    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-      this: Element,
-    ) {
-      if (this.matches('dialog header')) return closeBox;
-      return box(0, Number.parseFloat((this as HTMLElement).style.top) || 0, 0, 0);
-    });
-    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(noticeWidth);
-    jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(56);
-    jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(16);
-    jest.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
-      this: HTMLElement,
-    ) {
-      const side = stackOf(this)?.style.alignItems;
-      const room = 1280 - noticeWidth;
-      return side === 'flex-start' ? 16 : side === 'center' ? room / 2 : room - 16;
-    });
-  };
-
-  const show = () => {
-    const view = render(
-      <UiProvider labels={LABELS}>
-        <ToastPortal />
-        <Modal isOpen onClose={() => {}} title="Aşı karnesi" />
-      </UiProvider>,
-    );
-    act(() => {
-      toast.success('Kaydedildi');
-    });
-    return { ...view, stack: screen.getByRole('region', { name: LABELS.notifications }) };
-  };
-
-  const topOf = (stack: HTMLElement) => stack.style.top;
-
-  afterEach(() => jest.restoreAllMocks());
-
-  it('keeps its place when no button of the dialog is under it', () => {
-    layOut(box(700, 40, 32, 32));
-    const { stack } = show();
-    expect(stack.style.alignItems).toBe('');
-    expect(topOf(stack)).toBe('');
-  });
-
-  it('goes to the middle when it would cover the title bar', () => {
-    layOut(box(1106, 40, 32, 32));
-    expect(show().stack.style.alignItems).toBe('center');
-  });
-
-  it('goes to the other side when the middle covers it too', () => {
-    layOut(box(840, 40, 32, 32));
-    expect(show().stack.style.alignItems).toBe('flex-start');
-  });
-
-  it('stands under the header when it is as wide as the window', () => {
-    layOut(box(1200, 40, 32, 32), 1248);
-    const { stack } = show();
-    expect(stack.style.alignItems).toBe('');
-    expect(topOf(stack)).toBe('72px');
-  });
-
-  it('is placed again when the window changes, and goes home with the dialog', () => {
-    layOut(box(1106, 40, 32, 32));
-    const { stack, rerender } = show();
-    expect(stack.style.alignItems).toBe('center');
-
-    layOut(box(700, 40, 32, 32));
-    act(() => {
-      window.dispatchEvent(new Event('resize'));
-    });
-    expect(stack.style.alignItems).toBe('');
-
-    layOut(box(1200, 40, 32, 32), 1248);
-    act(() => {
-      window.dispatchEvent(new Event('resize'));
-    });
-    expect(topOf(stack)).toBe('72px');
-
-    rerender(
-      <UiProvider labels={LABELS}>
-        <ToastPortal />
-        <Modal isOpen={false} onClose={() => {}} title="Aşı karnesi" />
-      </UiProvider>,
-    );
-    expect(topOf(stack)).toBe('');
-  });
-});
-
-/** A page of 1280 x 720 px: what stands on it is given, the notice is 420 x 56 px in its stack. */
-describe('a notice over the page', () => {
+/*
+ * The real layout is measured in `e2e/notices.spec.ts`; here the boxes are given: a window of
+ * 1280 x 720 px, the notice of 420 x 56 px at its end.
+ */
+describe('what a notice keeps off', () => {
   type Rect = readonly [left: number, top: number, width: number, height: number];
   const rect = ([left, top, width, height]: Rect) =>
     ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
   const hidden = new Set<Element>();
+  let footer: Rect | null = null;
 
   beforeEach(() => {
     Object.assign(window, { innerWidth: 1280, innerHeight: 720 });
     hidden.clear();
+    footer = null;
     document.elementsFromPoint = () =>
       [...document.querySelectorAll('[data-box]')].filter(element => !hidden.has(element));
     jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
@@ -573,6 +469,7 @@ describe('a notice over the page', () => {
     ) {
       const given = this.getAttribute('data-box');
       if (given) return rect(JSON.parse(given) as Rect);
+      if (footer && this.matches('dialog footer')) return rect(footer);
       if (!this.matches('[role="region"]')) return rect([0, 0, 0, 0]);
       const { style } = this as HTMLElement;
       const off = Number.parseFloat(
@@ -583,11 +480,11 @@ describe('a notice over the page', () => {
     jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(420);
     jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(56);
     jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(16);
+    /* A stack that is put to another side would find room there. */
     jest.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
       this: HTMLElement,
     ) {
-      const side = this.closest<HTMLElement>('[role="region"]')?.style.alignItems;
-      return side === 'flex-start' ? 16 : side === 'center' ? 430 : 844;
+      return this.closest<HTMLElement>('[role="region"]')?.style.alignItems ? 16 : 844;
     });
   });
   afterEach(() => {
@@ -595,14 +492,16 @@ describe('a notice over the page', () => {
     Object.assign(document, { elementsFromPoint: undefined });
   });
 
+  const buttons = (boxes: Readonly<Record<string, Rect>>) =>
+    Object.entries(boxes).map(([name, box]) => (
+      <button key={name} type="button" data-box={JSON.stringify(box)}>
+        {name}
+      </button>
+    ));
   const page = (boxes: Readonly<Record<string, Rect>>, row?: Rect, inset?: string) => (
     <UiProvider labels={LABELS}>
       <ToastPortal inset={{ bottom: inset }} />
-      {Object.entries(boxes).map(([name, box]) => (
-        <button key={name} type="button" data-box={JSON.stringify(box)}>
-          {name}
-        </button>
-      ))}
+      {buttons(boxes)}
       {row && (
         <table>
           <tbody>
@@ -616,44 +515,54 @@ describe('a notice over the page', () => {
   );
   const stack = () => screen.getByRole('region', { name: LABELS.notifications });
   const save = () => act(() => void toast.success('Kaydedildi'));
+  const offOf = () => stack().style.bottom;
 
   it('keeps its corner while nothing pressed is under it', () => {
-    const view = render(page({ Kaydet: [1100, 20, 100, 40], Kaydırılmış: [1100, 650, 100, 40] }));
+    render(page({ Kaydet: [1100, 20, 100, 40], Ortada: [430, 650, 200, 40] }));
+    save();
+    expect(offOf()).toBe('');
+  });
+
+  it('is not moved by a button scrolled out of sight', () => {
+    render(page({ Kaydırılmış: [1100, 650, 100, 40] }));
     hidden.add(screen.getByText('Kaydırılmış'));
     save();
-    expect(stack().style.alignItems).toBe('');
-    expect(stack().style.bottom).toBe('');
-    view.unmount();
+    expect(offOf()).toBe('');
   });
 
-  it('goes to the middle, or above the buttons along the whole edge', () => {
+  it('goes up over the button under it, and over the next one, on its own side', () => {
     const view = render(page({ 'Tahsil et': [1100, 650, 100, 40] }));
     save();
-    expect(stack().style.alignItems).toBe('center');
+    expect(offOf()).toBe('70px');
+    expect(stack().style.alignItems).toBe('');
     view.unmount();
     act(() => toast.clear());
 
-    render(page({ Çubuk: [0, 650, 1280, 40] }));
+    render(page({ 'Tahsil et': [1100, 650, 100, 40], Yazdır: [1100, 600, 100, 30] }));
     save();
+    expect(offOf()).toBe('120px');
     expect(stack().style.alignItems).toBe('');
-    expect(stack().style.bottom).toBe('70px');
   });
 
-  /* The table's bill: its bar is at one side only, the app lifts the notices over it. */
-  it('goes to the edge under its inset before it goes further from it', () => {
-    const view = render(
-      page({ Ürünler: [0, 300, 1280, 280], Öde: [1100, 650, 100, 40] }, undefined, '100px'),
-    );
+  it('starts over its inset and never goes under it', () => {
+    render(page({ Çubuk: [0, 540, 1280, 160] }, undefined, '100px'));
     save();
-    expect(stack().style.alignItems).toBe('center');
-    expect(stack().style.bottom).toBe('0px');
+    expect(offOf()).toBe('180px');
+  });
+
+  it('never leaves the lower half: with no room it lies over the fewest, the lowest first', () => {
+    const view = render(page({ Izgara: [0, 0, 1280, 720] }));
+    save();
+    expect(offOf()).toBe('');
     view.unmount();
     act(() => toast.clear());
 
-    render(page({ Çubuk: [0, 540, 1280, 160] }, undefined, '100px'));
+    const column = Object.fromEntries(
+      Array.from({ length: 12 }, (_, row) => [`Satır ${row}`, [1100, 60 * row, 100, 40] as const]),
+    );
+    render(page(column));
     save();
-    expect(stack().style.alignItems).toBe('');
-    expect(stack().style.bottom).toBe('180px');
+    expect(offOf()).toBe('');
   });
 
   it('is not moved by the next notice while it stands clear', () => {
@@ -661,12 +570,12 @@ describe('a notice over the page', () => {
     save();
     rerender(page({}));
     act(() => void toast.error('Yazıcı bulunamadı'));
-    expect(stack().style.alignItems).toBe('center');
+    expect(offOf()).toBe('70px');
 
     act(() => {
       window.dispatchEvent(new Event('resize'));
     });
-    expect(stack().style.alignItems).toBe('');
+    expect(offOf()).toBe('');
   });
 
   it('is placed again when the page under it is drawn, not at each row', () => {
@@ -685,18 +594,51 @@ describe('a notice over the page', () => {
 
     change(stack());
     act(() => jest.advanceTimersByTime(200));
-    expect(stack().style.alignItems).toBe('');
+    expect(offOf()).toBe('');
 
     change(document.body);
     change(document.body);
     act(() => jest.advanceTimersByTime(149));
-    expect(stack().style.alignItems).toBe('');
+    expect(offOf()).toBe('');
     act(() => jest.advanceTimersByTime(1));
-    expect(stack().style.alignItems).toBe('center');
+    expect(offOf()).toBe('70px');
 
     act(() => toast.clear());
     expect(disconnect).toHaveBeenCalled();
-    expect(stack().style.alignItems).toBe('');
+    expect(offOf()).toBe('');
+  });
+
+  it("goes up over the dialog's footer and its fields, and home when the dialog closes", () => {
+    const dialog = (isOpen: boolean) => (
+      <UiProvider labels={LABELS}>
+        <ToastPortal />
+        {buttons({ Sayfada: [1100, 500, 100, 40] })}
+        <Modal isOpen={isOpen} onClose={() => {}} title="Aşı karnesi" footer="Kaydet">
+          {buttons({ 'Tarih seç': [1000, 560, 100, 40] })}
+        </Modal>
+      </UiProvider>
+    );
+    footer = [200, 640, 900, 60];
+    const { rerender } = render(dialog(true));
+    save();
+    expect(offOf()).toBe('160px');
+
+    rerender(dialog(false));
+    expect(offOf()).toBe('');
+  });
+
+  it("lies over a dialog's fields before its footer", () => {
+    footer = [200, 640, 900, 60];
+    render(
+      <UiProvider labels={LABELS}>
+        <ToastPortal />
+        <Modal isOpen onClose={() => {}} title="Aşı karnesi" footer="Kaydet">
+          {buttons({ A: [900, 100, 100, 530], B: [1010, 100, 100, 530] })}
+        </Modal>
+      </UiProvider>,
+    );
+    save();
+    expect(offOf()).toBe('80px');
   });
 
   it('stays a short time when there is no room, but not one with an action', () => {
@@ -728,5 +670,27 @@ describe('a notice over the page', () => {
     point(notice, 'pointerout', 0, 0);
     act(() => jest.advanceTimersByTime(2_500));
     expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
+  });
+});
+
+describe('a notice that takes the place of another', () => {
+  it('one with the same `key` goes, the others stay', () => {
+    render(
+      <UiProvider labels={LABELS}>
+        <ToastPortal />
+      </UiProvider>,
+    );
+    act(() => {
+      toast.success('Tahsilat silindi.', {
+        key: 'tahsilat-7',
+        action: { label: 'Geri al', onClick: jest.fn() },
+      });
+      toast.error('Yazıcı bulunamadı');
+      toast.success('Tahsilat geri alındı.', { key: 'tahsilat-7' });
+    });
+
+    expect(screen.queryByText('Tahsilat silindi.')).not.toBeInTheDocument();
+    expect(screen.getByText('Yazıcı bulunamadı')).toBeInTheDocument();
+    expect(screen.getByText('Tahsilat geri alındı.')).toBeInTheDocument();
   });
 });

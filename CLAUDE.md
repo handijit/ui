@@ -587,7 +587,8 @@ number. Advisory pairs (measured, printed, never failing):
   `--ui-input-suffix-width` (`icon-md` before measuring); `prefix={0}` draws nothing; the native numeric
   `size` attribute is not in the types (`size` is the size name). **`Combobox`:** the box is the
   search field (no second one in the panel); caret, icon, spinner and the 24px clear button stand over it in
-  `.combobox__box`, and the clear button is no tab stop. Leaving settles the text (`leave`): the one row it means, else
+  `.combobox__box` (without a caret, a free text, the clear button stands at the edge), and the clear button is no tab
+  stop. Leaving settles the text (`leave`): the one row it means, else
   it stays, marked `data-ui-unreadable`; nothing holds Tab, and an answer that comes later calls no focus back
   (`e2e/typed-choices.spec.ts`). With `text` it settles nothing. A marked row carries its whole name in `aria-label`.
   **`Select`** is a `Combobox` over `READ_MAX` (7) options.
@@ -597,7 +598,8 @@ number. Advisory pairs (measured, printed, never failing):
   `isDisabled`.
 - **`Spinner`, `Progress`, `Alert`:** `Spinner label=""` is decorative (`aria-hidden`, no role; a loading
   `Button` keeps `aria-busy`). `Progress` needs `label` or `aria-labelledby`. `Alert`'s action sits in
-  the body and wraps under the text once the text would be narrower than `$alert-text-min`.
+  the body and wraps under the text once the text would be narrower than `$alert-text-min`; its text takes the
+  box's whole width, and an amount in it keeps its currency (`keepAmounts`).
 - **Number fields:** `ScaledInput`, `MoneyInput` (`minorDigits`), `QuantityInput` (`Qty4`, `unitDigits`),
   `RateInput` (`Rate6`), `PercentInput` (`Pct2`): a safe integer or `null` in and out. The grammar is the
   data contract's (`helpers/scaled-number.helper.ts`, `constants/scale.constants.ts`, pinned by a vector
@@ -606,13 +608,15 @@ number. Advisory pairs (measured, printed, never failing):
   and is `null` (`data-ui-unreadable`); a digit or a sign is never dropped in silence.
   The prop is `scaleDigits`. The four fixed-scale fields are server-drawable wrappers of the client
   `ScaledInput`.
-- **`ToastHub` / `ToastPortal`:** `placement` (six; `bottom-end` at every width) and `inset`
-  (`--ui-toast-inset-*`); `ToastPortal` waits for the mount. Over an open dialog the stack is at the top.
-  `useClearPlace` keeps it off the page's controls, and off the whole `header` and `footer` of an open dialog:
-  the same edge first (its own side, the middle, the other side), then past what is in the way. A stack that
-  stands clear is not moved by a notice that comes or goes. A plain success takes the place of the one before
-  it and stays 2.5 s instead of 4 over a control or a table's cell; a notice with an `action` is never dropped for
-  another (three are drawn, an older one waits), and errors and actions keep their own time.
+- **`ToastHub` / `ToastPortal`:** the stack has one place, the window's bottom corner at the end of the line, at
+  every width, on the page and over a dialog; `inset` (`--ui-toast-inset-*`) lifts it over a bar along the bottom.
+  It never goes to a side, to the middle or to the top. `useClearPlace` moves it up the same edge over the controls
+  under it (of the page, or of the open dialog with its whole `header` and `footer`), at most to the middle of the
+  window; with no room it lies over the fewest, never over a dialog's bar while there is another place. A stack that
+  stands clear is not moved by a notice that comes or goes. A notice takes the place of the one with the same `key`,
+  a plain success of the one before it; that one stays 2.5 s instead of 4 over a control or a table's cell. A notice
+  with an `action` is never dropped for another (three are drawn, an older one waits), and errors and actions keep
+  their own time. `ToastPortal` waits for the mount. Measured in `e2e/notices.spec.ts`.
 - **`CommandPalette`:** `onSelect` runs after the `<dialog>` has closed and focus has returned; `hotkey`
   (`'mod+k'`) + `onOpen` open and close it, and do nothing while another modal surface is open.
 - **`Menu` items:** a passive item carries `disabledReason` (`aria-disabled`, reached by the arrows); a menu
@@ -698,7 +702,7 @@ number. Advisory pairs (measured, printed, never failing):
 - **`Tour`, `TourMotion`:** the spotlight is one box with a 200vmax `$scrim` shadow; transparent blocks
   stop the pointer (one over the screen, or four around an interactive target); presence is read after
   render (`checkVisibility`), and a missing step is skipped and left out of the count; the card is keyed
-  by the step `id`. `TourMotion` moves `<g>` groups only (a CSS transform on a shape replaces its
+  by the step `id`; the spotlight follows its target when the page changes around it. `TourMotion` moves `<g>` groups only (a CSS transform on a shape replaces its
   `transform` attribute), uses no SVG ids, draws one scene per variant and stops every animated class
   under `.motion--still` and reduced motion.
 - **`SignaturePad`:** strokes live in the exported image's pixels (backing store `width` × `height`,
@@ -848,7 +852,7 @@ and the mixins. Source `src/styles/_index.scss` (forwards `variables` and `mixin
 
 ## Deprecated props
 
-Each keeps working; when both props are given, the new one wins.
+Each keeps working unless its row says otherwise; when both props are given, the new one wins.
 
 | Prop                    | Use instead                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------ |
@@ -856,4 +860,6 @@ Each keeps working; when both props are given, the new one wins.
 | `Carousel.itemMinWidth` | `itemWidth` (the value is the card's width, not a minimum)                     |
 | `ConfirmDialog.kind`    | `variant`                                                                      |
 | `TagInput.values`       | `value`                                                                        |
+| `Toast.placement`       | nothing: the notices have one place, and the prop changes nothing              |
+| `Toast.top` (`inset`)   | `bottom`; the prop changes nothing                                             |
 | `Tooltip.position`      | `side` (a preferred side, flipped when it does not fit)                        |

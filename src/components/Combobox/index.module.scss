@@ -17,8 +17,9 @@ $clear-size: 24px;
   // The box and what stands on it; the hint goes under it.
   &__box {
     --ui-combobox-start: #{$space-3};
-    // The caret, which a press goes through.
+    // The caret, which a press goes through, and where the cross or the spinner stands beside it.
     --ui-combobox-end: calc(#{$space-3} + #{$icon-sm} + #{$space-2});
+    --ui-combobox-mark: calc(#{$space-3} + #{$icon-sm} + #{$space-2});
 
     position: relative;
     display: grid;
@@ -31,6 +32,16 @@ $clear-size: 24px;
       --ui-combobox-end: calc(
         #{$space-3} + #{$icon-sm} + #{$space-2} + #{$clear-size} + #{$space-1}
       );
+    }
+
+    // A free text has no caret: the cross goes to the edge.
+    &--plain {
+      --ui-combobox-end: #{$space-3};
+      --ui-combobox-mark: #{$space-2};
+    }
+
+    &--plain#{&}--clearable {
+      --ui-combobox-end: calc(#{$space-2} + #{$clear-size} + #{$space-1});
     }
 
     // Where a row of controls lets it size to its value: an input's own width is a number of
@@ -101,14 +112,14 @@ $clear-size: 24px;
   }
 
   &__busy {
-    inset-inline-end: calc(#{$space-3} + #{$icon-sm} + #{$space-2});
+    inset-inline-end: var(--ui-combobox-mark);
   }
 
   &__clear {
     @include tap-target;
 
     position: absolute;
-    inset-inline-end: calc(#{$space-3} + #{$icon-sm} + #{$space-2});
+    inset-inline-end: var(--ui-combobox-mark);
     top: 50%;
     transform: translateY(-50%);
     display: inline-flex;

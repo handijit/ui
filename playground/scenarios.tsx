@@ -1858,6 +1858,12 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
     ),
     info: <Alert>Siparişiniz hazırlanıyor.</Alert>,
     success: <Alert tone="success">Ödeme alındı.</Alert>,
+    long: (
+      <Alert tone="warning">
+        Bu faturanın 1.225,00 TL tutarı henüz alınmadı; iptal edilirse kalan borç müşterinin
+        hesabından düşer.
+      </Alert>
+    ),
     warning: <Alert tone="warning">Stok azalıyor.</Alert>,
     danger: (
       <Alert tone="danger" title="İşlem tamamlanamadı">

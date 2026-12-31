@@ -772,23 +772,22 @@ are linked for a screen reader.
 
 ### Notices, shortcuts and focus
 
-**Where the notices stand.** `ToastPortal` (and `ToastHub`) take a
-`placement` — `bottom-end` (the default), `bottom-start`, `bottom-center`,
-`top-end`, `top-start`, `top-center` — that holds at **every** width, and an
-`inset` of CSS lengths that moves the stack off the window's edges. An
-application with a sidebar keeps the notices over its content:
+**Where the notices stand.** `ToastPortal` (and `ToastHub`) draw the notices in
+the window's bottom corner at the end of the line, at **every** width, on the
+page and over an open dialog. An `inset` of CSS lengths lifts them over a bar of
+the application:
 
 ```tsx
-<ToastPortal placement="bottom-end" inset={{ inlineStart: 'var(--app-sidebar-width)' }} />
+<ToastPortal inset={{ bottom: 'var(--app-status-bar-height)' }} />
 ```
 
-`start` and `end` follow the writing direction. The stack keeps off the buttons,
-links and fields of the page: when one is under it, it stands in the middle, on
-the other side, or further from its edge. While a dialog is open it stands at
-the window's top and covers neither the dialog's title bar nor its footer.
+The stack never goes to a side, to the middle or to the top. When a button, a
+link or a field is under it, or the title bar or the footer of a dialog, it goes
+up the same edge over it, at most to the middle of the window.
 
 **What stays and what goes.** A `toast.success` without an `action` takes the
-place of the one before it; where it lies over a control or a row all the same,
+place of the one before it, and any notice the place of one with the same `key`
+("Geri alındı." of the "Silindi." it answers); where it lies over a control or a row all the same,
 it stays 2.5 seconds instead of 4. A notice with an `action` ("Geri al") is
 never dropped for another one: three are drawn, an older one comes back when
 there is room. Errors keep their time, and a pointer over a notice stops it.

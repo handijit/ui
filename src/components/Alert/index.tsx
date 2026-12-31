@@ -1,4 +1,4 @@
-import { type FC, memo, type ReactNode } from 'react';
+import { Children, type FC, memo, type ReactNode } from 'react';
 
 import {
   CheckCircleFill,
@@ -8,6 +8,7 @@ import {
 } from 'react-bootstrap-icons';
 
 import { cx } from '../../helpers/class-name.helper';
+import { keepAmounts } from '../../helpers/text.helper';
 
 import styles from './index.module.scss';
 
@@ -69,7 +70,11 @@ const Alert: FC<Props> = ({
     <div className={styles.alert__body}>
       <div className={styles.alert__text}>
         {title && <strong className={styles.alert__title}>{title}</strong>}
-        <div className={styles.alert__content}>{children}</div>
+        <div className={styles.alert__content}>
+          {Children.map(children, child =>
+            typeof child === 'string' ? keepAmounts(child) : child,
+          )}
+        </div>
       </div>
 
       {action && <div className={styles.alert__action}>{action}</div>}

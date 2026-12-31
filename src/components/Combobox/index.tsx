@@ -715,6 +715,7 @@ const ComboboxBase = <T extends string>(
           size === 'sm' && styles['combobox__box--sm'],
           Boolean(icon) && styles['combobox__box--icon'],
           (hasClear || isBusy) && styles['combobox__box--clearable'],
+          isFree && styles['combobox__box--plain'],
         )}
         data-value={displayLabel ?? labels.placeholder}
         /* Not on the input: a title there counts as its label. */

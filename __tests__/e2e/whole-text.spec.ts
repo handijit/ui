@@ -45,3 +45,30 @@ test('the round button of a strip of tabs widens nothing around it', async ({ pa
   const spill = await strips.evaluateAll(all => all.map(one => one.scrollWidth - one.clientWidth));
   expect(spill).toEqual(spill.map(() => 0));
 });
+
+test('a wide alert uses its width, and an amount stays with its currency', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone has one width');
+  await page.goto('/?solo=Alert');
+  const text = page.getByText(/Bu faturanın 1\.225,00/);
+  await text.scrollIntoViewIfNeeded();
+  const [content, body] = [await rectOf(text), await rectOf(text.locator('xpath=../..'))];
+  expect(body.width - content.width).toBeLessThan(2);
+  expect(await linesOf(text)).toBe(1);
+});
+
+test('the cross of a free text stands at the edge, beside a caret at its place', async ({
+  page,
+}) => {
+  await page.goto('/?solo=TypedChoices');
+  const gapOf = async (name: string) => {
+    const box = page.getByRole('combobox', { name, exact: true });
+    await box.fill('Cam');
+    const cross = await rectOf(box.locator('xpath=..').getByRole('button'));
+    const edge = await rectOf(box);
+    return edge.x + edge.width - (cross.x + cross.width);
+  };
+  expect(await gapOf('Yapılacak iş')).toBeLessThanOrEqual(12);
+});

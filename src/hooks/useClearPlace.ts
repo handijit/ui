@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-/** What a notice never covers while there is room elsewhere. */
+/** What a notice never covers while there is room over it. */
 const CONTROLS = 'button, a[href], input, select, textarea';
 
 /** What a notice may lie over, but not for long. */
@@ -11,25 +11,15 @@ const CONTENT = `${CONTROLS}, td`;
 /** Clear space kept between a notice and a control (px). */
 const GAP = 8;
 
-/** The sides tried in turn; the first is the stack's own. */
-const SIDES = ['', 'center', 'flex-start', 'flex-end'];
-
-/** How often the stack goes past what is in its way, from its edge towards the middle. */
-const STEPS = 4;
-
 /** Rows that come one after the other are waited for before the stack is placed again (ms). */
 const SETTLE = 150;
 
 type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'width' | 'height'>;
-type Edge = 'top' | 'bottom';
-/** Where the stack stands: its side, and how far it is off its edge (px; `null`: its own `inset`). */
-type Spot = { side: string; off: number | null };
-const HOME: Spot = { side: '', off: null };
+/** How far the stack is off the window's bottom (px); `null`: at home, its own `inset`. */
+type Off = number | null;
 
-const put = ({ style }: HTMLElement, edge: Edge, { off, side }: Spot): void => {
-  style.top = style.bottom = '';
-  style.alignItems = side;
-  if (off !== null) style[edge] = `${off}px`;
+const put = ({ style }: HTMLElement, off: Off): void => {
+  style.bottom = off === null ? '' : `${off}px`;
 };
 
 /** Where the notices rest: `offset*` leaves out the movement they come in with. */
@@ -70,92 +60,80 @@ const barsOf = (dialog: HTMLElement): Box[] =>
     .map(bar => bar.getBoundingClientRect())
     .filter(({ width }) => width > 0);
 
-/** The first spot with nothing in the way, `kept` before all others; else the one with the least. */
-const findSpot = (
+/** Covering one of a dialog's bars is worse than covering any number of its fields. */
+const BAR = 1_000;
+
+/**
+ * The lowest place with nothing in the way, up to the middle of the window; else the one with the least,
+ * the lowest first. `kept` is asked before all others.
+ */
+const findPlace = (
   stack: HTMLElement,
-  edge: Edge,
-  taken: readonly Box[],
-  kept: Spot | null,
-): Spot => {
-  let best: { spot: Spot; count: number } | undefined;
-  let off: Spot['off'] = null;
-
-  const countAt = (spot: Spot): Box[] => {
-    put(stack, edge, spot);
-    const covered = under(stack, taken);
-    if (covered.length < (best?.count ?? Infinity)) best = { spot, count: covered.length };
-    return covered;
-  };
-
-  if (kept && countAt(kept).length === 0) return kept;
-
-  for (let step = 0; step < STEPS; step += 1) {
-    const ways: number[] = [];
-    for (const side of SIDES) {
-      const spot = { side, off };
-      const covered = countAt(spot);
-      if (covered.length === 0) return spot;
-      ways.push(
-        ...covered.map(box => (edge === 'top' ? box.bottom : window.innerHeight - box.top)),
-      );
-    }
-    /*
-     * An `inset` goes past a bar that may take one side only (the bill beside the menu's items): at the
-     * edge itself the other sides may have nothing in the way, before the stack goes further from it.
-     */
-    if (step === 0) {
-      put(stack, edge, HOME);
-      const { bottom, top } = stack.getBoundingClientRect();
-      if (edge === 'top' ? top > 0 : bottom < window.innerHeight)
-        for (const side of SIDES) {
-          const spot = { side, off: 0 };
-          if (countAt(spot).length === 0) return spot;
-        }
-    }
-    /* The nearest of them is passed first. Past the middle the stack would stand nowhere it is looked for. */
-    off = Math.min(...ways);
-    if (off > window.innerHeight / 2) break;
+  controls: readonly Box[],
+  bars: readonly Box[],
+  kept: Off,
+): Off => {
+  const taken = [...controls, ...bars];
+  if (kept !== null) {
+    put(stack, kept);
+    if (under(stack, taken).length === 0) return kept;
   }
 
-  return (best as { spot: Spot }).spot;
+  let best: Off = null;
+  let least = Infinity;
+  let off: Off = null;
+  do {
+    put(stack, off);
+    const covered = under(stack, taken);
+    if (covered.length === 0) return off;
+
+    const cost = covered.reduce((sum, box) => sum + (bars.includes(box) ? BAR : 1), 0);
+    if (cost < least) {
+      best = off;
+      least = cost;
+    }
+    /* Over the nearest of them; each round is at least a notice's gap higher than the one before. */
+    off = Math.min(...covered.map(({ top }) => window.innerHeight - top));
+  } while (off <= window.innerHeight / 2);
+
+  return best;
 };
 
 /**
- * Keeps a stack of notices clear of what is pressed: on a page of its controls, over an open dialog of
- * the dialog's title bar and footer. It keeps its place while nothing is under it, else goes to the
- * middle or the other side, else past what is in its way. A stack that still stands clear is not
- * moved by a notice that comes or goes, for one of its buttons may be about to be pressed.
+ * Keeps a stack of notices off what is pressed, on the page or in the open dialog. It stands in its
+ * corner and only ever goes up from there, never to a side: over the controls under it, at most to the
+ * middle of the window. A stack that still stands clear is not moved by a notice that comes or goes,
+ * for one of its buttons may be about to be pressed.
  * @returns whether the stack lies over a control or a row all the same.
  */
 const useClearPlace = (
   stackRef: RefObject<HTMLElement | null>,
   dialog: HTMLElement | null,
-  edge: Edge,
   /** What the stack draws: a notice that comes or goes is placed again. */
   content: readonly unknown[],
 ): boolean => {
-  const keptRef = useRef<Spot | null>(null);
+  const keptRef = useRef<Off>(null);
   const [isCrowded, setIsCrowded] = useState(false);
   const [round, setRound] = useState(0);
 
   useLayoutEffect(() => {
     keptRef.current = null;
-  }, [dialog, edge]);
+  }, [dialog]);
 
   useLayoutEffect(() => {
     const stack = stackRef.current;
     if (!stack) return;
     if (content.length === 0) {
       keptRef.current = null;
-      put(stack, edge, HOME);
+      put(stack, null);
       return;
     }
 
     const root = dialog ?? document;
     const keep = () => {
-      const taken = dialog ? barsOf(dialog) : boxesOf(root, CONTROLS, stack);
-      keptRef.current = findSpot(stack, edge, taken, keptRef.current);
-      put(stack, edge, keptRef.current);
+      const controls = boxesOf(root, CONTROLS, stack);
+      keptRef.current = findPlace(stack, controls, dialog ? barsOf(dialog) : [], keptRef.current);
+      put(stack, keptRef.current);
       setIsCrowded(under(stack, boxesOf(root, CONTENT, stack)).length > 0);
     };
     const update = () => {
@@ -171,7 +149,7 @@ const useClearPlace = (
       window.removeEventListener('resize', update);
       dialog?.removeEventListener('transitionend', update);
     };
-  }, [stackRef, dialog, edge, content, round]);
+  }, [stackRef, dialog, content, round]);
 
   /* A notice often comes before the page it stands on: the list is read, the record opens. */
   const isShown = content.length > 0;

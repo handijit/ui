@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { useState } from 'react';
@@ -234,6 +234,22 @@ describe('Tour', () => {
     document.getElementById('one')?.setAttribute('hidden', '');
     rerender(<Tour steps={[...steps]} isOpen stepIndex={0} onClose={() => {}} labels={LABELS} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('follows a target that a late row pushes down', async () => {
+    page(['one', 'two']);
+    render(<Tour steps={STEPS} isOpen onClose={() => {}} labels={LABELS} />);
+    const spotlight = document.querySelector('.tour__spotlight');
+    expect(spotlight).toHaveStyle({ top: '92px' });
+
+    const target = document.querySelector('#one') as HTMLElement;
+    target.getBoundingClientRect = () => box(260, 100, 200, 40);
+    target.before(document.createElement('div'));
+    await waitFor(() => expect(spotlight).toHaveStyle({ top: '252px' }));
+
+    target.getBoundingClientRect = () => box(300, 100, 200, 40);
+    fireEvent(document.body, new Event('transitionend', { bubbles: true }));
+    await waitFor(() => expect(spotlight).toHaveStyle({ top: '292px' }));
   });
 
   it('resolves again when the target leaves the page', () => {

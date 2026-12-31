@@ -790,7 +790,10 @@ place of the one before it, and any notice the place of one with the same `key`
 ("Geri alındı." of the "Silindi." it answers); where it lies over a control or a row all the same,
 it stays 2.5 seconds instead of 4. A notice with an `action` ("Geri al") is
 never dropped for another one: three are drawn, an older one comes back when
-there is room. Errors keep their time, and a pointer over a notice stops it.
+there is room. Errors keep their time, and a pointer over a notice stops it. In a list
+whose buttons fill the window's end from top to bottom there is no clear place:
+a notice with "Geri al" lies over one or two rows for its 15 seconds, until it is
+closed or the list is scrolled.
 
 **Which surfaces own the keyboard.** `hasOpenSurface()` is true while a
 surface that takes the keyboard is open: a modal dialog (`Modal`, `Drawer`,

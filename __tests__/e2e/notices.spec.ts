@@ -63,6 +63,20 @@ const cornerOf = (page: Page) =>
   });
 const CORNER = { ends: [16], isLow: true };
 
+/** Every notice has its cross in the window with nothing over it, and goes when it is pressed. */
+const closesEach = async (page: Page, count: number) => {
+  for (let left = count; left > 0; left -= 1) {
+    const cross = page
+      .locator('[role="status"]', { has: page.locator('[class*="toast__message"]') })
+      .first()
+      .getByRole('button')
+      .last();
+    await expect(cross).toBeInViewport({ ratio: 1 });
+    await cross.click();
+    await expect(page.locator('[class*="toast__message"]')).toHaveCount(left - 1);
+  }
+};
+
 for (const dialog of ['compact', 'standard', 'document', 'xl', 'drawer'])
   for (const lines of [1, 40])
     for (const notices of [1, 3])
@@ -85,6 +99,7 @@ for (const dialog of ['compact', 'standard', 'document', 'xl', 'drawer'])
               outside: 0,
             });
           expect(await cornerOf(page), String(size.width)).toEqual(CORNER);
+          await closesEach(page, notices);
         }
       });
 
@@ -124,6 +139,23 @@ const coveredOnPage = (page: Page) =>
 
 const NOTICES = '[class*="toast__message"]';
 
+/** A row's button whose middle a notice lies over: where it is, its row and what its notice says. */
+const buttonUnder = (page: Page) =>
+  page.evaluate(() => {
+    for (const button of document.querySelectorAll('td button')) {
+      const { left, top, width, height } = button.getBoundingClientRect();
+      const [x, y] = [left + width / 2, top + height / 2];
+      if (!document.elementFromPoint(x, y)?.closest('[role="status"]')) continue;
+      return {
+        x,
+        y,
+        row: button.closest('tr')?.querySelector('td, th')?.textContent ?? '',
+        done: button.textContent === 'Sil' ? 'silindi' : 'kaydedildi',
+      };
+    }
+    return null;
+  });
+
 for (const size of [
   { width: 1280, height: 720 },
   { width: 1366, height: 768 },
@@ -134,25 +166,37 @@ for (const size of [
       await page.setViewportSize(size);
     });
 
-    test('rows are saved one after the other: one notice, on none of their buttons', async ({
+    /* The rows' buttons fill the window's end from top to bottom: there is no clear place to go up to. */
+    test('over a list with buttons to its end the notice keeps to its corner, over few rows, not for long', async ({
       page,
     }) => {
       await page.goto('/?solo=ToastHub&page=list');
       const save = page.getByRole('button', { name: 'Kaydet' });
+      const rowsCovered = async () =>
+        (await coveredOnPage(page)).filter(name => name === 'Kaydet').length;
       for (const row of [0, 1, 2]) await save.nth(row).click();
       await expect(page.locator(NOTICES)).toHaveText(['Kayıt 3 kaydedildi.']);
-      await expect.poll(() => coveredOnPage(page)).toEqual([]);
       expect(await cornerOf(page)).toEqual(CORNER);
+      expect(await rowsCovered()).toBeLessThanOrEqual(2);
 
       // What can be taken back stays beside the next one, where it was.
       await page.getByRole('button', { name: 'Sil' }).first().click();
       await expect(page.locator(NOTICES)).toHaveText(['Kayıt 1 silindi.']);
       await save.nth(4).click();
       await expect(page.locator(NOTICES)).toHaveText(['Kayıt 1 silindi.', 'Kayıt 5 kaydedildi.']);
-      await expect.poll(() => coveredOnPage(page)).toEqual([]);
       expect(await cornerOf(page)).toEqual(CORNER);
+      expect(await rowsCovered()).toBeLessThanOrEqual(4);
       // Over the rows the plain one is gone sooner than its four seconds.
       await expect(page.locator(NOTICES)).toHaveText(['Kayıt 1 silindi.'], { timeout: 3_500 });
+      expect(await cornerOf(page)).toEqual(CORNER);
+      expect(await rowsCovered()).toBeLessThanOrEqual(2);
+
+      // The way out: what stays 15 seconds is closed, and the button that was under it is pressed.
+      const under = await buttonUnder(page);
+      expect(under).not.toBeNull();
+      await closesEach(page, 1);
+      await page.mouse.click(under?.x ?? 0, under?.y ?? 0);
+      await expect(page.locator(NOTICES)).toHaveText([`${under?.row} ${under?.done}.`]);
     });
 
     test('the buttons along the bottom and the dialog stay free', async ({ page }) => {

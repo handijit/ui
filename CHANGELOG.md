@@ -16,6 +16,8 @@ README of the 1.0.0 tarball.
   page and over a dialog. They went to the middle, to the other side or to the top when something was under them; now
   they only go up the same edge over what is pressed, at most to the middle of the window. `placement` and
   `inset.top` are deprecated and change nothing.
+  A list whose buttons fill the window's end from top to bottom has no clear place: a notice with an action lies over
+  one or two of its rows for 15 seconds, until it is closed or the list is scrolled.
 - `Alert`: the text takes the whole width of the box, not 68 letters of it.
 
 ### Added

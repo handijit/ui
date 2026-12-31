@@ -36,6 +36,14 @@ test("a record's facts are all read beside its actions", async ({ page }) => {
   expect(await facts.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
+test("a record's name is read to its end beside its actions", async ({ page }) => {
+  await page.goto('/?solo=RecordHeader');
+  const name = page.getByRole('heading', { name: /Weather Control \(örnek\)/ });
+  await name.scrollIntoViewIfNeeded();
+  expect(await linesOf(name)).toBeGreaterThan(2);
+  expect(await name.evaluate(node => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+});
+
 test('the round button of a strip of tabs widens nothing around it', async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 420, height: 800 });
   await page.goto('/?solo=StatusTabs');

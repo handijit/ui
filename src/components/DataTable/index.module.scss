@@ -66,6 +66,8 @@
 }
 
 .table {
+  --ui-data-table-side: #{$space-3};
+
   @include data-table;
 
   // The application density's 52px row (TASARIM §6, canvas).
@@ -80,18 +82,42 @@
       box-sizing: border-box;
       min-width: var(--ui-data-table-fit) !important;
     }
+
+    // A few pixels too wide: the sides between the columns give them up (`trimColumns`).
+    &[style*='--ui-data-table-trim'] {
+      :is(th, td):not(:first-child) {
+        padding-inline-start: calc(var(--ui-data-table-side) - var(--ui-data-table-trim));
+      }
+
+      :is(th, td):not(:last-child) {
+        padding-inline-end: calc(
+          var(--ui-data-table-side) + var(--ui-data-table-arrow, 0px) - var(--ui-data-table-trim)
+        );
+      }
+    }
   }
 
-  // The arrow on the heading row stands here, over no word and no figure.
+  // The arrow on the heading row stands here, over no word and no figure. `ARROW_ROOM` in pixels whatever
+  // the density: the width without it is reckoned from it, and a wrong one drew the table two ways in turns.
   .cell--last {
-    padding-inline-end: $space-8;
+    --ui-data-table-arrow: 20px;
+
+    padding-inline-end: calc(var(--ui-data-table-side) + var(--ui-data-table-arrow));
   }
 
   // Dense lists (parts, stock, price lists) — the same type, half the vertical padding.
   &--compact {
+    --ui-data-table-side: #{$space-2};
+
     th,
     td {
       padding: $space-1 $space-2;
+    }
+
+    .cell--last {
+      --ui-data-table-arrow: 24px;
+
+      padding-inline-end: calc(var(--ui-data-table-side) + var(--ui-data-table-arrow));
     }
   }
 }

@@ -4,6 +4,7 @@ import { forwardRef, type InputHTMLAttributes, memo } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import useTypedDate from '../../hooks/useTypedDate';
 import { useUi } from '../../theme/context';
 
 import styles from './index.module.scss';
@@ -22,10 +23,9 @@ const DateField = forwardRef<HTMLInputElement, Props>(
   ({ type = 'date', size = 'md', className, testId, ...rest }, ref) => (
     <input
       ref={ref}
-      type={type}
       className={cx(styles.dateField, size === 'sm' && styles['dateField--sm'], className)}
       data-testid={testId}
-      {...rest}
+      {...useTypedDate({ type, ...rest })}
     />
   ),
 );

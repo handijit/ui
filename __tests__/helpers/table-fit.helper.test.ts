@@ -1,4 +1,9 @@
-import { fitColumns, type FitColumn, pageStop } from '../../src/helpers/table-fit.helper';
+import {
+  fitColumns,
+  type FitColumn,
+  pageStop,
+  trimColumns,
+} from '../../src/helpers/table-fit.helper';
 
 const of = (...widths: number[]): FitColumn[] => widths.map(width => ({ width }));
 const total = (columns: readonly FitColumn[], widths: ReadonlyMap<number, number>, last: number) =>
@@ -61,5 +66,18 @@ describe('pageStop', () => {
   it('goes the page itself inside a column wider than it, and never before the first', () => {
     expect(pageStop(starts, 500, 300)).toBe(800);
     expect(pageStop([], 100, -300)).toBe(0);
+  });
+});
+
+describe('trimColumns', () => {
+  it('shares a few pixels among the sides between the columns', () => {
+    expect(trimColumns(864, 862, 7)).toBe(0.17);
+    expect(trimColumns(886, 862, 7)).toBe(2);
+  });
+
+  it('nothing for a table that fits, is far too wide or has one column', () => {
+    expect(trimColumns(863, 862, 7)).toBe(0);
+    expect(trimColumns(887, 862, 7)).toBe(0);
+    expect(trimColumns(900, 862, 1)).toBe(0);
   });
 });

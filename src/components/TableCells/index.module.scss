@@ -7,6 +7,12 @@ $reach: 8px;
 .cell {
   position: relative;
   min-width: 0;
+
+  // Where the table has the room, the column is as wide as the field needs: opened, it stands over no
+  // neighbour's words. A side of a cell is never under $reach, so the field ends before the next text.
+  [style*='--ui-data-table-roomy'] & {
+    min-width: calc(var(--ui-table-cell-min-width, 8rem) - #{$reach * 2});
+  }
 }
 
 // The cell at rest is a button as tall as its text: the padding, the edge and the negative margin
@@ -61,7 +67,7 @@ $reach: 8px;
   inset-block-start: 50%;
   inset-inline-start: -$reach;
   z-index: $z-raised;
-  width: max(calc(100% + #{$reach * 2}), var(--ui-table-cell-min-width, 8rem));
+  width: max(calc(100% + #{$reach * 2}), var(--ui-table-cell-tight-width, 3.5rem));
   transform: translateY(-50%);
 
   // A right-aligned column and the last one grow towards the table, not out of it.
@@ -118,6 +124,10 @@ $reach: 8px;
 }
 
 @media print {
+  .cell.cell {
+    min-width: 0;
+  }
+
   .field,
   .message {
     display: none;

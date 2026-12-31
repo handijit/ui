@@ -237,6 +237,7 @@ import { Calendar, type CalendarDay, type CalendarEvent } from '../src/calendar'
 
 import { SOLO_ONLY } from './solo';
 import { LongChoicesDemo } from './long-choices';
+import { LateDatesDemo } from './late-dates';
 import { TypedChoicesDemo } from './typed-choices';
 import TableCellsDemo from './table-cells';
 import WideTableDemo from './wide-table';
@@ -4418,6 +4419,7 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
   WideTable: { default: <WideTableDemo /> },
   LongChoices: { edgeWide: <LongChoicesDemo /> },
   TypedChoices: { default: <TypedChoicesDemo /> },
+  LateDates: { default: <LateDatesDemo /> },
   MoneyText: {
     default: <MoneyText kurus={123456} />,
     empty: <MoneyText kurus={null} />,
@@ -4475,6 +4477,24 @@ export const SCENARIOS: Record<string, Record<string, ReactElement>> = {
         currentStageId="approval"
         actions={<NextStepBar step={{ label: 'İşe başla', onClick: noop }} />}
       />
+    ),
+    longTitle: (
+      <div style={{ maxWidth: 720 }}>
+        <RecordHeader
+          isSticky={false}
+          title="Dört mevsim lastik 205/55 R16 91V Bridgestone Weather Control (örnek)"
+          status={{ label: 'Stokta 9 adet', tone: 'success' }}
+          actions={
+            <NextStepBar
+              step={{ label: 'Stok girişi', onClick: noop }}
+              secondary={[
+                { id: 'p', label: 'Ürün etiketi yazdır', onSelect: noop },
+                { id: 'r', label: 'Raf etiketi yazdır', onSelect: noop },
+              ]}
+            />
+          }
+        />
+      </div>
     ),
     longMeta: (
       <div style={{ maxWidth: 560 }}>

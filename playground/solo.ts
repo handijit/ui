@@ -19,6 +19,8 @@ export const SOLO_ONLY = [
   'LongChoices',
   /* 4.32: a form whose lists are typed in. */
   'TypedChoices',
+  /* 4.36.1: dates whose suggestion comes while they are typed. */
+  'LateDates',
 ] as const;
 
 /** Drawn without the gallery's frame: these are the window, so a heading above pushes them out. */
@@ -30,4 +32,5 @@ export const SOLO_PAGES: readonly string[] = [
   'TableCells',
   'LongChoices',
   'TypedChoices',
+  'LateDates',
 ];

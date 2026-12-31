@@ -13,6 +13,7 @@ import {
 
 import { XLg } from 'react-bootstrap-icons';
 
+import { isWindowBlur } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 import type {
@@ -22,7 +23,7 @@ import type {
 } from '../../types/table-cells.type';
 import IconButton from '../IconButton';
 
-import { type CellSaveResult, enterCell, isWindowBlur, problemOf } from './cell';
+import { type CellSaveResult, enterCell, problemOf } from './cell';
 import styles from './index.module.scss';
 
 export type DraftRowsOptions<T> = {

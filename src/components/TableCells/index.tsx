@@ -116,6 +116,7 @@ export const numberCell = <T,>({
   fieldCell({
     ...options,
     isEnd: true,
+    minWidth: prefix || suffix ? undefined : '5.5rem',
     format: value => scaledText(value, scaleDigits, minFractionDigits, isGrouped),
     field: field => (
       <ScaledInput
@@ -195,6 +196,7 @@ export const dateCell = <T,>({
   fieldCell({
     ...options,
     minWidth: type === 'datetime-local' ? '13rem' : '9.5rem',
+    tightWidth: type === 'datetime-local' ? '13rem' : '9.5rem',
     format: value => (type === 'date' && value !== null ? formatDate(value) : value),
     field: field => (
       <DateField
@@ -225,6 +227,7 @@ export const selectCell = <T, V extends string>({
     ...rest,
     isPicker: true,
     minWidth: '10rem',
+    tightWidth: '10rem',
     format: value =>
       Array.isArray(options) ? options.find(option => option.value === value)?.label : value,
     field: (field, row) => (
@@ -272,7 +275,8 @@ export const searchCell = <T, TOption extends ComboboxOption = ComboboxOption>({
     placeholder: rest.placeholder ?? labels.placeholder,
     isPicker: true,
     isAdvancing: true,
-    minWidth: '16rem',
+    minWidth: '10rem',
+    tightWidth: '10rem',
     format: (value, option) => option?.label ?? value,
     field: (field, row) => (
       <SearchField

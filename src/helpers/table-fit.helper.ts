@@ -18,6 +18,20 @@ export type ColumnFit = {
 /** Fewer whole columns than this share nothing: a phone would show one column, as if there were no other. */
 const MIN_SHARERS = 2;
 
+/** The most a side of a cell gives up of its padding (px): not seen, and a table a little too wide fits. */
+const MAX_TRIM = 2;
+
+/**
+ * What each side between two columns gives up (px) so that a table a few pixels wider than its box needs no
+ * scroll; 0 when it fits, or when that is not enough.
+ */
+export const trimColumns = (width: number, boxWidth: number, count: number): number => {
+  const over = width - boxWidth;
+  const trim = Math.ceil((over / (2 * (count - 1))) * 100) / 100;
+
+  return over > 1 && trim <= MAX_TRIM ? trim : 0;
+};
+
 /**
  * Widens the columns in sight so that the edge of a table's box cuts none: what is left before the first cut
  * column goes to the ones before it, by their widths. `lastRoom` is kept free in the last of them, under the

@@ -20,9 +20,8 @@ export default [
   {
     name: 'styles.css (the whole package, for CommonJS and use without a bundler)',
     path: 'build/styles.css',
-    // 50.84 kB with 4.32.0's typed lists. About 1% is left free, GitHub's gzip packs a little looser
-    // than a Mac's.
-    limit: '51.45 kB',
+    // 51.32 kB with 4.36.1: table trim, column room of a cell field. About 1% is left free.
+    limit: '51.84 kB',
     gzip: true,
   },
   {
@@ -113,7 +112,8 @@ export default [
     name: 'only MoneyInput (tree shaking)',
     path: 'build/index.js',
     import: '{ MoneyInput }',
-    limit: '2.5 kB',
+    // 2.76 kB with 4.36.1: a date that is typed is kept (`useTypedDate`, in every `Input`). About 1% is left free.
+    limit: '2.79 kB',
     gzip: true,
   },
   {
@@ -133,8 +133,8 @@ export default [
     name: 'only DataTable (column state, keyboard rows, virtualization; no column menu)',
     path: 'build/index.js',
     import: '{ DataTable }',
-    // 6.65 kB, 0.79 kB of it 4.36.0: the edge of a wide table cuts no column.
-    limit: '6.71 kB',
+    // 6.84 kB with 4.36.1: a table some pixels too wide takes them from its padding. About 1% is left free.
+    limit: '6.91 kB',
     gzip: true,
   },
   {
@@ -240,16 +240,16 @@ export default [
     name: 'DataTable with DataTableColumnMenu',
     path: 'build/index.js',
     import: '{ DataTable, DataTableColumnMenu }',
-    // 10.52 kB, 0.78 kB of it 4.36.0: the edge of a wide table cuts no column.
-    limit: '10.62 kB',
+    // 10.70 kB with 4.36.1: as `DataTable`. About 1% is left free.
+    limit: '10.81 kB',
     gzip: true,
   },
   {
     name: 'only textCell (4.24: the cell without the list and date fields)',
     path: 'build/index.js',
     import: '{ textCell }',
-    // 4.4 kB; 4.33.0: a choice in a new row goes on to the next empty cell.
-    limit: '4.45 kB',
+    // 4.82 kB with 4.36.1: a date that is typed is kept (`useTypedDate`, in every `Input`). About 1% is left free.
+    limit: '4.87 kB',
     gzip: true,
   },
   {
@@ -384,8 +384,8 @@ export default [
     name: 'FacetSidebar with FacetSection (Drawer, Disclosure, Checkbox, Radio, MoneyInput)',
     path: 'build/index.js',
     import: '{ FacetSidebar, FacetSection }',
-    // 10.26 kB, 0.08 kB of it 4.29.0: a number field keeps every typed digit and sign. About 1% kept.
-    limit: '10.4 kB',
+    // 10.63 kB with 4.36.1: a date that is typed is kept (`useTypedDate`, in every `Input`). About 1% is left free.
+    limit: '10.74 kB',
     gzip: true,
   },
   {

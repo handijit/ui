@@ -24,6 +24,7 @@ import { CaretDownFill, Search, XLg } from 'react-bootstrap-icons';
 import { SHEET_MEDIA_QUERY } from '../../constants/breakpoint.constants';
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import { isWindowBlur } from '../../helpers/focus.helper';
 import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { assignRef } from '../../helpers/ref.helper';
 import { resolveLabel } from '../../helpers/label.helper';
@@ -96,10 +97,6 @@ const write = (box: HTMLInputElement, text: string): void => {
   set?.call(box, text);
   box.dispatchEvent(new Event('input', { bubbles: true }));
 };
-
-/** The window lost the focus, not the box: the element stays the page's active one. */
-const isWindowBlur = (event: FocusEvent<HTMLElement>): boolean =>
-  event.target === document.activeElement;
 
 /**
  * Aranabilir seçim kutusu: the box itself is typed in and its list is filtered under it (4.32).

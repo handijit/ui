@@ -25,7 +25,7 @@ import { named } from '../../helpers/component.helper';
 import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { columnName } from '../../helpers/table-column.helper';
-import { fitColumns, pageStop } from '../../helpers/table-fit.helper';
+import { fitColumns, pageStop, trimColumns } from '../../helpers/table-fit.helper';
 import usePrinting from '../../hooks/usePrinting';
 import { useUi } from '../../theme/context';
 import type {
@@ -212,11 +212,17 @@ const countStaying = (
   return { lead: leadWidth <= room ? lead : 0, tail: hasTail ? tail : 0 };
 };
 
-/** What the arrow on the heading takes of a column at the edge, over the cell's own padding. */
+/** What the arrow on the heading takes of a column at the edge, over the cell's own padding: `.cell--last`. */
 const ARROW_ROOM = { comfortable: 20, compact: 24 } as const;
 
 /** A heading cell's width while the edge of the box would cut a column. */
 const FIT = '--ui-data-table-fit';
+
+/** What a side between two columns gives up while that alone makes the table fit. */
+const TRIM = '--ui-data-table-trim';
+
+/** On a table that fits its box with every column as wide as its cell's field (`TableCells`). */
+const ROOMY = '--ui-data-table-roomy';
 
 /** The alignment and figure classes of a column's header and cells (3.4). */
 const columnClass = (
@@ -596,18 +602,37 @@ const DataTable = <T,>({
       const cells = [...header.cells];
       const { scrollLeft, scrollTop } = node;
       cells.forEach(cell => cell.style.removeProperty(FIT));
-      const widths = cells.map(cell => cell.getBoundingClientRect().width);
+      table.style.removeProperty(TRIM);
+      const measure = () => cells.map(cell => cell.getBoundingClientRect().width);
+      const arrowRoomNow = last.shownColumns.some(({ key }) => key === last.lastKey)
+        ? last.arrowRoom
+        : 0;
+      table.style.setProperty(ROOMY, '1');
+      let widths = measure();
+      if (sumOf(widths) - arrowRoomNow > node.clientWidth + 1) {
+        table.style.removeProperty(ROOMY);
+        widths = measure();
+      }
+      const trim = trimColumns(sumOf(widths) - arrowRoomNow, node.clientWidth, cells.length);
+      if (trim > 0) table.style.setProperty(TRIM, `${trim}px`);
+      const isTrimmed =
+        trim > 0 && table.getBoundingClientRect().width - arrowRoomNow <= node.clientWidth + 1;
+      /* A column of a width of its own gives nothing up. */
+      if (trim > 0 && !isTrimmed) table.style.removeProperty(TRIM);
       const { lead, tail } = countStaying(last.shownColumns, cells, widths, node);
-      const fitted = fitColumns(
-        last.shownColumns.map((column, index) => ({
-          /* The room under the arrow is no part of what the content asks for. */
-          width: (widths[index] ?? 0) - (column.key === last.lastKey ? last.arrowRoom : 0),
-          side: index < lead ? 'start' : index >= cells.length - tail ? 'end' : stickySide(column),
-          isRigid: isActions(column) || cells[index]?.querySelector('input') != null,
-        })),
-        node.clientWidth,
-        last.arrowRoom,
-      );
+      const fitted = isTrimmed
+        ? null
+        : fitColumns(
+            last.shownColumns.map((column, index) => ({
+              /* The room under the arrow is no part of what the content asks for. */
+              width: (widths[index] ?? 0) - (column.key === last.lastKey ? last.arrowRoom : 0),
+              side:
+                index < lead ? 'start' : index >= cells.length - tail ? 'end' : stickySide(column),
+              isRigid: isActions(column) || cells[index]?.querySelector('input') != null,
+            })),
+            node.clientWidth,
+            last.arrowRoom,
+          );
       fitted?.widths.forEach((width, index) => cells[index]?.style.setProperty(FIT, `${width}px`));
       setLastKey(fitted ? last.shownColumns[fitted.last]?.key : undefined);
       /* The narrower table of the measurement may have moved the box. */

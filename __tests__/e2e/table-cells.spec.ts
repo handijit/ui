@@ -37,6 +37,24 @@ test('an open cell moves neither its row nor its column', async ({ page }) => {
   expect(await log(page)).toEqual([]);
 });
 
+for (const { room, width, columns } of [
+  { room: 'the room', width: 1280, columns: [PART, QUANTITY, PRICE, DATE, STORE, NOTE] },
+  { room: 'no room', width: 700, columns: [QUANTITY, PRICE, NOTE] },
+])
+  test(`an open cell stands over no other cell in a table with ${room}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const column of columns) {
+      const cell = cellAt(rowAt(page, 1), column);
+      await cell.click();
+      const field = cell.locator('[class*="field"]').first();
+      await expect(field).toBeVisible();
+      const [own, over] = [(await cell.boundingBox())!, (await field.boundingBox())!];
+      expect(over.x, `column ${column}`).toBeGreaterThanOrEqual(own.x - 0.5);
+      expect(over.x + over.width, `column ${column}`).toBeLessThanOrEqual(own.x + own.width + 0.5);
+      await page.keyboard.press('Escape');
+    }
+  });
+
 test('an editable row is as high as a row that is only read', async ({ page }) => {
   const heights = await page
     .locator('tbody tr')

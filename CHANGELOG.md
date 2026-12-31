@@ -8,6 +8,25 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.36.1] — 2026-12-31
+
+### Fixed
+
+- `DateField`, `DateRange`, a date cell and `Input` of a date or time type (`date`, `datetime-local`, `month`, `time`)
+  with a `value`: a value that came from outside while the date was typed (a suggestion that arrives with the data) took
+  the digits away, and the rest went to the wrong parts: 15.10 was saved as 05.01. From the first key until the date is
+  whole or the field is left, the input keeps what is typed and the caller's value waits.
+  **Left half typed**, `onChange` is called once with the empty value, before `onBlur`: the half date stays on screen and
+  no suggestion is saved under it. A value set after that is taken as ever.
+- `DataTable`: in the application's density a table some pixels wider than its box was drawn two ways in turns, now with
+  room for the arrow, now without. A table up to 2px a side too wide takes them from its cells' padding, and does not
+  scroll.
+- `TableCells`: the field of a narrow column stood over the next column's words. Where the
+  table has the room, the column is as wide as its field needs, at rest too, so nothing moves when it opens. Where it has
+  none no column grows: the field of a text, a number or an amount stays in its column, a date's and a list's are drawn
+  at the least they can be read at.
+- `RecordHeader`: a long name was cut after two lines; it is read to its end.
+
 ## [4.36.0] — 2026-12-31
 
 ### Changed

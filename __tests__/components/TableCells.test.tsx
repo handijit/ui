@@ -280,7 +280,7 @@ describe('Tab', () => {
         label: 'Adet',
         isNumeric: true,
         render: row => row.count,
-        edit: numberCell({ value: row => row.count, onSave: () => null }),
+        edit: numberCell({ suffix: 'kg', value: row => row.count, onSave: () => null }),
       },
     ];
     render(<Table columns={columns} />);

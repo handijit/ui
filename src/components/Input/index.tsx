@@ -11,6 +11,7 @@ import {
 
 import { cx } from '../../helpers/class-name.helper';
 import { named } from '../../helpers/component.helper';
+import useTypedDate from '../../hooks/useTypedDate';
 
 import styles from './index.module.scss';
 
@@ -36,6 +37,7 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? () => {} : use
 /** Metin girdisi. */
 const Input = /*#__PURE__*/ forwardRef<HTMLInputElement, Props>(
   ({ prefix, suffix, isTechnical, size = 'md', className, testId, ...rest }, ref) => {
+    const inputProps = useTypedDate(rest);
     const wrapperRef = useRef<HTMLSpanElement>(null);
     const prefixRef = useRef<HTMLSpanElement>(null);
     const suffixRef = useRef<HTMLSpanElement>(null);
@@ -89,7 +91,7 @@ const Input = /*#__PURE__*/ forwardRef<HTMLInputElement, Props>(
             isTechnical && styles['input--technical'],
           )}
           data-testid={testId}
-          {...rest}
+          {...inputProps}
         />
         {hasSuffix && (
           <span ref={suffixRef} className={styles.wrapper__suffix} aria-hidden>

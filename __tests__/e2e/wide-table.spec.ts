@@ -186,3 +186,59 @@ test('the arrow leads to the beginning of a column', async ({ page, isMobile }) 
     .toBeLessThanOrEqual(1);
   expect(await scrolled(box)).toBeGreaterThan(0);
 });
+
+test('a table a few pixels wider than its box needs no scroll', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'measured on a wide screen');
+  const box = page.getByTestId('fits').locator('[class*="wrapper"]').first();
+  const natural = await box.evaluate(node => {
+    node.style.width = '100px';
+    const width = node.scrollWidth;
+    node.style.width = `${width + 2 - 5}px`;
+    return width;
+  });
+  await expect
+    .poll(() => box.evaluate(node => node.scrollWidth - node.clientWidth))
+    .toBeLessThanOrEqual(1);
+  await expect(page.getByTestId('fits').locator('button')).toHaveCount(0);
+  await box.evaluate((node, width) => (node.style.width = `${width - 60}px`), natural);
+  await expect(page.getByTestId('fits').locator('button[class*="more--end"]')).toBeVisible();
+});
+
+/*
+ * Guard: in the application's density the arrow's room was reckoned wider than it was drawn; the table was
+ * taken to fit without it, not to fit with it, and was drawn the two ways in turns.
+ */
+test('a table is drawn one way, at every width', async ({ page, isMobile }) => {
+  test.slow();
+  test.skip(isMobile, 'measured on a wide screen');
+  await page.setViewportSize({ width: 1200, height: 720 });
+  /* As a desktop program draws it: the spaces are in rem. */
+  await page.evaluate(() => {
+    document.documentElement.dataset.density = 'app';
+    document.documentElement.style.fontSize = '14px';
+  });
+  await expect(page.getByTestId('wide').locator('td').nth(1)).toHaveCSS('padding-left', '10.5px');
+  const turns = await page.getByTestId('wide').evaluate(async frame => {
+    const box = frame.querySelector<HTMLElement>('[class*="wrapper"]')!;
+    const rest = (ms: number) => new Promise(done => setTimeout(done, ms));
+    box.style.width = '100px';
+    await rest(200);
+    const natural = box.scrollWidth;
+    const found: string[] = [];
+    for (let width = natural - 44; width <= natural + 4; width += 1.5) {
+      box.style.width = `${width}px`;
+      await rest(80);
+      let count = 0;
+      const observer = new MutationObserver(records => (count += records.length));
+      observer.observe(frame.querySelector('thead')!, {
+        subtree: true,
+        attributeFilter: ['class'],
+      });
+      await rest(120);
+      observer.disconnect();
+      if (count > 0) found.push(`${width - natural}: ${count}`);
+    }
+    return found;
+  });
+  expect(turns).toEqual([]);
+});

@@ -23,6 +23,7 @@ const CHECK: DataTableColumn<Row> = {
 
 let box = { scrollWidth: 1000, clientWidth: 600 };
 let columnWidth = 80;
+let tableWidth = 0;
 
 const table = (columns = COLUMNS, extra = {}) => (
   <DataTable
@@ -48,12 +49,14 @@ const arrows = () => [
 beforeEach(() => {
   box = { scrollWidth: 1000, clientWidth: 600 };
   columnWidth = 80;
+  tableWidth = 0;
   for (const name of ['scrollWidth', 'clientWidth'] as const) {
     jest.spyOn(HTMLElement.prototype, name, 'get').mockImplementation(() => box[name]);
   }
   jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement,
   ) {
+    if (this.tagName === 'TABLE') return { width: tableWidth } as DOMRect;
     /* The room for the arrow is in the cell's padding. */
     return { width: columnWidth + (this.className.includes('cell--last') ? 20 : 0) } as DOMRect;
   });
@@ -261,5 +264,39 @@ describe('DataTable: cells of one line and amounts (4.31)', () => {
     for (const id of ['closed', 'none', 'plain']) {
       expect(screen.getByTestId(id)).not.toHaveClass('money--owed');
     }
+  });
+});
+
+it('the columns are as wide as the fields of their cells only while the table fits (4.36.1)', () => {
+  const isRoomy = () =>
+    screen.getByRole('table').style.getPropertyValue('--ui-data-table-roomy') !== '';
+  const { unmount } = render(table());
+  expect(isRoomy()).toBe(true);
+  unmount();
+  box.clientWidth = 200;
+  render(table());
+  expect(isRoomy()).toBe(false);
+});
+
+describe('DataTable: a few pixels too wide (4.36.1)', () => {
+  const trim = () => screen.getByRole('table').style.getPropertyValue('--ui-data-table-trim');
+
+  it('the sides between the columns give them up', () => {
+    box = { scrollWidth: 236, clientWidth: 236 };
+    tableWidth = 236;
+    render(table());
+    expect(trim()).toBe('1px');
+  });
+
+  it('not where that is not enough, nor for a table far too wide', () => {
+    box = { scrollWidth: 240, clientWidth: 236 };
+    tableWidth = 240;
+    const { unmount } = render(table());
+    expect(trim()).toBe('');
+    unmount();
+    box.clientWidth = 200;
+    tableWidth = 200;
+    render(table());
+    expect(trim()).toBe('');
   });
 });

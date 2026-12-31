@@ -1,3 +1,5 @@
+import type { FocusEvent } from 'react';
+
 import { TOUCH_MEDIA_QUERY } from '../constants/breakpoint.constants';
 
 /** Kipsel panel açılırken ekran klavyesinin kendiliğinden açılmasını engeller. */
@@ -291,3 +293,7 @@ export const hasOpenSurface = ({ includeTransient = false }: OpenSurfaceQuery = 
 export const resetModalStack = (): void => {
   modalStack.length = 0;
 };
+
+/** The window lost the focus, not the field: the element stays the page's active one. */
+export const isWindowBlur = (event: FocusEvent<HTMLElement>): boolean =>
+  event.target === document.activeElement;

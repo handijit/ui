@@ -13,6 +13,7 @@ import {
 } from 'react';
 
 import { cx } from '../../helpers/class-name.helper';
+import { isWindowBlur } from '../../helpers/focus.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { useUi } from '../../theme/context';
 import type { DataTableCellSlot } from '../../types/table-cells.type';
@@ -68,7 +69,10 @@ export type CellSpec<T, V, O> = CellOptions<T, V, O> & {
   isAdvancing?: boolean;
   /** Numbers and amounts sit at the end of the cell. */
   isEnd?: boolean;
+  /** What the field asks of its column, which gives it where the table has the room; 8rem by default. */
   minWidth?: string;
+  /** The least the field is drawn at, over its neighbour in a table with no room; 3.5rem by default. */
+  tightWidth?: string;
 };
 
 type Typed<V, O> = { value: V; option?: O };
@@ -108,10 +112,6 @@ export const problemOf = async (
     return fallback;
   }
 };
-
-/** The window lost the focus, not the field: the element stays the page's active one. */
-export const isWindowBlur = (event: FocusEvent<HTMLElement>): boolean =>
-  event.target === document.activeElement;
 
 /** A value that was saved shows until the row that says it arrives. */
 const useKept = <T, V, O>(row: T, isSaving: boolean) => {
@@ -338,7 +338,17 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
   const isUnsaid = typeof held === 'string' && held !== '' && (isEmpty || shown === '–');
 
   return (
-    <div ref={cellRef} className={styles.cell} data-ui-row-ignore="">
+    <div
+      ref={cellRef}
+      className={styles.cell}
+      style={
+        {
+          '--ui-table-cell-min-width': spec.minWidth,
+          '--ui-table-cell-tight-width': spec.tightWidth,
+        } as CSSProperties
+      }
+      data-ui-row-ignore=""
+    >
       <button
         ref={restRef}
         type="button"
@@ -366,7 +376,6 @@ export const EditCell = <T, V, O>({ spec, slot }: CellProps<T, CellSpec<T, V, O>
         <div
           ref={fieldRef}
           className={cx(styles.field, spec.isEnd && styles['field--end'])}
-          style={{ '--ui-table-cell-min-width': spec.minWidth } as CSSProperties}
           onKeyDownCapture={handleKeyDownCapture}
           onKeyDown={handleKeyDown}
           /* Typing on answers the sentence, also when the text means no number yet. */

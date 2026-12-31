@@ -46,10 +46,11 @@
 
   &__title {
     @include heading(title-2);
-    @include line-clamp(2);
 
+    // The record's name is read to its end, on as many lines as it needs.
     margin: 0;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   &__meta {

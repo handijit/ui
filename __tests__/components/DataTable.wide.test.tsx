@@ -51,9 +51,12 @@ beforeEach(() => {
   for (const name of ['scrollWidth', 'clientWidth'] as const) {
     jest.spyOn(HTMLElement.prototype, name, 'get').mockImplementation(() => box[name]);
   }
-  jest
-    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-    .mockImplementation(() => ({ width: columnWidth }) as DOMRect);
+  jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    /* The room for the arrow is in the cell's padding. */
+    return { width: columnWidth + (this.className.includes('cell--last') ? 20 : 0) } as DOMRect;
+  });
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -154,23 +157,23 @@ describe("DataTable: a row's buttons stay at the end (4.34)", () => {
 });
 
 describe('DataTable: the way to the hidden columns (4.31)', () => {
-  it('an arrow stands on each side that hides columns and scrolls most of a page', () => {
+  it('an arrow stands on each side that hides columns and scrolls most of a page, to the beginning of a column', () => {
     const scrollBy = jest.fn();
     HTMLElement.prototype.scrollBy = scrollBy;
     render(table());
     expect(arrows()[0]).toBeNull();
     fireEvent.click(arrows()[1] as HTMLElement);
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: (600 - 80) * 0.8 });
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 160 });
 
     scroller().scrollLeft = 400;
     act(() => void fireEvent.scroll(scroller()));
     expect(arrows()[1]).toBeNull();
     fireEvent.click(arrows()[0] as HTMLElement);
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: (600 - 80) * -0.8 });
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: -400 });
 
     scroller().style.direction = 'rtl';
     fireEvent.click(arrows()[0] as HTMLElement);
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: (600 - 80) * 0.8 });
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 400 });
   });
 
   it('the box is reached with Tab, unless its rows are', () => {
@@ -182,6 +185,55 @@ describe('DataTable: the way to the hidden columns (4.31)', () => {
     }
     rerender(table(COLUMNS, { onRowActivate: () => undefined }));
     expect(scroller()).not.toHaveAttribute('tabindex');
+  });
+});
+
+describe('DataTable: the edge cuts no column (4.36)', () => {
+  const fits = () =>
+    screen
+      .getAllByRole('columnheader')
+      .map(cell => cell.style.getPropertyValue('--ui-data-table-fit'));
+  const wide: DataTableColumn<Row>[] = ['a', 'b', 'c', 'd', 'e', 'f'].map(key => ({
+    key,
+    label: key,
+    render: () => key,
+  }));
+
+  it('the columns in sight fill the box, and the arrow has its room in the last of them', () => {
+    /* 6 × 160 in 600: a stays, b and c share the 120 px in front of d. */
+    columnWidth = 160;
+    render(table(wide));
+    expect(fits()).toEqual(['', '210px', '230px', '', '', '']);
+    const last = screen.getAllByRole('columnheader').map(cell => cell.className.includes('--last'));
+    expect(last).toEqual([false, false, true, false, false, false]);
+  });
+
+  it('a table that fits, or one on a phone, is left as it is', () => {
+    const { unmount } = render(table());
+    expect(fits()).toEqual(['', '', '']);
+    unmount();
+    columnWidth = 160;
+    box = { scrollWidth: 960, clientWidth: 390 };
+    render(table(wide));
+    expect(fits().join('')).toBe('');
+  });
+
+  it('the measurement leaves the box where it was scrolled', () => {
+    columnWidth = 160;
+    const { rerender } = render(table(wide));
+    const node = scroller();
+    node.scrollLeft = 300;
+    node.scrollTop = 40;
+    const removed = jest
+      .spyOn(CSSStyleDeclaration.prototype, 'removeProperty')
+      .mockImplementation(() => {
+        node.scrollLeft = 0;
+        node.scrollTop = 0;
+        return '';
+      });
+    rerender(table(wide, { rows: [...ROWS, { id: '2', name: 'Disk', note: '' }] }));
+    expect(removed).toHaveBeenCalled();
+    expect([node.scrollLeft, node.scrollTop]).toEqual([300, 40]);
   });
 });
 

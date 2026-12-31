@@ -25,6 +25,7 @@ import { named } from '../../helpers/component.helper';
 import { isFormShortcut } from '../../helpers/form-keys.helper';
 import { resolveLabel } from '../../helpers/label.helper';
 import { columnName } from '../../helpers/table-column.helper';
+import { fitColumns, pageStop } from '../../helpers/table-fit.helper';
 import usePrinting from '../../hooks/usePrinting';
 import { useUi } from '../../theme/context';
 import type {
@@ -191,8 +192,38 @@ const countTail = (columns: readonly DataTableColumn<never>[]): number => {
 
 const sumOf = (widths: readonly number[]): number => widths.reduce((sum, width) => sum + width, 0);
 
+/**
+ * The columns that stay while the others scroll. On a phone they must leave room for what scrolls: the buttons
+ * go before the first column.
+ */
+const countStaying = (
+  columns: readonly DataTableColumn<never>[],
+  cells: readonly HTMLTableCellElement[],
+  widths: readonly number[],
+  box: HTMLElement,
+): { lead: number; tail: number } => {
+  const lead = countLead(columns, cells);
+  const tail = countTail(columns);
+  const room = box.clientWidth / 2;
+  const tailWidth = sumOf(widths.slice(widths.length - tail));
+  const hasTail = tailWidth <= room;
+  const leadWidth = sumOf(widths.slice(0, lead)) + (hasTail ? tailWidth : 0);
+
+  return { lead: leadWidth <= room ? lead : 0, tail: hasTail ? tail : 0 };
+};
+
+/** What the arrow on the heading takes of a column at the edge, over the cell's own padding. */
+const ARROW_ROOM = { comfortable: 20, compact: 24 } as const;
+
+/** A heading cell's width while the edge of the box would cut a column. */
+const FIT = '--ui-data-table-fit';
+
 /** The alignment and figure classes of a column's header and cells (3.4). */
-const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<string>): string => {
+const columnClass = (
+  column: DataTableColumn<never>,
+  edgeKeys: ReadonlySet<string>,
+  lastKey: string | undefined,
+): string => {
   const side = stickySide(column);
 
   return cx(
@@ -208,6 +239,7 @@ const columnClass = (column: DataTableColumn<never>, edgeKeys: ReadonlySet<strin
     column.isMoney && styles['cell--money'],
     column.isPrintHidden && styles['cell--print-hidden'],
     column.isWrapped && styles['cell--wrapped'],
+    column.key === lastKey && styles['cell--last'],
   );
 };
 
@@ -519,7 +551,9 @@ const DataTable = <T,>({
     [startSticky.at(-1)?.key, endSticky[0]?.key].filter((key): key is string => key !== undefined),
   );
   const hasSticky = startSticky.length + endSticky.length > 0;
-  const cellClass = (column: DataTableColumn<T>) => columnClass(column, edgeKeys);
+  /** The last column in sight at the start of the scroll: the arrow stands on its heading. */
+  const [lastKey, setLastKey] = useState<string>();
+  const cellClass = (column: DataTableColumn<T>) => columnClass(column, edgeKeys, lastKey);
 
   const commitState = (next: DataTableColumnState) => {
     if (columnState === undefined) setInnerState(next);
@@ -545,16 +579,43 @@ const DataTable = <T,>({
   const stickyKey = visibleColumns
     .map(column => `${column.key}:${stickySide(column) ?? ''}`)
     .join('|');
-  const columnsRef = useRef({ shownColumns, visibleColumns, isDataMode });
-  columnsRef.current = { shownColumns, visibleColumns, isDataMode };
+  const arrowRoom = ARROW_ROOM[density ?? 'comfortable'];
+  const columnsRef = useRef({ shownColumns, visibleColumns, isDataMode, lastKey, arrowRoom });
+  columnsRef.current = { shownColumns, visibleColumns, isDataMode, lastKey, arrowRoom };
 
   useEffect(() => {
     /* Both are drawn on every render (the scroller and its table), so they exist here. */
     const node = rowWindow.scrollRef.current as HTMLDivElement;
     const table = tableRef.current as HTMLTableElement;
+    const header = (table.tHead as HTMLTableSectionElement).rows[0] as HTMLTableRowElement;
+
+    /* No column is cut at the edge: measured as the content asks for them, then widened up to it. */
+    const fit = () => {
+      const last = columnsRef.current;
+      if (!last.isDataMode) return;
+      const cells = [...header.cells];
+      const { scrollLeft, scrollTop } = node;
+      cells.forEach(cell => cell.style.removeProperty(FIT));
+      const widths = cells.map(cell => cell.getBoundingClientRect().width);
+      const { lead, tail } = countStaying(last.shownColumns, cells, widths, node);
+      const fitted = fitColumns(
+        last.shownColumns.map((column, index) => ({
+          /* The room under the arrow is no part of what the content asks for. */
+          width: (widths[index] ?? 0) - (column.key === last.lastKey ? last.arrowRoom : 0),
+          side: index < lead ? 'start' : index >= cells.length - tail ? 'end' : stickySide(column),
+          isRigid: isActions(column) || cells[index]?.querySelector('input') != null,
+        })),
+        node.clientWidth,
+        last.arrowRoom,
+      );
+      fitted?.widths.forEach((width, index) => cells[index]?.style.setProperty(FIT, `${width}px`));
+      setLastKey(fitted ? last.shownColumns[fitted.last]?.key : undefined);
+      /* The narrower table of the measurement may have moved the box. */
+      if (node.scrollLeft !== scrollLeft) node.scrollLeft = scrollLeft;
+      if (node.scrollTop !== scrollTop) node.scrollTop = scrollTop;
+    };
 
     const update = () => {
-      const header = (table.tHead as HTMLTableSectionElement).rows[0] as HTMLTableRowElement;
       const cells = [...header.cells];
       const widths = cells.map(cell => cell.getBoundingClientRect().width);
       const last = columnsRef.current;
@@ -567,18 +628,10 @@ const DataTable = <T,>({
       const hasStart = scrolled > 1;
       const hasEnd = more > 1;
       const isWide = last.isDataMode && (hasStart || hasEnd);
-      const lead = isWide ? countLead(last.shownColumns, cells) : 0;
-      const tail = isWide ? countTail(last.shownColumns) : 0;
-      /* On a phone what stays must leave room for what scrolls: the buttons go before the first column. */
-      const room = node.clientWidth / 2;
-      const tailWidth = sumOf(widths.slice(widths.length - tail));
-      const hasTail = tailWidth <= room;
-      const leadWidth = sumOf(widths.slice(0, lead)) + (hasTail ? tailWidth : 0);
       const now: ScrollState = {
         hasStart,
         hasEnd,
-        lead: leadWidth <= room ? lead : 0,
-        tail: hasTail ? tail : 0,
+        ...(isWide ? countStaying(last.shownColumns, cells, widths, node) : { lead: 0, tail: 0 }),
         head: { top: table.offsetTop, height: header.offsetHeight },
       };
       setScroll(previous =>
@@ -593,24 +646,51 @@ const DataTable = <T,>({
       );
     };
 
+    fit();
     update();
     node.addEventListener('scroll', update, { passive: true });
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
-    observer?.observe(node);
-    observer?.observe(table);
+    /*
+     * The box at once; the table, whose own width this changes, in the next frame: changed while it is being
+     * told, the browser reports a loop.
+     */
+    let frame = 0;
+    const watch = (target: Element, onResize: () => void) => {
+      if (typeof ResizeObserver === 'undefined') return undefined;
+      const observer = new ResizeObserver(onResize);
+      observer.observe(target);
+
+      return observer;
+    };
+    const observers = [
+      watch(node, () => {
+        fit();
+        update();
+      }),
+      watch(table, () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(fit);
+        update();
+      }),
+    ];
 
     return () => {
       node.removeEventListener('scroll', update);
-      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      observers.forEach(observer => observer?.disconnect());
     };
   }, [rowWindow.scrollRef, stickyKey, rowCount]);
 
-  /** Most of a page on: what stood at the edge is still in sight. */
+  /** Most of a page on, to the beginning of a column: what stood at the edge is still in sight. */
   const scrollBy = (direction: 1 | -1) => {
     const node = rowWindow.scrollRef.current as HTMLDivElement;
     const page = Math.max(node.clientWidth - sticky.start - sticky.end, 0) * 0.8;
     const isRtl = getComputedStyle(node).direction === 'rtl';
-    node.scrollBy({ left: page * direction * (isRtl ? -1 : 1) });
+    const from = Math.abs(node.scrollLeft);
+    const cells = [...((tableRef.current as HTMLTableElement).tHead?.rows[0]?.cells ?? [])];
+    let start = -sticky.start;
+    const starts = cells.map(cell => (start += cell.getBoundingClientRect().width));
+    const to = pageStop([0, ...starts], from, page * direction);
+    node.scrollBy({ left: (to - from) * (isRtl ? -1 : 1) });
   };
 
   const [activeIndex, setActiveIndex] = useState(-1);

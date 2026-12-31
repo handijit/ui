@@ -43,7 +43,8 @@ const JOBS: Job[] = Array.from({ length: 12 }, (_, index) => ({
 
 const COLUMNS: DataTableColumn<Job>[] = [
   { key: 'customer', label: 'Müşteri', render: job => job.customer },
-  { key: 'work', label: 'Yapılan iş', render: job => job.work },
+  /* A program's own width, as its style sheet writes it. */
+  { key: 'work', label: 'Yapılan iş', className: 'demo-own-width', render: job => job.work },
   { key: 'total', label: 'Tutar', isMoney: true, render: job => <MoneyText kurus={job.total} /> },
   { key: 'paid', label: 'Ödenen', isMoney: true, render: job => <MoneyText kurus={job.paid} /> },
   {
@@ -98,6 +99,9 @@ const WideTableDemo = () => {
 
   return (
     <UiProvider hasOneLineCells>
+      <style>
+        {'.demo-own-width.demo-own-width.demo-own-width.demo-own-width { min-width: 9rem; }'}
+      </style>
       <div style={{ display: 'grid', gap: 24, maxWidth: 960 }}>
         <DataTable
           testId="wide"

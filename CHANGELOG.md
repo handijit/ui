@@ -8,6 +8,17 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.36.0] — 2026-12-31
+
+### Changed
+
+- `DataTable` in data mode, wider than its box: at the start of the scroll the edge of the box, or the buttons that stay
+  there, cuts no column. The columns in sight share the room left before the first one that does not fit. A phone, where
+  one whole column is in sight, is left as it was.
+  A column's own `min-width` (its `className`) is still the least it gets.
+- The arrow on the heading row leads to the beginning of a column, and stands on no word: the last column in sight keeps
+  room for it.
+
 ## [4.35.2] — 2026-12-31
 
 ### Fixed

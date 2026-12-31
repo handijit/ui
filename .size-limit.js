@@ -12,9 +12,9 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    // 112.17 kB, 2.09 kB of it 4.32.0: a list is typed in where it stands.
+    // 113.59 kB, 0.79 kB of it 4.36.0: the edge of a wide table cuts no column.
     // About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
-    limit: '113.6 kB',
+    limit: '114.7 kB',
     gzip: true,
   },
   {
@@ -133,8 +133,8 @@ export default [
     name: 'only DataTable (column state, keyboard rows, virtualization; no column menu)',
     path: 'build/index.js',
     import: '{ DataTable }',
-    // 5.86 kB, 0.11 kB of it 4.34.0: the buttons of a row stay at the end of a wide table.
-    limit: '5.92 kB',
+    // 6.65 kB, 0.79 kB of it 4.36.0: the edge of a wide table cuts no column.
+    limit: '6.71 kB',
     gzip: true,
   },
   {
@@ -240,8 +240,8 @@ export default [
     name: 'DataTable with DataTableColumnMenu',
     path: 'build/index.js',
     import: '{ DataTable, DataTableColumnMenu }',
-    // 9.74 kB, 0.11 kB of it 4.34.0: the buttons of a row stay at the end of a wide table.
-    limit: '9.84 kB',
+    // 10.52 kB, 0.78 kB of it 4.36.0: the edge of a wide table cuts no column.
+    limit: '10.62 kB',
     gzip: true,
   },
   {

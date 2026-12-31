@@ -73,6 +73,20 @@
     height: 52px;
   }
 
+  // Up to the edge of the box, which cuts no column at the start of the scroll (`fitColumns`). Over a
+  // column's own `min-width` (its `className`), which it is never under; paper has no edge that scrolls.
+  @media not print {
+    thead th[style*='--ui-data-table-fit'] {
+      box-sizing: border-box;
+      min-width: var(--ui-data-table-fit) !important;
+    }
+  }
+
+  // The arrow on the heading row stands here, over no word and no figure.
+  .cell--last {
+    padding-inline-end: $space-8;
+  }
+
   // Dense lists (parts, stock, price lists) — the same type, half the vertical padding.
   &--compact {
     th,

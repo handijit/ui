@@ -131,3 +131,58 @@ test('a table that fits has no arrow, no tab stop and nothing that stays', async
   test.skip((page.viewportSize()?.width ?? 0) < 900, 'it does not fit a phone');
   await expect(frame.locator('button, [tabindex], [class*="sticky--edge"]')).toHaveCount(0);
 });
+
+/*
+ * Guard: at 1180 px the edge of the box stood in the middle of a column ("Durum"): half a heading and half a
+ * badge were seen.
+ */
+test('the edge cuts no column at the start, and the arrow covers no heading', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone has room for one whole column');
+  for (const width of [820, 900, 960, 1040]) {
+    await page.setViewportSize({ width, height: 720 });
+    for (const id of ['wide', 'boxes', 'buttons']) {
+      const seen = () =>
+        page.getByTestId(id).evaluate(frame => {
+          const box = frame.querySelector('[role="group"]')!;
+          const cells = [...frame.querySelectorAll('thead th')];
+          const stays = cells.at(-1)!;
+          const inner = box.getBoundingClientRect().left + box.clientLeft + box.clientWidth;
+          const edge = stays.className.includes('sticky--end')
+            ? stays.getBoundingClientRect().left
+            : inner;
+          const arrow = frame.querySelector('button[class*="more--end"]')!.getBoundingClientRect();
+          const last = cells.filter(cell => cell.getBoundingClientRect().left < edge - 1).at(-1)!;
+          const words = document.createRange();
+          words.selectNodeContents(last);
+          const cut = last.getBoundingClientRect().right - edge;
+
+          return {
+            cut: Math.round(cut),
+            under: words.getBoundingClientRect().right > arrow.left + 1,
+          };
+        });
+      await expect.poll(seen, { message: `${id} ${width}` }).toEqual({ cut: 0, under: false });
+    }
+  }
+});
+
+test('the arrow leads to the beginning of a column', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone may be narrower than a column');
+  const frame = page.getByTestId('wide');
+  const box = boxOf(page, 'wide');
+  await frame.locator('button[class*="more--end"]').click();
+  await expect
+    .poll(() =>
+      frame.evaluate(node => {
+        const [first, ...rest] = [...node.querySelectorAll('thead th')].map(cell =>
+          cell.getBoundingClientRect(),
+        );
+        return Math.min(...rest.map(({ left }) => Math.abs(left - first!.right)));
+      }),
+    )
+    .toBeLessThanOrEqual(1);
+  expect(await scrolled(box)).toBeGreaterThan(0);
+});

@@ -134,3 +134,37 @@ for (const pause of [0, 60, 300, 900, 2000])
       await page.keyboard.press('Escape');
     }
   });
+
+/*
+ * Guard: a suggestion under a free text showed nothing under the pointer, as if it could not be taken: the row in
+ * reach stays the keyboard's there, so that Enter keeps what was typed, and the pointer had no look of its own.
+ */
+test('a suggestion under the pointer is seen', async ({ page }) => {
+  const field = box(page, 'Yapılacak iş');
+  const lit = () =>
+    page
+      .getByRole('option')
+      .evaluateAll(rows =>
+        rows.flatMap((row, at) =>
+          getComputedStyle(row).backgroundColor === 'rgba(0, 0, 0, 0)' ? [] : [at],
+        ),
+      );
+  await field.click();
+  await page.keyboard.type('a');
+  await expect(page.getByRole('option').nth(1)).toBeVisible();
+  expect(await lit()).toEqual([]);
+  await page.getByRole('option').nth(1).hover();
+  expect(await lit()).toEqual([1]);
+  // One row at a time: the keyboard's, once it moves.
+  await page.keyboard.press('ArrowDown');
+  expect(await lit()).toEqual([0]);
+});
+
+test('Enter keeps what was typed under the pointer', async ({ page }) => {
+  const field = box(page, 'Yapılacak iş');
+  await field.click();
+  await page.keyboard.type('a');
+  await page.getByRole('option').nth(1).hover();
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveValue('a');
+});

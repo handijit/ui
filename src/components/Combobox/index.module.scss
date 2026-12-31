@@ -273,7 +273,10 @@ $clear-size: 24px;
     color: $text;
     min-height: 40px;
 
-    &--active {
+    // Under a free text the pointer moves no active row (Enter keeps what was typed): the row it is on is
+    // seen by itself, until the keyboard has one.
+    &--active,
+    .combobox__list:not(:has(&--active)) &:not(&--disabled):hover {
       background-color: $state-hover;
     }
 

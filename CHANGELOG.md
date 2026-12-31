@@ -8,6 +8,13 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.35.1] — 2026-12-31
+
+### Fixed
+
+- `Combobox` with a free text (`freeText`): a suggestion under the pointer looked like the others, as if it could not be
+  taken. It has the ground of a row in reach. Enter still keeps what was typed.
+
 ## [4.35.0] — 2026-12-31
 
 ### Changed

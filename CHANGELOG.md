@@ -25,6 +25,8 @@ README of the 1.0.0 tarball.
 ### Fixed
 
 - `Tour`: the spotlight and the card stayed where the target had been when a row came over it later. They follow it.
+- `Tour`: a target cut off by the box it scrolls in (behind the bar under a program's page) is brought into it. Only
+  the window was looked at, and the spotlight fell on the bar.
 - `Alert`: an amount and its currency ("1.225,00 TL") are not split over two lines.
 - `Combobox`: the cross of a free text stood as far from the edge as if a caret were beside it.
 

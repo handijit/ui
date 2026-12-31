@@ -289,6 +289,48 @@ describe('revealTarget', () => {
     expect(short.scrollBy).not.toHaveBeenCalled();
   });
 
+  it('brings a target into every box that scrolls and cuts it off (4.35)', () => {
+    const page = (
+      box: DOMRect,
+      { look = 'overflow-x: auto; overflow-y: auto', height = 2000, width = 800 } = {},
+    ): jest.Mock => {
+      const { element, scroll } = setup(
+        box,
+        `<div id="outer" style="${look}"><div id="inner"><i id="t"></i></div></div><footer></footer>`,
+      );
+      const outer = document.getElementById('outer') as HTMLElement;
+      outer.getBoundingClientRect = () => rect(100, 200, 800, 600);
+      Object.defineProperties(outer, {
+        clientHeight: { value: 600 },
+        clientWidth: { value: 800 },
+        scrollHeight: { value: height },
+        scrollWidth: { value: width },
+      });
+      revealTarget(element, { isReducedMotion: true });
+      return scroll;
+    };
+
+    /* In the window, behind the bar under the box; half behind it; over the box's top. */
+    expect(page(rect(733, 300, 100, 20))).toHaveBeenCalledWith(
+      expect.objectContaining({ block: 'center' }),
+    );
+    expect(page(rect(690, 300, 100, 20))).toHaveBeenCalled();
+    expect(page(rect(90, 300, 100, 20))).toHaveBeenCalled();
+    /* Taller than the box, not than the window. */
+    expect(page(rect(110, 300, 100, 650))).toHaveBeenCalledWith(
+      expect.objectContaining({ block: 'start' }),
+    );
+    /* A table's column past its side. */
+    expect(page(rect(300, 950, 100, 20), { width: 1500 })).toHaveBeenCalled();
+    expect(page(rect(300, 150, 100, 20), { width: 1500 })).toHaveBeenCalled();
+
+    /* Seen whole; wider than the box; a box with nothing to scroll; one that cuts nothing. */
+    expect(page(rect(680, 300, 100, 20))).not.toHaveBeenCalled();
+    expect(page(rect(300, 200, 1400, 20), { width: 1500 })).not.toHaveBeenCalled();
+    expect(page(rect(733, 950, 100, 20), { height: 600 })).not.toHaveBeenCalled();
+    expect(page(rect(733, 300, 100, 20), { look: '' })).not.toHaveBeenCalled();
+  });
+
   it('does not scroll for a target in a fixed layer or without scrollIntoView', () => {
     const fixed = setup(
       rect(900, 0, 100, 40),

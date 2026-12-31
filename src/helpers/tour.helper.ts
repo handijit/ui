@@ -221,9 +221,41 @@ const isUnderStickyBar = (element: Element, rect: DOMRect): boolean => {
 };
 
 /**
+ * The part of the page every box that scrolls around the target leaves to be seen (4.35), no more than
+ * `free`. A program's page scrolls in a box over a bar that does not: behind that bar the target is in
+ * the window and seen by nobody.
+ */
+const seenThrough = (
+  element: Element,
+  free: { top: number; bottom: number },
+): { top: number; bottom: number; left: number; right: number } => {
+  const seen = { ...free, left: -Infinity, right: Infinity };
+  for (
+    let node = element.parentElement;
+    node && node !== document.body;
+    node = node.parentElement
+  ) {
+    const { overflowX, overflowY } = getComputedStyle(node);
+    const box = node.getBoundingClientRect();
+    if (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight) {
+      const top = box.top + node.clientTop;
+      seen.top = Math.max(seen.top, top);
+      seen.bottom = Math.min(seen.bottom, top + node.clientHeight);
+    }
+    if (/auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth) {
+      const left = box.left + node.clientLeft;
+      seen.left = Math.max(seen.left, left);
+      seen.right = Math.min(seen.right, left + node.clientWidth);
+    }
+  }
+
+  return seen;
+};
+
+/**
  * Brings the target into the part of the screen the card does not cover: below the sticky header
- * (`--ui-header-height`) and above `bottomInset` (the docked card on a phone). Nothing moves when
- * it is already there and no sticky bar lies over it; in a fixed layer only the layer's own scroll moves. A target taller than the
+ * (`--ui-header-height`), above `bottomInset` (the docked card on a phone) and inside every box that
+ * scrolls around it. Nothing moves when it is already there and no sticky bar lies over it; in a fixed layer only the layer's own scroll moves. A target taller than the
  * free room is aligned at its top.
  */
 export const revealTarget = (
@@ -243,10 +275,16 @@ export const revealTarget = (
     ) || 0;
   const rect = element.getBoundingClientRect();
   const bottom = window.innerHeight - bottomInset;
-  const isInView = rect.top >= header && rect.bottom <= bottom;
-  if (isInView && !isUnderStickyBar(element, rect)) return;
+  const seen = seenThrough(element, { top: header, bottom });
+  /* A box's edge falls on a part of a pixel. */
+  const isInHeight = rect.top >= seen.top - 1 && rect.bottom <= seen.bottom + 1;
+  /* One wider than its box is never seen whole. */
+  const isInWidth =
+    rect.width > seen.right - seen.left ||
+    (rect.left >= seen.left - 1 && rect.right <= seen.right + 1);
+  if (isInHeight && isInWidth && !isUnderStickyBar(element, rect)) return;
 
-  const isTall = rect.height > bottom - header;
+  const isTall = rect.height > seen.bottom - seen.top;
   const { style } = element as HTMLElement;
   const previous = style.scrollMarginTop;
   /* The scroll's end is computed when it is asked for: the margin is only needed for this call. */

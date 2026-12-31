@@ -152,3 +152,43 @@ test('the frame of a tour stays on its target when a row comes over it', async (
   });
   await expect.poll(gap).toBe(8);
 });
+
+test('a tour brings its target from behind the bar under the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 768 });
+  await page.goto('/?solo=Tour');
+  const start = page.getByRole('button', { name: 'Turu başlat' });
+  await expect(start).toBeVisible();
+  /* The page as the programs have it: a box that scrolls, and a bar under it that does not. */
+  await page.evaluate(() => {
+    const root = document.getElementById('root') as HTMLElement;
+    const bar = document.createElement('footer');
+    root.after(bar);
+    document.body.style.cssText = 'margin: 0; height: 100vh; display: flex; flex-direction: column';
+    root.style.cssText = 'flex: 1; min-height: 0; overflow: auto';
+    bar.style.cssText = 'flex: none; height: 52px; background: silver; position: relative';
+    const [before, after] = [document.createElement('p'), document.createElement('p')];
+    root.prepend(before);
+    root.append(after);
+    after.style.height = '1500px';
+    /* The first target stands in the window, behind the bar. */
+    const target = document.querySelector('[data-demo-tour="search"]') as HTMLElement;
+    before.style.height = `${window.innerHeight - 45 - target.getBoundingClientRect().top}px`;
+  });
+  const cover = () =>
+    page.evaluate(() => {
+      const target = document.querySelector('[data-demo-tour="search"]') as HTMLElement;
+      const bar = document.querySelector('body > footer') as HTMLElement;
+      return Math.round(target.getBoundingClientRect().bottom - bar.getBoundingClientRect().top);
+    });
+  expect(await cover()).toBeGreaterThan(0);
+  await start.evaluate(button => (button as HTMLElement).click());
+  await expect(page.locator('[data-ui-tour-target]')).toHaveCount(1);
+  await expect.poll(cover).toBeLessThan(0);
+  const gap = () =>
+    page.evaluate(() => {
+      const target = document.querySelector('[data-ui-tour-target]')?.getBoundingClientRect();
+      const box = document.querySelector('[class*="tour__spotlight"]')?.getBoundingClientRect();
+      return target && box ? Math.round(target.top - box.top) : null;
+    });
+  await expect.poll(gap).toBe(8);
+});

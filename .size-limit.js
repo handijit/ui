@@ -364,7 +364,8 @@ export default [
     name: 'only Tour (Button, focus stack)',
     path: 'build/index.js',
     import: '{ Tour }',
-    limit: '6.2 kB',
+    // 4.35: a target cut off by the box it scrolls in is brought into it (6.34 kB measured).
+    limit: '6.4 kB',
     gzip: true,
   },
   {

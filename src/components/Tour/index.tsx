@@ -23,10 +23,10 @@ import { resolveFormatter, resolveLabel } from '../../helpers/label.helper';
 import {
   findPresentStep,
   isTargetPresent,
-  padRect,
   placeTourCard,
   resolveTourTarget,
   revealTarget,
+  spotlightOf,
   type TourCardSide,
   type TourTarget,
 } from '../../helpers/tour.helper';
@@ -306,9 +306,7 @@ const Tour = ({
       }
 
       const viewport = { width: window.innerWidth, height: window.innerHeight };
-      const hole = element
-        ? padRect(element.getBoundingClientRect(), step.spotlightPadding ?? 8)
-        : null;
+      const hole = element ? spotlightOf(element, step.spotlightPadding ?? 8) : null;
 
       if (isPhone) {
         const isHoleLow = hole !== null && hole.top + hole.height / 2 > viewport.height / 2;

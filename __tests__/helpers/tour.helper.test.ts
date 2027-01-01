@@ -6,6 +6,7 @@ import {
   placeTourCard,
   resolveTourTarget,
   revealTarget,
+  spotlightOf,
 } from '@/helpers/tour.helper';
 
 const VIEWPORT = { width: 1000, height: 800 };
@@ -93,6 +94,75 @@ describe('padRect', () => {
       width: 46,
       height: 56,
     });
+  });
+});
+
+describe('spotlightOf', () => {
+  /* A page that scrolls (0–600) over a bar (600–800); the window is 1000 × 800. */
+  const spotlight = (
+    target: DOMRect,
+    { look = 'overflow-x: auto; overflow-y: auto', height = 2000, width = 1000, layer = '' } = {},
+  ) => {
+    window.innerWidth = 1000;
+    window.innerHeight = 800;
+    document.body.innerHTML = `<div id="page" style="${look}"><div style="${layer}"><i id="t"></i></div></div>`;
+    const scroller = document.getElementById('page') as HTMLElement;
+    scroller.getBoundingClientRect = () => rect(0, 0, 1000, 600);
+    Object.defineProperties(scroller, {
+      clientHeight: { value: 600 },
+      clientWidth: { value: 1000 },
+      scrollHeight: { value: height },
+      scrollWidth: { value: width },
+    });
+    const element = document.getElementById('t') as HTMLElement;
+    element.getBoundingClientRect = () => target;
+
+    return spotlightOf(element, 8);
+  };
+  const whole = (target: DOMRect) => padRect(target, 8);
+
+  it('is the box of a target seen whole with room around it, also at the edge', () => {
+    for (const target of [rect(100, 100, 200, 40), rect(560, 0, 1000, 40)])
+      expect(spotlight(target)).toEqual(whole(target));
+  });
+
+  it('ends where the page does for a target longer than it, not on the bar under it', () => {
+    expect(spotlight(rect(100, 20, 900, 1050))).toEqual({
+      top: 92,
+      left: 12,
+      width: 916,
+      height: 508,
+    });
+    expect(spotlight(rect(-500, 20, 900, 2000))).toEqual({
+      top: 0,
+      left: 12,
+      width: 916,
+      height: 600,
+    });
+    expect(spotlight(rect(100, -50, 1200, 40), { width: 2000 })).toEqual({
+      top: 92,
+      left: 0,
+      width: 1000,
+      height: 56,
+    });
+  });
+
+  it('ends at the window where no box scrolls, and leaves out the one behind a fixed layer', () => {
+    const tall = rect(100, 20, 900, 1050);
+    const toWindow = { top: 92, left: 12, width: 916, height: 708 };
+    expect(spotlight(tall, { height: 600 })).toEqual(toWindow);
+    expect(spotlight(tall, { look: '' })).toEqual(toWindow);
+    expect(spotlight(tall, { layer: 'position: fixed' })).toEqual(toWindow);
+  });
+
+  it('follows a target that is still on its way into sight', () => {
+    for (const target of [
+      rect(900, 20, 90, 40),
+      rect(-90, 20, 90, 40),
+      rect(20, 1200, 90, 40),
+      rect(20, -200, 90, 40),
+    ])
+      expect(spotlight(target)).toEqual(whole(target));
   });
 });
 

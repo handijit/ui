@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.36.2] — 2027-01-01
+
+### Fixed
+
+- `Tour`: the spotlight of a target longer than its page lit the fixed bar under it too, and its card was placed by a
+  middle nobody saw. The spotlight ends where the page's box or the window cuts the target, with no room past that edge.
+  A target seen whole is drawn as before.
+
 ## [4.36.1] — 2026-12-31
 
 ### Fixed

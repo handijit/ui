@@ -227,14 +227,13 @@ const isUnderStickyBar = (element: Element, rect: DOMRect): boolean => {
  */
 const seenThrough = (
   element: Element,
-  free: { top: number; bottom: number },
+  free: { top: number; bottom: number; left?: number; right?: number },
 ): { top: number; bottom: number; left: number; right: number } => {
-  const seen = { ...free, left: -Infinity, right: Infinity };
-  for (
-    let node = element.parentElement;
-    node && node !== document.body;
-    node = node.parentElement
-  ) {
+  const seen = { left: -Infinity, right: Infinity, ...free };
+  /* What is fixed is cut by the window alone. */
+  const around = (node: Element) =>
+    getComputedStyle(node).position === 'fixed' ? null : node.parentElement;
+  for (let node = around(element); node && node !== document.body; node = around(node)) {
     const { overflowX, overflowY } = getComputedStyle(node);
     const box = node.getBoundingClientRect();
     if (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight) {
@@ -295,4 +294,33 @@ export const revealTarget = (
     behavior,
   });
   style.scrollMarginTop = previous;
+};
+
+/**
+ * The spotlight's hole: the part of the target that is seen, grown by `padding` (4.36.2). A target longer
+ * than its page lit the bar under it too. A side where it is cut gets no room, what lies there is no part of
+ * it. A target of which nothing is seen yet is followed as it is, on its way.
+ */
+export const spotlightOf = (element: Element, padding: number): PositioningRect => {
+  const rect = element.getBoundingClientRect();
+  const seen = seenThrough(element, {
+    top: 0,
+    left: 0,
+    bottom: window.innerHeight,
+    right: window.innerWidth,
+  });
+  const isSeen =
+    rect.top < seen.bottom &&
+    rect.bottom > seen.top &&
+    rect.left < seen.right &&
+    rect.right > seen.left;
+  if (!isSeen) return padRect(rect, padding);
+
+  /* A box's edge falls on a part of a pixel. */
+  const top = rect.top < seen.top - 1 ? seen.top : rect.top - padding;
+  const left = rect.left < seen.left - 1 ? seen.left : rect.left - padding;
+  const bottom = rect.bottom > seen.bottom + 1 ? seen.bottom : rect.bottom + padding;
+  const right = rect.right > seen.right + 1 ? seen.right : rect.right + padding;
+
+  return { top, left, width: right - left, height: bottom - top };
 };

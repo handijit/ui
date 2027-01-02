@@ -95,3 +95,23 @@ test('a part taken out of a whole date is typed again in peace', async ({ page }
   await expect(field(page, 'Gün')).toHaveValue('2026-10-05');
   await expect(saved(page, 'Gün')).toHaveText('2026-10-05');
 });
+
+test('a bound that moves with what is typed takes no digit, and is the new one once the field is left', async ({
+  page,
+}) => {
+  await field(page, 'İlk gün').focus();
+  await page.keyboard.type('10152026', { delay: 20 });
+  await expect(field(page, 'İlk gün')).toHaveValue('2026-10-15');
+  await expect(page.getByTestId('Aralık: kayıt')).toHaveText('2026-10-15/2026-10-15');
+  await expect(field(page, 'İlk gün')).toHaveAttribute('max', '2027-01-02');
+  await page.getByRole('button', { name: 'Son' }).focus();
+  await expect(field(page, 'İlk gün')).toHaveAttribute('max', '2026-10-15');
+
+  await field(page, 'Son gün').focus();
+  await page.keyboard.type('11032026', { delay: 20 });
+  await expect(page.getByTestId('Aralık: kayıt')).toHaveText('2026-10-15/2026-11-03');
+
+  await field(page, 'Sınırı oynayan gün').focus();
+  await page.keyboard.type('12282026', { delay: 20 });
+  await expect(field(page, 'Sınırı oynayan gün')).toHaveValue('2026-12-28');
+});

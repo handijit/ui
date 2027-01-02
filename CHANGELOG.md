@@ -8,6 +8,14 @@ README of the 1.0.0 tarball.
 
 ## [Unreleased]
 
+## [4.36.3] — 2027-01-02
+
+### Fixed
+
+- `DateField`, `DateRange`, a date cell and `Input` of a date or time type with a `value`: `min` and `max` stand still
+  from the first key until the field is left. A bound that moved with what was typed (the last day of a `DateRange` that
+  follows the first) had the browser draw the parts anew between two digits: 15.10.2026 was read as 10.02.0006.
+
 ## [4.36.2] — 2027-01-01
 
 ### Fixed

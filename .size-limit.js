@@ -12,9 +12,8 @@ export default [
   {
     name: 'ESM facade (the whole main entry, bundled from the per-component modules)',
     path: 'build/index.js',
-    // 113.59 kB, 0.79 kB of it 4.36.0: the edge of a wide table cuts no column.
-    // About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
-    limit: '114.7 kB',
+    // 114.27 kB with 4.36.3. About 1% is left free, GitHub's gzip packs a little looser than a Mac's.
+    limit: '115.4 kB',
     gzip: true,
   },
   {
@@ -112,8 +111,8 @@ export default [
     name: 'only MoneyInput (tree shaking)',
     path: 'build/index.js',
     import: '{ MoneyInput }',
-    // 2.76 kB with 4.36.1: a date that is typed is kept (`useTypedDate`, in every `Input`). About 1% is left free.
-    limit: '2.79 kB',
+    // 2.80 kB with 4.36.3: a date's bounds stand still (`useTypedDate`, in every `Input`). About 1% is left free.
+    limit: '2.83 kB',
     gzip: true,
   },
   {

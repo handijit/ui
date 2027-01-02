@@ -1,6 +1,6 @@
 import { type InputHTMLAttributes, useEffect, useState } from 'react';
 
-import { DateField, Field, Input, Panel } from '../src';
+import { DateField, DateRange, type DateRangeValue, Field, Input, Panel } from '../src';
 
 const FIELDS = [
   ['Gün', 'date', '2026-01-05'],
@@ -56,6 +56,33 @@ const LateField = ({ label, suggestion, type, isInput, isReadOnly }: LateProps) 
   );
 };
 
+/** A range of one day whose last day follows the first: the bounds of both fields move with every digit. */
+const FollowingDays = () => {
+  const [range, setRange] = useState<DateRangeValue>({ start: '2027-01-02', end: '2027-01-02' });
+  const [day, setDay] = useState('2027-01-02');
+
+  return (
+    <>
+      <DateRange
+        startLabel="İlk gün"
+        endLabel="Son gün"
+        value={range}
+        onChange={next =>
+          setRange(next.start === range.start ? next : { start: next.start, end: next.start })
+        }
+      />
+      <output data-testid="Aralık: kayıt">{`${range.start}/${range.end}`}</output>
+      <Input
+        aria-label="Sınırı oynayan gün"
+        type="date"
+        min={day}
+        value={day}
+        onChange={event => setDay(event.target.value)}
+      />
+    </>
+  );
+};
+
 /** `?solo=LateDates`: for `e2e/late-dates.spec.ts`. */
 export const LateDatesDemo = () => (
   <Panel title="Geç gelen öneri">
@@ -66,6 +93,7 @@ export const LateDatesDemo = () => (
       <LateField key={label} {...{ type, suggestion }} label={`${label} (Input)`} isInput />
     ))}
     <LateField label="Kilitli gün" type="date" suggestion="2026-01-05" isReadOnly />
+    <FollowingDays />
     <button type="button">Son</button>
   </Panel>
 );

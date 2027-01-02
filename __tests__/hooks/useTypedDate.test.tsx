@@ -93,6 +93,31 @@ describe.each([
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('keeps the bounds it was typed under until the field is left (4.36.3)', () => {
+    const bounds = () => [field().getAttribute('min'), field().getAttribute('max')];
+    const { rerender } = render(draw({ value: other, onChange: jest.fn(), max: '2027-01-02' }));
+    rerender(draw({ value: other, onChange: jest.fn(), max: '2027-01-03' }));
+    expect(bounds()).toEqual([null, '2027-01-03']);
+    act(() => field().focus());
+    fireEvent.keyDown(field(), { key: '1' });
+    const moved = {
+      value: '2026-10-05',
+      onChange: jest.fn(),
+      min: '2026-01-01',
+      max: '2026-10-05',
+    };
+    fireEvent.change(field(), { target: { value: '2026-10-05' } });
+    rerender(draw(moved));
+    expect(field()).toHaveValue('2026-10-05');
+    expect(bounds()).toEqual([null, '2027-01-03']);
+    fireEvent.keyDown(field(), { key: '2' });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    fireEvent.blur(field());
+    expect(bounds()).toEqual([null, '2027-01-03']);
+    act(() => field().blur());
+    expect(bounds()).toEqual(['2026-01-01', '2026-10-05']);
+  });
+
   it('locked while it was typed in, it shows the value of the caller', () => {
     const { rerender } = render(draw({ value: '', onChange: jest.fn() }));
     fireEvent.keyDown(field(), { key: '1' });
